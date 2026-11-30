@@ -6488,9 +6488,15 @@ function csvCell(v) {
   const s = String(v ?? "");
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
+// Exports what is still to work: Main Candidates, then Review close matches, then other roles.
+// Jobs marked Done are left out.
 function exportCsv() {
   const { main, review } = visibleCandidates();
-  const rows = [...main, ...review];
+  const { close, other } = splitReview(review);
+  const all = [...main, ...close, ...other];
+  const rows = all.filter(job => !doneJobs.has(resultKey(job)));
+  const skipped = all.length - rows.length;
+  log(`Exported ${rows.length} job${rows.length === 1 ? "" : "s"} to CSV${skipped ? `; ${skipped} marked Done ${skipped === 1 ? "was" : "were"} left out` : ""}.`);
   const headers = [
     "Row #", "List", "Company Name", "Job Title", "Company Location", "Location Classification",
     "Salary Range High", "Salary Range Display", "Full job description text",
