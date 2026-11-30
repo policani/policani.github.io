@@ -4648,8 +4648,10 @@ function usEligibilityReason(job) {
   try { host = new URL(job.url || job.applyUrl).hostname; } catch {}
   if (/(^|\.)arbeitnow\.(fr|co\.uk|de|nl|ch)$/i.test(host)) return "non-US regional job board without US location";
   if (/\b(worldwide|world wide|globally|anywhere in the world|global remote)\b/i.test(loc) || /^\s*anywhere\s*$/i.test(loc)) return "";
-  // Only role-specific remote eligibility can supplement sparse location metadata.
-  if (/\b(?:remote (?:from|within|in|across|anywhere in) |work remotely (?:from|within|in) |(?:this role|this position) is open to (?:candidates (?:in|from) )?)(?:the )?(?:united states|usa|u\.?s\.?)(?=[\s,;:.!?)]|$)/i.test(body)) return "";
+  // Only role-specific remote eligibility can supplement sparse location metadata. A US
+  // residency requirement counts too, including "continental", "contiguous" and "lower 48".
+  if (/\b(?:remote (?:from|within|in|across|anywhere in) |work remotely (?:from|within|in) |(?:this role|this position) is open to (?:candidates (?:in|from) )?|(?:must|need to|required to) (?:currently )?(?:reside|live|be based|be located)(?: anywhere)? (?:in|within) )(?:the )?(?:(?:continental|contiguous|mainland) )?(?:united states|usa|u\.?s\.?)(?=[\s,;:.!?)]|$)/i.test(body)) return "";
+  if (/\b(?:remote|reside|live|based|located|open to candidates)\b[^.!?;\n]{0,40}\b(?:lower|contiguous) 48\b/i.test(body)) return "";
   return "US hiring eligibility unverified";
 }
 function hasRequiredNonUsHours(text) {
