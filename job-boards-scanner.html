@@ -5860,7 +5860,7 @@ const scanDash = (() => {
   function start(sources, maxConnections) {
     const platforms = new Map();
     for (const src of sources) {
-      const p = platforms.get(src.platform) || { total:0, done:0, issues:0, links:0 };
+      const p = platforms.get(src.platform) || { total:0, done:0, issues:0, links:0, refused:0 };
       p.total++;
       platforms.set(src.platform, p);
     }
@@ -5889,7 +5889,14 @@ const scanDash = (() => {
     run.lastAnswerAt = now;
     run.recent.push(now);
     const p = run.platforms.get(src.platform);
-    if (p) { p.done++; if (!ok) p.issues++; if (links) p.links++; }
+    if (p) {
+      p.done++;
+      if (links) p.links++;
+      if (!ok) {
+        p.issues++;
+        if (/^(?:Rate limited|Timed out|Other source error|Blocked or unavailable source)$/.test(classifySourceRun(sourceRun || {}))) p.refused++;
+      }
+    }
   }
   function newCounts() {
     const review = new Set(state.review.map(resultKey).filter(key => !run.prevKeys.has(key)));
@@ -5982,8 +5989,10 @@ const scanDash = (() => {
         if (!rowEls) continue;
         width(rowEls.fills[0], (p.done - p.issues) / p.total);
         width(rowEls.fills[1], p.issues / p.total);
-        const pct = Math.round(p.issues / Math.max(1, p.done) * 100);
-        const note = p.links && p.links === p.done ? `<small class="quiet"> · links only</small>` : pct >= 1 ? `<small> · ${pct}% unavailable</small>` : "";
+        const share = n => Math.round(n / Math.max(1, p.done) * 100);
+        const refusedPct = share(p.refused), missingPct = share(p.issues - p.refused);
+        const note = p.links && p.links === p.done ? `<small class="quiet"> · links only</small>`
+          : (refusedPct >= 1 ? `<small> · ${refusedPct}% refused</small>` : "") + (missingPct >= 1 ? `<small class="quiet"> · ${missingPct}% not found</small>` : "");
         const html = `${fmt(p.done)} / ${fmt(p.total)}${note}`;
         if (rowEls.value.innerHTML !== html) rowEls.value.innerHTML = html;
       }
@@ -6369,11 +6378,18 @@ async function runScout(criteria, interactive, hourlyFollowUp = null) {
       scanViz.start(slot, src);
       const startedAt = performance.now();
       let result;
-      try { result = await processSource(src, settings, criteria); } finally { queue.release(src); }
+      try {
+        result = queue.gaveUp(src.platform)
+          ? { main: [], review: [], suppressed: [], error: null, sourceIssue: true,
+              sourceRun: { source: label, status: "unavailable", error: "HTTP 429 (skipped: the platform kept refusing requests)" } }
+          : await processSource(src, settings, criteria);
+      } finally { queue.release(src); }
       // A source cut off by Stop is incomplete, not broken: drop it rather than log an error.
       if (stopSignal.aborted) { scanViz.cancel(slot); break; }
       const failure = result.sourceRun?.status === "ok" ? "" : String(result.sourceRun?.error || "");
-      if (/HTTP (?:429|502|503|504)|timed? ?out|timeout/i.test(failure)) {
+      const refused = !queue.gaveUp(src.platform) && /HTTP (?:429|502|503|504)|timed? ?out|timeout/i.test(failure)
+        || (!queue.gaveUp(src.platform) && /Failed to fetch|NetworkError|Load failed/i.test(failure) && queue.trusted(src.platform));
+      if (refused) {
         queue.pushback(src.platform);
         if (queue.retry(src)) { scanViz.finish(slot, result); scanDash.answered(); continue; }
       } else if (!failure || /HTTP 4(?:0[0-4]|10)\b/.test(failure)) {
@@ -7278,7 +7294,7 @@ function platformQueue(sources, connections, signal) {
   sources.forEach((src, index) => {
     if (!lists.has(src.platform)) {
       lists.set(src.platform, { items: [], next: 0 });
-      tune.set(src.platform, { busy: 0, limit: Math.min(2, cap), slowStart: true, cutAt: -Infinity, best: Infinity, trouble: Infinity, pausedUntil: 0 });
+      tune.set(src.platform, { busy: 0, limit: Math.min(2, cap), slowStart: true, cutAt: -Infinity, best: Infinity, trouble: Infinity, pausedUntil: 0, streak: 0, answered: 0 });
     }
     lists.get(src.platform).items.push(index);
   });
@@ -7293,7 +7309,7 @@ function platformQueue(sources, connections, signal) {
       if (total < Math.floor(globalLimit)) {
         for (const [platform, l] of lists) {
           const t = tune.get(platform);
-          if (l.next >= l.items.length || t.busy >= Math.floor(t.limit) || t.pausedUntil > Date.now()) continue;
+          if (l.next >= l.items.length || t.busy >= Math.floor(t.limit) || (!t.gaveUp && t.pausedUntil > Date.now())) continue;
           if (!pick || l.items[l.next] < pick.l.items[pick.l.next]) pick = { platform, l };
         }
       }
@@ -7320,6 +7336,8 @@ function platformQueue(sources, connections, signal) {
   function success(src, ms) {
     const t = tune.get(src.platform);
     if (!t) return;
+    t.streak = 0;
+    t.answered++;
     t.best = Math.min(t.best, ms);
     if (ms > 3000 && ms > 4 * t.best) return;
     if (t.busy + 1 < Math.floor(t.limit)) return;
@@ -7332,12 +7350,13 @@ function platformQueue(sources, connections, signal) {
     wake();
   }
   // A board turned away by a busy platform goes back to the front of that platform's line,
-  // up to three times, so pushing the limit costs a short wait, not a missed board.
+  // up to six times. Each refusal in a row doubles that platform's pause (2 s up to 60 s), so a
+  // platform that limits requests per minute gets the time it needs and its boards are not lost.
   const retries = new Map();
   function retry(src) {
     const index = sources.indexOf(src);
     const tries = retries.get(index) || 0;
-    if (index < 0 || tries >= 3) return false;
+    if (index < 0 || tries >= 6 || tune.get(src.platform)?.gaveUp) return false;
     retries.set(index, tries + 1);
     const l = lists.get(src.platform);
     l.items.splice(l.next, 0, index);
@@ -7348,15 +7367,30 @@ function platformQueue(sources, connections, signal) {
   // platform is cut at most once every two seconds.
   function pushback(platform, now = Date.now()) {
     const t = tune.get(platform);
-    if (!t || now - t.cutAt < 2000) return;
+    if (!t || t.gaveUp || now - t.cutAt < 2000) return;
     t.cutAt = now;
     t.slowStart = false;
     t.trouble = Math.floor(t.limit);
     t.limit = Math.max(1, t.limit / 2);
-    // A one-second pause lets requests already in flight drain before that platform gets more.
-    t.pausedUntil = now + 1000;
-    setTimeout(wake, 1000);
+    // The pause lets requests already in flight drain; refusals in a row stretch it.
+    t.streak++;
+    // About three minutes of refusals with no answer in between: the platform is blocking this
+    // browser for now, so its remaining boards are skipped this scan instead of waiting for hours.
+    if (t.streak >= 8) {
+      t.gaveUp = true;
+      const l = lists.get(platform);
+      log(`${PLATFORM_NAMES[platform] || platform} kept refusing requests for about three minutes, so its remaining ${l.items.length - l.next} boards are skipped this scan. The next scan tries them again.`);
+      wake();
+      return;
+    }
+    const pause = Math.min(60000, 1000 * 2 ** t.streak);
+    t.pausedUntil = now + pause;
+    setTimeout(wake, pause);
   }
+  // A platform that has answered this run supports browser requests, so a later network failure
+  // there is most likely a refusal sent without the headers a browser needs to read it.
+  const trusted = platform => (tune.get(platform)?.answered || 0) > 0;
+  const gaveUp = platform => Boolean(tune.get(platform)?.gaveUp);
   // Page responsiveness: lag is how late a 250 ms timer fired. Only real stutter (over 250 ms on
   // average) eases the total off a quarter, at most every two seconds and never below half the
   // maximum (or 8); under 100 ms it climbs back about two connections a second.
@@ -7380,13 +7414,18 @@ function platformQueue(sources, connections, signal) {
     const target = Math.min(page, allowed);
     const remaining = [...lists.values()].reduce((n, l) => n + l.items.length - l.next, 0);
     // Why connections sit idle, in words for the live view.
+    const now = Date.now();
+    const name = p => PLATFORM_NAMES[p] || p;
+    const paused = platforms.filter(([p]) => !tune.get(p).gaveUp && tune.get(p).pausedUntil > now)
+      .map(([p]) => `${name(p)} ${Math.ceil((tune.get(p).pausedUntil - now) / 1000)}s`);
     const why = remaining + total < connections ? "fewer boards left than connections"
+      : paused.length ? `paused after refusals: ${paused.join(", ")}`
       : page < connections && page <= allowed ? "eased while the page catches up"
-      : allowed < connections ? "job-board platforms at their limits"
+      : allowed < connections ? `only ${platforms.length} platform${platforms.length === 1 ? "" : "s"} left: ${platforms.map(([p, k]) => `${name(p)} ${k} at once`).join(", ")}`
       : "waiting for the next board";
     return { running: total, target, peak, page, platforms, why };
   }
-  return { cap, take, release, success, retry, pushback, pageLag, snapshot };
+  return { cap, take, release, success, retry, pushback, pageLag, snapshot, trusted, gaveUp };
 }
 function currentConnections() {
   const n = Math.round(scoreInput("connections", SOURCE_CONCURRENCY));
