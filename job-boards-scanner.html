@@ -5259,8 +5259,26 @@ function workableLocationStr(entry) {
   if (entry.location_str) return String(entry.location_str);
   return [entry.city, entry.region || entry.state_code, entry.country || entry.country_name].filter(Boolean).join(", ");
 }
-async function fetchWorkable(slug) {
-  const data = await fetchJson(`https://apply.workable.com/api/v1/widget/accounts/${encodeURIComponent(slug)}?details=true`, 20000);
+// Workable: the job list without descriptions is about 5 KB and answers in a fraction of a second;
+// with descriptions it can pass 600 KB and take several seconds. The light list comes first, and
+// descriptions are downloaded only when a posting falls inside the Posted within window, so most
+// boards cost one small request. Results match the full download either way.
+async function fetchWorkable(slug, ageDays) {
+  const base = `https://apply.workable.com/api/v1/widget/accounts/${encodeURIComponent(slug)}`;
+  if (Number.isFinite(ageDays)) {
+    const light = await fetchJson(base, 20000);
+    const posted = j => j.published_on || j.created_at || j.publishedOn;
+    const fresh = (light.jobs || []).some(j => j && j.title && isFresh(posted(j), ageDays));
+    if (!fresh) {
+      const company = light.name || slug;
+      return (light.jobs || []).filter(j => j && j.title && (j.url || j.shortlink || j.shortcode)).map(j => {
+        const location = [j.city, j.state, j.country].filter(Boolean).join(", ");
+        const url = j.url || j.shortlink || `https://apply.workable.com/${slug}/j/${j.shortcode}/`;
+        return baseJob(company, j.title, "workable", url, location, String(posted(j) || ""), "", parseComp(""), remoteClass(location, "", j.telecommuting ? "remote" : ""));
+      });
+    }
+  }
+  const data = await fetchJson(`${base}?details=true`, 20000);
   const company = data.name || data.account?.name || slug;
   return (data.jobs || []).filter(j => j && j.title && (j.url || j.shortlink || j.shortcode)).map(j => {
     const location = workableLocationStr(j.location)
@@ -5512,7 +5530,7 @@ async function fetchSource(src, criteria, settings = {}) {
   if (src.platform === "lever") return fetchLever(src.slug);
   if (src.platform === "recruitee") return fetchRecruitee(src.slug);
   if (src.platform === "smartrecruiters") return fetchSmartRecruiters(src.slug, settings.ageDays);
-  if (src.platform === "workable") return fetchWorkable(src.slug);
+  if (src.platform === "workable") return fetchWorkable(src.slug, settings.ageDays);
   if (src.platform === "breezy") return fetchBreezy(src.slug);
   if (src.platform === "bamboohr") return fetchBambooHR(src.slug);
   if (src.platform === "personio") return fetchPersonio(src.slug);
