@@ -98,6 +98,20 @@
     box-shadow:var(--shadow);
   }
   .card + .card { margin-top:14px; }
+  .feedback-card h2 { margin:0; }
+  .feedback-card form { margin-top:6px; max-width:760px; }
+  .feedback-card label { display:block; font-size:.8125rem; font-weight:600; margin:10px 0 4px; }
+  .feedback-card input[type="email"], .feedback-card select, .feedback-card textarea { width:100%; }
+  .feedback-grid { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 2fr); gap:0 12px; }
+  .feedback-card .fb-optional { font-weight:400; color:var(--muted); }
+  .feedback-card .fb-check { display:flex; gap:8px; align-items:flex-start; font-weight:400; font-size:12px; color:var(--muted); }
+  .feedback-card .fb-check input { width:auto; margin:2px 0 0; padding:0; flex:none; accent-color:var(--blue); }
+  .feedback-card textarea { min-height:110px; font-family:system-ui,-apple-system,Segoe UI,sans-serif; }
+  .fb-actions { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin-top:12px; }
+  .fb-actions p { margin:0; font-size:13px; }
+  .fb-actions p.ok { color:var(--green); }
+  .fb-actions p.err { color:var(--red); }
+  @media (max-width:640px) { .feedback-grid { grid-template-columns:1fr; } }
   .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
   .row > * { flex:1; }
   .hint { font-size:12px; color:var(--muted); margin-top:4px; }
@@ -438,13 +452,14 @@
     <button class="warn" id="stopBtn" disabled>Stop</button>
     <button class="secondary" id="csvBtn">Export CSV</button>
   </div>
-  <p class="sr-only" id="hourlyHelp">Starts a search now and repeats every hour while this tab is open and awake. Stopping hourly search lets a scan already in progress finish.</p>
+  <p class="sr-only" id="hourlyHelp">Starts a search now using your Posted within window, then repeats on the hour while this tab is open and awake. Each repeat checks jobs posted in about the last hour and keeps earlier results; a job found again updates its earlier listing. Stopping hourly search lets a scan already in progress finish.</p>
   <p class="sr-only" id="soundHelp">Turning alerts on plays a test chime. New Main Candidates can then chime in any search mode.</p>
   <p class="scan-status" id="soundStatus" role="status"></p>
   <p class="scan-status" id="hourlyStatus" role="status"></p>
   <nav class="tabs" role="tablist" aria-label="View">
     <button type="button" role="tab" id="tabSearch" aria-selected="true" aria-controls="resultsView">Search</button>
     <button type="button" role="tab" id="tabConfig" aria-selected="false" aria-controls="configView" tabindex="-1">Configuration</button>
+    <button type="button" role="tab" id="tabFeedback" aria-selected="false" aria-controls="feedbackView" tabindex="-1">Feedback</button>
   </nav>
 </header>
 
@@ -746,9 +761,9 @@
       </div>
     </div>
     <div class="cfg-field cfg-connections">
-      <label class="cfg-label" for="connections">Parallel connections</label>
-      <p class="cfg-lead" id="connections-help">How many job boards your browser checks at once, from 1 to 16. More finishes sooner until job boards start turning requests away or your computer slows down. Lower it if many boards come back unavailable, rate limited or timed out, on a slow, shared or VPN connection, or on a phone or older laptop.</p>
-      <div class="cfg-pct"><input type="number" id="connections" min="1" max="16" step="1" inputmode="numeric" aria-describedby="connections-help"></div>
+      <label class="cfg-label" for="connections">Maximum parallel connections</label>
+      <p class="cfg-lead" id="connections-help">The most job boards your browser checks at once, from 1 to 32. The scanner tunes the actual number while it runs: it adds connections while job boards answer quickly, and cuts back when one slows down or turns requests away, or when this page starts to lag. No single job-board platform gets more than 8 at once. Lower the maximum on a slow, shared or VPN connection, or on a phone or older laptop.</p>
+      <div class="cfg-pct"><input type="number" id="connections" min="1" max="32" step="1" inputmode="numeric" aria-describedby="connections-help"></div>
     </div>
   </section>
 
@@ -806,6 +821,38 @@
     </div>
 </main>
 
+<section class="feedback-view" id="feedbackView" role="tabpanel" aria-labelledby="tabFeedback" hidden>
+  <div class="card feedback-card" id="feedbackBox">
+    <h2>Send feedback</h2>
+    <p class="hint">Report a bug, suggest a feature, or ask a question about the scanner.</p>
+    <form id="feedbackForm" novalidate>
+      <div class="feedback-grid">
+        <div>
+          <label for="fbType">Type</label>
+          <select id="fbType">
+            <option>Bug report</option>
+            <option>Feature request</option>
+            <option>Question</option>
+          </select>
+        </div>
+        <div>
+          <label for="fbEmail">Your email <span class="fb-optional">(optional, for a reply)</span></label>
+          <input id="fbEmail" type="email" autocomplete="email" maxlength="200">
+        </div>
+      </div>
+      <label for="fbMessage">Message</label>
+      <textarea id="fbMessage" rows="5" maxlength="5000" aria-describedby="fbStatus" placeholder="What happened and what you expected, or what you'd like the scanner to do."></textarea>
+      <label class="fb-check"><input type="checkbox" id="fbDetails"> Include run details: browser, the number of sources, location, posting age, connection maximum and the last run's totals. Your keywords and job results are never sent.</label>
+      <input type="checkbox" id="fbBotcheck" tabindex="-1" autocomplete="off" hidden aria-hidden="true">
+      <div class="fb-actions">
+        <button type="submit" id="fbSend">Send feedback</button>
+        <p id="fbStatus" role="status"></p>
+      </div>
+      <p class="hint">Messages are relayed to Marco Policani, who maintains the scanner. No email address is published on this page.</p>
+    </form>
+  </div>
+</section>
+
 <script>
 // Location gate hook. Every posting passes here; the location settings do the filtering.
 function screenCandidateLocation(job, text) { return { decision: "PASS_LOCATION_GATE", reasons: [], evidence: [] }; }
@@ -818,10 +865,12 @@ window.JOB_SEARCH_METRO_DATA = {"version":"2023-census-geonames-pop1000","source
 
 const STORAGE_KEY = "jobSearchEngineCriteria_v1";
 const LEGACY_STORAGE_KEYS = [];
-const SOURCE_CONCURRENCY = 8;
-// Every request leaves the visitor's own browser. Job boards slow down or refuse a browser that
-// asks too fast, and the catalog checks one platform's boards together, so the cap stays modest.
-const MAX_CONNECTIONS = 16;
+// Default for the Maximum parallel connections setting. Every request leaves the visitor's own
+// browser, and the scanner tunes the actual number in real time (see platformQueue).
+const SOURCE_CONCURRENCY = 16;
+const MAX_CONNECTIONS = 32;
+// No job-board platform gets more than this many connections, or half the maximum if lower.
+const PLATFORM_MAX_CONNECTIONS = 8;
 const HOURLY_INTERVAL_MS = 60 * 60 * 1000;
 const CHIME_COOLDOWN_MS = 10 * 1000;
 const DAY_MS = 24 * HOURLY_INTERVAL_MS;
@@ -831,10 +880,13 @@ const seenMainMatches = new Map();
 let hourlySearch = false;
 let hourlyTimer;
 let lastSearchStartedAt = 0;
+let lastSearchDurationMs = 0;
 let alertAudio = null;
 let lastChimeAt = -Infinity;
 // Set while a run is in progress; Stop aborts it so in-flight requests end at once.
 let runController = null;
+// The running scan's connection scheduler, so the Greenhouse pacing can report refusals to it.
+let activeQueue = null;
 function requestSignal(timeout) {
   const timer = AbortSignal.timeout(timeout);
   return runController ? AbortSignal.any([timer, runController.signal]) : timer;
@@ -4908,6 +4960,7 @@ async function ghFetchJson(url) {
       const refused = /Failed to fetch|NetworkError|Load failed/i.test(e?.message || "");
       if (!refused || runController?.signal.aborted || attempt >= 3 || ghPace.failStreak >= 40) throw e;
       ghPace.failStreak++;
+      activeQueue?.pushback("greenhouse");
       ghPace.gap = Math.min(250, Math.max(40, ghPace.gap * 2));
       ghPace.pausedUntil = Math.max(ghPace.pausedUntil, Date.now() + 4000);
     }
@@ -5315,7 +5368,10 @@ const scanViz = (() => {
   const reduced = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches:false };
   let canvas = null, ctx = null, w = 0, h = 0, lanes = [], raf = 0, lastTick = 0, phase = "idle";
   let totals = { jobs:0, empty:0, unavailable:0, error:0 };
-  const laneHeight = n => n > 10 ? 20 : n > 6 ? 24 : 30;
+  const laneHeight = n => n > 20 ? 14 : n > 10 ? 20 : n > 6 ? 24 : 30;
+  // The automatic connection count right now (it can sit below the number of rows).
+  let target = 0;
+  function setTarget(n) { target = n; }
   const HEADER = 26;
   // Finished rows dim, but failures stay bright enough to spot at a glance.
   const settled = outcome => outcome === "error" || outcome === "unavailable" ? 0.85 : 0.5;
@@ -5506,7 +5562,7 @@ const scanViz = (() => {
     ctx.fillText("Board", labelX, 12);
     ctx.textAlign = "right";
     const busy = lanes.filter(l => l.queue.length).length;
-    ctx.fillText(phase === "running" ? `${busy} of ${n} busy` : phase === "done" ? "Run complete" : phase === "stopped" ? "Stopped" : "", right, 12);
+    ctx.fillText(phase === "running" ? `${busy} busy · auto ${Math.max(target, busy)} of ${n}` : phase === "done" ? "Run complete" : phase === "stopped" ? "Stopped" : "", right, 12);
     lanes.forEach((lane, i) => {
       const y = top + i * lh + lh / 2;
       ctx.font = "600 10px ui-monospace,SFMono-Regular,Consolas,monospace";
@@ -5560,7 +5616,7 @@ const scanViz = (() => {
     makeLanes(n);
     resize();
   }
-  return { init, reset, start, finish, cancel, done, setLanes };
+  return { init, reset, start, finish, cancel, done, setLanes, setTarget };
 })();
 function resetState() {
   Object.assign(ghPace, { gap: 0, next: 0, pausedUntil: 0, failStreak: 0 });
@@ -5760,22 +5816,42 @@ function playAlertChime(context) {
     tone.onended = () => { tone.disconnect(); envelope.disconnect(); };
   }
 }
-async function runScout(criteria, interactive) {
+// hourlyFollowUp: { previousStart, previousDuration } for the second and later hourly runs.
+// Those runs look back about an hour instead of the Posted within window: an hour, stretched
+// to cover the time since the previous run started plus that run's length, so a job posted
+// between two runs is never missed. Earlier results stay listed; a job found again replaces
+// its earlier record (same company, title and location), so it is listed once.
+async function runScout(criteria, interactive, hourlyFollowUp = null) {
+  const chosenAge = Number($("ageDays").value);
+  let ageDays = chosenAge;
+  if (hourlyFollowUp) {
+    const sincePrevious = Date.now() - hourlyFollowUp.previousStart;
+    const windowMs = Math.max(HOURLY_INTERVAL_MS, sincePrevious + hourlyFollowUp.previousDuration + 5 * 60 * 1000);
+    ageDays = Math.min(chosenAge, windowMs / DAY_MS);
+  }
   const settings = {
-    ageDays: Number($("ageDays").value),
+    ageDays,
     ...currentLocationSettings(),
     compFloor: Number($("compFloor").value || 0),
     requireSalaryRange: $("requireSalaryRange").checked,
     ...currentScoring()
   };
-  const searchScope = JSON.stringify([settings, { ...criteria, sources: $("sourceList").value }]);
+  const searchScope = JSON.stringify([{ ...settings, ageDays: chosenAge }, { ...criteria, sources: $("sourceList").value }]);
   state.previousCandidates = searchScope === state.searchScope ? visibleCandidates() : null;
   state.searchScope = searchScope;
+  const keepEarlier = Boolean(hourlyFollowUp && state.previousCandidates);
   resetState();
   loadMainMatchHistory();
   state.stats.totalSources = criteria.sources.length;
   const sources = criteria.sources;
-  log(`Job Boards Scanner: location ${locationSummary(settings)}, age ${ageLabel(settings.ageDays)}, ${settings.compFloor ? `selected salary ${money(settings.compFloor)}` : "no salary minimum"}${settings.requireSalaryRange ? ", salary range required" : ""}`);
+  log(`Job Boards Scanner: location ${locationSummary(settings)}, age ${ageLabel(chosenAge)}, ${settings.compFloor ? `selected salary ${money(settings.compFloor)}` : "no salary minimum"}${settings.requireSalaryRange ? ", salary range required" : ""}`);
+  if (hourlyFollowUp && ageDays < chosenAge) {
+    log(`Hourly follow-up: checking jobs posted in the last ${Math.round(ageDays * 24 * 60)} minutes (since the previous search started, plus its length).`);
+  }
+  if (keepEarlier) {
+    const earlier = state.previousCandidates;
+    log(`Keeping ${earlier.main.length + earlier.review.length} earlier results; a job found again replaces its earlier record.`);
+  }
   log(`Sources: ${sources.length}.`);
   if (sources.some(src => src.platform === "workday")) log("Workday sources are link-only in this single-file build.");
   updateProgress(0, sources.length, "Starting run");
@@ -5788,8 +5864,29 @@ async function runScout(criteria, interactive) {
   let completed = 0;
   const workerCount = Math.min(currentConnections(), sources.length);
   const queue = platformQueue(sources, workerCount, stopSignal);
-  log(`Parallel connections: ${workerCount}, at most ${queue.cap} on one job-board platform.`);
+  activeQueue = queue;
+  log(`Connections: tuned automatically, up to ${workerCount} at once and ${queue.cap} on one job-board platform.`);
   scanViz.reset(workerCount);
+  // Page lag: how late a 250 ms timer fires. Hidden tabs slow timers on purpose, so they are skipped.
+  let lagAt = performance.now(), lagAvg = 0;
+  const lagTimer = setInterval(() => {
+    const now = performance.now();
+    const lag = Math.max(0, now - lagAt - 250);
+    lagAt = now;
+    if (document.hidden) { lagAvg = 0; return; }
+    lagAvg = lagAvg * 0.7 + lag * 0.3;
+    queue.pageLag(lagAvg);
+    scanViz.setTarget(queue.snapshot().target);
+  }, 250);
+  let reportedAt = Date.now(), lastReport = "";
+  const reportConnections = () => {
+    if (Date.now() - reportedAt < 30000) return;
+    reportedAt = Date.now();
+    const s = queue.snapshot();
+    const text = `Connections now ${s.target}: ${s.platforms.map(([p, k]) => `${p} ${k}`).join(", ") || "finishing"}${s.page < workerCount ? `; eased to ${s.page} while the page lags` : ""}.`;
+    if (text !== lastReport) log(text);
+    lastReport = text;
+  };
   async function worker(slot) {
     while (!stopSignal.aborted) {
       const src = await queue.take();
@@ -5798,10 +5895,16 @@ async function runScout(criteria, interactive) {
       state.stats.sourcesAttempted++;
       updateProgress(completed, sources.length, `Checking ${label}`);
       scanViz.start(slot, src);
+      const startedAt = performance.now();
       let result;
       try { result = await processSource(src, settings, criteria); } finally { queue.release(src); }
       // A source cut off by Stop is incomplete, not broken: drop it rather than log an error.
       if (stopSignal.aborted) { scanViz.cancel(slot); break; }
+      const failure = result.sourceRun?.status === "ok" ? "" : String(result.sourceRun?.error || "");
+      if (/HTTP (?:429|502|503|504)|timed? ?out|timeout/i.test(failure)) {
+        queue.pushback(src.platform);
+        if (queue.retry(src)) { scanViz.finish(slot, result); continue; }
+      } else if (!failure) queue.success(src, performance.now() - startedAt);
       scanViz.finish(slot, result);
       mergeSourceResult(result);
       const foundNew = trackMainMatches(result.main);
@@ -5809,6 +5912,7 @@ async function runScout(criteria, interactive) {
       updateProgress(completed, sources.length, `Completed ${label}`);
       if (completed % 10 === 0 || result.main.length || result.review.length || completed === sources.length) render();
       if (foundNew) playSoundAlert();
+      reportConnections();
     }
   }
   const workers = Array.from({ length: workerCount }, (_, slot) => worker(slot));
@@ -5819,19 +5923,23 @@ async function runScout(criteria, interactive) {
     await Promise.allSettled(workers);
     scanViz.done(true);
     throw error;
+  } finally {
+    clearInterval(lagTimer);
+    activeQueue = null;
   }
   scanViz.done(stopSignal.aborted);
   const summary = `main ${state.main.length}, review ${state.review.length}, screened out ${state.suppressed.length}, source issues ${sourceIssueCount()}, run errors ${state.errors.length}`;
+  log(`Connections peaked at ${queue.snapshot().peak} at once.`);
   if (stopSignal.aborted) {
     log(`Stopped after ${completed} of ${sources.length} sources: ${summary}`);
     updateProgress(completed, sources.length, `Stopped after ${completed} of ${sources.length} sources`);
   } else {
-    if (state.stats.sourcesSucceeded) state.previousCandidates = null;
+    if (state.stats.sourcesSucceeded && !keepEarlier) state.previousCandidates = null;
     log(`Done: ${summary}`);
-    // Many timeouts or rate limits are the sign that more connections stopped helping.
+    // Many timeouts or rate limits even after tuning: a lower maximum may suit this connection.
     const pushedBack = state.sourceRuns.filter(r => /^(?:Rate limited|Timed out)$/.test(classifySourceRun(r))).length;
     if (workerCount > 1 && pushedBack >= 10 && pushedBack / Math.max(1, completed) >= 0.05)
-      log(`${pushedBack} boards timed out or were rate limited. If this repeats, lower Parallel connections in Configuration > Sources.`);
+      log(`${pushedBack} boards timed out or were rate limited. If this repeats, lower Maximum parallel connections in Configuration > Sources.`);
     updateProgress(sources.length, sources.length, "Run complete");
   }
   render();
@@ -6136,14 +6244,17 @@ function applyRemoteUsPreset() {
   setStatus("Preset applied: age 14 days, US remote, metro cleared, posted-salary not required. Now click Run Search.", { sticky: true });
 }
 // Two views: Search (results, the default once a title is set) and Configuration.
+const VIEWS = [["search", "tabSearch", "resultsView"], ["config", "tabConfig", "configView"], ["feedback", "tabFeedback", "feedbackView"]];
+function currentView() {
+  return (VIEWS.find(([, , panel]) => !$(panel).hidden) || VIEWS[0])[0];
+}
 function setView(view) {
-  const config = view === "config";
-  $("configView").hidden = !config;
-  $("resultsView").hidden = config;
-  $("tabSearch").setAttribute("aria-selected", String(!config));
-  $("tabConfig").setAttribute("aria-selected", String(config));
-  $("tabSearch").tabIndex = config ? -1 : 0;
-  $("tabConfig").tabIndex = config ? 0 : -1;
+  for (const [name, tab, panel] of VIEWS) {
+    const on = name === view;
+    $(panel).hidden = !on;
+    $(tab).setAttribute("aria-selected", String(on));
+    $(tab).tabIndex = on ? 0 : -1;
+  }
   updateConfigSummary();
   window.scrollTo(0, 0);
 }
@@ -6459,16 +6570,25 @@ function scoreInput(id, fallback) {
   const n = Number(raw);
   return raw === "" || raw == null || !Number.isFinite(n) ? fallback : n;
 }
-// Boards are handed out in list order, but no job-board platform gets more than half the
-// connections at once. When a platform is full, the next free connection takes the next board
-// on another platform, so a long run of one platform never puts every request on one service.
+// Boards are handed out in list order, and the number of connections tunes itself while the scan
+// runs. Each job-board platform has its own limit, because each is a separate service with its
+// own tolerance: it starts at 2, doubles while that platform answers quickly, then grows by about
+// one connection per round of answers. A refusal (HTTP 429), an overload error or a timeout halves
+// it; an answer much slower than that platform's best holds it steady. No platform goes past
+// PLATFORM_MAX_CONNECTIONS or half the maximum. The total stays under the user's maximum and
+// eases off while this page lags. When one platform is at its limit, the next free connection
+// takes the next board on another platform, so the list order mostly holds.
 function platformQueue(sources, connections, signal) {
-  const cap = Math.max(1, Math.ceil(connections / 2));
-  const lists = new Map(), busy = new Map();
+  const cap = Math.max(1, Math.min(PLATFORM_MAX_CONNECTIONS, Math.ceil(connections / 2)));
+  const lists = new Map(), tune = new Map();
   sources.forEach((src, index) => {
-    if (!lists.has(src.platform)) lists.set(src.platform, { items: [], next: 0 });
+    if (!lists.has(src.platform)) {
+      lists.set(src.platform, { items: [], next: 0 });
+      tune.set(src.platform, { busy: 0, limit: Math.min(2, cap), slowStart: true, cutAt: -Infinity, best: Infinity, trouble: Infinity, pausedUntil: 0 });
+    }
     lists.get(src.platform).items.push(index);
   });
+  let total = 0, globalLimit = connections, globalCutAt = -Infinity, peak = 0;
   let waiting = [];
   const wake = () => { const w = waiting; waiting = []; w.forEach(resolve => resolve()); };
   signal?.addEventListener("abort", wake, { once: true });
@@ -6476,12 +6596,17 @@ function platformQueue(sources, connections, signal) {
   async function take() {
     while (!signal?.aborted) {
       let pick = null;
-      for (const [platform, l] of lists) {
-        if (l.next >= l.items.length || (busy.get(platform) || 0) >= cap) continue;
-        if (!pick || l.items[l.next] < pick.l.items[pick.l.next]) pick = { platform, l };
+      if (total < Math.floor(globalLimit)) {
+        for (const [platform, l] of lists) {
+          const t = tune.get(platform);
+          if (l.next >= l.items.length || t.busy >= Math.floor(t.limit) || t.pausedUntil > Date.now()) continue;
+          if (!pick || l.items[l.next] < pick.l.items[pick.l.next]) pick = { platform, l };
+        }
       }
       if (pick) {
-        busy.set(pick.platform, (busy.get(pick.platform) || 0) + 1);
+        tune.get(pick.platform).busy++;
+        total++;
+        peak = Math.max(peak, total);
         return sources[pick.l.items[pick.l.next++]];
       }
       if (!left()) return null;
@@ -6490,10 +6615,74 @@ function platformQueue(sources, connections, signal) {
     return null;
   }
   function release(src) {
-    busy.set(src.platform, Math.max(0, (busy.get(src.platform) || 0) - 1));
+    const t = tune.get(src.platform);
+    if (t) t.busy = Math.max(0, t.busy - 1);
+    total = Math.max(0, total - 1);
     wake();
   }
-  return { cap, take, release };
+  // A board answered. Very slow answers (four times this platform's best, and over 3 seconds)
+  // mean requests are queuing somewhere, so the limit holds instead of growing.
+  // The limit only grows while it is in use: an unused limit has proven nothing.
+  function success(src, ms) {
+    const t = tune.get(src.platform);
+    if (!t) return;
+    t.best = Math.min(t.best, ms);
+    if (ms > 3000 && ms > 4 * t.best) return;
+    if (t.busy + 1 < Math.floor(t.limit)) return;
+    // Below the level that last caused trouble it climbs back by about one per round of answers;
+    // at or above that level it probes eight times more slowly.
+    const step = t.slowStart ? 1 : t.limit + 1 < t.trouble ? 1 / t.limit : 1 / (8 * t.limit);
+    t.limit = Math.min(cap, t.limit + step);
+    // The quick start-up doubling stops at 4; past that every platform is probed one step at a time.
+    if (t.limit >= 4) t.slowStart = false;
+    wake();
+  }
+  // A board turned away by a busy platform goes back to the front of that platform's line,
+  // up to three times, so pushing the limit costs a short wait, not a missed board.
+  const retries = new Map();
+  function retry(src) {
+    const index = sources.indexOf(src);
+    const tries = retries.get(index) || 0;
+    if (index < 0 || tries >= 3) return false;
+    retries.set(index, tries + 1);
+    const l = lists.get(src.platform);
+    l.items.splice(l.next, 0, index);
+    wake();
+    return true;
+  }
+  // A refusal, overload or timeout. Answers already in flight report the same trouble, so a
+  // platform is cut at most once every two seconds.
+  function pushback(platform, now = Date.now()) {
+    const t = tune.get(platform);
+    if (!t || now - t.cutAt < 2000) return;
+    t.cutAt = now;
+    t.slowStart = false;
+    t.trouble = Math.floor(t.limit);
+    t.limit = Math.max(1, t.limit / 2);
+    // A one-second pause lets requests already in flight drain before that platform gets more.
+    t.pausedUntil = now + 1000;
+    setTimeout(wake, 1000);
+  }
+  // Page responsiveness: lag is how late a 250 ms timer fired. Over 150 ms the total eases off a
+  // quarter (at most every two seconds); under 50 ms it recovers slowly.
+  function pageLag(ms, now = Date.now()) {
+    if (ms > 150) {
+      if (now - globalCutAt < 2000) return;
+      globalCutAt = now;
+      globalLimit = Math.max(2, globalLimit * 0.75);
+    } else if (ms < 50) {
+      globalLimit = Math.min(connections, globalLimit + 0.25);
+      wake();
+    }
+  }
+  function snapshot() {
+    const platforms = [...tune.entries()]
+      .filter(([p, t]) => t.busy || lists.get(p).next < lists.get(p).items.length)
+      .map(([p, t]) => [p, Math.floor(t.limit)]);
+    const target = Math.min(Math.floor(globalLimit), platforms.reduce((n, [, k]) => n + k, 0));
+    return { running: total, target, peak, page: Math.floor(globalLimit), platforms };
+  }
+  return { cap, take, release, success, retry, pushback, pageLag, snapshot };
 }
 function currentConnections() {
   const n = Math.round(scoreInput("connections", SOURCE_CONCURRENCY));
@@ -6571,6 +6760,16 @@ function validateRunInputs(interactive) {
   announce(problems.map(p => p.message).join(" "));
   return null;
 }
+// Hourly searches run on the hour (local time), at least 15 minutes after the previous search
+// started: a search started at 2:37 repeats at 3:00, one started at 2:50 at 4:00.
+function nextHourlyAt() {
+  const d = new Date(lastSearchStartedAt + 15 * 60 * 1000);
+  if (d.getMinutes() || d.getSeconds() || d.getMilliseconds()) {
+    d.setMinutes(0, 0, 0);
+    d.setHours(d.getHours() + 1);
+  }
+  return d.getTime();
+}
 function scheduleHourlySearch() {
   clearTimeout(hourlyTimer);
   const button = $("hourlyBtn");
@@ -6582,7 +6781,7 @@ function scheduleHourlySearch() {
     status.textContent = "";
     return;
   }
-  const next = lastSearchStartedAt + HOURLY_INTERVAL_MS;
+  const next = nextHourlyAt();
   const delay = next - Date.now();
   const time = new Date(next).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
   const message = runController && delay <= 0
@@ -6607,7 +6806,7 @@ function toggleHourlySearch() {
 async function startSearch(mode = "manual") {
   const scheduled = mode === "scheduled";
   if (runController || (scheduled && !hourlySearch)) return;
-  if (scheduled && Date.now() < lastSearchStartedAt + HOURLY_INTERVAL_MS) {
+  if (scheduled && Date.now() < nextHourlyAt()) {
     scheduleHourlySearch();
     return;
   }
@@ -6625,9 +6824,10 @@ async function startSearch(mode = "manual") {
     announce("Search view. Search started.");
   }
   if (mode === "start-hourly") hourlySearch = true;
+  const followUp = scheduled && lastSearchStartedAt ? { previousStart: lastSearchStartedAt, previousDuration: lastSearchDurationMs } : null;
   lastSearchStartedAt = Date.now();
   try {
-    const run = runScout(criteria, !scheduled);
+    const run = runScout(criteria, !scheduled, followUp);
     scheduleHourlySearch();
     await run;
   } catch (error) {
@@ -6636,6 +6836,7 @@ async function startSearch(mode = "manual") {
     log(message);
     updateProgress(state.sourceRuns.length, criteria.sources.length, "Search failed");
   } finally {
+    lastSearchDurationMs = Date.now() - lastSearchStartedAt;
     runController = null;
     $("runBtn").disabled = false;
     $("stopBtn").disabled = true;
@@ -6696,6 +6897,62 @@ function initConfigWidgets() {
   $("configView").addEventListener("input", e => { if (e.target.type === "number") refreshScoringNotes(); });
   refreshConfigWidgets();
 }
+// Feedback goes through the same form relay policani.net uses, so no address is on the page.
+// It sends only what the visitor typed, plus run details when they tick the box.
+const FEEDBACK_ENDPOINT = "https://api.web3forms.com/submit";
+const FEEDBACK_ACCESS_KEY = "e9767b39-789c-4e43-be8e-ad835c423f60";
+function feedbackRunDetails() {
+  const s = state.stats || {};
+  return [
+    `Page: ${location.origin}${location.pathname}`,
+    `Browser: ${navigator.userAgent}`,
+    `Sources: ${parseSources($("sourceList").value).length}`,
+    `Location: ${locationSummary(currentLocationSettings())}`,
+    `Posted within: ${ageLabel(Number($("ageDays").value))}`,
+    `Maximum parallel connections: ${currentConnections()}`,
+    `Last run: ${s.sourcesAttempted || 0} boards checked, ${s.sourcesSucceeded || 0} answered, ${sourceIssueCount()} source issues, ${state.errors.length} run errors`,
+    ...state.errors.slice(0, 5).map(e => `Run error: ${e}`)
+  ].join("\n");
+}
+async function sendFeedback(event) {
+  event.preventDefault();
+  const status = $("fbStatus"), button = $("fbSend");
+  const message = $("fbMessage").value.trim();
+  const email = $("fbEmail").value.trim();
+  const say = (text, kind) => { status.textContent = text; status.className = kind || ""; };
+  if (message.length < 5) { say("Please write a message first.", "err"); $("fbMessage").focus(); return; }
+  if (email && !$("fbEmail").checkValidity()) { say("That email address doesn't look right. Fix it or leave it blank.", "err"); $("fbEmail").focus(); return; }
+  if ($("fbBotcheck").checked) { say("Thanks, your feedback was sent.", "ok"); return; }
+  const type = $("fbType").value;
+  const payload = {
+    access_key: FEEDBACK_ACCESS_KEY,
+    subject: `Job Boards Scanner: ${type}`,
+    from_name: "Job Boards Scanner feedback",
+    type,
+    message,
+    botcheck: false
+  };
+  if (email) payload.email = email;
+  if ($("fbDetails").checked) payload.run_details = feedbackRunDetails();
+  button.disabled = true;
+  say("Sending…");
+  try {
+    const r = await fetch(FEEDBACK_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(15000)
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok || data.success === false) throw new Error(data.message || `HTTP ${r.status}`);
+    $("fbMessage").value = "";
+    say("Thanks, your feedback was sent.", "ok");
+  } catch (e) {
+    say(`Your feedback could not be sent (${e?.message || e}). Please try again in a few minutes.`, "err");
+  } finally {
+    button.disabled = false;
+  }
+}
 function hasRoleTitles() {
   return Boolean(lines("titleStrong").length || lines("titleModerate").length);
 }
@@ -6728,16 +6985,18 @@ function init() {
   $("resetBtn").addEventListener("click", resetAllSettings);
   $("presetRemoteUsBtn").addEventListener("click", () => { applyRemoteUsPreset(); updateConfigSummary(); });
   $("csvBtn").addEventListener("click", exportCsv);
+  $("feedbackForm").addEventListener("submit", sendFeedback);
   $("tabSearch").addEventListener("click", () => setView("search"));
   $("tabConfig").addEventListener("click", () => setView("config"));
+  $("tabFeedback").addEventListener("click", () => setView("feedback"));
   document.querySelector(".tabs").addEventListener("keydown", e => {
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
     e.preventDefault();
-    let view = $("configView").hidden ? "config" : "search";
-    if (e.key === "Home") view = "search";
-    if (e.key === "End") view = "config";
-    setView(view);
-    $(view === "config" ? "tabConfig" : "tabSearch").focus();
+    const at = VIEWS.findIndex(([name]) => name === currentView());
+    const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    const index = e.key === "Home" ? 0 : e.key === "End" ? VIEWS.length - 1 : (at + step + VIEWS.length) % VIEWS.length;
+    setView(VIEWS[index][0]);
+    $(VIEWS[index][1]).focus();
   });
   document.querySelectorAll("#configView textarea, #configView input, #configView select").forEach(el => {
     el.addEventListener("change", updateConfigSummary);
