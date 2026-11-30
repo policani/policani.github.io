@@ -156,11 +156,11 @@
   .dash-beat { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; margin-bottom:8px; }
   .dash-tile, .dash-card { background:#141f32; border:1px solid #22314a; border-radius:7px; min-width:0; }
   .dash-tile { padding:8px 10px; }
-  .dash-card { padding:9px 10px 10px; }
+  .dash-card { display:flex; flex-direction:column; padding:9px 10px 10px; }
   .dash-k, .dash-h { display:block; margin:0; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:#8ea2bb; }
   .dash-h { margin-bottom:8px; color:#a9bbd0; }
-  .dash-tile b, .dash-next b { display:flex; align-items:center; gap:7px; margin:2px 0 1px; font:700 20px/1.25 ui-monospace,SFMono-Regular,Consolas,monospace; color:#eef5fc; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; }
-  .dash-next b { font-size:18px; margin:0; }
+  .dash-tile b { display:flex; align-items:center; gap:7px; margin:2px 0 1px; font:700 20px/1.25 ui-monospace,SFMono-Regular,Consolas,monospace; color:#eef5fc; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; }
+  .dash-next b { display:block; font:700 16px/1.3 system-ui,-apple-system,Segoe UI,sans-serif; color:#eef5fc; font-variant-numeric:tabular-nums; }
   .dash-sub { display:block; font-size:11.5px; color:#8ea2bb; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .dash-pulse { flex:none; width:9px; height:9px; border-radius:50%; background:#4b5d77; }
   .dash-pulse.live { background:#4ade80; animation:dash-beat 1.4s ease-out infinite; }
@@ -169,7 +169,9 @@
   .dash-grid { display:grid; grid-template-columns:minmax(0, 1fr); gap:8px; }
   @media (min-width:600px) { .dash-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
   @media (min-width:1280px) { .dash-grid { grid-template-columns:repeat(4, minmax(0, 1fr)); } }
-  .dash-spark { display:block; width:100%; height:92px; }
+  .dash-spark-box { position:relative; flex:1 1 auto; min-height:92px; }
+  .dash-spark { position:absolute; inset:0; display:block; width:100%; height:100%; }
+  .dash-funnel { flex:1 1 auto; display:flex; flex-direction:column; justify-content:space-around; }
   .dash-legend { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; margin:7px 0 0; font-size:11.5px; color:#a9bbd0; }
   .dash-legend > span { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
   .dash-swatch { flex:none; width:12px; height:3px; border-radius:2px; background:#7cc4ff; }
@@ -182,10 +184,11 @@
   .dash-bar i.err { background:#f87171; }
   .dash-bar i.main { background:#4ade80; }
   .dash-bar i.review { background:#fbbf24; }
-  .dash-plats { max-height:236px; overflow:auto; }
+  .dash-row > b small { font:inherit; color:#f87171; }
+  .dash-row > b small.quiet { color:#8ea2bb; }
   .dash-note { margin:6px 0 0; font-size:11.5px; color:#8ea2bb; }
   .dash-today { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; margin:9px 0 10px; }
-  .dash-today div { font-size:10px; text-transform:uppercase; letter-spacing:.04em; color:#8ea2bb; min-width:0; }
+  .dash-today div { display:flex; flex-direction:column; justify-content:space-between; font-size:10px; text-transform:uppercase; letter-spacing:.04em; color:#8ea2bb; min-width:0; }
   .dash-today b { display:block; font:700 14px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace; color:#eef5fc; text-transform:none; letter-spacing:0; font-variant-numeric:tabular-nums; }
   .dash-line { position:relative; height:18px; background:#1d2a3f; border-radius:4px; }
   .dash-line .run { position:absolute; top:3px; bottom:3px; min-width:3px; border-radius:2px; background:#7cc4ff; }
@@ -193,6 +196,19 @@
   .dash-line .now { position:absolute; top:-3px; bottom:-3px; width:2px; margin-left:-1px; background:#eef5fc; }
   .dash-line .next { position:absolute; top:-3px; bottom:-3px; border-left:2px dashed #fbbf24; }
   .dash-hours { display:flex; justify-content:space-between; margin-top:4px; font-size:10px; color:#71849e; }
+  .dash-cap { margin:0 0 5px; font-size:11.5px; color:#a9bbd0; }
+  .dash-keys { display:flex; flex-wrap:wrap; gap:3px 12px; margin:6px 0 0; font-size:11px; color:#8ea2bb; }
+  .dash-keys span { display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
+  .dash-keys i { display:inline-block; width:10px; height:8px; border-radius:2px; background:#7cc4ff; }
+  .dash-keys i.found { background:#4ade80; }
+  .dash-keys i.now { width:2px; height:11px; border-radius:0; background:#eef5fc; }
+  .dash-keys i.next { width:0; height:11px; border-radius:0; background:none; border-left:2px dashed #fbbf24; }
+  .dash-scans { list-style:none; margin:10px 0 0; padding:0; font-size:12px; }
+  .dash-scans li { display:grid; grid-template-columns:4.6em 4.4em minmax(0, 1fr); gap:6px; padding:4px 0; border-top:1px solid #1d2a3f; color:#a9bbd0; font-variant-numeric:tabular-nums; }
+  .dash-scans li b { font-weight:600; color:#eef5fc; }
+  .dash-scans li .live { color:#4ade80; }
+  .dash-scans li .stopped { color:#fbbf24; }
+  .dash-scans li span:last-child { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   @media (max-width:640px) { .dash-beat { grid-template-columns:repeat(2, minmax(0, 1fr)); } .dash-today { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
   @media (prefers-reduced-motion:reduce) { .dash-pulse.live { animation:none; } .dash-bar i { transition:none; } }
   .progress-meta {
@@ -866,17 +882,17 @@
         <div class="dash-grid">
           <div class="dash-card">
             <h3 class="dash-h">Last 10 minutes</h3>
-            <canvas class="dash-spark" id="dSpark" aria-hidden="true"></canvas>
+            <div class="dash-spark-box"><canvas class="dash-spark" id="dSpark" aria-hidden="true"></canvas></div>
             <p class="dash-legend"><span><span class="dash-swatch"></span><span id="dSparkRate">Boards per minute</span></span><span><span class="dash-swatch conns"></span><span id="dSparkConns">Connections in use</span></span></p>
           </div>
           <div class="dash-card">
             <h3 class="dash-h">From boards to matches</h3>
-            <div id="dFunnel"></div>
+            <div class="dash-funnel" id="dFunnel"></div>
             <p class="dash-note" id="dScreened"></p>
           </div>
           <div class="dash-card">
             <h3 class="dash-h">Platforms</h3>
-            <div class="dash-plats" id="dPlatforms"><p class="dash-note">Each job-board platform's progress shows here during a search.</p></div>
+            <div id="dPlatforms"><p class="dash-note">Each job-board platform's progress shows here during a search.</p></div>
           </div>
           <div class="dash-card">
             <h3 class="dash-h">Today</h3>
@@ -884,11 +900,14 @@
             <div class="dash-today">
               <div>Scans<b id="dScans">0</b></div>
               <div>Boards checked<b id="dBoards">0</b></div>
-              <div>New Main<b id="dNewMain">0</b></div>
-              <div>New Review<b id="dNewReview">0</b></div>
+              <div>New Main jobs<b id="dNewMain">0</b></div>
+              <div>New Review jobs<b id="dNewReview">0</b></div>
             </div>
+            <p class="dash-cap">Today's scans, midnight to midnight</p>
             <div class="dash-line" id="dLine" aria-hidden="true"></div>
-            <div class="dash-hours" aria-hidden="true"><span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>12a</span></div>
+            <div class="dash-hours" aria-hidden="true"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span></div>
+            <p class="dash-keys" aria-hidden="true"><span><i></i>Scan</span><span><i class="found"></i>Found a new Main job</span><span><i class="now"></i>Now</span><span><i class="next"></i>Next scan</span></p>
+            <ol class="dash-scans" id="dScanList"></ol>
           </div>
         </div>
       </section>
@@ -5527,8 +5546,10 @@ const scanViz = (() => {
   const laneHeight = n => n > 20 ? 14 : n > 10 ? 20 : n > 6 ? 24 : 30;
   // The automatic connection count right now (it can sit below the number of rows).
   let target = 0;
-  function setTarget(n) {
+  let idleWhy = "";
+  function setTarget(n, why = "") {
     target = n;
+    idleWhy = why;
     // Called four times a second during a scan, so idle rows fade even when nothing else moves.
     if (!raf && phase === "running") draw(performance.now());
   }
@@ -5739,7 +5760,7 @@ const scanViz = (() => {
         ctx.textBaseline = "middle"; ctx.textAlign = "left";
         ctx.font = "12px ui-monospace,SFMono-Regular,Consolas,monospace";
         ctx.fillStyle = C.muted;
-        ctx.fillText("idle", labelX, y);
+        ctx.fillText(fit(idleWhy ? `idle: ${idleWhy}` : "idle", right - labelX), labelX, y);
         ctx.globalAlpha = 1;
         return;
       }
@@ -5825,7 +5846,7 @@ const scanDash = (() => {
   }
   function init() {
     ["dElapsed", "dElapsedSub", "dEta", "dEtaSub", "dRate", "dRateSub", "dPulse", "dLast", "dLastSub", "dSpark", "dSparkRate", "dSparkConns",
-      "dFunnel", "dScreened", "dPlatforms", "dNext", "dNextSub", "dScans", "dBoards", "dNewMain", "dNewReview", "dLine"].forEach(id => { els[id] = $(id); });
+      "dFunnel", "dScreened", "dPlatforms", "dNext", "dNextSub", "dScans", "dBoards", "dNewMain", "dNewReview", "dLine", "dScanList"].forEach(id => { els[id] = $(id); });
     if (!els.dFunnel) return;
     FUNNEL.forEach(([key, label]) => {
       funnelRows[key] = row(label, [key === "main" ? "main" : key === "review" ? "review" : ""]);
@@ -5839,7 +5860,7 @@ const scanDash = (() => {
   function start(sources, maxConnections) {
     const platforms = new Map();
     for (const src of sources) {
-      const p = platforms.get(src.platform) || { total:0, done:0, issues:0 };
+      const p = platforms.get(src.platform) || { total:0, done:0, issues:0, links:0 };
       p.total++;
       platforms.set(src.platform, p);
     }
@@ -5858,14 +5879,17 @@ const scanDash = (() => {
     drawSpark();
   }
   function answered() { if (run) run.lastAnswerAt = Date.now(); }
-  function board(src, ok) {
+  // sourceRun: the board's result. Workday boards are link-only here, so they count as answered.
+  function board(src, sourceRun) {
     if (!run) return;
+    const links = /link-only/i.test(sourceRun?.error || "");
+    const ok = sourceRun?.status === "ok" || links;
     const now = Date.now();
     run.done++;
     run.lastAnswerAt = now;
     run.recent.push(now);
     const p = run.platforms.get(src.platform);
-    if (p) { p.done++; if (!ok) p.issues++; }
+    if (p) { p.done++; if (!ok) p.issues++; if (links) p.links++; }
   }
   function newCounts() {
     const review = new Set(state.review.map(resultKey).filter(key => !run.prevKeys.has(key)));
@@ -5943,7 +5967,7 @@ const scanDash = (() => {
       set(els.dRateSub, live ? (peakRate ? `peak ${fmt(peakRate)}` : "warming up") : "average this scan");
       const quiet = run.lastAnswerAt ? now - run.lastAnswerAt : elapsed;
       set(els.dLast, !live ? (run.stopped ? "Stopped" : "Finished") : run.lastAnswerAt ? (quiet < 1500 ? "just now" : `${Math.round(quiet / 1000)}s ago`) : "waiting");
-      set(els.dLastSub, !live ? `at ${timeOfDay(run.endedAt)}` : snap ? `${snap.running} of ${run.maxConnections} connections busy` : "");
+      set(els.dLastSub, !live ? `at ${timeOfDay(run.endedAt)}` : snap ? `${snap.running} of ${run.maxConnections} connections busy${snap.running < run.maxConnections ? `; ${snap.why}` : ""}` : "");
       const pulse = !live ? "dash-pulse" : quiet > 20000 ? "dash-pulse slow" : "dash-pulse live";
       if (els.dPulse.className !== pulse) els.dPulse.className = pulse;
       set(els.dSparkRate, `Boards per minute${r ? " " + fmt(r) : ""}`);
@@ -5958,7 +5982,10 @@ const scanDash = (() => {
         if (!rowEls) continue;
         width(rowEls.fills[0], (p.done - p.issues) / p.total);
         width(rowEls.fills[1], p.issues / p.total);
-        set(rowEls.value, `${fmt(p.done)}/${fmt(p.total)}${p.issues ? ` · ${Math.round(p.issues / Math.max(1, p.done) * 100)}% issues` : ""}`);
+        const pct = Math.round(p.issues / Math.max(1, p.done) * 100);
+        const note = p.links && p.links === p.done ? `<small class="quiet"> · links only</small>` : pct >= 1 ? `<small> · ${pct}% unavailable</small>` : "";
+        const html = `${fmt(p.done)} / ${fmt(p.total)}${note}`;
+        if (rowEls.value.innerHTML !== html) rowEls.value.innerHTML = html;
       }
     }
     // Today: finished scans plus the one running now.
@@ -5971,15 +5998,21 @@ const scanDash = (() => {
     set(els.dNewReview, fmt(all.reduce((n, sc) => n + sc.newReview, 0)));
     const next = hourlySearch ? nextHourlyAt() : 0;
     if (runController) {
-      set(els.dNext, "Scanning now");
-      set(els.dNextSub, hourlySearch ? `Next hourly scan at ${timeOfDay(Math.max(next, now))}` : "Continuous Hourly Scan is off");
+      set(els.dNext, `Scan ${all.length} of today is running`);
+      set(els.dNextSub, hourlySearch ? `The next one starts at ${timeOfDay(Math.max(next, now))}.` : "No more scans planned: Continuous Hourly Scan is off.");
     } else if (hourlySearch) {
       set(els.dNext, `Next scan in ${clock(Math.max(0, next - now))}`);
-      set(els.dNextSub, `at ${timeOfDay(next)}`);
+      set(els.dNextSub, `Continuous Hourly Scan starts it at ${timeOfDay(next)}.`);
     } else {
-      set(els.dNext, all.length ? "No scan scheduled" : "No scans yet today");
-      set(els.dNextSub, "Turn on Continuous Hourly Scan to repeat every hour");
+      set(els.dNext, all.length ? "No more scans planned" : "No scans yet today");
+      set(els.dNextSub, all.length ? "Turn on Continuous Hourly Scan to scan every hour." : "Run Search to start one.");
     }
+    // Scan list, newest first.
+    const rows = all.slice().reverse().slice(0, 6).map(sc => {
+      const status = sc.live ? `<span class="live">running</span>` : sc.stopped ? `<span class="stopped">stopped</span>` : `<span>done</span>`;
+      return `<li><b>${esc(timeOfDay(sc.start))}</b>${status}<span>${fmt(sc.boards)} boards · ${fmt(sc.newMain)} new Main · ${fmt(sc.newReview)} new Review</span></li>`;
+    }).join("") + (all.length > 6 ? `<li><span></span><span></span><span>${all.length - 6} earlier scans</span></li>` : "");
+    if (els.dScanList.innerHTML !== rows) els.dScanList.innerHTML = rows;
     const day = dayStart(now), span = 86400000, pos = ms => ((ms - day) / span * 100).toFixed(2) + "%";
     const key = all.map(sc => `${sc.start}:${sc.live ? "live" : sc.end}:${sc.newMain}`).join() + `|${Math.floor(now / 60000)}|${next}`;
     if (els.dLine.dataset.key !== key) {
@@ -6314,7 +6347,8 @@ async function runScout(criteria, interactive, hourlyFollowUp = null) {
     if (document.hidden) { lagAvg = 0; return; }
     lagAvg = lagAvg * 0.7 + lag * 0.3;
     queue.pageLag(lagAvg);
-    scanViz.setTarget(queue.snapshot().target);
+    const snap = queue.snapshot();
+    scanViz.setTarget(snap.target, snap.why);
   }, 250);
   let reportedAt = Date.now(), lastReport = "";
   const reportConnections = () => {
@@ -6342,10 +6376,13 @@ async function runScout(criteria, interactive, hourlyFollowUp = null) {
       if (/HTTP (?:429|502|503|504)|timed? ?out|timeout/i.test(failure)) {
         queue.pushback(src.platform);
         if (queue.retry(src)) { scanViz.finish(slot, result); scanDash.answered(); continue; }
-      } else if (!failure) queue.success(src, performance.now() - startedAt);
+      } else if (!failure || /HTTP 4(?:0[0-4]|10)\b/.test(failure)) {
+        // A quick "no such board" is still a prompt answer: the platform is keeping up.
+        queue.success(src, performance.now() - startedAt);
+      }
       scanViz.finish(slot, result);
       mergeSourceResult(result);
-      scanDash.board(src, result.sourceRun?.status === "ok");
+      scanDash.board(src, result.sourceRun);
       const foundNew = trackMainMatches(result.main);
       completed++;
       updateProgress(completed, sources.length, `Completed ${label}`);
@@ -7320,15 +7357,17 @@ function platformQueue(sources, connections, signal) {
     t.pausedUntil = now + 1000;
     setTimeout(wake, 1000);
   }
-  // Page responsiveness: lag is how late a 250 ms timer fired. Over 150 ms the total eases off a
-  // quarter (at most every two seconds), never below 8; under 50 ms it recovers slowly.
+  // Page responsiveness: lag is how late a 250 ms timer fired. Only real stutter (over 250 ms on
+  // average) eases the total off a quarter, at most every two seconds and never below half the
+  // maximum (or 8); under 100 ms it climbs back about two connections a second.
+  const pageFloor = Math.max(Math.min(8, connections), Math.ceil(connections / 2));
   function pageLag(ms, now = Date.now()) {
-    if (ms > 150) {
+    if (ms > 250) {
       if (now - globalCutAt < 2000) return;
       globalCutAt = now;
-      globalLimit = Math.max(Math.min(8, connections), globalLimit * 0.75);
-    } else if (ms < 50) {
-      globalLimit = Math.min(connections, globalLimit + 0.25);
+      globalLimit = Math.max(pageFloor, globalLimit * 0.75);
+    } else if (ms < 100) {
+      globalLimit = Math.min(connections, globalLimit + 0.5);
       wake();
     }
   }
@@ -7336,8 +7375,16 @@ function platformQueue(sources, connections, signal) {
     const platforms = [...tune.entries()]
       .filter(([p, t]) => t.busy || lists.get(p).next < lists.get(p).items.length)
       .map(([p, t]) => [p, Math.floor(t.limit)]);
-    const target = Math.min(Math.floor(globalLimit), platforms.reduce((n, [, k]) => n + k, 0));
-    return { running: total, target, peak, page: Math.floor(globalLimit), platforms };
+    const allowed = platforms.reduce((n, [, k]) => n + k, 0);
+    const page = Math.floor(globalLimit);
+    const target = Math.min(page, allowed);
+    const remaining = [...lists.values()].reduce((n, l) => n + l.items.length - l.next, 0);
+    // Why connections sit idle, in words for the live view.
+    const why = remaining + total < connections ? "fewer boards left than connections"
+      : page < connections && page <= allowed ? "eased while the page catches up"
+      : allowed < connections ? "job-board platforms at their limits"
+      : "waiting for the next board";
+    return { running: total, target, peak, page, platforms, why };
   }
   return { cap, take, release, success, retry, pushback, pageLag, snapshot };
 }
