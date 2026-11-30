@@ -7309,18 +7309,19 @@ function platformQueue(sources, connections, signal) {
   sources.forEach((src, index) => {
     if (!lists.has(src.platform)) {
       lists.set(src.platform, { items: [], next: 0 });
-      tune.set(src.platform, { busy: 0, limit: Math.min(2, cap), slowStart: true, cutAt: -Infinity, best: Infinity, trouble: Infinity, pausedUntil: 0, streak: 0, answered: 0 });
+      tune.set(src.platform, { busy: 0, limit: Math.min(2, cap), slowStart: true, cutAt: -Infinity, best: Infinity, trouble: Infinity, pausedUntil: 0, streak: 0, answered: 0, gap: 0, nextStart: 0, starts: [] });
     }
     lists.get(src.platform).items.push(index);
   });
   let total = 0, globalLimit = connections, globalCutAt = -Infinity, peak = 0, handed = 0;
-  let waiting = [];
+  let waiting = [], gapTimer = 0;
   const wake = () => { const w = waiting; waiting = []; w.forEach(resolve => resolve()); };
   signal?.addEventListener("abort", wake, { once: true });
   const left = () => [...lists.values()].some(l => l.next < l.items.length);
   async function take() {
     while (!signal?.aborted) {
-      let pick = null;
+      let pick = null, soonest = Infinity;
+      const now = Date.now();
       if (total < Math.floor(globalLimit)) {
         // List order, except that a platform more than 10 points behind the scan's overall
         // progress goes first, so a slow platform keeps pace instead of being left for the end.
@@ -7328,7 +7329,9 @@ function platformQueue(sources, connections, signal) {
         let behind = 0.1;
         for (const [platform, l] of lists) {
           const t = tune.get(platform);
-          if (l.next >= l.items.length || t.busy >= Math.floor(t.limit) || (!t.gaveUp && t.pausedUntil > Date.now())) continue;
+          if (l.next >= l.items.length || t.busy >= Math.floor(t.limit) || (!t.gaveUp && t.pausedUntil > now)) continue;
+          // A paced platform waits its turn between requests.
+          if (!t.gaveUp && t.nextStart > now) { soonest = Math.min(soonest, t.nextStart); continue; }
           const lag = overall - l.next / l.items.length;
           if (lag > behind) { behind = lag; pick = { platform, l, lagging: true }; continue; }
           if (pick?.lagging) continue;
@@ -7336,13 +7339,18 @@ function platformQueue(sources, connections, signal) {
         }
       }
       if (pick) {
-        tune.get(pick.platform).busy++;
+        const t = tune.get(pick.platform);
+        t.nextStart = now + t.gap;
+        t.starts.push(now);
+        while (t.starts.length && now - t.starts[0] > 20000) t.starts.shift();
+        t.busy++;
         total++;
         handed++;
         peak = Math.max(peak, total);
         return sources[pick.l.items[pick.l.next++]];
       }
       if (!left()) return null;
+      if (soonest < Infinity && !gapTimer) gapTimer = setTimeout(() => { gapTimer = 0; wake(); }, soonest - now + 5);
       await new Promise(resolve => waiting.push(resolve));
     }
     return null;
@@ -7370,6 +7378,7 @@ function platformQueue(sources, connections, signal) {
     t.streak = 0;
     t.answered++;
     t.best = Math.min(t.best, ms);
+    if (t.gap) t.gap = t.gap < 100 ? 0 : t.gap * 0.97;
     // Two minutes without a refusal: the level that caused trouble earlier no longer applies.
     if (now - t.cutAt > 120000) t.trouble = Infinity;
     if (ms > 12000) return;
@@ -7405,7 +7414,13 @@ function platformQueue(sources, connections, signal) {
     t.cutAt = now;
     t.slowStart = false;
     t.trouble = Math.floor(t.limit);
-    t.limit = Math.max(1, t.limit / 2);
+    // Refusals usually mean too many requests per minute, not too many at once, so the platform
+    // is paced to about 60% of the request rate that drew the refusal (at least 0.25 s apart),
+    // and keeps at least two connections so slow answers do not hold the pace below that.
+    while (t.starts.length && now - t.starts[0] > 20000) t.starts.shift();
+    const rate = t.starts.length / Math.min(20, Math.max(1, (now - (t.starts[0] ?? now)) / 1000));
+    t.gap = Math.min(15000, Math.max(250, t.gap * 1.5, rate ? 1000 / (rate * 0.6) : 0));
+    t.limit = Math.max(Math.min(2, cap), t.limit / 2);
     // The pause lets requests already in flight drain; refusals in a row stretch it.
     t.streak++;
     // About three minutes of refusals with no answer in between: the platform is blocking this
@@ -7452,8 +7467,11 @@ function platformQueue(sources, connections, signal) {
     const name = p => PLATFORM_NAMES[p] || p;
     const paused = platforms.filter(([p]) => !tune.get(p).gaveUp && tune.get(p).pausedUntil > now)
       .map(([p]) => `${name(p)} ${Math.ceil((tune.get(p).pausedUntil - now) / 1000)}s`);
+    const paced = platforms.filter(([p]) => !tune.get(p).gaveUp && tune.get(p).gap >= 300)
+      .map(([p]) => `${name(p)} 1 every ${(tune.get(p).gap / 1000).toFixed(1)}s`);
     const why = remaining + total < connections ? "fewer boards left than connections"
       : paused.length ? `paused after refusals: ${paused.join(", ")}`
+      : paced.length ? `spacing requests after refusals: ${paced.join(", ")}`
       : page < connections && page <= allowed ? "eased while the page catches up"
       : allowed < connections ? `${platforms.length === 1 ? "only one platform" : `only ${platforms.length} platforms`} left: ${platforms.map(([p, k]) => `${name(p)} ${k} at once`).join(", ")}`
       : "waiting for the next board";
