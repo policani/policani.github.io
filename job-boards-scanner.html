@@ -745,6 +745,11 @@
         <button type="button" class="cfg-link-btn" id="restoreSourcesBtn">Restore default list</button>
       </div>
     </div>
+    <div class="cfg-field cfg-connections">
+      <label class="cfg-label" for="connections">Parallel connections</label>
+      <p class="cfg-lead" id="connections-help">How many job boards your browser checks at once, from 1 to 16. More finishes sooner until job boards start turning requests away or your computer slows down. Lower it if many boards come back unavailable, rate limited or timed out, on a slow, shared or VPN connection, or on a phone or older laptop.</p>
+      <div class="cfg-pct"><input type="number" id="connections" min="1" max="16" step="1" inputmode="numeric" aria-describedby="connections-help"></div>
+    </div>
   </section>
 
   <div class="cfg-footer">
@@ -814,6 +819,9 @@ window.JOB_SEARCH_METRO_DATA = {"version":"2023-census-geonames-pop1000","source
 const STORAGE_KEY = "jobSearchEngineCriteria_v1";
 const LEGACY_STORAGE_KEYS = [];
 const SOURCE_CONCURRENCY = 8;
+// Every request leaves the visitor's own browser. Job boards slow down or refuse a browser that
+// asks too fast, and the catalog checks one platform's boards together, so the cap stays modest.
+const MAX_CONNECTIONS = 16;
 const HOURLY_INTERVAL_MS = 60 * 60 * 1000;
 const CHIME_COOLDOWN_MS = 10 * 1000;
 const DAY_MS = 24 * HOURLY_INTERVAL_MS;
@@ -4002,6 +4010,7 @@ const RUN_DEFAULTS = {
   metroCities: [],
   compFloor: String(DEFAULT_COMP_FLOOR),
   requireSalaryRange: false,
+  connections: String(SOURCE_CONCURRENCY),
 };
 const FALLBACK_METRO_PRESETS = {
   seattle: [
@@ -5329,7 +5338,7 @@ const scanViz = (() => {
     canvas = $("scanViz");
     ctx = canvas && canvas.getContext ? canvas.getContext("2d") : null;
     if (!ctx) { canvas = null; return; }
-    makeLanes(SOURCE_CONCURRENCY);
+    makeLanes(currentConnections());
     if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
     else window.addEventListener("resize", resize);
     resize();
@@ -5545,7 +5554,13 @@ const scanViz = (() => {
       ctx.fillText(`Run Search to watch boards being checked, up to ${n} at a time.`, w / 2, top + (n * lh) / 2, w - 24);
     }
   }
-  return { init, reset, start, finish, cancel, done };
+  // A changed connection count redraws the idle view; a finished run keeps its results on screen.
+  function setLanes(n) {
+    if (phase !== "idle" || !canvas) return;
+    makeLanes(n);
+    resize();
+  }
+  return { init, reset, start, finish, cancel, done, setLanes };
 })();
 function resetState() {
   Object.assign(ghPace, { gap: 0, next: 0, pausedUntil: 0, failStreak: 0 });
@@ -5770,19 +5785,21 @@ async function runScout(criteria, interactive) {
   const stopSignal = runController.signal;
   $("stopBtn").disabled = false;
   if (interactive && (document.activeElement === document.body || document.activeElement === $("runBtn"))) $("stopBtn").focus();
-  let nextIndex = 0;
   let completed = 0;
-  const workerCount = Math.min(SOURCE_CONCURRENCY, sources.length);
+  const workerCount = Math.min(currentConnections(), sources.length);
+  const queue = platformQueue(sources, workerCount, stopSignal);
+  log(`Parallel connections: ${workerCount}, at most ${queue.cap} on one job-board platform.`);
   scanViz.reset(workerCount);
   async function worker(slot) {
-    while (nextIndex < sources.length && !stopSignal.aborted) {
-      const index = nextIndex++;
-      const src = sources[index];
+    while (!stopSignal.aborted) {
+      const src = await queue.take();
+      if (!src) break;
       const label = `${src.platform}/${src.slug}`;
       state.stats.sourcesAttempted++;
       updateProgress(completed, sources.length, `Checking ${label}`);
       scanViz.start(slot, src);
-      const result = await processSource(src, settings, criteria);
+      let result;
+      try { result = await processSource(src, settings, criteria); } finally { queue.release(src); }
       // A source cut off by Stop is incomplete, not broken: drop it rather than log an error.
       if (stopSignal.aborted) { scanViz.cancel(slot); break; }
       scanViz.finish(slot, result);
@@ -5811,6 +5828,10 @@ async function runScout(criteria, interactive) {
   } else {
     if (state.stats.sourcesSucceeded) state.previousCandidates = null;
     log(`Done: ${summary}`);
+    // Many timeouts or rate limits are the sign that more connections stopped helping.
+    const pushedBack = state.sourceRuns.filter(r => /^(?:Rate limited|Timed out)$/.test(classifySourceRun(r))).length;
+    if (workerCount > 1 && pushedBack >= 10 && pushedBack / Math.max(1, completed) >= 0.05)
+      log(`${pushedBack} boards timed out or were rate limited. If this repeats, lower Parallel connections in Configuration > Sources.`);
     updateProgress(sources.length, sources.length, "Run complete");
   }
   render();
@@ -6438,6 +6459,46 @@ function scoreInput(id, fallback) {
   const n = Number(raw);
   return raw === "" || raw == null || !Number.isFinite(n) ? fallback : n;
 }
+// Boards are handed out in list order, but no job-board platform gets more than half the
+// connections at once. When a platform is full, the next free connection takes the next board
+// on another platform, so a long run of one platform never puts every request on one service.
+function platformQueue(sources, connections, signal) {
+  const cap = Math.max(1, Math.ceil(connections / 2));
+  const lists = new Map(), busy = new Map();
+  sources.forEach((src, index) => {
+    if (!lists.has(src.platform)) lists.set(src.platform, { items: [], next: 0 });
+    lists.get(src.platform).items.push(index);
+  });
+  let waiting = [];
+  const wake = () => { const w = waiting; waiting = []; w.forEach(resolve => resolve()); };
+  signal?.addEventListener("abort", wake, { once: true });
+  const left = () => [...lists.values()].some(l => l.next < l.items.length);
+  async function take() {
+    while (!signal?.aborted) {
+      let pick = null;
+      for (const [platform, l] of lists) {
+        if (l.next >= l.items.length || (busy.get(platform) || 0) >= cap) continue;
+        if (!pick || l.items[l.next] < pick.l.items[pick.l.next]) pick = { platform, l };
+      }
+      if (pick) {
+        busy.set(pick.platform, (busy.get(pick.platform) || 0) + 1);
+        return sources[pick.l.items[pick.l.next++]];
+      }
+      if (!left()) return null;
+      await new Promise(resolve => waiting.push(resolve));
+    }
+    return null;
+  }
+  function release(src) {
+    busy.set(src.platform, Math.max(0, (busy.get(src.platform) || 0) - 1));
+    wake();
+  }
+  return { cap, take, release };
+}
+function currentConnections() {
+  const n = Math.round(scoreInput("connections", SOURCE_CONCURRENCY));
+  return Math.max(1, Math.min(MAX_CONNECTIONS, n));
+}
 // BEGIN scoring settings
 function currentScoring() {
   const clamp = n => Math.max(0, Math.min(100, Math.round(n)));
@@ -6647,6 +6708,10 @@ function init() {
     el.addEventListener("change", saveCriteria);
   });
   Object.keys(RUN_DEFAULTS).forEach(id => $(id).addEventListener("change", () => {
+    if (id === "connections") {
+      $(id).value = String(currentConnections());
+      scanViz.setLanes(currentConnections());
+    }
     syncLocationUi(id);
     saveCriteria();
     renderLinks();
