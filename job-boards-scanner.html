@@ -470,7 +470,7 @@
     <button class="secondary" id="csvBtn">Export CSV</button>
   </div>
   <p class="sr-only" id="hourlyHelp">Turning Continuous Hourly Scan on starts a search now using your Posted within window, then repeats on the hour while this tab is open and awake. Each repeat checks jobs posted in about the last hour. Turning it off lets a scan already in progress finish.</p>
-  <p class="sr-only" id="soundHelp">Turning alerts on plays a test chime. New Main Candidates can then chime in any search mode.</p>
+  <p class="sr-only" id="soundHelp">On by default. New Main Candidates chime in any search mode; the Review Queue does not. Turning alerts on plays a test chime.</p>
   <p class="scan-status" id="soundStatus" role="status"></p>
   <p class="scan-status" id="hourlyStatus" role="status"></p>
   <nav class="tabs" role="tablist" aria-label="View">
@@ -5786,44 +5786,83 @@ function trackMainMatches(jobs) {
   }
   return foundNew;
 }
-function updateSoundButton() {
-  const enabled = Boolean(alertAudio);
-  $("soundBtn").setAttribute("aria-pressed", String(enabled));
-  $("soundState").textContent = enabled ? ": On" : ": Off";
+// Sound Alerts are on by default and the choice is remembered in this browser. Browsers allow
+// sound only after a click or key press on the page, so the first one (Run Search, Continuous
+// Hourly Scan, anything) unlocks it. Only new Main Candidates chime; the Review Queue never does.
+const SOUND_PREF_KEY = `${STORAGE_KEY}:soundAlerts`;
+const SOUND_NEEDS_CLICK = "Sound Alerts are on. Click anywhere on the page so the browser lets them play.";
+let soundWanted = true;
+try {
+  soundWanted = localStorage.getItem(SOUND_PREF_KEY) !== "off";
+} catch {
+  // Without storage, alerts start on each visit.
 }
-function turnSoundOff(message = "") {
+function updateSoundButton() {
+  $("soundBtn").setAttribute("aria-pressed", String(soundWanted));
+  $("soundState").textContent = soundWanted ? ": On" : ": Off";
+}
+function closeAudio() {
   const context = alertAudio;
   alertAudio = null;
   if (context) context.close().catch(() => {});
-  updateSoundButton();
-  $("soundStatus").textContent = message;
+}
+function unlockAudio() {
+  if (!soundWanted) return;
+  try {
+    if (!alertAudio) alertAudio = new AudioContext();
+    const context = alertAudio;
+    if (context.state === "running") {
+      if ($("soundStatus").textContent === SOUND_NEEDS_CLICK) $("soundStatus").textContent = "";
+      return;
+    }
+    context.resume().then(() => {
+      if (context === alertAudio && $("soundStatus").textContent === SOUND_NEEDS_CLICK) $("soundStatus").textContent = "";
+    }).catch(() => {});
+  } catch {
+    $("soundStatus").textContent = "This browser could not start sound for this tab.";
+  }
 }
 function toggleSoundAlerts() {
-  if (alertAudio) {
-    turnSoundOff();
+  soundWanted = !soundWanted;
+  try {
+    localStorage.setItem(SOUND_PREF_KEY, soundWanted ? "on" : "off");
+  } catch {
+    // The choice still applies until the page reloads.
+  }
+  updateSoundButton();
+  $("soundStatus").textContent = "";
+  if (!soundWanted) {
+    closeAudio();
+    return;
+  }
+  unlockAudio();
+  playSoundAlert(true);
+}
+async function playSoundAlert(preview = false) {
+  if (!soundWanted) return;
+  const context = alertAudio;
+  if (!context) {
+    $("soundStatus").textContent = SOUND_NEEDS_CLICK;
     return;
   }
   try {
-    // Unlock audio in the button's click handler so timed searches can play it later.
-    alertAudio = new AudioContext();
-    updateSoundButton();
-    $("soundStatus").textContent = "";
-    playSoundAlert(true);
-  } catch {
-    turnSoundOff("Could not play the test chime in this tab.");
-  }
-}
-async function playSoundAlert(preview = false) {
-  const context = alertAudio;
-  if (!context) return;
-  try {
-    if (context.state !== "running") await context.resume();
+    // A tab that has not been clicked yet can leave resume() waiting, so give up after a second.
+    if (context.state !== "running") await Promise.race([context.resume(), new Promise(resolve => setTimeout(resolve, 1000))]);
+    if (context !== alertAudio) return;
+    if (context.state !== "running") {
+      $("soundStatus").textContent = SOUND_NEEDS_CLICK;
+      return;
+    }
     const now = performance.now();
-    if (context !== alertAudio || (!preview && now - lastChimeAt < CHIME_COOLDOWN_MS)) return;
+    if (!preview && now - lastChimeAt < CHIME_COOLDOWN_MS) return;
     playAlertChime(context);
-    lastChimeAt = now;
+    // The test chime does not start the 10-second gap, so a match found right away still chimes.
+    if (!preview) lastChimeAt = now;
   } catch {
-    if (context === alertAudio) turnSoundOff("Could not play the chime in this tab. Turn Sound Alerts on to try again.");
+    if (context === alertAudio) {
+      closeAudio();
+      $("soundStatus").textContent = "Could not play the chime in this tab. Click the page to try again.";
+    }
   }
 }
 function playAlertChime(context) {
@@ -7075,6 +7114,9 @@ function init() {
     });
   }
   $("soundBtn").addEventListener("click", toggleSoundAlerts);
+  updateSoundButton();
+  document.addEventListener("pointerdown", unlockAudio, true);
+  document.addEventListener("keydown", unlockAudio, true);
   document.addEventListener("visibilitychange", () => {
     if (hourlySearch && !document.hidden) scheduleHourlySearch();
   });
