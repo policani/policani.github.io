@@ -211,6 +211,15 @@
   tr:last-child td { border-bottom:0; }
   .score { color:var(--green); font-weight:900; }
   .confidence { font-size:12px; color:var(--muted); }
+  .match-note { display:block; min-width:180px; max-width:240px; margin-top:6px; font-size:11.5px; line-height:1.35; color:var(--muted); }
+  .coach-panel { margin-top:16px; }
+  .coach-panel .section-title { margin-top:0; }
+  .coach-panel > .hint { max-width:900px; }
+  .coach-list { list-style:none; margin:8px 0 10px; padding:0; display:grid; gap:6px; grid-template-columns:repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
+  .coach-item { display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; padding:6px 10px; background:white; border:1px solid var(--line); border-radius:8px; }
+  .coach-phrase { font-weight:700; color:var(--ink); margin-right:auto; }
+  .coach-btn { padding:4px 9px; font-size:12px; }
+  .coach-done { opacity:.7; }
   .tag {
     display:inline-block;
     margin:0 4px 4px 0;
@@ -834,6 +843,8 @@
     </div>
     <div id="mainResults"></div>
     <div id="reviewResults"></div>
+    <div id="coachPanel"></div>
+    <div id="otherResults"></div>
     <div id="diagnostics"></div>
 
     <div class="card">
@@ -4878,7 +4889,8 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
 
   if (strongTitle.length || moderateTitle.length || seniorTitle.length) stats.titleMatched++;
 
-  const finish = (bucket, why) => ({ ...job, bucket, reason: why || reason, risks, signals, gates, score: Math.max(0, Math.min(100, Math.round(score))), confidence: confidenceLabel(job, gates, risks) });
+  const titleMatch = strongTitle.length ? "primary" : moderateTitle.length ? "related" : "";
+  const finish = (bucket, why) => ({ ...job, bucket, reason: why || reason, titleMatch, risks, signals, gates, score: Math.max(0, Math.min(100, Math.round(score))), confidence: confidenceLabel(job, gates, risks) });
 
   const excludeHits = hasAny(title, criteria.titleExclude);
   const hardTitleExclude = hardTitleExcludeReason(title, excludeHits);
@@ -4926,7 +4938,9 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
     return finish("review", locationGate.reasons.join(" "));
   }
   if (rounded >= mainScore && locationKnown(job.remote)) return finish("main", "meets the Main candidate score");
-  return finish("review", rounded >= mainScore ? "location unclear" : missedPoints(criteria, strongTitle, seniorTitle, evidenceCount, rounded, mainScore));
+  return finish("review", rounded >= mainScore
+    ? "Scores as a Main candidate, but the location is unclear."
+    : missedPoints(criteria, strongTitle, moderateTitle, seniorTitle, evidenceCount, rounded, mainScore));
 }
 // High: a title match plus description evidence and a known location. Medium: a title match.
 function confidenceLabel(job, gates, risks) {
@@ -4934,14 +4948,23 @@ function confidenceLabel(job, gates, risks) {
   if (gates?.title) return "Medium";
   return "Low";
 }
-// Why a job sits in Review: its score against the Main cutoff, then which of your lists it missed.
-function missedPoints(criteria, strongTitle, seniorTitle, evidenceCount, score, mainScore) {
-  const missed = [];
-  if (criteria.titleStrong.length && !strongTitle.length) missed.push("title has no phrase from your Primary titles");
-  if (criteria.seniorityTerms.length && !seniorTitle.length) missed.push("title has no Seniority word");
-  if (criteria.bodyEvidence.length && !evidenceCount) missed.push("description has no Body evidence phrase");
-  const gap = `Scored ${score}%, Main needs ${mainScore}%`;
-  return missed.length ? `${gap}: ${missed.join("; ")}.` : `${gap}.`;
+// Why a job sits in Review, written as coaching: the score against the Main cutoff, then what
+// the job missed and which setting would change that.
+function missedPoints(criteria, strongTitle, moderateTitle, seniorTitle, evidenceCount, score, mainScore) {
+  const notes = [`Scored ${score}%; Main needs ${mainScore}%.`];
+  const titleLists = criteria.titleStrong.length || criteria.titleModerate.length;
+  if (titleLists && !strongTitle.length && !moderateTitle.length) {
+    notes.push("Title isn't on your title lists; to score roles like this, add it from the list above.");
+  } else if (criteria.titleStrong.length && !strongTitle.length) {
+    notes.push(`Related title "${moderateTitle[0]}"; move it to Primary titles if it's a core role.`);
+  }
+  if (criteria.seniorityTerms.length && !seniorTitle.length) {
+    notes.push("No Seniority word; add the title's level word (Lead, Head) to Seniority words if it fits.");
+  }
+  if (criteria.bodyEvidence.length && evidenceCount < EVIDENCE_MAX) {
+    notes.push(`${evidenceCount} of ${EVIDENCE_MAX} Body evidence phrases.`);
+  }
+  return notes.join(" ");
 }
 // END scoring engine
 function baseJob(company, title, source, url, location, posted, body, comp, remote) {
@@ -5914,10 +5937,17 @@ async function runScout(criteria, interactive, hourlyFollowUp = null) {
   const earlier = visibleCandidates();
   const earlierCount = earlier.main.length + earlier.review.length;
   const settingsChanged = Boolean(state.searchScope) && searchScope !== state.searchScope;
+  // New settings rescore everything, so an hourly repeat checks the full Posted within window
+  // instead of the last hour; otherwise jobs found earlier would not come back.
+  if (settingsChanged && ageDays < chosenAge) {
+    ageDays = chosenAge;
+    settings.ageDays = chosenAge;
+  }
   state.previousCandidates = settingsChanged || !earlierCount ? null : earlier;
   state.searchScope = searchScope;
   const keepEarlier = Boolean(state.previousCandidates);
   resetState();
+  coachAdded = new Map();
   loadMainMatchHistory();
   state.stats.totalSources = criteria.sources.length;
   const sources = criteria.sources;
@@ -5926,7 +5956,7 @@ async function runScout(criteria, interactive, hourlyFollowUp = null) {
     log(`Hourly follow-up: checking jobs posted in the last ${Math.round(ageDays * 24 * 60)} minutes (since the previous search started, plus its length).`);
   }
   if (keepEarlier) log(`Keeping ${earlierCount} earlier results; a job found again updates its earlier record.`);
-  else if (settingsChanged && earlierCount) log(`Settings changed since the last search, so the ${earlierCount} earlier results were cleared.`);
+  else if (settingsChanged && earlierCount) log(`Settings changed since the last search, so this search rescans the full ${ageLabel(chosenAge)} window and replaces the ${earlierCount} earlier results. Done marks stay.`);
   log(`Sources: ${sources.length}.`);
   if (sources.some(src => src.platform === "workday")) log("Workday sources are link-only in this single-file build.");
   updateProgress(0, sources.length, "Starting run");
@@ -6081,6 +6111,101 @@ function visibleCandidates() {
     review: [...review, ...previousCandidates.review.filter(job => !freshKeys.has(resultKey(job)))]
   };
 }
+// Review splits in two: close matches (the title matched a Primary or Related title) list first;
+// other roles (title on neither list, here on description phrases) list second, under a panel of
+// recurring title words you can add as titles or exclude. Rows saved before the split carry no
+// titleMatch, so their signals decide.
+function reviewTitleMatched(job) {
+  if (typeof job.titleMatch === "string") return Boolean(job.titleMatch);
+  return (job.signals || []).some(s => /^(?:primary|related) title:/.test(s));
+}
+function splitReview(review) {
+  return { close: review.filter(reviewTitleMatched), other: review.filter(job => !reviewTitleMatched(job)) };
+}
+const RESULT_TARGETS = ["mainResults", "reviewResults", "otherResults"];
+// Words that describe level, place or work arrangement rather than the kind of role.
+const COACH_LEVEL_WORDS = new Set(["senior", "sr", "jr", "junior", "principal", "staff", "lead", "head", "director", "manager", "vp", "svp", "evp", "avp", "vice", "president", "associate", "chief", "executive", "officer", "specialist", "i", "ii", "iii", "iv", "v", "global", "regional", "remote", "hybrid", "onsite", "us", "usa", "north", "america", "americas", "emea", "apac", "latam", "contract", "temporary", "interim", "fulltime", "full", "time", "part"]);
+const COACH_EDGE_FILLER = new Set(["and", "or", "of", "the", "a", "an", "for", "to", "in", "at", "with", "on", "&", "remote", "hybrid", "onsite", "us", "usa"]);
+const COACH_LEADING = new Set(["senior", "sr", "jr", "junior", "principal", "staff", "global", "regional", "executive", "associate", "lead", "head", "chief", "vp", "svp", "evp", "avp", "vice", "president", "interim"]);
+function titlePhrases(title, levelWords) {
+  const segments = String(title || "")
+    .replace(/\([^)]*\)/g, " ")
+    .split(/\s[-\u2013\u2014|]\s|,|\/|:/)
+    .map(s => s.replace(/[^\w&'+. ]+/g, " ").trim())
+    .filter(Boolean);
+  const found = new Set();
+  for (const segment of segments) {
+    const words = segment.split(/\s+/).map(w => w.replace(/^\.+|\.+$/g, "")).filter(Boolean);
+    for (let i = 0; i < words.length; i++) {
+      for (let j = i + 1; j <= Math.min(words.length, i + 4); j++) {
+        const part = words.slice(i, j);
+        const low = part.map(w => w.toLowerCase());
+        if (COACH_LEADING.has(low[0]) || levelWords.has(low[0]) || COACH_EDGE_FILLER.has(low[0]) || COACH_EDGE_FILLER.has(low[low.length - 1])) continue;
+        if (!low.some(w => !COACH_LEVEL_WORDS.has(w) && !COACH_EDGE_FILLER.has(w) && !levelWords.has(w) && !/^\d+$/.test(w))) continue;
+        found.add(part.join(" "));
+      }
+    }
+  }
+  return [...found];
+}
+// Recurring title phrases among the other roles, longest first when counts tie, skipping phrases
+// already in your lists and shorter phrases that only ever appear inside a listed one.
+function coachSuggestions(jobs) {
+  const levelWords = new Set(lines("seniorityTerms").map(w => norm(w)));
+  const known = new Set(["titleStrong", "titleModerate", "titleExclude"].flatMap(id => lines(id)).map(norm));
+  const counts = new Map();
+  for (const job of jobs) {
+    for (const phrase of titlePhrases(job.title, levelWords)) {
+      const key = norm(phrase);
+      // Skip phrases already in your lists, part of one ("Operations" once "Company Operations" is a
+      // title), or containing an excluded one ("Assistant to the CEO" once "Assistant" is excluded).
+      if (!key || [...known].some(k => (` ${k} `).includes(` ${key} `) || (` ${key} `).includes(` ${k} `))) continue;
+      const entry = counts.get(key) || { phrase, count: 0 };
+      entry.count++;
+      counts.set(key, entry);
+    }
+  }
+  const ranked = [...counts.values()].sort((a, b) => b.count - a.count || b.phrase.split(" ").length - a.phrase.split(" ").length || a.phrase.localeCompare(b.phrase));
+  const chosen = [];
+  for (const item of ranked) {
+    const key = norm(item.phrase);
+    if (chosen.some(c => c.count === item.count && (` ${norm(c.phrase)} `).includes(` ${key} `))) continue;
+    chosen.push(item);
+    if (chosen.length >= 8) break;
+  }
+  return chosen;
+}
+let coachAdded = new Map();
+function renderCoachPanel(other) {
+  const panel = $("coachPanel");
+  if (!other.length) {
+    panel.innerHTML = "";
+    return;
+  }
+  const items = coachSuggestions(other);
+  const added = [...coachAdded].map(([phrase, where]) => `<li class="coach-item coach-done"><span class="coach-phrase">${esc(phrase)}</span><span class="hint">${esc(where)}</span></li>`).join("");
+  const rows = items.filter(item => !coachAdded.has(item.phrase)).map(item => `<li class="coach-item">
+      <span class="coach-phrase">${esc(item.phrase)} <span class="hint">(${item.count})</span></span>
+      <button type="button" class="secondary coach-btn" data-coach-add="${esc(item.phrase)}">Add to Related titles</button>
+      <button type="button" class="secondary coach-btn" data-coach-exclude="${esc(item.phrase)}">Exclude</button>
+    </li>`).join("");
+  panel.innerHTML = `<div class="coach-panel">
+    <div class="section-title">Review: other roles with matching descriptions</div>
+    <p class="hint">These titles aren't on your Primary or Related titles, so they're here on description phrases alone, best evidence first. Words that recur in them are below. <b>Add to Related titles</b> scores roles like these as matches on your next search; <b>Exclude</b> screens them out. Either one changes your Configuration, and the next search rescans the full Posted within window. Done marks stay.</p>
+    ${rows || added ? `<ul class="coach-list">${added}${rows}</ul>` : '<p class="hint">No recurring title words to suggest yet.</p>'}
+  </div>`;
+}
+function coachAct(button) {
+  const phrase = button.dataset.coachAdd || button.dataset.coachExclude;
+  const exclude = Boolean(button.dataset.coachExclude);
+  const pageY = window.scrollY;
+  addChips(exclude ? "titleExclude" : "titleModerate", [phrase]);
+  coachAdded.set(phrase, exclude ? "Excluded. Run Search to apply." : "Added to Related titles. Run Search to apply.");
+  renderCoachPanel(splitReview(visibleCandidates().review).other);
+  window.scrollTo(window.scrollX, pageY);
+  const next = $("coachPanel").querySelector(".coach-btn");
+  if (next) next.focus({ preventScroll: true });
+}
 function renderTags(items, cls = "tag") {
   return (items || []).slice(0, 5).map(x => `<span class="${cls}">${esc(x)}</span>`).join("");
 }
@@ -6111,7 +6236,7 @@ function saveDone() {
   }
 }
 function rerenderResultTables() {
-  for (const target of ["mainResults", "reviewResults"]) {
+  for (const target of RESULT_TARGETS) {
     const table = (state.tables || {})[target];
     if (table && $(target).childElementCount) renderTable(table.list, table.title, target, table.emptyText);
   }
@@ -6119,7 +6244,7 @@ function rerenderResultTables() {
 // Marking a job Done re-sorts it, but the page stays where you were: focus moves to the box
 // now in the clicked row's place (the next job), without scrolling.
 function setDone(key, done, label, box) {
-  const table = box?.closest("#mainResults, #reviewResults");
+  const table = box?.closest("#mainResults, #reviewResults, #otherResults");
   const at = table ? [...table.querySelectorAll("[data-done-key]")].indexOf(box) : -1;
   const pageY = window.scrollY;
   if (done) doneJobs.add(key);
@@ -6142,18 +6267,19 @@ function renderTable(list, title, target, emptyText) {
   const shown = hideDone ? list.filter(r => !isDone(r)) : list;
   const sortedAll = sortRows(shown, sort.key, sort.dir);
   const sorted = [...sortedAll.filter(r => !isDone(r)), ...sortedAll.filter(isDone)];
+  const baseTitle = title;
   if (doneCount) title += ` \u00b7 ${doneCount} done${hideDone ? ", hidden" : ""}`;
   if (list.length && !shown.length) emptyText = "Every job here is marked done. Clear Hide done jobs to see them.";
   const rows = sorted.map(r => `<tr${isDone(r) ? ' class="is-done"' : ""}>
     <td class="done-cell"><label><input type="checkbox" data-done-key="${esc(resultKey(r))}" data-label="${esc(`${r.title} at ${r.company}`)}"${isDone(r) ? " checked" : ""}>Done</label></td>
-    <td><span class="score">${esc((Number(r.score) || 0) + "%")}</span><br><span class="confidence">${esc(r.confidence)}</span></td>
+    <td><span class="score">${esc((Number(r.score) || 0) + "%")}</span><br><span class="confidence">${esc(r.confidence)}</span>${target !== "mainResults" && r.reason ? `<span class="match-note">${esc(r.reason)}</span>` : ""}</td>
     <td class="nowrap">${esc(formatAge(r.posted) || "unknown")}<br><span class="hint">${esc(String(r.posted || "").slice(0, 10))}</span></td>
     <td><b>${esc(r.company)}</b><br><span class="hint">${esc(r.source)}</span></td>
     <td>${esc(r.title)}${target === "mainResults" && state.newMain.has(resultKey(r)) ? '<span class="tag new-match">New</span>' : ""}</td>
     <td>${esc(remoteLabel(r.remote))}<br><span class="hint">${esc(r.location || "")}</span></td>
     <td class="nowrap">${esc(r.comp?.high ? money(r.comp.high) : "unknown")}</td>
     <td>${renderTags(r.signals)}</td>
-    <td>${renderTags(r.risks, "tag risk")}${r.reason ? `<div class="hint">${esc(r.reason)}</div>` : ""}</td>
+    <td>${renderTags(r.risks, "tag risk")}</td>
     <td><a href="${esc(r.url)}" target="_blank" rel="noreferrer">Apply</a></td>
   </tr>`).join("");
   const head = [
@@ -6169,9 +6295,10 @@ function renderTable(list, title, target, emptyText) {
     sortHeader("Link", "link", target),
   ].join("");
   const sideways = $(target).querySelector(".table-scroll")?.scrollLeft || 0;
+  const heading = baseTitle ? `<div class="section-title">${esc(title)}</div>` : (doneCount ? `<p class="hint">${esc(title.replace(/^ \u00b7 /, ""))}</p>` : "");
   $(target).innerHTML = shown.length
-    ? `<div class="section-title">${esc(title)}</div><div class="table-scroll"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`
-    : `<div class="section-title">${esc(title)}</div><div class="empty">${esc(emptyText)}</div>`;
+    ? `${heading}<div class="table-scroll"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`
+    : `${heading}<div class="empty">${esc(emptyText)}</div>`;
   const scroller = $(target).querySelector(".table-scroll");
   if (scroller && sideways) scroller.scrollLeft = sideways;
 }
@@ -6327,8 +6454,12 @@ function render() {
   const newCount = state.newMain.size;
   const mainTitle = newCount ? `Main Candidates (${newCount} new)` : "Main Candidates";
   renderTable(main, mainTitle, "mainResults", "No main candidates under the current filters.");
-  if (review.length) renderTable(review, "Review Queue", "reviewResults", "No review candidates.");
+  const { close, other } = splitReview(review);
+  if (close.length) renderTable(close, "Review: close matches", "reviewResults", "No close matches.");
   else $("reviewResults").innerHTML = "";
+  renderCoachPanel(other);
+  if (other.length) renderTable(other, "", "otherResults", "No other roles.");
+  else $("otherResults").innerHTML = "";
   renderDiagnostics();
   if (runController) saveFoundJobs();
 }
@@ -6361,7 +6492,7 @@ function exportCsv() {
   const { main, review } = visibleCandidates();
   const rows = [...main, ...review];
   const headers = [
-    "Row #", "Company Name", "Job Title", "Company Location", "Location Classification",
+    "Row #", "List", "Company Name", "Job Title", "Company Location", "Location Classification",
     "Salary Range High", "Salary Range Display", "Full job description text",
     "Apply URL", "Source", "Posted Date", "Match Score", "Confidence",
     "Body Evidence Terms", "Risk Flags", "Review or Suppression Reason"
@@ -6369,6 +6500,7 @@ function exportCsv() {
   const lines = [headers.map(csvCell).join(",")];
   rows.forEach((r, i) => lines.push([
     i + 1,
+    main.includes(r) ? "Main" : reviewTitleMatched(r) ? "Review: close match" : "Review: other role",
     r.company,
     r.title,
     r.location || "",
@@ -7153,7 +7285,11 @@ function init() {
     rerenderResultTables();
     window.scrollTo(window.scrollX, pageY);
   });
-  for (const target of ["mainResults", "reviewResults"]) {
+  $("coachPanel").addEventListener("click", e => {
+    const button = e.target.closest("[data-coach-add], [data-coach-exclude]");
+    if (button) coachAct(button);
+  });
+  for (const target of RESULT_TARGETS) {
     $(target).addEventListener("change", e => {
       const box = e.target.closest("[data-done-key]");
       if (box) setDone(box.dataset.doneKey, box.checked, box.dataset.label, box);
