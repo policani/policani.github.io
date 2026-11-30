@@ -4926,7 +4926,7 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
     return finish("review", locationGate.reasons.join(" "));
   }
   if (rounded >= mainScore && locationKnown(job.remote)) return finish("main", "meets the Main candidate score");
-  return finish("review", rounded >= mainScore ? "location unclear" : missedPoints(criteria, strongTitle, seniorTitle, evidenceCount));
+  return finish("review", rounded >= mainScore ? "location unclear" : missedPoints(criteria, strongTitle, seniorTitle, evidenceCount, rounded, mainScore));
 }
 // High: a title match plus description evidence and a known location. Medium: a title match.
 function confidenceLabel(job, gates, risks) {
@@ -4934,12 +4934,14 @@ function confidenceLabel(job, gates, risks) {
   if (gates?.title) return "Medium";
   return "Low";
 }
-function missedPoints(criteria, strongTitle, seniorTitle, evidenceCount) {
+// Why a job sits in Review: its score against the Main cutoff, then which of your lists it missed.
+function missedPoints(criteria, strongTitle, seniorTitle, evidenceCount, score, mainScore) {
   const missed = [];
-  if (criteria.titleStrong.length && !strongTitle.length) missed.push("no primary title");
-  if (criteria.seniorityTerms.length && !seniorTitle.length) missed.push("no seniority word");
-  if (criteria.bodyEvidence.length && !evidenceCount) missed.push("no body evidence");
-  return missed.length ? missed.join("; ") : "below the Main candidate score";
+  if (criteria.titleStrong.length && !strongTitle.length) missed.push("title has no phrase from your Primary titles");
+  if (criteria.seniorityTerms.length && !seniorTitle.length) missed.push("title has no Seniority word");
+  if (criteria.bodyEvidence.length && !evidenceCount) missed.push("description has no Body evidence phrase");
+  const gap = `Scored ${score}%, Main needs ${mainScore}%`;
+  return missed.length ? `${gap}: ${missed.join("; ")}.` : `${gap}.`;
 }
 // END scoring engine
 function baseJob(company, title, source, url, location, posted, body, comp, remote) {
