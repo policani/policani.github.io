@@ -111,7 +111,7 @@
   .fb-actions p { margin:0; font-size:13px; }
   .fb-actions p.ok { color:var(--green); }
   .fb-actions p.err { color:var(--red); }
-  @media (max-width:640px) { .feedback-grid { grid-template-columns:1fr; } }
+  @media (max-width:640px) { .feedback-grid { grid-template-columns:1fr; } .stats { grid-template-columns:repeat(3,minmax(0,1fr)) !important; } }
   .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
   .row > * { flex:1; }
   .hint { font-size:12px; color:var(--muted); margin-top:4px; }
@@ -147,6 +147,8 @@
   .scan-viz-legend .viz-totals { flex-basis:100%; color:#dbe6f2; font-variant-numeric:tabular-nums; }
   .analytics-log { height:min(60vh, 560px); }
   .progress-wrap { margin-bottom:10px; }
+  .progress-meta h2 { margin:0; flex:none; }
+  .progress-meta #progressLabel { flex:1 1 auto; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
   /* Scan dashboard: same dark palette as the live view. */
   .dash { background:#101827; color:#c8d8ea; border-radius:7px; padding:10px; margin-bottom:10px; }
   .dash-beat { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; margin-bottom:8px; }
@@ -223,7 +225,7 @@
   }
   .progress-meta b { color:var(--blue2); }
   .progress-track {
-    height:22px;
+    height:12px;
     border:1px solid #b8d8ef;
     border-radius:7px;
     background:#e7f0f7;
@@ -238,7 +240,7 @@
   }
   .stats {
     display:grid;
-    grid-template-columns:repeat(6,minmax(84px,1fr));
+    grid-template-columns:repeat(5,minmax(84px,1fr));
     gap:8px;
     margin-bottom:12px;
   }
@@ -251,6 +253,16 @@
   }
   .stat b { display:block; font-size:20px; color:var(--blue2); }
   .stat span { display:block; font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .issue-group { border-top:1px solid #edf1f5; padding:8px 0; }
+  .issue-group:first-of-type { border-top:0; }
+  .issue-group summary { cursor:pointer; font-size:13px; list-style:none; }
+  .issue-group summary::-webkit-details-marker { display:none; }
+  .issue-group summary::before { content:"\25B8"; display:inline-block; width:14px; color:var(--muted); }
+  .issue-group[open] summary::before { content:"\25BE"; }
+  .issue-group summary b { color:var(--blue2); margin-right:6px; }
+  .issue-group summary .quiet { color:var(--muted); font-size:12px; }
+  .issue-group .hint { display:block; margin:2px 0 6px 18px; }
+  .issue-group .source-row { margin-left:18px; }
   table {
     width:100%;
     border-collapse:collapse;
@@ -336,8 +348,8 @@
     align-items:center;
     justify-content:space-between;
     flex-wrap:wrap;
-    margin:-22px -22px 16px;
-    padding:14px 22px;
+    margin:-22px -22px 12px;
+    padding:9px 22px;
     background:var(--paper);
     border-bottom:1px solid var(--line);
     box-shadow:var(--shadow);
@@ -363,7 +375,7 @@
      A line that asks you to act (click so sound can play, fix a setting) stays visible. */
   .scan-status:not(.needs-action) { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
   .tabs { display:flex; gap:2px; flex:1 1 100%; margin:2px -22px -14px; padding:0 22px; border-top:1px solid var(--line); }
-  .tabs button { background:transparent; border:0; border-bottom:3px solid transparent; border-radius:0; color:var(--muted); padding:10px 14px 9px; }
+  .tabs button { background:transparent; border:0; border-bottom:3px solid transparent; border-radius:0; color:var(--muted); padding:7px 13px 6px; }
   .tabs button:hover { color:var(--blue2); }
   .tabs button[aria-selected="true"] { color:var(--blue2); border-bottom-color:var(--blue2); }
   .tabs button:focus-visible { outline:2px solid var(--blue); outline-offset:-2px; }
@@ -377,7 +389,7 @@
   }
   @media (max-width:1100px) {
     .grid { grid-template-columns:minmax(0,1fr); }
-    .stats { grid-template-columns:repeat(2,1fr); }
+    .stats { grid-template-columns:repeat(5,minmax(0,1fr)); }
     .report-grid { grid-template-columns:repeat(2,1fr); }
     .diag-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
     .source-row { flex-wrap:wrap; overflow-wrap:anywhere; }
@@ -860,10 +872,17 @@
 <div class="sr-only" id="cfgAnnounce" aria-live="polite" aria-atomic="true"></div>
 
 <main class="results-view" id="resultsView" role="tabpanel" aria-labelledby="tabSearch">
+    <div class="stats">
+      <div class="stat"><b id="sSources">0</b><span>boards checked</span></div>
+      <div class="stat"><b id="sFetched">0</b><span>in date range / fetched</span></div>
+      <div class="stat"><b id="sRouted">0</b><span>title hits</span></div>
+      <div class="stat"><b id="sMain">0</b><span>Main candidates</span></div>
+      <div class="stat"><b id="sReview">0</b><span>Review queue</span></div>
+    </div>
     <div class="card">
-      <h2>Scan Progress</h2>
       <div class="progress-wrap">
         <div class="progress-meta">
+          <h2>Scan Progress</h2>
           <b id="progressLabel">Idle</b>
           <span id="progressPct">0%</span>
         </div>
@@ -923,15 +942,6 @@
           </div>
         </div>
       </section>
-    </div>
-
-    <div class="stats" style="margin-top:14px">
-      <div class="stat"><b id="sSources">0</b><span>sources</span></div>
-      <div class="stat"><b id="sFetched">0</b><span>fresh/fetched</span></div>
-      <div class="stat"><b id="sRouted">0</b><span>title hits</span></div>
-      <div class="stat"><b id="sMain">0</b><span>main</span></div>
-      <div class="stat"><b id="sReview">0</b><span>review</span></div>
-      <div class="stat"><b id="sErrors">0</b><span>issues</span></div>
     </div>
 
     <div class="results-tools" id="resultsTools" hidden>
@@ -1014,6 +1024,56 @@ const MAIN_HISTORY_DAYS = 31;
 const seenMainMatches = new Map();
 let continuousSearch = false;
 let continuousTimer;
+// Rolling boards (Continuous Scan). A platform that turns requests away (Workable allows about one
+// a second) can take twice as long as all the others together. While Continuous Scan is on, a scan
+// ends once only such boards are left; the next scan starts that platform where it stopped, and
+// every board still gets checked once per pass through its platform. Each board's look-back reaches
+// to its own last check, so a board carried over misses nothing.
+const ROLL_MIN_BOARDS = 30;
+// Job feeds that cover many companies ask for few checks (their API terms, November 2026):
+// Remotive at most 4 a day, with jobs shown 24 hours after posting; Himalayas refreshes its data
+// every hour or two; Jobicy at most once an hour, away from minute :00, with a 3-hour delay;
+// Arbeitnow states no limit, so once an hour. A scan skips a feed checked too recently instead of
+// waiting for it, and the next check looks back to the last one plus the feed's delay.
+const FEED_RULES = {
+  remotive: { every: 6 * HOUR_MS, delay: 24 * HOUR_MS, site: "https://remotive.com", name: "Remotive" },
+  himalayas: { every: 2 * HOUR_MS, delay: 0, site: "https://himalayas.app", name: "Himalayas" },
+  jobicy: { every: HOUR_MS, delay: 3 * HOUR_MS, site: "https://jobicy.com", name: "Jobicy", awayFromTopOfHour: true },
+  arbeitnow: { every: HOUR_MS, delay: 0, site: "https://www.arbeitnow.com", name: "Arbeitnow" },
+};
+// When a feed may be checked again, or 0 when it may be checked now.
+function feedWaitUntil(src, now = Date.now()) {
+  const rule = FEED_RULES[src.platform];
+  if (!rule) return 0;
+  const last = boardCheckedAt.get(boardKey(src));
+  const due = last === undefined ? 0 : last + rule.every;
+  if (due > now) return due;
+  const minute = new Date(now).getMinutes();
+  if (rule.awayFromTopOfHour && (minute === 59 || minute === 0)) return now + (minute === 59 ? 120000 : 60000);
+  return 0;
+}
+const rollFrom = new Map();       // platform -> board the next scan starts that platform with
+const boardCheckedAt = new Map(); // board -> when this tab last started a completed check of it
+const boardKey = src => `${src.platform}|${src.slug}`.toLowerCase();
+// Each rolled platform's boards, in list order, starting at the board where the last scan stopped.
+// Other platforms' boards keep their places.
+function rotateRolled(sources) {
+  if (!rollFrom.size) return sources;
+  const lists = new Map();
+  for (const src of sources) if (rollFrom.has(src.platform)) (lists.get(src.platform) || lists.set(src.platform, []).get(src.platform)).push(src);
+  for (const [platform, list] of lists) {
+    const at = list.findIndex(src => boardKey(src) === rollFrom.get(platform));
+    if (at > 0) lists.set(platform, [...list.slice(at), ...list.slice(0, at)]);
+  }
+  const used = new Map();
+  return sources.map(src => {
+    const list = lists.get(src.platform);
+    if (!list) return src;
+    const i = used.get(src.platform) || 0;
+    used.set(src.platform, i + 1);
+    return list[i];
+  });
+}
 let lastSearchEndedAt = 0;
 let lastSearchStartedAt = 0;
 let lastSearchDurationMs = 0;
@@ -5379,7 +5439,7 @@ async function fetchHimalayas(criteria) {
         }
         if (!comp) comp = parseComp(body);
         const posted = j.pubDate ? new Date(j.pubDate * 1000).toISOString() : "";
-        jobs.push(baseJob(company, title, "himalayas", url, location, posted, body, comp, himalayasRemoteClass(location, body)));
+        jobs.push({ ...baseJob(company, title, "himalayas", url, location, posted, body, comp, himalayasRemoteClass(location, body)), sourceUrl: j.guid || "" });
       }
     } catch {
       failures++;
@@ -5394,32 +5454,18 @@ function aggregatorQueries(criteria) {
     .filter(Boolean)
     .slice(0, 12);
 }
-async function fetchRemotive(criteria) {
-  const queries = aggregatorQueries(criteria);
-  if (!queries.length) throw new Error("Remotive needs title keywords");
+// One request returns Remotive's whole public feed (more than 2 requests a minute are blocked, and a
+// search per title keyword used to send up to 12). Title filtering happens here, like any board.
+async function fetchRemotive() {
+  const data = await fetchJson("https://remotive.com/api/remote-jobs", 15000).catch(() => null);
+  if (!data) throw new Error("Remotive search unavailable");
   const jobs = [];
-  const seen = new Set();
-  let failures = 0;
-  for (const query of queries) {
-    try {
-      const data = await fetchJson(`https://remotive.com/api/remote-jobs?search=${encodeURIComponent(query)}&limit=50`, 15000);
-      for (const j of data.jobs || []) {
-        const url = j.url || "";
-        const company = j.company_name || "Unknown";
-        const title = j.title || "";
-        const key = `${norm(company)}|${norm(title)}|${url}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        const location = j.candidate_required_location || "Remote";
-        const body = words(j.description || "");
-        const comp = parseComp([j.salary, body].filter(Boolean).join(" "));
-        jobs.push(baseJob(company, title, "remotive", url, location, String(j.publication_date || ""), body, comp, himalayasRemoteClass(location, body)));
-      }
-    } catch {
-      failures++;
-    }
+  for (const j of data.jobs || []) {
+    const location = j.candidate_required_location || "Remote";
+    const body = words(j.description || "");
+    const comp = parseComp([j.salary, body].filter(Boolean).join(" "));
+    jobs.push(baseJob(j.company_name || "Unknown", j.title || "", "remotive", j.url || "", location, String(j.publication_date || ""), body, comp, himalayasRemoteClass(location, body)));
   }
-  if (failures === queries.length && !jobs.length) throw new Error("Remotive search unavailable");
   return jobs;
 }
 async function fetchArbeitnow(criteria) {
@@ -5481,7 +5527,7 @@ async function fetchSource(src, criteria, settings = {}) {
   if (src.platform === "bamboohr") return fetchBambooHR(src.slug);
   if (src.platform === "personio") return fetchPersonio(src.slug);
   if (src.platform === "himalayas") return fetchHimalayas(criteria);
-  if (src.platform === "remotive") return fetchRemotive(criteria);
+  if (src.platform === "remotive") return fetchRemotive();
   if (src.platform === "arbeitnow") return fetchArbeitnow(criteria);
   if (src.platform === "jobicy") return fetchJobicy(criteria);
   throw new Error("unsupported source");
@@ -5704,11 +5750,23 @@ const scanViz = (() => {
     const busy = lanes.filter(l => l.queue.length).length;
     ctx.fillText(phase === "running" ? `${busy} busy · auto ${Math.max(target, busy)} of ${n}` : phase === "done" ? "Run complete" : phase === "stopped" ? "Stopped" : "", right, 12);
     let reasonShown = false;
-    lanes.forEach((lane, i) => {
+    // Eight or more idle rows during a scan fold into one line under the busy rows.
+    const idleLane = lane => !lane.queue[0] && (!lane.last || now - lane.last.finishedAt - HOLD > IDLE_AFTER);
+    const idleCount = phase === "running" ? lanes.filter(idleLane).length : 0;
+    const fold = idleCount >= 8;
+    const rows = lanes.map((lane, slot) => [lane, slot]).filter(([lane]) => !fold || !idleLane(lane));
+    if (fold) {
+      const y = top + rows.length * lh + Math.min(lh * 1.5, (n - rows.length) * lh / 2);
+      ctx.textBaseline = "middle"; ctx.textAlign = "center";
+      ctx.font = "12px system-ui,-apple-system,Segoe UI,sans-serif";
+      ctx.fillStyle = C.muted;
+      ctx.fillText(`${idleCount} connection${idleCount === 1 ? "" : "s"} free${idleWhy ? `: ${idleWhy}` : ""}`, (x0 + right) / 2, y, right - x0);
+    }
+    rows.forEach(([lane, slot], i) => {
       const y = top + i * lh + lh / 2;
       ctx.font = "600 10px ui-monospace,SFMono-Regular,Consolas,monospace";
       ctx.fillStyle = C.muted; ctx.textAlign = "right";
-      ctx.fillText(String(i + 1), numW, y);
+      ctx.fillText(String(slot + 1), numW, y);
       line(x0, y, x1, y, C.lane);
       const item = lane.queue[0] || lane.last;
       if (!item) return;
@@ -5880,11 +5938,17 @@ const scanDash = (() => {
   }
   // Time left: the overall pace, and near the end (85% checked) the slowest platform's own pace
   // over the last two minutes when that is longer, since the last boards often sit on one platform.
+  // Under Continuous Scan, a platform that has turned requests away will roll its last boards into
+  // the next scan, so it does not set the end of this one.
   function timeLeft(now, overallRate) {
-    let worst = overallRate > 0 ? (run.total - run.done) / overallRate * 60000 : Infinity;
+    const rolls = name => continuousSearch && activeQueue?.refusedOnce(name);
+    let rollLeft = 0;
+    for (const [name, p] of run.platforms) if (rolls(name)) rollLeft += p.total - p.done;
+    let worst = overallRate > 0 ? Math.max(0, run.total - run.done - rollLeft) / overallRate * 60000 : Infinity;
     const span = Math.min(120000, now - run.startedAt);
-    for (const p of run.platforms.values()) {
+    for (const [name, p] of run.platforms) {
       while (p.recent.length && now - p.recent[0] > 120000) p.recent.shift();
+      if (rolls(name)) continue;
       const left = p.total - p.done;
       if (left && p.recent.length && run.done / run.total >= 0.85) worst = Math.max(worst, left / (p.recent.length / span));
     }
@@ -5964,7 +6028,7 @@ const scanDash = (() => {
         width(rowEls.fills[1], p.issues / p.total);
         const share = n => Math.round(n / Math.max(1, p.done) * 100);
         const refusedPct = share(p.refused), missingPct = share(p.issues - p.refused);
-        const note = (refusedPct >= 1 ? `<small> · ${refusedPct}% refused</small>` : "") + (missingPct >= 1 ? `<small class="quiet"> · ${missingPct}% not found</small>` : "");
+        const note = (p.carried ? `<small class="quiet"> · ${fmt(p.carried)} next scan</small>` : "") + (refusedPct >= 1 ? `<small> · ${refusedPct}% refused</small>` : "") + (missingPct >= 1 ? `<small class="quiet"> · ${missingPct}% not found</small>` : "");
         const html = `${fmt(p.done)} / ${fmt(p.total)}${note}`;
         if (rowEls.value.innerHTML !== html) rowEls.value.innerHTML = html;
       }
@@ -6021,7 +6085,12 @@ const scanDash = (() => {
       }
     }
   }
-  return { init, start, answered, board, finish };
+  function rolled(platform, count) {
+    const p = run?.platforms.get(platform);
+    if (p) p.carried = count;
+    tick();
+  }
+  return { init, start, answered, board, finish, rolled };
 })();
 function resetState() {
   Object.assign(ghPace, { gap: 0, next: 0, pausedUntil: 0, failStreak: 0 });
@@ -6299,14 +6368,18 @@ async function runScout(criteria, interactive, followUp = null) {
   coachAdded = new Map();
   loadMainMatchHistory();
   state.stats.totalSources = criteria.sources.length;
-  const sources = criteria.sources;
+  // A settings change rescans everything, feeds included, since earlier results are replaced.
+  const waiting = settingsChanged ? [] : criteria.sources.map(src => [src, feedWaitUntil(src)]).filter(([, until]) => until);
+  const sources = rotateRolled(waiting.length ? criteria.sources.filter(src => !feedWaitUntil(src)) : criteria.sources);
+  state.stats.totalSources = sources.length;
   log(`Job Boards Scanner: location ${locationSummary(settings)}, age ${ageLabel(chosenAge)}, ${settings.compFloor ? `selected salary ${money(settings.compFloor)}` : "no salary minimum"}${settings.requireSalaryRange ? ", salary range required" : ""}`);
   if (followUp && ageDays < chosenAge) {
-    log(`Continuous Scan repeat: checking jobs posted in the last ${Math.round(ageDays * 24 * 60)} minutes (since the previous search started, plus its length).`);
+    log(`Continuous Scan repeat: checking jobs posted in the last ${Math.round(ageDays * 24 * 60)} minutes (since the previous search started, plus its length). Boards carried over from an earlier scan look back to their own last check.`);
   }
   if (keepEarlier) log(`Keeping ${earlierCount} earlier results; a job found again updates its earlier record.`);
   else if (settingsChanged && earlierCount) log(`Settings changed since the last search, so this search rescans the full ${ageLabel(chosenAge)} window and replaces the ${earlierCount} earlier results. Done marks stay.`);
   log(`Sources: ${sources.length}.`);
+  if (waiting.length) log(`Not checked this scan, to stay within each site's API terms: ${waiting.map(([src, until]) => `${FEED_RULES[src.platform].name} (next after ${new Date(until).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })})`).join(", ")}.`);
   updateProgress(0, sources.length, "Starting run");
 
   runController = new AbortController();
@@ -6315,7 +6388,16 @@ async function runScout(criteria, interactive, followUp = null) {
   if (interactive && (document.activeElement === document.body || document.activeElement === $("runBtn"))) $("stopBtn").focus();
   let completed = 0;
   const workerCount = Math.min(currentConnections(), sources.length);
-  const queue = platformQueue(sources, workerCount, stopSignal);
+  const queue = platformQueue(sources, workerCount, stopSignal, () => continuousSearch);
+  // A board's look-back: this run's window, stretched back to the board's own last check, never
+  // past Posted within. A board this tab has not checked yet gets the full Posted within window.
+  const boardSettings = src => {
+    if (ageDays >= chosenAge) return settings;
+    const last = boardCheckedAt.get(boardKey(src));
+    const delay = FEED_RULES[src.platform]?.delay || 0;
+    const days = last === undefined ? chosenAge : Math.min(chosenAge, Math.max(ageDays, (Date.now() - last + delay + 5 * 60 * 1000) / DAY_MS));
+    return days === ageDays ? settings : { ...settings, ageDays: days };
+  };
   activeQueue = queue;
   log(`Connections: tuned automatically, up to ${workerCount} at once and ${queue.cap} on one job-board platform.`);
   scanViz.reset(workerCount);
@@ -6349,13 +6431,13 @@ async function runScout(criteria, interactive, followUp = null) {
       state.stats.sourcesAttempted++;
       updateProgress(completed, sources.length, `Checking ${label}`);
       scanViz.start(slot, src);
-      const startedAt = performance.now();
+      const startedAt = performance.now(), startedWall = Date.now();
       let result;
       try {
         result = queue.gaveUp(src.platform)
           ? { main: [], review: [], suppressed: [], error: null, sourceIssue: true,
               sourceRun: { source: label, status: "unavailable", error: "HTTP 429 (skipped: the platform kept refusing requests)" } }
-          : await processSource(src, settings, criteria);
+          : await processSource(src, boardSettings(src), criteria);
       } finally { queue.release(src); }
       // A source cut off by Stop is incomplete, not broken: drop it rather than log an error.
       if (stopSignal.aborted) { scanViz.cancel(slot); break; }
@@ -6370,6 +6452,8 @@ async function runScout(criteria, interactive, followUp = null) {
         queue.success(src, performance.now() - startedAt);
       }
       scanViz.finish(slot, result);
+      // A refused board was not really checked, so its next check still looks back to the last real one.
+      if (!refused && !queue.gaveUp(src.platform)) boardCheckedAt.set(boardKey(src), startedWall);
       mergeSourceResult(result);
       scanDash.board(src, result.sourceRun);
       const foundNew = trackMainMatches(result.main);
@@ -6392,6 +6476,16 @@ async function runScout(criteria, interactive, followUp = null) {
     clearInterval(lagTimer);
     activeQueue = null;
   }
+  // Rolled platforms resume where they stopped; a platform that finished its pass starts over.
+  const rolled = stopSignal.aborted ? [] : queue.rolled();
+  if (!stopSignal.aborted) {
+    for (const platform of new Set(sources.map(src => src.platform))) rollFrom.delete(platform);
+    for (const r of rolled) {
+      rollFrom.set(r.platform, boardKey(r.from));
+      scanDash.rolled(r.platform, r.count);
+      log(`${PLATFORM_NAMES[r.platform] || r.platform} turns requests away, so its other ${r.count.toLocaleString()} boards continue in the next scan, starting at ${r.from.slug}. Each looks back to its own last check.`);
+    }
+  }
   scanViz.done(stopSignal.aborted);
   scanDash.finish(stopSignal.aborted);
   const summary = `main ${state.main.length}, review ${state.review.length}, screened out ${state.suppressed.length}, source issues ${sourceIssueCount()}, run errors ${state.errors.length}`;
@@ -6400,12 +6494,12 @@ async function runScout(criteria, interactive, followUp = null) {
     log(`Stopped after ${completed} of ${sources.length} sources: ${summary}`);
     updateProgress(completed, sources.length, `Stopped after ${completed} of ${sources.length} sources`);
   } else {
-    log(`Done: ${summary}`);
+    log(`Done: ${summary}${rolled.length ? `; ${rolled.reduce((n, r) => n + r.count, 0).toLocaleString()} boards continue in the next scan` : ""}`);
     // Many timeouts or rate limits even after tuning: a lower maximum may suit this connection.
     const pushedBack = state.sourceRuns.filter(r => /^(?:Rate limited|Timed out)$/.test(classifySourceRun(r))).length;
     if (workerCount > 1 && pushedBack >= 10 && pushedBack / Math.max(1, completed) >= 0.05)
       log(`${pushedBack} boards timed out or were rate limited. If this repeats, lower Maximum parallel connections in Configuration > Sources.`);
-    updateProgress(sources.length, sources.length, "Run complete");
+    updateProgress(rolled.length ? completed : sources.length, sources.length, rolled.length ? "Run complete; the rest continue in the next scan" : "Run complete");
   }
   clearTimeout(renderTimer);
   renderTimer = 0;
@@ -6643,7 +6737,7 @@ function renderTable(list, title, target, emptyText) {
     <td class="done-cell"><label><input type="checkbox" data-done-key="${esc(resultKey(r))}" data-label="${esc(`${r.title} at ${r.company}`)}"${isDone(r) ? " checked" : ""}>Done</label></td>
     <td><span class="score">${esc((Number(r.score) || 0) + "%")}</span><br><span class="confidence">${esc(r.confidence)}</span>${target !== "mainResults" && r.reason ? `<span class="match-note">${esc(r.reason)}</span>` : ""}</td>
     <td class="nowrap">${esc(formatAge(r.posted) || "unknown")}<br><span class="hint">${esc(String(r.posted || "").slice(0, 10))}</span></td>
-    <td><b>${esc(r.company)}</b><br><span class="hint">${esc(r.source)}</span></td>
+    <td><b>${esc(r.company)}</b><br><span class="hint">${FEED_RULES[r.source] ? `via <a href="${esc(r.sourceUrl || (/^https?:/i.test(r.url || "") && r.source !== "himalayas" ? r.url : FEED_RULES[r.source].site))}" target="_blank" rel="noreferrer">${esc(FEED_RULES[r.source].name)}</a>` : esc(r.source)}</span></td>
     <td>${esc(r.title)}${target === "mainResults" && state.newMain.has(resultKey(r)) ? '<span class="tag new-match">New</span>' : ""}</td>
     <td>${esc(remoteLabel(r.remote))}<br><span class="hint">${esc(r.location || "")}</span></td>
     <td class="nowrap">${esc(r.comp?.high ? money(r.comp.high) : "unknown")}</td>
@@ -6703,6 +6797,39 @@ function groupedSourceHealth() {
   }
   return groups;
 }
+// What each kind of source issue means, for the Analytics list.
+const ISSUE_HELP = {
+  "Missing or renamed board": "The platform has no board at this address (HTTP 404). The company may have moved to another platform or renamed its board.",
+  "Blocked or unavailable source": "The board refused the browser's request, or the request never got an answer (HTTP 400, 401 or 403, or a network failure).",
+  "Rate limited": "The platform kept turning requests away (HTTP 429) after the scanner slowed down and retried. These boards are checked again on the next scan.",
+  "Timed out": "The board took too long to answer.",
+  "Himalayas unavailable": "The Himalayas feed did not answer.",
+  "Himalayas needs title keywords": "The Himalayas feed is searched by title, so it needs at least one title keyword in Configuration.",
+  "Other source error": "An error that does not fit the groups above; the message is shown for each board.",
+};
+function sourceIssuesHtml() {
+  const groups = new Map();
+  for (const r of state.sourceRuns) {
+    if (!(r.status === "unavailable" || (r.status !== "ok" && isExpectedSourceIssue(r.error)))) continue;
+    const k = classifySourceRun(r);
+    (groups.get(k) || groups.set(k, []).get(k)).push(r);
+  }
+  const platformOf = r => String(r.source || "").split("/")[0];
+  const html = [...groups].sort((a, b) => b[1].length - a[1].length).map(([k, runs]) => {
+    const byPlatform = {};
+    for (const r of runs) byPlatform[platformOf(r)] = (byPlatform[platformOf(r)] || 0) + 1;
+    const split = Object.entries(byPlatform).sort((a, b) => b[1] - a[1])
+      .map(([pl, n]) => `${PLATFORM_NAMES[pl] || pl} ${n.toLocaleString()}`).join(" · ");
+    const rows = runs.slice().sort((a, b) => String(a.source).localeCompare(String(b.source)))
+      .map(r => `<div class="source-row"><span>${esc(r.source)}</span><span>${esc(r.error || "")}</span></div>`).join("");
+    return `<details class="issue-group" data-k="issue-${esc(k)}"><summary><b>${runs.length.toLocaleString()}</b>${esc(k)} <span class="quiet">(${esc(split)})</span></summary><span class="hint">${esc(ISSUE_HELP[k] || "")}</span>${rows}</details>`;
+  }).join("");
+  const errors = state.errors.map(e => `<div class="source-row"><span>${esc(e.split(": ")[0])}</span><span class="bad">${esc(e.split(": ").slice(1).join(": ") || e)}</span></div>`).join("");
+  const errorGroup = errors ? `<details class="issue-group" data-k="issue-errors"><summary><b>${state.errors.length.toLocaleString()}</b>Run errors</summary><span class="hint">Unexpected errors while reading a board's answer.</span>${errors}</details>` : "";
+  const total = sourceIssueCount() + state.errors.length;
+  return `<div class="section-title">Source Issues (${total.toLocaleString()})</div>
+    <div class="card">${html || errorGroup ? `<p class="hint" style="margin-top:0">Boards that could not be read in the latest scans, grouped by cause. Open a group to see each board and its error. Postings from every other board are unaffected.</p>${html}${errorGroup}` : "<p class='hint' style='margin:0'>No source issues so far.</p>"}</div>`;
+}
 function renderDiagnostics() {
   if ($("analyticsView").hidden) return;
   const dropCounts = {};
@@ -6724,10 +6851,6 @@ function renderDiagnostics() {
   const timedOut = health["Timed out"]?.length || 0;
   const himalayasUnavailable = health["Himalayas unavailable"]?.length || 0;
   const himalayasNeedsTitle = health["Himalayas needs title keywords"]?.length || 0;
-  const issueDetails = state.sourceRuns
-    .filter(r => r.status !== "ok" && isExpectedSourceIssue(r.error))
-    .map(r => `<div class="source-row"><span>${esc(r.source)}</span><span>${esc(classifySourceRun(r))}</span></div>`)
-    .join("");
   const allSourceDetails = state.sourceRuns
     .map(r => {
       const detail = r.status === "ok"
@@ -6763,7 +6886,6 @@ function renderDiagnostics() {
   const zeroContext = !state.main.length && !state.review.length && state.stats.fetched
     ? `<p><b>No surfaced roles under this run.</b> The selected window and filters found no export-ready roles. The run fetched ${esc(state.stats.fetched || 0)} postings, but only ${esc(state.stats.analyzed || 0)} were inside the selected ${esc(ageDays ? ageLabel(ageDays) : "?")} window. ${ageDays < 7 ? "Use 7-day backfill when a short window comes back empty." : "Broaden the location or keyword filters when you want to audit borderline roles."}</p>`
     : "";
-  const errorRows = state.errors.map(e => `<div class="source-row"><span>${esc(e.split(": ")[0])}</span><span class="bad">${esc(e.split(": ").slice(1).join(": ") || e)}</span></div>`).join("");
   const sourceNote = sourceIssueCount()
     ? `<p><b>Source note:</b> ${esc(sourceIssueCount())} source issues: ${esc(missingBoards)} missing or renamed, ${esc(blockedUnavailable)} blocked or unavailable, ${esc(rateLimited)} rate-limited, ${esc(timedOut)} timed out, ${esc(himalayasUnavailable)} Himalayas unavailable, and ${esc(himalayasNeedsTitle)} Himalayas needing title keywords. ${esc(state.errors.length)} sources had actual run errors. Source issues do not invalidate postings fetched from working sources.</p>`
     : "";
@@ -6782,7 +6904,7 @@ function renderDiagnostics() {
         <div class="report-pill"><b>${esc(state.main.length)}</b>main candidates</div>
         <div class="report-pill"><b>${esc(state.review.length)}</b>review candidates</div>
         <div class="report-pill"><b>${esc(state.suppressed.length)}</b>screened out</div>
-        <div class="report-pill"><b>${esc(sourceIssueCount())}</b>source issues</div>
+        <div class="report-pill"><b>${esc(sourceIssueCount())}</b>source issues (listed below)</div>
         <div class="report-pill"><b>${esc(state.errors.length)}</b>run errors</div>
       </div>
       ${zeroContext}
@@ -6795,9 +6917,8 @@ function renderDiagnostics() {
       ${activeSources ? `<div class="section-title">Most Active Sources</div>${activeSources}` : ""}
       ${allSourceDetails ? `<details class="report-details" data-k="sources"><summary>All attempted source details (${esc(state.sourceRuns.length)})</summary>${allSourceDetails}</details>` : ""}
       ${nearMisses ? `<details class="report-details" data-k="near"><summary>Near misses (${esc(nearMisses.match(/source-row/g)?.length || 0)})</summary>${nearMisses}</details>` : ""}
-      ${issueDetails ? `<details class="report-details" data-k="issues"><summary>Unavailable source details (${esc(issueDetails.match(/source-row/g)?.length || 0)})</summary>${issueDetails}</details>` : ""}
-      ${errorRows ? `<details class="report-details" data-k="errors"><summary>Raw run errors (${esc(state.errors.length)})</summary>${errorRows}</details>` : ""}
-    </div>`;
+    </div>
+    ${sourceIssuesHtml()}`;
   for (const d of $("diagnostics").querySelectorAll("details[data-k]")) if (openSections.has(d.dataset.k)) d.open = true;
 }
 let renderTimer = 0;
@@ -6820,7 +6941,6 @@ function render(full = true) {
   $("sMain").textContent = main.length;
   $("sReview").textContent = review.length;
   $("resultsTools").hidden = !(main.length + review.length);
-  $("sErrors").textContent = sourceIssueCount();
   const newCount = state.newMain.size;
   const mainTitle = newCount ? `Main Candidates (${newCount} new)` : "Main Candidates";
   renderTable(main, mainTitle, "mainResults", "No main candidates under the current filters.");
@@ -7242,12 +7362,12 @@ function scoreInput(id, fallback) {
 // fewer than 2) and paces that platform's requests. No platform goes past PLATFORM_MAX_CONNECTIONS
 // or half the maximum, except the last one or two platforms. The total stays under the user's
 // maximum and eases off while this page truly lags.
-function platformQueue(sources, connections, signal) {
+function platformQueue(sources, connections, signal, canRoll = () => false) {
   const cap = Math.max(1, Math.min(PLATFORM_MAX_CONNECTIONS, Math.ceil(connections / 2)));
   const lists = new Map(), tune = new Map();
   sources.forEach((src, index) => {
     if (!lists.has(src.platform)) {
-      lists.set(src.platform, { items: [], next: 0 });
+      lists.set(src.platform, { items: [], next: 0, handed: -1 });
       tune.set(src.platform, { busy: 0, limit: Math.min(2, cap), slowStart: true, cutAt: -Infinity, best: Infinity, trouble: Infinity, pausedUntil: 0, streak: 0, answered: 0, gap: 0, nextStart: 0, starts: [] });
     }
     lists.get(src.platform).items.push(index);
@@ -7257,8 +7377,27 @@ function platformQueue(sources, connections, signal) {
   const wake = () => { const w = waiting; waiting = []; w.forEach(resolve => resolve()); };
   signal?.addEventListener("abort", wake, { once: true });
   const left = () => [...lists.values()].some(l => l.next < l.items.length);
+  // Continuous Scan only: once every platform with boards left has turned requests away this scan,
+  // and at least ROLL_MIN_BOARDS are left, those boards move to the next scan.
+  let rolled = [];
+  function maybeRoll() {
+    if (rolled.length || !canRoll()) return;
+    const open = [...lists].filter(([, l]) => l.next < l.items.length);
+    if (!open.length || !open.every(([p]) => tune.get(p).cutAt > -Infinity && !tune.get(p).gaveUp)) return;
+    if (open.reduce((n, [, l]) => n + l.items.length - l.next, 0) < ROLL_MIN_BOARDS) return;
+    for (const [platform, l] of open) {
+      // Resume at the first board this scan never reached; refused boards waiting for a retry are
+      // checked on the next pass, with a look-back to their own last check.
+      const rest = l.items.slice(l.next);
+      const start = rest.find(index => index > l.handed) ?? rest[0];
+      rolled.push({ platform, count: new Set(rest).size, from: sources[start] });
+      l.next = l.items.length;
+    }
+    wake();
+  }
   async function take() {
     while (!signal?.aborted) {
+      maybeRoll();
       let pick = null, soonest = Infinity;
       const now = Date.now();
       if (total < Math.floor(globalLimit)) {
@@ -7283,7 +7422,9 @@ function platformQueue(sources, connections, signal) {
         t.busy++;
         total++;
         peak = Math.max(peak, total);
-        return sources[pick.l.items[pick.l.next++]];
+        const index = pick.l.items[pick.l.next++];
+        pick.l.handed = Math.max(pick.l.handed, index);
+        return sources[index];
       }
       if (!left()) return null;
       if (soonest < Infinity && !gapTimer) gapTimer = setTimeout(() => { gapTimer = 0; wake(); }, soonest - now + 5);
@@ -7334,7 +7475,8 @@ function platformQueue(sources, connections, signal) {
   function retry(src) {
     const index = sources.indexOf(src);
     const tries = retries.get(index) || 0;
-    if (index < 0 || tries >= 6 || tune.get(src.platform)?.gaveUp) return false;
+    // After a roll-over, a refused board waits for the next pass instead of holding this scan open.
+    if (index < 0 || tries >= 6 || tune.get(src.platform)?.gaveUp || rolled.length) return false;
     retries.set(index, tries + 1);
     const l = lists.get(src.platform);
     l.items.splice(l.next, 0, index);
@@ -7375,6 +7517,8 @@ function platformQueue(sources, connections, signal) {
   // there is most likely a refusal sent without the headers a browser needs to read it.
   const trusted = platform => (tune.get(platform)?.answered || 0) > 0;
   const gaveUp = platform => Boolean(tune.get(platform)?.gaveUp);
+  // Turned requests away at least once this scan (its boards may roll to the next scan).
+  const refusedOnce = platform => (tune.get(platform)?.cutAt ?? -Infinity) > -Infinity;
   // Page responsiveness: lag is how late a 250 ms timer fired. Only real stutter (over 250 ms on
   // average) eases the total off a quarter, at most every two seconds and never below half the
   // maximum (or 8); under 100 ms it climbs back about two connections a second.
@@ -7412,7 +7556,7 @@ function platformQueue(sources, connections, signal) {
       : "waiting for the next board";
     return { running: total, target, peak, page, platforms, why };
   }
-  return { cap, take, release, success, retry, pushback, pageLag, snapshot, trusted, gaveUp };
+  return { cap, take, release, success, retry, pushback, pageLag, snapshot, trusted, gaveUp, refusedOnce, rolled: () => rolled };
 }
 function currentConnections() {
   const n = Math.round(scoreInput("connections", SOURCE_CONCURRENCY));
