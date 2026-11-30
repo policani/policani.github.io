@@ -5745,6 +5745,7 @@ const scanViz = (() => {
     ctx.textAlign = "right";
     const busy = lanes.filter(l => l.queue.length).length;
     ctx.fillText(phase === "running" ? `${busy} busy · auto ${Math.max(target, busy)} of ${n}` : phase === "done" ? "Run complete" : phase === "stopped" ? "Stopped" : "", right, 12);
+    let reasonShown = false;
     lanes.forEach((lane, i) => {
       const y = top + i * lh + lh / 2;
       ctx.font = "600 10px ui-monospace,SFMono-Regular,Consolas,monospace";
@@ -5760,7 +5761,8 @@ const scanViz = (() => {
         ctx.textBaseline = "middle"; ctx.textAlign = "left";
         ctx.font = "12px ui-monospace,SFMono-Regular,Consolas,monospace";
         ctx.fillStyle = C.muted;
-        ctx.fillText(fit(idleWhy ? `idle: ${idleWhy}` : "idle", right - labelX), labelX, y);
+        ctx.fillText(fit(idleWhy && !reasonShown ? `idle: ${idleWhy}` : "idle", right - labelX), labelX, y);
+        reasonShown = true;
         ctx.globalAlpha = 1;
         return;
       }
@@ -5860,7 +5862,7 @@ const scanDash = (() => {
   function start(sources, maxConnections) {
     const platforms = new Map();
     for (const src of sources) {
-      const p = platforms.get(src.platform) || { total:0, done:0, issues:0, links:0, refused:0 };
+      const p = platforms.get(src.platform) || { total:0, done:0, issues:0, links:0, refused:0, recent:[] };
       p.total++;
       platforms.set(src.platform, p);
     }
@@ -5891,6 +5893,7 @@ const scanDash = (() => {
     const p = run.platforms.get(src.platform);
     if (p) {
       p.done++;
+      p.recent.push(now);
       if (links) p.links++;
       if (!ok) {
         p.issues++;
@@ -5918,6 +5921,18 @@ const scanDash = (() => {
     const elapsed = (run.endedAt || now) - run.startedAt;
     if (run.endedAt) return elapsed ? run.done / (elapsed / 60000) : 0;
     return elapsed < 60000 ? (elapsed > 5000 ? run.done / (elapsed / 60000) : 0) : run.recent.length;
+  }
+  // Time left: the overall pace, and near the end (85% checked) the slowest platform's own pace
+  // over the last two minutes when that is longer, since the last boards often sit on one platform.
+  function timeLeft(now, overallRate) {
+    let worst = overallRate > 0 ? (run.total - run.done) / overallRate * 60000 : Infinity;
+    const span = Math.min(120000, now - run.startedAt);
+    for (const p of run.platforms.values()) {
+      while (p.recent.length && now - p.recent[0] > 120000) p.recent.shift();
+      const left = p.total - p.done;
+      if (left && p.recent.length && run.done / run.total >= 0.85) worst = Math.max(worst, left / (p.recent.length / span));
+    }
+    return worst;
   }
   function drawSpark() {
     const canvas = els.dSpark;
@@ -5968,8 +5983,10 @@ const scanDash = (() => {
       set(els.dElapsed, clock(elapsed));
       set(els.dElapsedSub, `started ${timeOfDay(run.startedAt)}`);
       const left = run.total - run.done;
-      set(els.dEta, live ? (r > 0 && elapsed > 15000 ? clock(left / r * 60000) : "estimating") : run.stopped ? "stopped" : "done");
-      set(els.dEtaSub, `${fmt(run.done)} of ${fmt(run.total)} boards`);
+      const eta = live && elapsed > 15000 ? timeLeft(now, r) : NaN;
+      set(els.dEta, live ? (Number.isFinite(eta) ? clock(eta) : elapsed > 15000 && eta === Infinity ? "waiting" : "estimating") : run.stopped ? "stopped" : "done");
+      const slowest = live ? [...run.platforms.entries()].filter(([, p]) => p.total > p.done).sort((a, b) => (b[1].total - b[1].done) - (a[1].total - a[1].done))[0] : null;
+      set(els.dEtaSub, `${fmt(run.done)} of ${fmt(run.total)} boards${slowest && run.done / run.total > 0.9 ? `; ${fmt(slowest[1].total - slowest[1].done)} left on ${NAMES[slowest[0]] || slowest[0]}` : ""}`);
       set(els.dRate, r ? fmt(r) : "–");
       set(els.dRateSub, live ? (peakRate ? `peak ${fmt(peakRate)}` : "warming up") : "average this scan");
       const quiet = run.lastAnswerAt ? now - run.lastAnswerAt : elapsed;
@@ -7298,7 +7315,7 @@ function platformQueue(sources, connections, signal) {
     }
     lists.get(src.platform).items.push(index);
   });
-  let total = 0, globalLimit = connections, globalCutAt = -Infinity, peak = 0;
+  let total = 0, globalLimit = connections, globalCutAt = -Infinity, peak = 0, handed = 0;
   let waiting = [];
   const wake = () => { const w = waiting; waiting = []; w.forEach(resolve => resolve()); };
   signal?.addEventListener("abort", wake, { once: true });
@@ -7307,15 +7324,23 @@ function platformQueue(sources, connections, signal) {
     while (!signal?.aborted) {
       let pick = null;
       if (total < Math.floor(globalLimit)) {
+        // List order, except that a platform more than 10 points behind the scan's overall
+        // progress goes first, so a slow platform keeps pace instead of being left for the end.
+        const overall = handed / sources.length;
+        let behind = 0.1;
         for (const [platform, l] of lists) {
           const t = tune.get(platform);
           if (l.next >= l.items.length || t.busy >= Math.floor(t.limit) || (!t.gaveUp && t.pausedUntil > Date.now())) continue;
+          const lag = overall - l.next / l.items.length;
+          if (lag > behind) { behind = lag; pick = { platform, l, lagging: true }; continue; }
+          if (pick?.lagging) continue;
           if (!pick || l.items[l.next] < pick.l.items[pick.l.next]) pick = { platform, l };
         }
       }
       if (pick) {
         tune.get(pick.platform).busy++;
         total++;
+        handed++;
         peak = Math.max(peak, total);
         return sources[pick.l.items[pick.l.next++]];
       }
@@ -7330,21 +7355,31 @@ function platformQueue(sources, connections, signal) {
     total = Math.max(0, total - 1);
     wake();
   }
-  // A board answered. Very slow answers (four times this platform's best, and over 3 seconds)
-  // mean requests are queuing somewhere, so the limit holds instead of growing.
+  // The last one or two platforms with boards left may use up to half the maximum (at most 16),
+  // so the end of a long scan is not left to a handful of connections. Refusals still halve it.
+  const TAIL_CAP = Math.max(cap, Math.min(16, Math.ceil(connections / 2)));
+  function capFor(platform) {
+    let open = 0;
+    for (const [p, l] of lists) if (l.next < l.items.length || tune.get(p).busy) open++;
+    return open <= 2 ? TAIL_CAP : cap;
+  }
+  // A board answered. Only answers close to the time limit (over 12 seconds) hold the limit:
+  // large boards are slow to download, and that alone says nothing about the platform's load.
   // The limit only grows while it is in use: an unused limit has proven nothing.
-  function success(src, ms) {
+  function success(src, ms, now = Date.now()) {
     const t = tune.get(src.platform);
     if (!t) return;
     t.streak = 0;
     t.answered++;
     t.best = Math.min(t.best, ms);
-    if (ms > 3000 && ms > 4 * t.best) return;
+    // Two minutes without a refusal: the level that caused trouble earlier no longer applies.
+    if (now - t.cutAt > 120000) t.trouble = Infinity;
+    if (ms > 12000) return;
     if (t.busy + 1 < Math.floor(t.limit)) return;
     // Below the level that last caused trouble it climbs back by about one per round of answers;
-    // at or above that level it probes eight times more slowly.
-    const step = t.slowStart ? 1 : t.limit + 1 < t.trouble ? 1 / t.limit : 1 / (8 * t.limit);
-    t.limit = Math.min(cap, t.limit + step);
+    // at or above that level it probes four times more slowly.
+    const step = t.slowStart ? 1 : t.limit + 1 < t.trouble ? 1 / t.limit : 1 / (4 * t.limit);
+    t.limit = Math.min(capFor(src.platform), t.limit + step);
     // The quick start-up doubling stops at 4; past that every platform is probed one step at a time.
     if (t.limit >= 4) t.slowStart = false;
     wake();
@@ -7360,6 +7395,7 @@ function platformQueue(sources, connections, signal) {
     retries.set(index, tries + 1);
     const l = lists.get(src.platform);
     l.items.splice(l.next, 0, index);
+    handed--;
     wake();
     return true;
   }
@@ -7421,7 +7457,7 @@ function platformQueue(sources, connections, signal) {
     const why = remaining + total < connections ? "fewer boards left than connections"
       : paused.length ? `paused after refusals: ${paused.join(", ")}`
       : page < connections && page <= allowed ? "eased while the page catches up"
-      : allowed < connections ? `only ${platforms.length} platform${platforms.length === 1 ? "" : "s"} left: ${platforms.map(([p, k]) => `${name(p)} ${k} at once`).join(", ")}`
+      : allowed < connections ? `${platforms.length === 1 ? "only one platform" : `only ${platforms.length} platforms`} left: ${platforms.map(([p, k]) => `${name(p)} ${k} at once`).join(", ")}`
       : "waiting for the next board";
     return { running: total, target, peak, page, platforms, why };
   }
