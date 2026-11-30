@@ -941,9 +941,8 @@
       <span class="hint">Tick Done on a job you've finished with, whether you applied or passed. It moves below the others and stays marked until you close this tab.</span>
     </div>
     <div id="mainResults"></div>
-    <div id="reviewResults"></div>
     <div id="coachPanel"></div>
-    <div id="otherResults"></div>
+    <div id="reviewResults"></div>
     <div id="diagnostics"></div>
 
     <div class="card">
@@ -6519,10 +6518,10 @@ function visibleCandidates() {
     review: [...review, ...previousCandidates.review.filter(job => !freshKeys.has(resultKey(job)))]
   };
 }
-// Review splits in two: close matches (the title matched a Primary or Related title) list first;
-// other roles (title on neither list, here on description phrases) list second, under a panel of
-// recurring title words you can add as titles or exclude. Rows saved before the split carry no
-// titleMatch, so their signals decide.
+// One Review Queue. Under the default Match sort, close matches (the title matched a Primary or
+// Related title) list first, then other roles (title on neither list, here on description phrases).
+// Recurring words from those other titles sit in a panel between Main Candidates and the Review
+// Queue, to add as titles or exclude. Rows saved before titleMatch existed fall back to signals.
 function reviewTitleMatched(job) {
   if (typeof job.titleMatch === "string") return Boolean(job.titleMatch);
   return (job.signals || []).some(s => /^(?:primary|related) title:/.test(s));
@@ -6530,7 +6529,7 @@ function reviewTitleMatched(job) {
 function splitReview(review) {
   return { close: review.filter(reviewTitleMatched), other: review.filter(job => !reviewTitleMatched(job)) };
 }
-const RESULT_TARGETS = ["mainResults", "reviewResults", "otherResults"];
+const RESULT_TARGETS = ["mainResults", "reviewResults"];
 // Words that describe level, place or work arrangement rather than the kind of role.
 const COACH_LEVEL_WORDS = new Set(["senior", "sr", "jr", "junior", "principal", "staff", "lead", "head", "director", "manager", "vp", "svp", "evp", "avp", "vice", "president", "associate", "chief", "executive", "officer", "specialist", "i", "ii", "iii", "iv", "v", "global", "regional", "remote", "hybrid", "onsite", "us", "usa", "north", "america", "americas", "emea", "apac", "latam", "contract", "temporary", "interim", "fulltime", "full", "time", "part"]);
 const COACH_EDGE_FILLER = new Set(["and", "or", "of", "the", "a", "an", "for", "to", "in", "at", "with", "on", "&", "remote", "hybrid", "onsite", "us", "usa"]);
@@ -6598,8 +6597,8 @@ function renderCoachPanel(other) {
       <button type="button" class="secondary coach-btn" data-coach-exclude="${esc(item.phrase)}">Exclude</button>
     </li>`).join("");
   panel.innerHTML = `<div class="coach-panel">
-    <div class="section-title">Review: other roles with matching descriptions</div>
-    <p class="hint">These titles aren't on your Primary or Related titles, so they're here on description phrases alone, best evidence first. Words that recur in them are below. <b>Add to Related titles</b> scores roles like these as matches on your next search; <b>Exclude</b> screens them out. Either one changes your Configuration, and the next search rescans the full Posted within window. Done marks stay.</p>
+    <div class="section-title">Titles to sort from the Review Queue</div>
+    <p class="hint">Some Review Queue jobs have titles on neither your Primary nor Related titles; they are there because their descriptions matched. These words recur in those titles. <b>Add to Related titles</b> scores roles like these as matches on your next search; <b>Exclude</b> screens them out. Either one changes your Configuration, and the next search rescans the full Posted within window. Done marks stay.</p>
     ${rows || added ? `<ul class="coach-list">${added}${rows}</ul>` : '<p class="hint">No recurring title words to suggest yet.</p>'}
   </div>`;
 }
@@ -6652,7 +6651,7 @@ function rerenderResultTables() {
 // Marking a job Done re-sorts it, but the page stays where you were: focus moves to the box
 // now in the clicked row's place (the next job), without scrolling.
 function setDone(key, done, label, box) {
-  const table = box?.closest("#mainResults, #reviewResults, #otherResults");
+  const table = box?.closest("#mainResults, #reviewResults");
   const at = table ? [...table.querySelectorAll("[data-done-key]")].indexOf(box) : -1;
   const pageY = window.scrollY;
   if (done) doneJobs.add(key);
@@ -6673,7 +6672,10 @@ function renderTable(list, title, target, emptyText) {
   const isDone = r => doneJobs.has(resultKey(r));
   const doneCount = list.filter(isDone).length;
   const shown = hideDone ? list.filter(r => !isDone(r)) : list;
-  const sortedAll = sortRows(shown, sort.key, sort.dir);
+  let sortedAll = sortRows(shown, sort.key, sort.dir);
+  // Review Queue, best match first: title matches above roles found on descriptions alone.
+  if (target === "reviewResults" && sort.key === "match" && sort.dir === "desc")
+    sortedAll = [...sortedAll.filter(reviewTitleMatched), ...sortedAll.filter(r => !reviewTitleMatched(r))];
   const sorted = [...sortedAll.filter(r => !isDone(r)), ...sortedAll.filter(isDone)];
   const baseTitle = title;
   if (doneCount) title += ` \u00b7 ${doneCount} done${hideDone ? ", hidden" : ""}`;
@@ -6868,12 +6870,8 @@ function render(full = true) {
   const newCount = state.newMain.size;
   const mainTitle = newCount ? `Main Candidates (${newCount} new)` : "Main Candidates";
   renderTable(main, mainTitle, "mainResults", "No main candidates under the current filters.");
-  const { close, other } = splitReview(review);
-  if (close.length) renderTable(close, "Review: close matches", "reviewResults", "No close matches.");
-  else $("reviewResults").innerHTML = "";
-  renderCoachPanel(other);
-  if (other.length) renderTable(other, "", "otherResults", "No other roles.");
-  else $("otherResults").innerHTML = "";
+  renderCoachPanel(splitReview(review).other);
+  renderTable(review, "Review Queue", "reviewResults", "No review candidates under the current filters.");
   if (full || Date.now() - diagnosticsAt > 5000) {
     diagnosticsAt = Date.now();
     renderDiagnostics();
