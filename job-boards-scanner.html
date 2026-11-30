@@ -151,6 +151,50 @@
     .run-panels .log { height:auto; min-height:190px; contain:size; }
   }
   .progress-wrap { margin-bottom:10px; }
+  /* Scan dashboard: same dark palette as the live view. */
+  .dash { background:#101827; color:#c8d8ea; border-radius:7px; padding:10px; margin-bottom:10px; }
+  .dash-beat { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; margin-bottom:8px; }
+  .dash-tile, .dash-card { background:#141f32; border:1px solid #22314a; border-radius:7px; min-width:0; }
+  .dash-tile { padding:8px 10px; }
+  .dash-card { padding:9px 10px 10px; }
+  .dash-k, .dash-h { display:block; margin:0; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:#8ea2bb; }
+  .dash-h { margin-bottom:8px; color:#a9bbd0; }
+  .dash-tile b, .dash-next b { display:flex; align-items:center; gap:7px; margin:2px 0 1px; font:700 20px/1.25 ui-monospace,SFMono-Regular,Consolas,monospace; color:#eef5fc; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; }
+  .dash-next b { font-size:18px; margin:0; }
+  .dash-sub { display:block; font-size:11.5px; color:#8ea2bb; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .dash-pulse { flex:none; width:9px; height:9px; border-radius:50%; background:#4b5d77; }
+  .dash-pulse.live { background:#4ade80; animation:dash-beat 1.4s ease-out infinite; }
+  .dash-pulse.slow { background:#fbbf24; }
+  @keyframes dash-beat { from { box-shadow:0 0 0 0 rgba(74,222,128,.6); } to { box-shadow:0 0 0 9px rgba(74,222,128,0); } }
+  .dash-grid { display:grid; grid-template-columns:minmax(0, 1fr); gap:8px; }
+  @media (min-width:600px) { .dash-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+  @media (min-width:1280px) { .dash-grid { grid-template-columns:repeat(4, minmax(0, 1fr)); } }
+  .dash-spark { display:block; width:100%; height:92px; }
+  .dash-legend { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; margin:7px 0 0; font-size:11.5px; color:#a9bbd0; }
+  .dash-legend > span { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+  .dash-swatch { flex:none; width:12px; height:3px; border-radius:2px; background:#7cc4ff; }
+  .dash-swatch.conns { height:9px; background:rgba(74,222,128,.45); border-top:2px solid #4ade80; }
+  .dash-row { display:grid; grid-template-columns:minmax(0, 8.5em) minmax(0, 1fr) auto; align-items:center; gap:8px; margin:4px 0; font-size:12px; }
+  .dash-row > span { color:#a9bbd0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .dash-row > b { font:600 12px ui-monospace,SFMono-Regular,Consolas,monospace; color:#eef5fc; text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .dash-bar { display:flex; height:7px; background:#1d2a3f; border-radius:4px; overflow:hidden; }
+  .dash-bar i { display:block; height:100%; width:0; background:#7cc4ff; transition:width .6s ease; }
+  .dash-bar i.err { background:#f87171; }
+  .dash-bar i.main { background:#4ade80; }
+  .dash-bar i.review { background:#fbbf24; }
+  .dash-plats { max-height:236px; overflow:auto; }
+  .dash-note { margin:6px 0 0; font-size:11.5px; color:#8ea2bb; }
+  .dash-today { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; margin:9px 0 10px; }
+  .dash-today div { font-size:10px; text-transform:uppercase; letter-spacing:.04em; color:#8ea2bb; min-width:0; }
+  .dash-today b { display:block; font:700 14px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace; color:#eef5fc; text-transform:none; letter-spacing:0; font-variant-numeric:tabular-nums; }
+  .dash-line { position:relative; height:18px; background:#1d2a3f; border-radius:4px; }
+  .dash-line .run { position:absolute; top:3px; bottom:3px; min-width:3px; border-radius:2px; background:#7cc4ff; }
+  .dash-line .run.found { background:#4ade80; }
+  .dash-line .now { position:absolute; top:-3px; bottom:-3px; width:2px; margin-left:-1px; background:#eef5fc; }
+  .dash-line .next { position:absolute; top:-3px; bottom:-3px; border-left:2px dashed #fbbf24; }
+  .dash-hours { display:flex; justify-content:space-between; margin-top:4px; font-size:10px; color:#71849e; }
+  @media (max-width:640px) { .dash-beat { grid-template-columns:repeat(2, minmax(0, 1fr)); } .dash-today { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+  @media (prefers-reduced-motion:reduce) { .dash-pulse.live { animation:none; } .dash-bar i { transition:none; } }
   .progress-meta {
     display:flex;
     justify-content:space-between;
@@ -812,6 +856,42 @@
           <div class="progress-fill" id="progressFill"></div>
         </div>
       </div>
+      <section class="dash" id="scanDash" aria-label="Scan dashboard">
+        <div class="dash-beat">
+          <div class="dash-tile"><span class="dash-k">Elapsed</span><b id="dElapsed">&ndash;</b><span class="dash-sub" id="dElapsedSub">Run Search to start</span></div>
+          <div class="dash-tile"><span class="dash-k">Time left</span><b id="dEta">&ndash;</b><span class="dash-sub" id="dEtaSub"></span></div>
+          <div class="dash-tile"><span class="dash-k">Boards per minute</span><b id="dRate">&ndash;</b><span class="dash-sub" id="dRateSub"></span></div>
+          <div class="dash-tile"><span class="dash-k">Last answer</span><b><span class="dash-pulse" id="dPulse"></span><span id="dLast">&ndash;</span></b><span class="dash-sub" id="dLastSub"></span></div>
+        </div>
+        <div class="dash-grid">
+          <div class="dash-card">
+            <h3 class="dash-h">Last 10 minutes</h3>
+            <canvas class="dash-spark" id="dSpark" aria-hidden="true"></canvas>
+            <p class="dash-legend"><span><span class="dash-swatch"></span><span id="dSparkRate">Boards per minute</span></span><span><span class="dash-swatch conns"></span><span id="dSparkConns">Connections in use</span></span></p>
+          </div>
+          <div class="dash-card">
+            <h3 class="dash-h">From boards to matches</h3>
+            <div id="dFunnel"></div>
+            <p class="dash-note" id="dScreened"></p>
+          </div>
+          <div class="dash-card">
+            <h3 class="dash-h">Platforms</h3>
+            <div class="dash-plats" id="dPlatforms"><p class="dash-note">Each job-board platform's progress shows here during a search.</p></div>
+          </div>
+          <div class="dash-card">
+            <h3 class="dash-h">Today</h3>
+            <div class="dash-next"><b id="dNext">&ndash;</b><span class="dash-sub" id="dNextSub"></span></div>
+            <div class="dash-today">
+              <div>Scans<b id="dScans">0</b></div>
+              <div>Boards checked<b id="dBoards">0</b></div>
+              <div>New Main<b id="dNewMain">0</b></div>
+              <div>New Review<b id="dNewReview">0</b></div>
+            </div>
+            <div class="dash-line" id="dLine" aria-hidden="true"></div>
+            <div class="dash-hours" aria-hidden="true"><span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>12a</span></div>
+          </div>
+        </div>
+      </section>
       <div class="run-panels">
         <div class="scan-viz-wrap">
           <canvas class="scan-viz" id="scanViz" aria-hidden="true"></canvas>
@@ -5709,6 +5789,224 @@ const scanViz = (() => {
   }
   return { init, reset, start, finish, cancel, done, setLanes, setTarget };
 })();
+// Scan dashboard: what the scan is doing, refreshed once a second from counters the scan already
+// keeps. Text, bar widths and one small chart drawn every five seconds, so it adds no real load.
+// Today's scans are kept for this browser tab (sessionStorage), like found jobs.
+const scanDash = (() => {
+  const TODAY_KEY = `${STORAGE_KEY}:scansToday`;
+  const NAMES = { greenhouse:"Greenhouse", ashby:"Ashby", lever:"Lever", smartrecruiters:"SmartRecruiters", workable:"Workable",
+    breezy:"Breezy HR", bamboohr:"BambooHR", personio:"Personio", recruitee:"Recruitee", workday:"Workday", himalayas:"Himalayas",
+    remotive:"Remotive", arbeitnow:"Arbeitnow", themuse:"The Muse", jobicy:"Jobicy" };
+  const SAMPLE_MS = 5000, SAMPLES = 120;
+  const FUNNEL = [["boards", "Boards checked"], ["fetched", "Postings fetched"], ["analyzed", "Within date range"],
+    ["titles", "Title matches"], ["main", "Main candidates"], ["review", "Review"]];
+  let run = null, samples = [], sampledAt = 0, peakRate = 0, scans = [];
+  const els = {}, funnelRows = {}, platformRows = new Map();
+  const fmt = n => Math.round(n).toLocaleString();
+  const clock = ms => {
+    const s = Math.max(0, Math.round(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, sec = s % 60;
+    return (h ? `${h}:${String(m).padStart(2, "0")}` : `${m}`) + `:${String(sec).padStart(2, "0")}`;
+  };
+  const timeOfDay = ms => new Date(ms).toLocaleTimeString([], { hour:"numeric", minute:"2-digit" });
+  const set = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
+  const width = (el, frac) => { const v = (Math.max(0, Math.min(1, frac)) * 100).toFixed(1) + "%"; if (el.style.width !== v) el.style.width = v; };
+  const dayStart = (ms = Date.now()) => new Date(ms).setHours(0, 0, 0, 0);
+  function row(label, parts) {
+    const div = document.createElement("div");
+    div.className = "dash-row";
+    const name = document.createElement("span");
+    name.textContent = label;
+    const bar = document.createElement("div");
+    bar.className = "dash-bar";
+    const fills = parts.map(cls => { const i = document.createElement("i"); if (cls) i.className = cls; bar.append(i); return i; });
+    const value = document.createElement("b");
+    div.append(name, bar, value);
+    return { div, fills, value };
+  }
+  function init() {
+    ["dElapsed", "dElapsedSub", "dEta", "dEtaSub", "dRate", "dRateSub", "dPulse", "dLast", "dLastSub", "dSpark", "dSparkRate", "dSparkConns",
+      "dFunnel", "dScreened", "dPlatforms", "dNext", "dNextSub", "dScans", "dBoards", "dNewMain", "dNewReview", "dLine"].forEach(id => { els[id] = $(id); });
+    if (!els.dFunnel) return;
+    FUNNEL.forEach(([key, label]) => {
+      funnelRows[key] = row(label, [key === "main" ? "main" : key === "review" ? "review" : ""]);
+      els.dFunnel.append(funnelRows[key].div);
+    });
+    try { scans = JSON.parse(sessionStorage.getItem(TODAY_KEY) || "[]").filter(s => s && s.start >= dayStart()); } catch { scans = []; }
+    if (window.ResizeObserver) new ResizeObserver(drawSpark).observe(els.dSpark);
+    tick();
+    setInterval(tick, 1000);
+  }
+  function start(sources, maxConnections) {
+    const platforms = new Map();
+    for (const src of sources) {
+      const p = platforms.get(src.platform) || { total:0, done:0, issues:0 };
+      p.total++;
+      platforms.set(src.platform, p);
+    }
+    const prev = state.previousCandidates;
+    run = { startedAt:Date.now(), endedAt:0, total:sources.length, maxConnections, done:0, lastAnswerAt:0, recent:[], platforms,
+      prevKeys:new Set(prev ? [...prev.main, ...prev.review].map(resultKey) : []), stopped:false, newMain:0, newReview:0 };
+    samples = []; sampledAt = 0; peakRate = 0;
+    platformRows.clear();
+    els.dPlatforms.textContent = "";
+    [...platforms.entries()].sort((a, b) => b[1].total - a[1].total).forEach(([name]) => {
+      const r = row(NAMES[name] || name.charAt(0).toUpperCase() + name.slice(1), ["", "err"]);
+      platformRows.set(name, r);
+      els.dPlatforms.append(r.div);
+    });
+    tick();
+    drawSpark();
+  }
+  function answered() { if (run) run.lastAnswerAt = Date.now(); }
+  function board(src, ok) {
+    if (!run) return;
+    const now = Date.now();
+    run.done++;
+    run.lastAnswerAt = now;
+    run.recent.push(now);
+    const p = run.platforms.get(src.platform);
+    if (p) { p.done++; if (!ok) p.issues++; }
+  }
+  function newCounts() {
+    const review = new Set(state.review.map(resultKey).filter(key => !run.prevKeys.has(key)));
+    return { newMain:state.newMain.size, newReview:review.size };
+  }
+  function finish(stopped) {
+    if (!run || run.endedAt) return;
+    run.endedAt = Date.now();
+    run.stopped = stopped;
+    Object.assign(run, newCounts());
+    scans = scans.filter(s => s.start >= dayStart());
+    scans.push({ start:run.startedAt, end:run.endedAt, boards:run.done, newMain:run.newMain, newReview:run.newReview, stopped });
+    try { sessionStorage.setItem(TODAY_KEY, JSON.stringify(scans)); } catch { /* the panel still shows this tab's scans */ }
+    tick();
+    drawSpark();
+  }
+  function rate(now) {
+    while (run.recent.length && now - run.recent[0] > 60000) run.recent.shift();
+    const elapsed = (run.endedAt || now) - run.startedAt;
+    if (run.endedAt) return elapsed ? run.done / (elapsed / 60000) : 0;
+    return elapsed < 60000 ? (elapsed > 5000 ? run.done / (elapsed / 60000) : 0) : run.recent.length;
+  }
+  function drawSpark() {
+    const canvas = els.dSpark;
+    const ctx = canvas && canvas.getContext ? canvas.getContext("2d") : null;
+    if (!ctx) return;
+    const dpr = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    if (canvas.width !== Math.round(w * dpr)) canvas.width = Math.round(w * dpr);
+    if (canvas.height !== Math.round(h * dpr)) canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.strokeStyle = "#1a2638"; ctx.lineWidth = 1;
+    [0.25, 0.5, 0.75].forEach(f => { ctx.beginPath(); ctx.moveTo(0, Math.round(h * f) + 0.5); ctx.lineTo(w, Math.round(h * f) + 0.5); ctx.stroke(); });
+    if (samples.length < 2) {
+      ctx.fillStyle = "#71849e"; ctx.font = "12px system-ui,-apple-system,Segoe UI,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(run && !run.endedAt ? "Charting starts in a few seconds" : "Speed and connections chart during a search", w / 2, h / 2, w - 12);
+      return;
+    }
+    const top = 4, bottom = h - 2, x = i => w - (samples.length - 1 - i) * (w / Math.min(SAMPLES - 1, Math.max(12, samples.length - 1)));
+    const maxConns = Math.max(1, run?.maxConnections || 1), maxRate = Math.max(1, ...samples.map(s => s.rate)) * 1.15;
+    const y = (v, max) => bottom - (bottom - top) * Math.min(1, v / max);
+    ctx.beginPath();
+    samples.forEach((s, i) => { const px = x(i), py = y(s.conns, maxConns); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
+    ctx.lineTo(x(samples.length - 1), bottom); ctx.lineTo(x(0), bottom); ctx.closePath();
+    ctx.fillStyle = "rgba(74,222,128,.16)"; ctx.fill();
+    ctx.beginPath();
+    samples.forEach((s, i) => { const px = x(i), py = y(s.conns, maxConns); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
+    ctx.strokeStyle = "rgba(74,222,128,.7)"; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.beginPath();
+    samples.forEach((s, i) => { const px = x(i), py = y(s.rate, maxRate); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
+    ctx.strokeStyle = "#7cc4ff"; ctx.lineWidth = 2; ctx.lineJoin = "round"; ctx.stroke();
+  }
+  function tick() {
+    if (!els.dFunnel) return;
+    const now = Date.now();
+    if (run) {
+      const live = !run.endedAt;
+      const r = rate(now);
+      const snap = live && activeQueue ? activeQueue.snapshot() : null;
+      if (live && now - sampledAt >= SAMPLE_MS) {
+        sampledAt = now;
+        samples.push({ rate:r, conns:snap ? snap.running : 0 });
+        if (samples.length > SAMPLES) samples.shift();
+        drawSpark();
+      }
+      if (live && run.done) peakRate = Math.max(peakRate, r);
+      const elapsed = (run.endedAt || now) - run.startedAt;
+      set(els.dElapsed, clock(elapsed));
+      set(els.dElapsedSub, `started ${timeOfDay(run.startedAt)}`);
+      const left = run.total - run.done;
+      set(els.dEta, live ? (r > 0 && elapsed > 15000 ? clock(left / r * 60000) : "estimating") : run.stopped ? "stopped" : "done");
+      set(els.dEtaSub, `${fmt(run.done)} of ${fmt(run.total)} boards`);
+      set(els.dRate, r ? fmt(r) : "–");
+      set(els.dRateSub, live ? (peakRate ? `peak ${fmt(peakRate)}` : "warming up") : "average this scan");
+      const quiet = run.lastAnswerAt ? now - run.lastAnswerAt : elapsed;
+      set(els.dLast, !live ? (run.stopped ? "Stopped" : "Finished") : run.lastAnswerAt ? (quiet < 1500 ? "just now" : `${Math.round(quiet / 1000)}s ago`) : "waiting");
+      set(els.dLastSub, !live ? `at ${timeOfDay(run.endedAt)}` : snap ? `${snap.running} of ${run.maxConnections} connections busy` : "");
+      const pulse = !live ? "dash-pulse" : quiet > 20000 ? "dash-pulse slow" : "dash-pulse live";
+      if (els.dPulse.className !== pulse) els.dPulse.className = pulse;
+      set(els.dSparkRate, `Boards per minute${r ? " " + fmt(r) : ""}`);
+      set(els.dSparkConns, `Connections in use${snap ? ` ${snap.running} of ${run.maxConnections}` : ""}`);
+      const s = state.stats;
+      const values = { boards:run.done, fetched:s.fetched, analyzed:s.analyzed, titles:s.titleMatched, main:state.main.length, review:state.review.length };
+      const top = Math.log10(1 + Math.max(1, ...Object.values(values)));
+      FUNNEL.forEach(([key]) => { width(funnelRows[key].fills[0], Math.log10(1 + values[key]) / top); set(funnelRows[key].value, fmt(values[key])); });
+      set(els.dScreened, state.suppressed.length ? `${fmt(state.suppressed.length)} screened out by your hard stops, location, date or salary settings.` : "");
+      for (const [name, p] of run.platforms) {
+        const rowEls = platformRows.get(name);
+        if (!rowEls) continue;
+        width(rowEls.fills[0], (p.done - p.issues) / p.total);
+        width(rowEls.fills[1], p.issues / p.total);
+        set(rowEls.value, `${fmt(p.done)}/${fmt(p.total)}${p.issues ? ` · ${Math.round(p.issues / Math.max(1, p.done) * 100)}% issues` : ""}`);
+      }
+    }
+    // Today: finished scans plus the one running now.
+    const today = scans.filter(sc => sc.start >= dayStart(now));
+    const current = run && !run.endedAt ? { start:run.startedAt, end:now, boards:run.done, ...newCounts(), live:true } : null;
+    const all = current ? [...today, current] : today;
+    set(els.dScans, fmt(all.length));
+    set(els.dBoards, fmt(all.reduce((n, sc) => n + sc.boards, 0)));
+    set(els.dNewMain, fmt(all.reduce((n, sc) => n + sc.newMain, 0)));
+    set(els.dNewReview, fmt(all.reduce((n, sc) => n + sc.newReview, 0)));
+    const next = hourlySearch ? nextHourlyAt() : 0;
+    if (runController) {
+      set(els.dNext, "Scanning now");
+      set(els.dNextSub, hourlySearch ? `Next hourly scan at ${timeOfDay(Math.max(next, now))}` : "Continuous Hourly Scan is off");
+    } else if (hourlySearch) {
+      set(els.dNext, `Next scan in ${clock(Math.max(0, next - now))}`);
+      set(els.dNextSub, `at ${timeOfDay(next)}`);
+    } else {
+      set(els.dNext, all.length ? "No scan scheduled" : "No scans yet today");
+      set(els.dNextSub, "Turn on Continuous Hourly Scan to repeat every hour");
+    }
+    const day = dayStart(now), span = 86400000, pos = ms => ((ms - day) / span * 100).toFixed(2) + "%";
+    const key = all.map(sc => `${sc.start}:${sc.live ? "live" : sc.end}:${sc.newMain}`).join() + `|${Math.floor(now / 60000)}|${next}`;
+    if (els.dLine.dataset.key !== key) {
+      els.dLine.dataset.key = key;
+      els.dLine.textContent = "";
+      for (const sc of all) {
+        const block = document.createElement("span");
+        block.className = sc.newMain ? "run found" : "run";
+        block.style.left = pos(sc.start);
+        block.style.width = Math.max(0, (sc.end - sc.start) / span * 100).toFixed(2) + "%";
+        block.title = `${timeOfDay(sc.start)}: ${fmt(sc.boards)} boards, ${sc.newMain} new Main, ${sc.newReview} new Review${sc.live ? " (running)" : sc.stopped ? " (stopped)" : ""}`;
+        els.dLine.append(block);
+      }
+      const mark = document.createElement("span");
+      mark.className = "now";
+      mark.style.left = pos(now);
+      els.dLine.append(mark);
+      if (next && next < day + span) {
+        const n = document.createElement("span");
+        n.className = "next";
+        n.style.left = pos(next);
+        els.dLine.append(n);
+      }
+    }
+  }
+  return { init, start, answered, board, finish };
+})();
 function resetState() {
   Object.assign(ghPace, { gap: 0, next: 0, pausedUntil: 0, failStreak: 0 });
   state.main = [];
@@ -6006,6 +6304,7 @@ async function runScout(criteria, interactive, hourlyFollowUp = null) {
   activeQueue = queue;
   log(`Connections: tuned automatically, up to ${workerCount} at once and ${queue.cap} on one job-board platform.`);
   scanViz.reset(workerCount);
+  scanDash.start(sources, workerCount);
   // Page lag: how late a 250 ms timer fires. Hidden tabs slow timers on purpose, so they are skipped.
   let lagAt = performance.now(), lagAvg = 0;
   const lagTimer = setInterval(() => {
@@ -6042,10 +6341,11 @@ async function runScout(criteria, interactive, hourlyFollowUp = null) {
       const failure = result.sourceRun?.status === "ok" ? "" : String(result.sourceRun?.error || "");
       if (/HTTP (?:429|502|503|504)|timed? ?out|timeout/i.test(failure)) {
         queue.pushback(src.platform);
-        if (queue.retry(src)) { scanViz.finish(slot, result); continue; }
+        if (queue.retry(src)) { scanViz.finish(slot, result); scanDash.answered(); continue; }
       } else if (!failure) queue.success(src, performance.now() - startedAt);
       scanViz.finish(slot, result);
       mergeSourceResult(result);
+      scanDash.board(src, result.sourceRun?.status === "ok");
       const foundNew = trackMainMatches(result.main);
       completed++;
       updateProgress(completed, sources.length, `Completed ${label}`);
@@ -6067,6 +6367,7 @@ async function runScout(criteria, interactive, hourlyFollowUp = null) {
     activeQueue = null;
   }
   scanViz.done(stopSignal.aborted);
+  scanDash.finish(stopSignal.aborted);
   const summary = `main ${state.main.length}, review ${state.review.length}, screened out ${state.suppressed.length}, source issues ${sourceIssueCount()}, run errors ${state.errors.length}`;
   log(`Connections peaked at ${queue.snapshot().peak} at once.`);
   if (stopSignal.aborted) {
@@ -7191,6 +7492,7 @@ async function startSearch(mode = "manual") {
     updateProgress(state.sourceRuns.length, criteria.sources.length, "Search failed");
   } finally {
     lastSearchDurationMs = Date.now() - lastSearchStartedAt;
+    scanDash.finish(true);
     runController = null;
     setRunButtons(false);
     if (!scheduled && (document.activeElement === document.body || document.activeElement === $("stopBtn"))) $("runBtn").focus();
@@ -7377,6 +7679,7 @@ function init() {
   });
   initConfigWidgets();
   scanViz.init();
+  scanDash.init();
   // Until a title is set there is nothing to search for, so a first visit opens Configuration.
   const configured = hasRoleTitles();
   $("cfgStart").hidden = configured;
