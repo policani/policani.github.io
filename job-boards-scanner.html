@@ -7313,14 +7313,14 @@ function scoreInput(id, fallback) {
   const n = Number(raw);
   return raw === "" || raw == null || !Number.isFinite(n) ? fallback : n;
 }
-// Boards are handed out in list order, and the number of connections tunes itself while the scan
-// runs. Each job-board platform has its own limit, because each is a separate service with its
-// own tolerance: it starts at 2, doubles while that platform answers quickly, then grows by about
-// one connection per round of answers. A refusal (HTTP 429), an overload error or a timeout halves
-// it; an answer much slower than that platform's best holds it steady. No platform goes past
-// PLATFORM_MAX_CONNECTIONS or half the maximum. The total stays under the user's maximum and
-// eases off while this page lags. When one platform is at its limit, the next free connection
-// takes the next board on another platform, so the list order mostly holds.
+// Each platform's boards are handed out in list order, with every platform kept at the same share
+// of its boards, and the number of connections tunes itself while the scan runs. Each job-board
+// platform has its own limit, because each is a separate service with its own tolerance: it
+// starts at 2, doubles while that platform answers quickly, then grows by about one connection
+// per round of answers. A refusal (HTTP 429), an overload error or a timeout halves it (to no
+// fewer than 2) and paces that platform's requests. No platform goes past PLATFORM_MAX_CONNECTIONS
+// or half the maximum, except the last one or two platforms. The total stays under the user's
+// maximum and eases off while this page truly lags.
 function platformQueue(sources, connections, signal) {
   const cap = Math.max(1, Math.min(PLATFORM_MAX_CONNECTIONS, Math.ceil(connections / 2)));
   const lists = new Map(), tune = new Map();
@@ -7331,7 +7331,7 @@ function platformQueue(sources, connections, signal) {
     }
     lists.get(src.platform).items.push(index);
   });
-  let total = 0, globalLimit = connections, globalCutAt = -Infinity, peak = 0, handed = 0;
+  let total = 0, globalLimit = connections, globalCutAt = -Infinity, peak = 0;
   let waiting = [], gapTimer = 0;
   const wake = () => { const w = waiting; waiting = []; w.forEach(resolve => resolve()); };
   signal?.addEventListener("abort", wake, { once: true });
@@ -7341,19 +7341,17 @@ function platformQueue(sources, connections, signal) {
       let pick = null, soonest = Infinity;
       const now = Date.now();
       if (total < Math.floor(globalLimit)) {
-        // List order, except that a platform more than 10 points behind the scan's overall
-        // progress goes first, so a slow platform keeps pace instead of being left for the end.
-        const overall = handed / sources.length;
-        let behind = 0.1;
+        // Every platform moves through its own boards at the same pace: the platform furthest behind
+        // (the smallest share of its boards handed out) goes next, ties by list order. Boards on a
+        // large or slow platform are spread across the whole scan instead of collecting at the end,
+        // and each platform's own boards still go in list order.
         for (const [platform, l] of lists) {
           const t = tune.get(platform);
           if (l.next >= l.items.length || t.busy >= Math.floor(t.limit) || (!t.gaveUp && t.pausedUntil > now)) continue;
           // A paced platform waits its turn between requests.
           if (!t.gaveUp && t.nextStart > now) { soonest = Math.min(soonest, t.nextStart); continue; }
-          const lag = overall - l.next / l.items.length;
-          if (lag > behind) { behind = lag; pick = { platform, l, lagging: true }; continue; }
-          if (pick?.lagging) continue;
-          if (!pick || l.items[l.next] < pick.l.items[pick.l.next]) pick = { platform, l };
+          const share = l.next / l.items.length;
+          if (!pick || share < pick.share - 1e-9 || (share <= pick.share + 1e-9 && l.items[l.next] < pick.l.items[pick.l.next])) pick = { platform, l, share };
         }
       }
       if (pick) {
@@ -7363,7 +7361,6 @@ function platformQueue(sources, connections, signal) {
         while (t.starts.length && now - t.starts[0] > 20000) t.starts.shift();
         t.busy++;
         total++;
-        handed++;
         peak = Math.max(peak, total);
         return sources[pick.l.items[pick.l.next++]];
       }
@@ -7420,7 +7417,6 @@ function platformQueue(sources, connections, signal) {
     retries.set(index, tries + 1);
     const l = lists.get(src.platform);
     l.items.splice(l.next, 0, index);
-    handed--;
     wake();
     return true;
   }
