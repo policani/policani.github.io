@@ -226,6 +226,12 @@
   .new-match { margin:0 0 0 6px; border-color:#b9dcc9; background:#eaf5ef; color:var(--green); }
   .bad { color:var(--red); }
   .section-title { margin:16px 0 8px; font-weight:900; color:var(--blue2); }
+  .results-tools { display:flex; flex-wrap:wrap; gap:4px 14px; align-items:center; margin:14px 0 0; font-size:13px; }
+  .results-tools label { display:inline-flex; gap:6px; align-items:center; margin:0; font-size:13px; color:var(--ink); }
+  .results-tools input, .applied-cell input { width:auto; margin:0; }
+  .applied-cell label { display:inline-flex; gap:5px; align-items:center; margin:0; font-size:12px; color:var(--blue2); white-space:nowrap; cursor:pointer; }
+  tr.applied > td { background:#f3f5f7; }
+  tr.applied > td:not(.applied-cell) { opacity:.5; }
   .empty { padding:22px; text-align:center; color:var(--muted); background:white; border:1px solid var(--line); border-radius:8px; }
   .links a { display:inline-block; margin:0 8px 8px 0; }
   .diag-grid { display:grid; grid-template-columns:repeat(3,minmax(120px,1fr)); gap:8px; }
@@ -279,7 +285,18 @@
   .brand { min-width:0; flex:1 1 320px; }
   .summary { margin:2px 0 0; font-size:12px; overflow-wrap:anywhere; }
   .toolbar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-  .toolbar button[aria-pressed="true"], .toolbar .hourly-active { background:#eaf5ef; border-color:var(--green); color:var(--green); }
+  /* Toggles show a dot: hollow when off, filled when on. A running search and an available Stop are solid. */
+  .toolbar button[aria-pressed]::before, .toolbar button.is-running::before {
+    content:""; display:inline-block; width:8px; height:8px; margin-right:7px; border-radius:50%;
+    border:2px solid currentColor; vertical-align:0; box-sizing:border-box;
+  }
+  .toolbar button[aria-pressed="true"] { background:var(--green); border-color:var(--green); color:white; }
+  .toolbar button[aria-pressed="true"]::before { background:white; border-color:white; }
+  .toolbar button.is-running, .toolbar button.is-running:disabled { opacity:1; background:var(--blue2); border-color:var(--blue2); color:white; cursor:progress; }
+  .toolbar button.is-running::before { background:#7dd3fc; border-color:#7dd3fc; animation:run-pulse 1.2s ease-in-out infinite; }
+  .toolbar #stopBtn:not(:disabled) { background:#b45309; border-color:#b45309; color:white; }
+  @keyframes run-pulse { 50% { opacity:.2; } }
+  @media (prefers-reduced-motion: reduce) { .toolbar button.is-running::before { animation:none; } }
   .scan-status { flex:1 1 100%; margin:0; color:var(--muted); font-size:12px; }
   .scan-status:empty { display:none; }
   .tabs { display:flex; gap:2px; flex:1 1 100%; margin:2px -22px -14px; padding:0 22px; border-top:1px solid var(--line); }
@@ -447,12 +464,12 @@
   </div>
   <div class="toolbar">
     <button id="runBtn">Run Search</button>
-    <button type="button" class="secondary" id="hourlyBtn" aria-describedby="hourlyHelp">Start Hourly Search</button>
+    <button type="button" class="secondary" id="hourlyBtn" aria-pressed="false" aria-describedby="hourlyHelp">Hourly Search<span id="hourlyState" aria-hidden="true">: Off</span></button>
     <button type="button" class="secondary" id="soundBtn" aria-pressed="false" aria-describedby="soundHelp">Sound Alerts<span id="soundState" aria-hidden="true">: Off</span></button>
     <button class="warn" id="stopBtn" disabled>Stop</button>
     <button class="secondary" id="csvBtn">Export CSV</button>
   </div>
-  <p class="sr-only" id="hourlyHelp">Starts a search now using your Posted within window, then repeats on the hour while this tab is open and awake. Each repeat checks jobs posted in about the last hour and keeps earlier results; a job found again updates its earlier listing. Stopping hourly search lets a scan already in progress finish.</p>
+  <p class="sr-only" id="hourlyHelp">Turning hourly search on starts a search now using your Posted within window, then repeats on the hour while this tab is open and awake. Each repeat checks jobs posted in about the last hour. Turning it off lets a scan already in progress finish.</p>
   <p class="sr-only" id="soundHelp">Turning alerts on plays a test chime. New Main Candidates can then chime in any search mode.</p>
   <p class="scan-status" id="soundStatus" role="status"></p>
   <p class="scan-status" id="hourlyStatus" role="status"></p>
@@ -811,6 +828,10 @@
       <div class="stat"><b id="sErrors">0</b><span>issues</span></div>
     </div>
 
+    <div class="results-tools" id="resultsTools" hidden>
+      <label><input type="checkbox" id="hideApplied"> Hide jobs I've applied to</label>
+      <span class="hint">Tick Applied on a job you've finished with. It moves below the others and stays marked until you close this tab.</span>
+    </div>
     <div id="mainResults"></div>
     <div id="reviewResults"></div>
     <div id="diagnostics"></div>
@@ -891,12 +912,22 @@ function requestSignal(timeout) {
   const timer = AbortSignal.timeout(timeout);
   return runController ? AbortSignal.any([timer, runController.signal]) : timer;
 }
+// Run Search reads "Searching..." while a scan runs; Stop is solid while it can stop one.
+function setRunButtons(running) {
+  const run = $("runBtn");
+  run.disabled = running;
+  run.classList.toggle("is-running", running);
+  run.textContent = running ? "Searching\u2026" : "Run Search";
+  $("stopBtn").disabled = !running;
+  $("stopBtn").textContent = "Stop";
+}
 function stopScout() {
   if (!runController || runController.signal.aborted) return;
   hourlySearch = false;
   scheduleHourlySearch();
   runController.abort();
   $("stopBtn").disabled = true;
+  $("stopBtn").textContent = "Stopping\u2026";
   log("Stop requested: finishing up and keeping results collected so far.");
 }
 const DEFAULT_COMP_FLOOR = 0;
@@ -5819,8 +5850,10 @@ function playAlertChime(context) {
 // hourlyFollowUp: { previousStart, previousDuration } for the second and later hourly runs.
 // Those runs look back about an hour instead of the Posted within window: an hour, stretched
 // to cover the time since the previous run started plus that run's length, so a job posted
-// between two runs is never missed. Earlier results stay listed; a job found again replaces
-// its earlier record (same company, title and location), so it is listed once.
+// between two runs is never missed.
+// Every search (Run Search, hourly, after Stop) keeps earlier results while the settings are
+// unchanged; a job found again replaces its earlier record (same company, title and location),
+// so it is listed once. Changing the settings starts the lists over.
 async function runScout(criteria, interactive, hourlyFollowUp = null) {
   const chosenAge = Number($("ageDays").value);
   let ageDays = chosenAge;
@@ -5837,9 +5870,12 @@ async function runScout(criteria, interactive, hourlyFollowUp = null) {
     ...currentScoring()
   };
   const searchScope = JSON.stringify([{ ...settings, ageDays: chosenAge }, { ...criteria, sources: $("sourceList").value }]);
-  state.previousCandidates = searchScope === state.searchScope ? visibleCandidates() : null;
+  const earlier = visibleCandidates();
+  const earlierCount = earlier.main.length + earlier.review.length;
+  const settingsChanged = Boolean(state.searchScope) && searchScope !== state.searchScope;
+  state.previousCandidates = settingsChanged || !earlierCount ? null : earlier;
   state.searchScope = searchScope;
-  const keepEarlier = Boolean(hourlyFollowUp && state.previousCandidates);
+  const keepEarlier = Boolean(state.previousCandidates);
   resetState();
   loadMainMatchHistory();
   state.stats.totalSources = criteria.sources.length;
@@ -5848,18 +5884,15 @@ async function runScout(criteria, interactive, hourlyFollowUp = null) {
   if (hourlyFollowUp && ageDays < chosenAge) {
     log(`Hourly follow-up: checking jobs posted in the last ${Math.round(ageDays * 24 * 60)} minutes (since the previous search started, plus its length).`);
   }
-  if (keepEarlier) {
-    const earlier = state.previousCandidates;
-    log(`Keeping ${earlier.main.length + earlier.review.length} earlier results; a job found again replaces its earlier record.`);
-  }
+  if (keepEarlier) log(`Keeping ${earlierCount} earlier results; a job found again updates its earlier record.`);
+  else if (settingsChanged && earlierCount) log(`Settings changed since the last search, so the ${earlierCount} earlier results were cleared.`);
   log(`Sources: ${sources.length}.`);
   if (sources.some(src => src.platform === "workday")) log("Workday sources are link-only in this single-file build.");
   updateProgress(0, sources.length, "Starting run");
 
-  $("runBtn").disabled = true;
   runController = new AbortController();
   const stopSignal = runController.signal;
-  $("stopBtn").disabled = false;
+  setRunButtons(true);
   if (interactive && (document.activeElement === document.body || document.activeElement === $("runBtn"))) $("stopBtn").focus();
   let completed = 0;
   const workerCount = Math.min(currentConnections(), sources.length);
@@ -5934,7 +5967,6 @@ async function runScout(criteria, interactive, hourlyFollowUp = null) {
     log(`Stopped after ${completed} of ${sources.length} sources: ${summary}`);
     updateProgress(completed, sources.length, `Stopped after ${completed} of ${sources.length} sources`);
   } else {
-    if (state.stats.sourcesSucceeded && !keepEarlier) state.previousCandidates = null;
     log(`Done: ${summary}`);
     // Many timeouts or rate limits even after tuning: a lower maximum may suit this connection.
     const pushedBack = state.sourceRuns.filter(r => /^(?:Rate limited|Timed out)$/.test(classifySourceRun(r))).length;
@@ -5958,7 +5990,8 @@ function uniqueResults(list) {
 function visibleCandidates() {
   const { main, review, previousCandidates } = state;
   if (!previousCandidates) return { main, review };
-  const freshKeys = new Set([...main, ...review].map(resultKey));
+  // A job this search found again, or now screens out, replaces its earlier record.
+  const freshKeys = new Set([...main, ...review, ...state.suppressed].map(resultKey));
   return {
     main: [...main, ...previousCandidates.main.filter(job => !freshKeys.has(resultKey(job)))],
     review: [...review, ...previousCandidates.review.filter(job => !freshKeys.has(resultKey(job)))]
@@ -5972,14 +6005,57 @@ function sortHeader(label, key, target) {
   const arrow = s.key === key ? (s.dir === "asc" ? " \u25b2" : " \u25bc") : "";
   return `<th class="sortable" data-sort="${key === s.key ? s.dir : ""}" onclick="sortTable('${target}','${key}')" title="Click to sort by ${esc(label)}">${esc(label)}${arrow}</th>`;
 }
+// Applied marks last for this browser tab only (sessionStorage): they survive a reload and
+// clear when the tab closes. Applied jobs sort below the others, so new matches stay on top.
+const APPLIED_KEY = `${STORAGE_KEY}:appliedThisSession`;
+const appliedJobs = new Set();
+let hideApplied = false;
+try {
+  const saved = JSON.parse(sessionStorage.getItem(APPLIED_KEY) || "null");
+  if (saved) {
+    for (const key of saved.keys || []) appliedJobs.add(String(key));
+    hideApplied = Boolean(saved.hide);
+  }
+} catch {
+  // Without session storage, marks still last until the page reloads.
+}
+function saveApplied() {
+  try {
+    sessionStorage.setItem(APPLIED_KEY, JSON.stringify({ keys: [...appliedJobs], hide: hideApplied }));
+  } catch {
+    // Marks stay in memory for this page.
+  }
+}
+function rerenderResultTables() {
+  for (const target of ["mainResults", "reviewResults"]) {
+    const table = (state.tables || {})[target];
+    if (table && $(target).childElementCount) renderTable(table.list, table.title, target, table.emptyText);
+  }
+}
+function setApplied(key, applied, label) {
+  if (applied) appliedJobs.add(key);
+  else appliedJobs.delete(key);
+  saveApplied();
+  rerenderResultTables();
+  const box = [...document.querySelectorAll("[data-applied-key]")].find(el => el.dataset.appliedKey === key);
+  (box || $("hideApplied")).focus();
+  announce(`${label} ${applied ? "marked applied" : "no longer marked applied"}.`);
+}
 function renderTable(list, title, target, emptyText) {
   state.tables = state.tables || {};
   state.tableSort = state.tableSort || {};
   state.tables[target] = { list, title, emptyText };
   if (!state.tableSort[target]) state.tableSort[target] = { key: "match", dir: "desc" };
   const sort = state.tableSort[target];
-  const sorted = sortRows(list, sort.key, sort.dir);
-  const rows = sorted.map(r => `<tr>
+  const isApplied = r => appliedJobs.has(resultKey(r));
+  const appliedCount = list.filter(isApplied).length;
+  const shown = hideApplied ? list.filter(r => !isApplied(r)) : list;
+  const sortedAll = sortRows(shown, sort.key, sort.dir);
+  const sorted = [...sortedAll.filter(r => !isApplied(r)), ...sortedAll.filter(isApplied)];
+  if (appliedCount) title += ` \u00b7 ${appliedCount} applied${hideApplied ? ", hidden" : ""}`;
+  if (list.length && !shown.length) emptyText = "Every job here is marked applied. Clear Hide jobs I've applied to to see them.";
+  const rows = sorted.map(r => `<tr${isApplied(r) ? ' class="applied"' : ""}>
+    <td class="applied-cell"><label><input type="checkbox" data-applied-key="${esc(resultKey(r))}" data-label="${esc(`${r.title} at ${r.company}`)}"${isApplied(r) ? " checked" : ""}>Applied</label></td>
     <td><span class="score">${esc((Number(r.score) || 0) + "%")}</span><br><span class="confidence">${esc(r.confidence)}</span></td>
     <td class="nowrap">${esc(formatAge(r.posted) || "unknown")}<br><span class="hint">${esc(String(r.posted || "").slice(0, 10))}</span></td>
     <td><b>${esc(r.company)}</b><br><span class="hint">${esc(r.source)}</span></td>
@@ -5991,6 +6067,7 @@ function renderTable(list, title, target, emptyText) {
     <td><a href="${esc(r.url)}" target="_blank" rel="noreferrer">Apply</a></td>
   </tr>`).join("");
   const head = [
+    '<th scope="col">Applied</th>',
     sortHeader("Match", "match", target),
     sortHeader("Age", "age", target),
     sortHeader("Company", "company", target),
@@ -6001,7 +6078,7 @@ function renderTable(list, title, target, emptyText) {
     sortHeader("Risks", "risks", target),
     sortHeader("Link", "link", target),
   ].join("");
-  $(target).innerHTML = list.length
+  $(target).innerHTML = shown.length
     ? `<div class="section-title">${esc(title)}</div><div class="table-scroll"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`
     : `<div class="section-title">${esc(title)}</div><div class="empty">${esc(emptyText)}</div>`;
 }
@@ -6152,6 +6229,7 @@ function render() {
   const { main, review } = visibleCandidates();
   $("sMain").textContent = main.length;
   $("sReview").textContent = review.length;
+  $("resultsTools").hidden = !(main.length + review.length);
   $("sErrors").textContent = sourceIssueCount();
   const newCount = state.newMain.size;
   const mainTitle = newCount ? `Main Candidates (${newCount} new)` : "Main Candidates";
@@ -6772,10 +6850,8 @@ function nextHourlyAt() {
 }
 function scheduleHourlySearch() {
   clearTimeout(hourlyTimer);
-  const button = $("hourlyBtn");
-  const label = hourlySearch ? "Stop Hourly Search" : "Start Hourly Search";
-  if (button.textContent !== label) button.textContent = label;
-  button.classList.toggle("hourly-active", hourlySearch);
+  $("hourlyBtn").setAttribute("aria-pressed", String(hourlySearch));
+  $("hourlyState").textContent = hourlySearch ? ": On" : ": Off";
   const status = $("hourlyStatus");
   if (!hourlySearch) {
     status.textContent = "";
@@ -6838,8 +6914,7 @@ async function startSearch(mode = "manual") {
   } finally {
     lastSearchDurationMs = Date.now() - lastSearchStartedAt;
     runController = null;
-    $("runBtn").disabled = false;
-    $("stopBtn").disabled = true;
+    setRunButtons(false);
     if (!scheduled && (document.activeElement === document.body || document.activeElement === $("stopBtn"))) $("runBtn").focus();
     scheduleHourlySearch();
   }
@@ -6976,6 +7051,18 @@ function init() {
   }));
   $("runBtn").addEventListener("click", () => startSearch());
   $("hourlyBtn").addEventListener("click", toggleHourlySearch);
+  $("hideApplied").checked = hideApplied;
+  $("hideApplied").addEventListener("change", e => {
+    hideApplied = e.target.checked;
+    saveApplied();
+    rerenderResultTables();
+  });
+  for (const target of ["mainResults", "reviewResults"]) {
+    $(target).addEventListener("change", e => {
+      const box = e.target.closest("[data-applied-key]");
+      if (box) setApplied(box.dataset.appliedKey, box.checked, box.dataset.label);
+    });
+  }
   $("soundBtn").addEventListener("click", toggleSoundAlerts);
   document.addEventListener("visibilitychange", () => {
     if (hourlySearch && !document.hidden) scheduleHourlySearch();
