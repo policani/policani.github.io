@@ -5908,7 +5908,7 @@ async function runScout(criteria, interactive, hourlyFollowUp = null) {
     requireSalaryRange: $("requireSalaryRange").checked,
     ...currentScoring()
   };
-  const searchScope = JSON.stringify([{ ...settings, ageDays: chosenAge }, { ...criteria, sources: $("sourceList").value }]);
+  const searchScope = textFingerprint(JSON.stringify([{ ...settings, ageDays: chosenAge }, { ...criteria, sources: $("sourceList").value }]));
   const earlier = visibleCandidates();
   const earlierCount = earlier.main.length + earlier.review.length;
   const settingsChanged = Boolean(state.searchScope) && searchScope !== state.searchScope;
@@ -6014,6 +6014,49 @@ async function runScout(criteria, interactive, hourlyFollowUp = null) {
     updateProgress(sources.length, sources.length, "Run complete");
   }
   render();
+  saveFoundJobs(true);
+}
+// Found jobs last for this browser tab (sessionStorage), like Done marks: a reload keeps them, and
+// closing the tab clears them. Saved with the settings fingerprint, so the next search with the
+// same settings keeps and updates them. If the tab's storage fills up, descriptions are left out.
+const FOUND_JOBS_KEY = `${STORAGE_KEY}:foundThisSession`;
+let foundJobsSavedAt = 0;
+function textFingerprint(text) {
+  let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 0x01000193);
+    h2 = Math.imul(h2 ^ c, 0x5bd1e995);
+  }
+  return (h1 >>> 0).toString(36) + (h2 >>> 0).toString(36) + ":" + text.length;
+}
+function saveFoundJobs(force = false) {
+  const now = Date.now();
+  if (!force && now - foundJobsSavedAt < 15000) return;
+  foundJobsSavedAt = now;
+  const { main, review } = visibleCandidates();
+  const pack = jobs => JSON.stringify({ scope: state.searchScope || "", savedAt: now, main: jobs(main), review: jobs(review) });
+  try {
+    sessionStorage.setItem(FOUND_JOBS_KEY, pack(list => list));
+  } catch {
+    try {
+      sessionStorage.setItem(FOUND_JOBS_KEY, pack(list => list.map(job => ({ ...job, body: "" }))));
+    } catch {
+      // Too large even without descriptions: results stay on the page until it reloads.
+    }
+  }
+}
+function restoreFoundJobs() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(FOUND_JOBS_KEY) || "null");
+    if (!saved || !Array.isArray(saved.main) || !Array.isArray(saved.review)) return 0;
+    state.main = saved.main;
+    state.review = saved.review;
+    state.searchScope = saved.scope || "";
+    return saved.main.length + saved.review.length;
+  } catch {
+    return 0;
+  }
 }
 // The same role often appears under several URLs (aggregator mirror domains,
 // reposts), so dedupe on company + title + location and keep the best-scored copy.
@@ -6285,6 +6328,7 @@ function render() {
   if (review.length) renderTable(review, "Review Queue", "reviewResults", "No review candidates.");
   else $("reviewResults").innerHTML = "";
   renderDiagnostics();
+  if (runController) saveFoundJobs();
 }
 function renderLinks() {
   const titleTerms = [...lines("titleStrong"), ...lines("titleModerate")].slice(0, 12);
@@ -7147,7 +7191,9 @@ function init() {
   const configured = hasRoleTitles();
   $("cfgStart").hidden = configured;
   setView(configured ? "search" : "config");
+  const restored = restoreFoundJobs();
   render();
+  if (restored) log(`Restored ${restored} jobs found earlier in this tab. The next search with the same settings keeps and updates them.`);
 }
 init();
 </script>
