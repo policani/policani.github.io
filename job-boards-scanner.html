@@ -6032,13 +6032,19 @@ function rerenderResultTables() {
     if (table && $(target).childElementCount) renderTable(table.list, table.title, target, table.emptyText);
   }
 }
-function setDone(key, done, label) {
+// Marking a job Done re-sorts it, but the page stays where you were: focus moves to the box
+// now in the clicked row's place (the next job), without scrolling.
+function setDone(key, done, label, box) {
+  const table = box?.closest("#mainResults, #reviewResults");
+  const at = table ? [...table.querySelectorAll("[data-done-key]")].indexOf(box) : -1;
+  const pageY = window.scrollY;
   if (done) doneJobs.add(key);
   else doneJobs.delete(key);
   saveDone();
   rerenderResultTables();
-  const box = [...document.querySelectorAll("[data-done-key]")].find(el => el.dataset.doneKey === key);
-  (box || $("hideDone")).focus();
+  const boxes = table ? [...table.querySelectorAll("[data-done-key]")] : [];
+  (boxes[Math.min(Math.max(at, 0), boxes.length - 1)] || $("hideDone")).focus({ preventScroll: true });
+  window.scrollTo(window.scrollX, pageY);
   announce(`${label} ${done ? "marked done" : "no longer marked done"}.`);
 }
 function renderTable(list, title, target, emptyText) {
@@ -6078,9 +6084,12 @@ function renderTable(list, title, target, emptyText) {
     sortHeader("Risks", "risks", target),
     sortHeader("Link", "link", target),
   ].join("");
+  const sideways = $(target).querySelector(".table-scroll")?.scrollLeft || 0;
   $(target).innerHTML = shown.length
     ? `<div class="section-title">${esc(title)}</div><div class="table-scroll"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`
     : `<div class="section-title">${esc(title)}</div><div class="empty">${esc(emptyText)}</div>`;
+  const scroller = $(target).querySelector(".table-scroll");
+  if (scroller && sideways) scroller.scrollLeft = sideways;
 }
 function remoteLabel(v) {
   if (v === "remote") return "Remote";
@@ -7055,12 +7064,14 @@ function init() {
   $("hideDone").addEventListener("change", e => {
     hideDone = e.target.checked;
     saveDone();
+    const pageY = window.scrollY;
     rerenderResultTables();
+    window.scrollTo(window.scrollX, pageY);
   });
   for (const target of ["mainResults", "reviewResults"]) {
     $(target).addEventListener("change", e => {
       const box = e.target.closest("[data-done-key]");
-      if (box) setDone(box.dataset.doneKey, box.checked, box.dataset.label);
+      if (box) setDone(box.dataset.doneKey, box.checked, box.dataset.label, box);
     });
   }
   $("soundBtn").addEventListener("click", toggleSoundAlerts);
