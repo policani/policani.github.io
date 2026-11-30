@@ -228,10 +228,10 @@
   .section-title { margin:16px 0 8px; font-weight:900; color:var(--blue2); }
   .results-tools { display:flex; flex-wrap:wrap; gap:4px 14px; align-items:center; margin:14px 0 0; font-size:13px; }
   .results-tools label { display:inline-flex; gap:6px; align-items:center; margin:0; font-size:13px; color:var(--ink); }
-  .results-tools input, .applied-cell input { width:auto; margin:0; }
-  .applied-cell label { display:inline-flex; gap:5px; align-items:center; margin:0; font-size:12px; color:var(--blue2); white-space:nowrap; cursor:pointer; }
-  tr.applied > td { background:#f3f5f7; }
-  tr.applied > td:not(.applied-cell) { opacity:.5; }
+  .results-tools input, .done-cell input { width:auto; margin:0; }
+  .done-cell label { display:inline-flex; gap:5px; align-items:center; margin:0; font-size:12px; color:var(--blue2); white-space:nowrap; cursor:pointer; }
+  tr.is-done > td { background:#f3f5f7; }
+  tr.is-done > td:not(.done-cell) { opacity:.5; }
   .empty { padding:22px; text-align:center; color:var(--muted); background:white; border:1px solid var(--line); border-radius:8px; }
   .links a { display:inline-block; margin:0 8px 8px 0; }
   .diag-grid { display:grid; grid-template-columns:repeat(3,minmax(120px,1fr)); gap:8px; }
@@ -829,8 +829,8 @@
     </div>
 
     <div class="results-tools" id="resultsTools" hidden>
-      <label><input type="checkbox" id="hideApplied"> Hide jobs I've applied to</label>
-      <span class="hint">Tick Applied on a job you've finished with. It moves below the others and stays marked until you close this tab.</span>
+      <label><input type="checkbox" id="hideDone"> Hide done jobs</label>
+      <span class="hint">Tick Done on a job you've finished with, whether you applied or passed. It moves below the others and stays marked until you close this tab.</span>
     </div>
     <div id="mainResults"></div>
     <div id="reviewResults"></div>
@@ -6005,23 +6005,23 @@ function sortHeader(label, key, target) {
   const arrow = s.key === key ? (s.dir === "asc" ? " \u25b2" : " \u25bc") : "";
   return `<th class="sortable" data-sort="${key === s.key ? s.dir : ""}" onclick="sortTable('${target}','${key}')" title="Click to sort by ${esc(label)}">${esc(label)}${arrow}</th>`;
 }
-// Applied marks last for this browser tab only (sessionStorage): they survive a reload and
-// clear when the tab closes. Applied jobs sort below the others, so new matches stay on top.
-const APPLIED_KEY = `${STORAGE_KEY}:appliedThisSession`;
-const appliedJobs = new Set();
-let hideApplied = false;
+// Done marks (applied or passed) last for this browser tab only (sessionStorage): they survive a reload and
+// clear when the tab closes. Done jobs sort below the others, so new matches stay on top.
+const DONE_KEY = `${STORAGE_KEY}:appliedThisSession`; // Older name kept so marks made before the rename carry over.
+const doneJobs = new Set();
+let hideDone = false;
 try {
-  const saved = JSON.parse(sessionStorage.getItem(APPLIED_KEY) || "null");
+  const saved = JSON.parse(sessionStorage.getItem(DONE_KEY) || "null");
   if (saved) {
-    for (const key of saved.keys || []) appliedJobs.add(String(key));
-    hideApplied = Boolean(saved.hide);
+    for (const key of saved.keys || []) doneJobs.add(String(key));
+    hideDone = Boolean(saved.hide);
   }
 } catch {
   // Without session storage, marks still last until the page reloads.
 }
-function saveApplied() {
+function saveDone() {
   try {
-    sessionStorage.setItem(APPLIED_KEY, JSON.stringify({ keys: [...appliedJobs], hide: hideApplied }));
+    sessionStorage.setItem(DONE_KEY, JSON.stringify({ keys: [...doneJobs], hide: hideDone }));
   } catch {
     // Marks stay in memory for this page.
   }
@@ -6032,14 +6032,14 @@ function rerenderResultTables() {
     if (table && $(target).childElementCount) renderTable(table.list, table.title, target, table.emptyText);
   }
 }
-function setApplied(key, applied, label) {
-  if (applied) appliedJobs.add(key);
-  else appliedJobs.delete(key);
-  saveApplied();
+function setDone(key, done, label) {
+  if (done) doneJobs.add(key);
+  else doneJobs.delete(key);
+  saveDone();
   rerenderResultTables();
-  const box = [...document.querySelectorAll("[data-applied-key]")].find(el => el.dataset.appliedKey === key);
-  (box || $("hideApplied")).focus();
-  announce(`${label} ${applied ? "marked applied" : "no longer marked applied"}.`);
+  const box = [...document.querySelectorAll("[data-done-key]")].find(el => el.dataset.doneKey === key);
+  (box || $("hideDone")).focus();
+  announce(`${label} ${done ? "marked done" : "no longer marked done"}.`);
 }
 function renderTable(list, title, target, emptyText) {
   state.tables = state.tables || {};
@@ -6047,15 +6047,15 @@ function renderTable(list, title, target, emptyText) {
   state.tables[target] = { list, title, emptyText };
   if (!state.tableSort[target]) state.tableSort[target] = { key: "match", dir: "desc" };
   const sort = state.tableSort[target];
-  const isApplied = r => appliedJobs.has(resultKey(r));
-  const appliedCount = list.filter(isApplied).length;
-  const shown = hideApplied ? list.filter(r => !isApplied(r)) : list;
+  const isDone = r => doneJobs.has(resultKey(r));
+  const doneCount = list.filter(isDone).length;
+  const shown = hideDone ? list.filter(r => !isDone(r)) : list;
   const sortedAll = sortRows(shown, sort.key, sort.dir);
-  const sorted = [...sortedAll.filter(r => !isApplied(r)), ...sortedAll.filter(isApplied)];
-  if (appliedCount) title += ` \u00b7 ${appliedCount} applied${hideApplied ? ", hidden" : ""}`;
-  if (list.length && !shown.length) emptyText = "Every job here is marked applied. Clear Hide jobs I've applied to to see them.";
-  const rows = sorted.map(r => `<tr${isApplied(r) ? ' class="applied"' : ""}>
-    <td class="applied-cell"><label><input type="checkbox" data-applied-key="${esc(resultKey(r))}" data-label="${esc(`${r.title} at ${r.company}`)}"${isApplied(r) ? " checked" : ""}>Applied</label></td>
+  const sorted = [...sortedAll.filter(r => !isDone(r)), ...sortedAll.filter(isDone)];
+  if (doneCount) title += ` \u00b7 ${doneCount} done${hideDone ? ", hidden" : ""}`;
+  if (list.length && !shown.length) emptyText = "Every job here is marked done. Clear Hide done jobs to see them.";
+  const rows = sorted.map(r => `<tr${isDone(r) ? ' class="is-done"' : ""}>
+    <td class="done-cell"><label><input type="checkbox" data-done-key="${esc(resultKey(r))}" data-label="${esc(`${r.title} at ${r.company}`)}"${isDone(r) ? " checked" : ""}>Done</label></td>
     <td><span class="score">${esc((Number(r.score) || 0) + "%")}</span><br><span class="confidence">${esc(r.confidence)}</span></td>
     <td class="nowrap">${esc(formatAge(r.posted) || "unknown")}<br><span class="hint">${esc(String(r.posted || "").slice(0, 10))}</span></td>
     <td><b>${esc(r.company)}</b><br><span class="hint">${esc(r.source)}</span></td>
@@ -6067,7 +6067,7 @@ function renderTable(list, title, target, emptyText) {
     <td><a href="${esc(r.url)}" target="_blank" rel="noreferrer">Apply</a></td>
   </tr>`).join("");
   const head = [
-    '<th scope="col">Applied</th>',
+    '<th scope="col">Done</th>',
     sortHeader("Match", "match", target),
     sortHeader("Age", "age", target),
     sortHeader("Company", "company", target),
@@ -7051,16 +7051,16 @@ function init() {
   }));
   $("runBtn").addEventListener("click", () => startSearch());
   $("hourlyBtn").addEventListener("click", toggleHourlySearch);
-  $("hideApplied").checked = hideApplied;
-  $("hideApplied").addEventListener("change", e => {
-    hideApplied = e.target.checked;
-    saveApplied();
+  $("hideDone").checked = hideDone;
+  $("hideDone").addEventListener("change", e => {
+    hideDone = e.target.checked;
+    saveDone();
     rerenderResultTables();
   });
   for (const target of ["mainResults", "reviewResults"]) {
     $(target).addEventListener("change", e => {
-      const box = e.target.closest("[data-applied-key]");
-      if (box) setApplied(box.dataset.appliedKey, box.checked, box.dataset.label);
+      const box = e.target.closest("[data-done-key]");
+      if (box) setDone(box.dataset.doneKey, box.checked, box.dataset.label);
     });
   }
   $("soundBtn").addEventListener("click", toggleSoundAlerts);
