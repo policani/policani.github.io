@@ -138,7 +138,6 @@
     padding:10px;
     font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;
   }
-  .run-panels { display:grid; gap:10px; }
   .scan-viz-wrap { border-radius:7px; background:#101827; overflow:hidden; }
   .scan-viz { display:block; width:100%; height:132px; }
   .scan-viz-caption { margin:0; padding:7px 10px 0; border-top:1px solid #1d2a3f; font-size:12px; line-height:1.45; color:#a9bbd0; }
@@ -163,9 +162,13 @@
   .dash-pulse.live { background:#4ade80; animation:dash-beat 1.4s ease-out infinite; }
   .dash-pulse.slow { background:#fbbf24; }
   @keyframes dash-beat { from { box-shadow:0 0 0 0 rgba(74,222,128,.6); } to { box-shadow:0 0 0 9px rgba(74,222,128,0); } }
+  /* Top row: the 10-minute chart beside the live view (it stretches to the live view's height).
+     Below: boards to matches, platforms and today, sharing the full width. */
+  .dash-top { display:grid; grid-template-columns:minmax(0, 1fr); gap:8px; margin-bottom:8px; }
+  @media (min-width:1000px) { .dash-top { grid-template-columns:minmax(0, 1fr) minmax(0, 2fr); } }
+  .dash .scan-viz-wrap { background:#141f32; border:1px solid #22314a; }
   .dash-grid { display:grid; grid-template-columns:minmax(0, 1fr); gap:8px; }
-  @media (min-width:600px) { .dash-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
-  @media (min-width:1280px) { .dash-grid { grid-template-columns:repeat(4, minmax(0, 1fr)); } }
+  @media (min-width:800px) { .dash-grid { grid-template-columns:repeat(3, minmax(0, 1fr)); } }
   .dash-spark-box { position:relative; flex:1 1 auto; min-height:92px; }
   .dash-spark { position:absolute; inset:0; display:block; width:100%; height:100%; }
   .dash-funnel { flex:1 1 auto; display:flex; flex-direction:column; justify-content:space-around; }
@@ -356,6 +359,9 @@
   @media (prefers-reduced-motion: reduce) { .toolbar button.is-running::before { animation:none; } }
   .scan-status { flex:1 1 100%; margin:0; color:var(--muted); font-size:12px; }
   .scan-status:empty { display:none; }
+  /* Routine status (next scan, last chime) is for screen readers only; the dashboard shows it.
+     A line that asks you to act (click so sound can play, fix a setting) stays visible. */
+  .scan-status:not(.needs-action) { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
   .tabs { display:flex; gap:2px; flex:1 1 100%; margin:2px -22px -14px; padding:0 22px; border-top:1px solid var(--line); }
   .tabs button { background:transparent; border:0; border-bottom:3px solid transparent; border-radius:0; color:var(--muted); padding:10px 14px 9px; }
   .tabs button:hover { color:var(--blue2); }
@@ -452,6 +458,7 @@
   .config-view .cfg-points-row label { font-size:.75rem; font-weight:600; color:var(--green); }
   .cfg-points-row input[type="number"] { width:5em; }
   .cfg-pct { display:flex; align-items:center; gap:6px; font-size:.8125rem; color:var(--muted); }
+  .cfg-scan-hours select { width:auto; min-width:7.5em; }
   .cfg-weights-foot { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; margin-top:12px; }
   .cfg-toggles { display:flex; flex-wrap:wrap; gap:8px; }
   .config-view .cfg-toggle { display:inline-flex; align-items:center; gap:7px; min-height:36px; min-width:104px; margin:0; padding:6px 12px 6px 10px; border:1px solid var(--line); border-radius:8px; background:var(--paper); font-size:.8125rem; font-weight:400; line-height:1.3; color:var(--ink); cursor:pointer; }
@@ -521,15 +528,15 @@
   </div>
   <div class="toolbar">
     <button id="runBtn">Run Search</button>
-    <button type="button" class="secondary" id="hourlyBtn" aria-pressed="false" aria-describedby="hourlyHelp">Continuous Hourly Scan<span id="hourlyState" aria-hidden="true">: Off</span></button>
+    <button type="button" class="secondary" id="continuousBtn" aria-pressed="false" aria-describedby="continuousHelp">Continuous Scan<span id="continuousState" aria-hidden="true">: Off</span></button>
     <button type="button" class="secondary" id="soundBtn" aria-pressed="false" aria-describedby="soundHelp">Sound Alerts<span id="soundState" aria-hidden="true">: Off</span></button>
     <button class="warn" id="stopBtn" disabled>Stop</button>
     <button class="secondary" id="csvBtn">Export CSV</button>
   </div>
-  <p class="sr-only" id="hourlyHelp">Turning Continuous Hourly Scan on starts a search now using your Posted within window, then repeats on the hour while this tab is open and awake. Each repeat checks jobs posted in about the last hour. Turning it off lets a scan already in progress finish.</p>
+  <p class="sr-only" id="continuousHelp">Turning Continuous Scan on starts a search now using your Posted within window, then starts the next scan 30 seconds after each one finishes, during your Continuous Scan hours (set in Configuration), while this tab is open and awake. Each repeat checks jobs posted since the previous scan started. Turning it off lets a scan already in progress finish.</p>
   <p class="sr-only" id="soundHelp">On by default. New Main Candidates chime in any search mode; the Review Queue does not. Turning alerts on plays a test chime.</p>
   <p class="scan-status" id="soundStatus" role="status"></p>
-  <p class="scan-status" id="hourlyStatus" role="status"></p>
+  <p class="scan-status" id="continuousStatus" role="status"></p>
   <nav class="tabs" role="tablist" aria-label="View">
     <button type="button" role="tab" id="tabSearch" aria-selected="true" aria-controls="resultsView">Search</button>
     <button type="button" role="tab" id="tabAnalytics" aria-selected="false" aria-controls="analyticsView" tabindex="-1">Analytics</button>
@@ -838,6 +845,11 @@
       <p class="cfg-lead" id="connections-help">The most job boards your browser checks at once, from 1 to 32. The scanner tunes the actual number while it runs: it adds connections while job boards answer quickly, and cuts back when one slows down or turns requests away, or when this page starts to lag. No single job-board platform gets more than 8 at once. Lower the maximum on a slow, shared or VPN connection, or on a phone or older laptop.</p>
       <div class="cfg-pct"><input type="number" id="connections" min="1" max="32" step="1" inputmode="numeric" aria-describedby="connections-help"></div>
     </div>
+    <div class="cfg-field cfg-scan-hours">
+      <label class="cfg-label" for="scanFrom">Continuous Scan hours</label>
+      <p class="cfg-lead" id="scanHours-help">Continuous Scan starts new scans only between these times each day, by this computer's clock, and waits for the next start time outside them. A scan still running at the end time finishes. Run Search works at any time. Choose the same time twice to scan around the clock.</p>
+      <div class="cfg-pct"><select id="scanFrom" aria-describedby="scanHours-help"></select> to <select id="scanUntil" aria-label="Continuous Scan hours, end time" aria-describedby="scanHours-help"></select></div>
+    </div>
   </section>
 
   <div class="cfg-footer">
@@ -866,12 +878,25 @@
           <div class="dash-tile"><span class="dash-k">Boards per minute</span><b id="dRate">&ndash;</b><span class="dash-sub" id="dRateSub"></span></div>
           <div class="dash-tile"><span class="dash-k">Last answer</span><b><span class="dash-pulse" id="dPulse"></span><span id="dLast">&ndash;</span></b><span class="dash-sub" id="dLastSub"></span></div>
         </div>
-        <div class="dash-grid">
+        <div class="dash-top">
           <div class="dash-card">
             <h3 class="dash-h">Last 10 minutes</h3>
             <div class="dash-spark-box"><canvas class="dash-spark" id="dSpark" aria-hidden="true"></canvas></div>
             <p class="dash-legend"><span><span class="dash-swatch"></span><span id="dSparkRate">Boards per minute</span></span><span><span class="dash-swatch conns"></span><span id="dSparkConns">Connections in use</span></span></p>
           </div>
+          <div class="scan-viz-wrap">
+            <canvas class="scan-viz" id="scanViz" aria-hidden="true"></canvas>
+            <p class="scan-viz-caption">Each row is one connection checking one board at a time. Left to right is response time: the dot moves right while the board answers, then stops at the time it took and shows the result.</p>
+            <div class="scan-viz-legend">
+              <span class="viz-key"><span class="viz-mark" style="color:#4ade80">&#10003;</span>Jobs found</span>
+              <span class="viz-key"><span class="viz-mark" style="color:#8ea2bb">&#9675;</span>Empty board</span>
+              <span class="viz-key"><span class="viz-mark" style="color:#fbbf24">!</span>Unavailable</span>
+              <span class="viz-key"><span class="viz-mark" style="color:#f87171">&#10005;</span>Error</span>
+              <span class="viz-totals" id="scanVizTotals"></span>
+            </div>
+          </div>
+        </div>
+        <div class="dash-grid">
           <div class="dash-card">
             <h3 class="dash-h">From boards to matches</h3>
             <div class="dash-funnel" id="dFunnel"></div>
@@ -898,19 +923,6 @@
           </div>
         </div>
       </section>
-      <div class="run-panels">
-        <div class="scan-viz-wrap">
-          <canvas class="scan-viz" id="scanViz" aria-hidden="true"></canvas>
-          <p class="scan-viz-caption">Each row is one connection checking one board at a time. Left to right is response time: the dot moves right while the board answers, then stops at the time it took and shows the result.</p>
-          <div class="scan-viz-legend">
-            <span class="viz-key"><span class="viz-mark" style="color:#4ade80">&#10003;</span>Jobs found</span>
-            <span class="viz-key"><span class="viz-mark" style="color:#8ea2bb">&#9675;</span>Empty board</span>
-            <span class="viz-key"><span class="viz-mark" style="color:#fbbf24">!</span>Unavailable</span>
-            <span class="viz-key"><span class="viz-mark" style="color:#f87171">&#10005;</span>Error</span>
-            <span class="viz-totals" id="scanVizTotals"></span>
-          </div>
-        </div>
-      </div>
     </div>
 
     <div class="stats" style="margin-top:14px">
@@ -990,14 +1002,19 @@ const SOURCE_CONCURRENCY = 16;
 const MAX_CONNECTIONS = 32;
 // No job-board platform gets more than this many connections, or half the maximum if lower.
 const PLATFORM_MAX_CONNECTIONS = 8;
-const HOURLY_INTERVAL_MS = 60 * 60 * 1000;
+const HOUR_MS = 60 * 60 * 1000;
+// Continuous Scan: the next scan starts 30 seconds after the previous one ends, but only inside
+// the daily scan hours (Configuration > Sources, this computer's clock). A scan still running when
+// the hours end finishes; the next one waits for the next start time.
+const CONTINUOUS_GAP_MS = 30 * 1000;
 const CHIME_COOLDOWN_MS = 10 * 1000;
-const DAY_MS = 24 * HOURLY_INTERVAL_MS;
+const DAY_MS = 24 * HOUR_MS;
 const MAIN_HISTORY_KEY = `${STORAGE_KEY}:mainMatchHistory`;
 const MAIN_HISTORY_DAYS = 31;
 const seenMainMatches = new Map();
-let hourlySearch = false;
-let hourlyTimer;
+let continuousSearch = false;
+let continuousTimer;
+let lastSearchEndedAt = 0;
 let lastSearchStartedAt = 0;
 let lastSearchDurationMs = 0;
 let alertAudio = null;
@@ -1021,8 +1038,9 @@ function setRunButtons(running) {
 }
 function stopScout() {
   if (!runController || runController.signal.aborted) return;
-  hourlySearch = false;
-  scheduleHourlySearch();
+  continuousSearch = false;
+  $("continuousStatus").textContent = "";
+  scheduleContinuousSearch();
   runController.abort();
   $("stopBtn").disabled = true;
   $("stopBtn").textContent = "Stopping\u2026";
@@ -4159,6 +4177,8 @@ const RUN_DEFAULTS = {
   compFloor: String(DEFAULT_COMP_FLOOR),
   requireSalaryRange: false,
   connections: String(SOURCE_CONCURRENCY),
+  scanFrom: "7",
+  scanUntil: "17",
 };
 const FALLBACK_METRO_PRESETS = {
   seattle: [
@@ -5957,16 +5977,18 @@ const scanDash = (() => {
     set(els.dBoards, fmt(all.reduce((n, sc) => n + sc.boards, 0)));
     set(els.dNewMain, fmt(all.reduce((n, sc) => n + sc.newMain, 0)));
     set(els.dNewReview, fmt(all.reduce((n, sc) => n + sc.newReview, 0)));
-    const next = hourlySearch ? nextHourlyAt() : 0;
+    const next = nextScanAt();
     if (runController) {
       set(els.dNext, `Scan ${all.length} of today is running`);
-      set(els.dNextSub, hourlySearch ? `The next one starts at ${timeOfDay(Math.max(next, now))}.` : "No more scans planned: Continuous Hourly Scan is off.");
-    } else if (hourlySearch) {
+      set(els.dNextSub, !continuousSearch ? "No more scans planned: Continuous Scan is off."
+        : inScanHours(now + CONTINUOUS_GAP_MS) ? `Continuous Scan starts the next one when it finishes (scan hours ${scanHoursLabel()}).`
+        : `Scan hours end at ${timeOfDay(scanHoursEnd(now))}, so Continuous Scan starts the next one at ${whenLabel(nextInScanHours(now + CONTINUOUS_GAP_MS))}.`);
+    } else if (next) {
       set(els.dNext, `Next scan in ${clock(Math.max(0, next - now))}`);
-      set(els.dNextSub, `Continuous Hourly Scan starts it at ${timeOfDay(next)}.`);
+      set(els.dNextSub, `Continuous Scan starts it at ${whenLabel(next)} (scan hours ${scanHoursLabel()}).`);
     } else {
       set(els.dNext, all.length ? "No more scans planned" : "No scans yet today");
-      set(els.dNextSub, all.length ? "Turn on Continuous Hourly Scan to scan every hour." : "Run Search to start one.");
+      set(els.dNextSub, all.length ? `Turn on Continuous Scan to scan back to back, ${scanHoursLabel()}.` : "Run Search to start one.");
     }
     // Scan list, newest first.
     const rows = all.slice().reverse().map(sc => {
@@ -6139,7 +6161,7 @@ function trackMainMatches(jobs) {
 }
 // Sound Alerts are on by default and the choice is remembered in this browser. Browsers allow
 // sound only after a click or key press on the page, so the first one (Run Search, Continuous
-// Hourly Scan, anything) unlocks it. Only new Main Candidates chime; the Review Queue never does.
+// Scan, anything) unlocks it. Only new Main Candidates chime; the Review Queue never does.
 const SOUND_PREF_KEY = `${STORAGE_KEY}:soundAlerts`;
 const SOUND_NEEDS_CLICK = "Sound Alerts are on. Click anywhere on the page so the browser lets them play.";
 let soundWanted = true;
@@ -6238,19 +6260,19 @@ function playAlertChime(context) {
     tone.onended = () => { tone.disconnect(); envelope.disconnect(); };
   }
 }
-// hourlyFollowUp: { previousStart, previousDuration } for the second and later hourly runs.
+// followUp: { previousStart, previousDuration } for the second and later Continuous Scan runs.
 // Those runs look back about an hour instead of the Posted within window: an hour, stretched
 // to cover the time since the previous run started plus that run's length, so a job posted
 // between two runs is never missed.
-// Every search (Run Search, hourly, after Stop) keeps earlier results while the settings are
+// Every search (Run Search, Continuous Scan, after Stop) keeps earlier results while the settings are
 // unchanged; a job found again replaces its earlier record (same company, title and location),
 // so it is listed once. Changing the settings starts the lists over.
-async function runScout(criteria, interactive, hourlyFollowUp = null) {
+async function runScout(criteria, interactive, followUp = null) {
   const chosenAge = Number($("ageDays").value);
   let ageDays = chosenAge;
-  if (hourlyFollowUp) {
-    const sincePrevious = Date.now() - hourlyFollowUp.previousStart;
-    const windowMs = Math.max(HOURLY_INTERVAL_MS, sincePrevious + hourlyFollowUp.previousDuration + 5 * 60 * 1000);
+  if (followUp) {
+    const sincePrevious = Date.now() - followUp.previousStart;
+    const windowMs = Math.max(HOUR_MS, sincePrevious + followUp.previousDuration + 5 * 60 * 1000);
     ageDays = Math.min(chosenAge, windowMs / DAY_MS);
   }
   const settings = {
@@ -6264,7 +6286,7 @@ async function runScout(criteria, interactive, hourlyFollowUp = null) {
   const earlier = visibleCandidates();
   const earlierCount = earlier.main.length + earlier.review.length;
   const settingsChanged = Boolean(state.searchScope) && searchScope !== state.searchScope;
-  // New settings rescore everything, so an hourly repeat checks the full Posted within window
+  // New settings rescore everything, so a Continuous Scan repeat checks the full Posted within window
   // instead of the last hour; otherwise jobs found earlier would not come back.
   if (settingsChanged && ageDays < chosenAge) {
     ageDays = chosenAge;
@@ -6279,8 +6301,8 @@ async function runScout(criteria, interactive, hourlyFollowUp = null) {
   state.stats.totalSources = criteria.sources.length;
   const sources = criteria.sources;
   log(`Job Boards Scanner: location ${locationSummary(settings)}, age ${ageLabel(chosenAge)}, ${settings.compFloor ? `selected salary ${money(settings.compFloor)}` : "no salary minimum"}${settings.requireSalaryRange ? ", salary range required" : ""}`);
-  if (hourlyFollowUp && ageDays < chosenAge) {
-    log(`Hourly follow-up: checking jobs posted in the last ${Math.round(ageDays * 24 * 60)} minutes (since the previous search started, plus its length).`);
+  if (followUp && ageDays < chosenAge) {
+    log(`Continuous Scan repeat: checking jobs posted in the last ${Math.round(ageDays * 24 * 60)} minutes (since the previous search started, plus its length).`);
   }
   if (keepEarlier) log(`Keeping ${earlierCount} earlier results; a job found again updates its earlier record.`);
   else if (settingsChanged && earlierCount) log(`Settings changed since the last search, so this search rescans the full ${ageLabel(chosenAge)} window and replaces the ${earlierCount} earlier results. Done marks stay.`);
@@ -7468,60 +7490,111 @@ function validateRunInputs(interactive) {
   announce(problems.map(p => p.message).join(" "));
   return null;
 }
-// Hourly searches run on the hour (local time), at least 15 minutes after the previous search
-// started: a search started at 2:37 repeats at 3:00, one started at 2:50 at 4:00.
-function nextHourlyAt() {
-  const d = new Date(lastSearchStartedAt + 15 * 60 * 1000);
-  if (d.getMinutes() || d.getSeconds() || d.getMilliseconds()) {
-    d.setMinutes(0, 0, 0);
-    d.setHours(d.getHours() + 1);
+// Continuous Scan hours: whole hours, 0-23, by this computer's clock. The same start and end
+// time means around the clock; an end before the start runs overnight.
+const hourLabel = h => `${h % 12 || 12} ${h < 12 ? "AM" : "PM"}`;
+function populateScanHourOptions() {
+  for (const id of ["scanFrom", "scanUntil"]) {
+    $(id).innerHTML = Array.from({ length: 24 }, (_, h) => `<option value="${h}">${hourLabel(h)}</option>`).join("");
   }
+}
+function scanHours() {
+  const hour = id => {
+    const n = parseInt($(id)?.value, 10);
+    return n >= 0 && n <= 23 ? n : Number(RUN_DEFAULTS[id]);
+  };
+  return { from: hour("scanFrom"), until: hour("scanUntil") };
+}
+function scanHoursLabel() {
+  const { from, until } = scanHours();
+  return from === until ? "around the clock" : `${hourLabel(from)} to ${hourLabel(until)}`;
+}
+function inScanHours(ms) {
+  const { from, until } = scanHours();
+  if (from === until) return true;
+  const d = new Date(ms);
+  const h = d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600;
+  return from < until ? h >= from && h < until : h >= from || h < until;
+}
+// The first moment at or after ms inside scan hours.
+function nextInScanHours(ms) {
+  if (inScanHours(ms)) return ms;
+  const d = new Date(ms);
+  d.setHours(scanHours().from, 0, 0, 0);
+  if (d.getTime() <= ms) d.setDate(d.getDate() + 1);
   return d.getTime();
 }
-function scheduleHourlySearch() {
-  clearTimeout(hourlyTimer);
-  $("hourlyBtn").setAttribute("aria-pressed", String(hourlySearch));
-  $("hourlyState").textContent = hourlySearch ? ": On" : ": Off";
-  const status = $("hourlyStatus");
-  if (!hourlySearch) {
-    status.textContent = "";
-    return;
-  }
-  const next = nextHourlyAt();
-  const delay = next - Date.now();
-  const time = new Date(next).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-  const message = runController && delay <= 0
-    ? "Next hourly search will start when this scan finishes."
-    : `Next hourly search at ${time}. Keep this tab open and awake.`;
-  if (status.textContent !== message) status.textContent = message;
-  if (delay > 0 || !runController) {
-    hourlyTimer = setTimeout(() => {
-      if (runController) scheduleHourlySearch();
-      else startSearch("scheduled");
-    }, Math.max(0, delay));
-  }
+// When the current scan hours end (0 around the clock).
+function scanHoursEnd(ms) {
+  const { from, until } = scanHours();
+  if (from === until) return 0;
+  const d = new Date(ms);
+  d.setHours(until, 0, 0, 0);
+  if (d.getTime() <= ms) d.setDate(d.getDate() + 1);
+  return d.getTime();
 }
-function toggleHourlySearch() {
-  if (!hourlySearch && !runController) {
-    startSearch("start-hourly");
+// "3:05 PM", or "7:00 AM tomorrow" / "7:00 AM Mon" when it is not today.
+function whenLabel(ms) {
+  const d = new Date(ms), today = new Date();
+  const time = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  if (d.toDateString() === today.toDateString()) return time;
+  const tomorrow = new Date(today);
+  tomorrow.setDate(today.getDate() + 1);
+  return `${time} ${d.toDateString() === tomorrow.toDateString() ? "tomorrow" : d.toLocaleDateString([], { weekday: "short" })}`;
+}
+// When the next Continuous Scan starts, or 0 when none is planned (off, or a scan is running).
+function nextScanAt() {
+  if (!continuousSearch || runController) return 0;
+  return nextInScanHours(Math.max(Date.now(), lastSearchEndedAt + CONTINUOUS_GAP_MS));
+}
+function scheduleContinuousSearch() {
+  clearTimeout(continuousTimer);
+  const status = $("continuousStatus");
+  const say = message => { if (status.textContent !== message) status.textContent = message; };
+  $("continuousBtn").setAttribute("aria-pressed", String(continuousSearch));
+  $("continuousState").textContent = continuousSearch ? ": On" : ": Off";
+  if (!continuousSearch) return;
+  if (runController) {
+    say(inScanHours(Date.now() + CONTINUOUS_GAP_MS)
+      ? `Continuous Scan is on (${scanHoursLabel()}). The next scan starts when this one finishes. Keep this tab open and awake.`
+      : `Continuous Scan is on. Scan hours end at ${whenLabel(scanHoursEnd(Date.now()))}, so the next scan starts at ${whenLabel(nextInScanHours(Date.now() + CONTINUOUS_GAP_MS))}.`);
     return;
   }
-  hourlySearch = !hourlySearch;
-  scheduleHourlySearch();
+  const next = nextScanAt();
+  say(`Continuous Scan is on (${scanHoursLabel()}). Next scan at ${whenLabel(next)}. Keep this tab open and awake.`);
+  // Long waits are rechecked every hour, so a changed clock, scan hours or a sleeping laptop
+  // cannot leave a stale timer behind.
+  const delay = Math.max(0, next - Date.now());
+  continuousTimer = setTimeout(() => (delay > HOUR_MS ? scheduleContinuousSearch() : startSearch("scheduled")), Math.min(delay, HOUR_MS));
+}
+function toggleContinuousSearch() {
+  $("continuousStatus").textContent = "";
+  if (continuousSearch) {
+    continuousSearch = false;
+    scheduleContinuousSearch();
+    return;
+  }
+  // Inside scan hours the first scan starts now; outside them it waits for the start time.
+  if (!runController && inScanHours(Date.now())) {
+    startSearch("start-continuous");
+    return;
+  }
+  continuousSearch = true;
+  scheduleContinuousSearch();
 }
 async function startSearch(mode = "manual") {
   const scheduled = mode === "scheduled";
-  if (runController || (scheduled && !hourlySearch)) return;
-  if (scheduled && Date.now() < nextHourlyAt()) {
-    scheduleHourlySearch();
+  if (runController || (scheduled && !continuousSearch)) return;
+  if (scheduled && nextScanAt() > Date.now() + 1000) {
+    scheduleContinuousSearch();
     return;
   }
   const criteria = validateRunInputs(!scheduled);
   if (!criteria) {
     if (scheduled) {
-      hourlySearch = false;
-      scheduleHourlySearch();
-      $("hourlyStatus").textContent = "Hourly search stopped. Check titles and sources in Configuration.";
+      continuousSearch = false;
+      scheduleContinuousSearch();
+      $("continuousStatus").textContent = "Continuous Scan stopped. Check titles and sources in Configuration.";
     }
     return;
   }
@@ -7529,12 +7602,12 @@ async function startSearch(mode = "manual") {
     setView("search");
     announce("Search view. Search started.");
   }
-  if (mode === "start-hourly") hourlySearch = true;
+  if (mode === "start-continuous") continuousSearch = true;
   const followUp = scheduled && lastSearchStartedAt ? { previousStart: lastSearchStartedAt, previousDuration: lastSearchDurationMs } : null;
   lastSearchStartedAt = Date.now();
   try {
     const run = runScout(criteria, !scheduled, followUp);
-    scheduleHourlySearch();
+    scheduleContinuousSearch();
     await run;
   } catch (error) {
     const message = `Search failed: ${error?.message || String(error)}`;
@@ -7542,12 +7615,13 @@ async function startSearch(mode = "manual") {
     log(message);
     updateProgress(state.sourceRuns.length, criteria.sources.length, "Search failed");
   } finally {
-    lastSearchDurationMs = Date.now() - lastSearchStartedAt;
+    lastSearchEndedAt = Date.now();
+    lastSearchDurationMs = lastSearchEndedAt - lastSearchStartedAt;
     scanDash.finish(true);
     runController = null;
     setRunButtons(false);
     if (!scheduled && (document.activeElement === document.body || document.activeElement === $("stopBtn"))) $("runBtn").focus();
-    scheduleHourlySearch();
+    scheduleContinuousSearch();
   }
 }
 function resetAllSettings() {
@@ -7664,6 +7738,7 @@ function hasRoleTitles() {
 }
 function init() {
   populateCompFloorOptions();
+  populateScanHourOptions();
   populateMetroOptions();
   loadCriteria();
   document.querySelectorAll("textarea,input,select").forEach(el => {
@@ -7678,9 +7753,10 @@ function init() {
     syncLocationUi(id);
     saveCriteria();
     render();
+    if (id === "scanFrom" || id === "scanUntil") scheduleContinuousSearch();
   }));
   $("runBtn").addEventListener("click", () => startSearch());
-  $("hourlyBtn").addEventListener("click", toggleHourlySearch);
+  $("continuousBtn").addEventListener("click", toggleContinuousSearch);
   $("hideDone").checked = hideDone;
   $("hideDone").addEventListener("change", e => {
     hideDone = e.target.checked;
@@ -7699,6 +7775,11 @@ function init() {
       if (box) setDone(box.dataset.doneKey, box.checked, box.dataset.label, box);
     });
   }
+  for (const id of ["soundStatus", "continuousStatus"]) {
+    const el = $(id);
+    const mark = () => el.classList.toggle("needs-action", /\b(?:click|check)\b|could not/i.test(el.textContent));
+    new MutationObserver(mark).observe(el, { childList: true, characterData: true, subtree: true });
+  }
   $("soundBtn").addEventListener("click", toggleSoundAlerts);
   updateSoundButton();
   // Opened without a click (a shortcut, a restored tab): say so now, not when the first match arrives.
@@ -7706,9 +7787,9 @@ function init() {
   document.addEventListener("pointerdown", unlockAudio, true);
   document.addEventListener("keydown", unlockAudio, true);
   document.addEventListener("visibilitychange", () => {
-    if (hourlySearch && !document.hidden) scheduleHourlySearch();
+    if (continuousSearch && !document.hidden) scheduleContinuousSearch();
   });
-  window.addEventListener("pageshow", () => { if (hourlySearch) scheduleHourlySearch(); });
+  window.addEventListener("pageshow", () => { if (continuousSearch) scheduleContinuousSearch(); });
   $("stopBtn").addEventListener("click", stopScout);
   $("resetBtn").addEventListener("click", resetAllSettings);
   $("presetRemoteUsBtn").addEventListener("click", () => { applyRemoteUsPreset(); updateConfigSummary(); });
