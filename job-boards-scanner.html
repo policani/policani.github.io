@@ -4241,10 +4241,30 @@ function words(s) {
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 }
-function log(msg) {
+const LOG_LIMIT = 3000;
+let logLines = [];
+let logPending = [];
+let logTimer = 0;
+function flushLog() {
+  logTimer = 0;
   const el = $("log");
-  el.append(msg + "\n");
-  el.scrollTop = el.scrollHeight;
+  const follow = el.scrollHeight - el.scrollTop - el.clientHeight < 40;
+  logLines = logLines.concat(logPending);
+  logPending = [];
+  if (logLines.length > LOG_LIMIT) logLines = logLines.slice(-LOG_LIMIT);
+  el.textContent = logLines.join("\n") + "\n";
+  if (follow) el.scrollTop = el.scrollHeight;
+}
+function log(msg) {
+  logPending.push(String(msg));
+  if (!logTimer) logTimer = setTimeout(flushLog, 200);
+}
+function clearLog() {
+  clearTimeout(logTimer);
+  logTimer = 0;
+  logLines = [];
+  logPending = [];
+  $("log").textContent = "";
 }
 function updateProgress(done, total, label) {
   const pct = total ? Math.round((done / total) * 100) : 0;
@@ -5427,7 +5447,12 @@ const scanViz = (() => {
   const laneHeight = n => n > 20 ? 14 : n > 10 ? 20 : n > 6 ? 24 : 30;
   // The automatic connection count right now (it can sit below the number of rows).
   let target = 0;
-  function setTarget(n) { target = n; }
+  function setTarget(n) {
+    target = n;
+    // Called four times a second during a scan, so idle rows fade even when nothing else moves.
+    if (!raf && phase === "running") draw(performance.now());
+  }
+  const IDLE_AFTER = 1500;
   const HEADER = 26;
   // Finished rows dim, but failures stay bright enough to spot at a glance.
   const settled = outcome => outcome === "error" || outcome === "unavailable" ? 0.85 : 0.5;
@@ -5628,6 +5653,16 @@ const scanViz = (() => {
       const item = lane.queue[0] || lane.last;
       if (!item) return;
       const live = item === lane.queue[0];
+      if (!live && phase === "running" && now - item.finishedAt - HOLD > IDLE_AFTER) {
+        // Idle: the automatic connection count is below this row, or the queue is waiting.
+        ctx.globalAlpha = 0.5;
+        ctx.textBaseline = "middle"; ctx.textAlign = "left";
+        ctx.font = "12px ui-monospace,SFMono-Regular,Consolas,monospace";
+        ctx.fillStyle = C.muted;
+        ctx.fillText("idle", labelX, y);
+        ctx.globalAlpha = 1;
+        return;
+      }
       if (!item.outcome) {
         // Waiting: the dot sits at how long this board has taken so far.
         const secs = (now - item.startedAt) / 1000;
@@ -5699,7 +5734,7 @@ function resetState() {
     sourceIssues: 0,
     errors: 0
   };
-  $("log").textContent = "";
+  clearLog();
   updateProgress(0, 0, "Idle");
 }
 async function processSource(src, settings, criteria) {
@@ -6014,7 +6049,7 @@ async function runScout(criteria, interactive, hourlyFollowUp = null) {
       const foundNew = trackMainMatches(result.main);
       completed++;
       updateProgress(completed, sources.length, `Completed ${label}`);
-      if (completed % 10 === 0 || result.main.length || result.review.length || completed === sources.length) render();
+      scheduleRender();
       if (foundNew) playSoundAlert();
       reportConnections();
     }
@@ -6045,7 +6080,9 @@ async function runScout(criteria, interactive, hourlyFollowUp = null) {
       log(`${pushedBack} boards timed out or were rate limited. If this repeats, lower Maximum parallel connections in Configuration > Sources.`);
     updateProgress(sources.length, sources.length, "Run complete");
   }
-  render();
+  clearTimeout(renderTimer);
+  renderTimer = 0;
+  render(true);
   saveFoundJobs(true);
 }
 // Found jobs last for this browser tab (sessionStorage), like Done marks: a reload keeps them, and
@@ -6064,7 +6101,7 @@ function textFingerprint(text) {
 }
 function saveFoundJobs(force = false) {
   const now = Date.now();
-  if (!force && now - foundJobsSavedAt < 15000) return;
+  if (!force && now - foundJobsSavedAt < 60000) return;
   foundJobsSavedAt = now;
   const { main, review } = visibleCandidates();
   const pack = jobs => JSON.stringify({ scope: state.searchScope || "", savedAt: now, main: jobs(main), review: jobs(review) });
@@ -6436,7 +6473,13 @@ function renderDiagnostics() {
       ${errorRows ? `<details class="report-details"><summary>Raw run errors (${esc(state.errors.length)})</summary>${errorRows}</details>` : ""}
     </div>`;
 }
-function render() {
+let renderTimer = 0;
+let diagnosticsAt = 0;
+function scheduleRender() {
+  if (!renderTimer) renderTimer = setTimeout(() => { renderTimer = 0; render(false); }, 1000);
+}
+// full: also redraw the Run Report. During a scan that happens at most every five seconds.
+function render(full = true) {
   state.main = uniqueResults(state.main).sort((a, b) => b.score - a.score);
   state.review = uniqueResults(state.review).sort((a, b) => b.score - a.score);
   state.suppressed = uniqueResults(state.suppressed);
@@ -6460,7 +6503,10 @@ function render() {
   renderCoachPanel(other);
   if (other.length) renderTable(other, "", "otherResults", "No other roles.");
   else $("otherResults").innerHTML = "";
-  renderDiagnostics();
+  if (full || Date.now() - diagnosticsAt > 5000) {
+    diagnosticsAt = Date.now();
+    renderDiagnostics();
+  }
   if (runController) saveFoundJobs();
 }
 function renderLinks() {
@@ -6974,12 +7020,12 @@ function platformQueue(sources, connections, signal) {
     setTimeout(wake, 1000);
   }
   // Page responsiveness: lag is how late a 250 ms timer fired. Over 150 ms the total eases off a
-  // quarter (at most every two seconds); under 50 ms it recovers slowly.
+  // quarter (at most every two seconds), never below 8; under 50 ms it recovers slowly.
   function pageLag(ms, now = Date.now()) {
     if (ms > 150) {
       if (now - globalCutAt < 2000) return;
       globalCutAt = now;
-      globalLimit = Math.max(2, globalLimit * 0.75);
+      globalLimit = Math.max(Math.min(8, connections), globalLimit * 0.75);
     } else if (ms < 50) {
       globalLimit = Math.min(connections, globalLimit + 0.25);
       wake();
