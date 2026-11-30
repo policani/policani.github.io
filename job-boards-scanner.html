@@ -146,10 +146,7 @@
   .scan-viz-legend .viz-key { display:inline-flex; align-items:center; gap:6px; }
   .scan-viz-legend .viz-mark { font-weight:800; width:12px; text-align:center; }
   .scan-viz-legend .viz-totals { flex-basis:100%; color:#dbe6f2; font-variant-numeric:tabular-nums; }
-  @media (min-width:1000px) {
-    .run-panels { grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); }
-    .run-panels .log { height:auto; min-height:190px; contain:size; }
-  }
+  .analytics-log { height:min(60vh, 560px); }
   .progress-wrap { margin-bottom:10px; }
   /* Scan dashboard: same dark palette as the live view. */
   .dash { background:#101827; color:#c8d8ea; border-radius:7px; padding:10px; margin-bottom:10px; }
@@ -203,7 +200,8 @@
   .dash-keys i.found { background:#4ade80; }
   .dash-keys i.now { width:2px; height:11px; border-radius:0; background:#eef5fc; }
   .dash-keys i.next { width:0; height:11px; border-radius:0; background:none; border-left:2px dashed #fbbf24; }
-  .dash-scans { list-style:none; margin:10px 0 0; padding:0; font-size:12px; }
+  /* Newest first; the list takes the card's leftover height and older scans clip at the bottom. */
+  .dash-scans { flex:1 1 0; min-height:4.6em; overflow:hidden; list-style:none; margin:10px 0 0; padding:0; font-size:12px; }
   .dash-scans li { display:grid; grid-template-columns:4.6em 4.4em minmax(0, 1fr); gap:6px; padding:4px 0; border-top:1px solid #1d2a3f; color:#a9bbd0; font-variant-numeric:tabular-nums; }
   .dash-scans li b { font-weight:600; color:#eef5fc; }
   .dash-scans li .live { color:#4ade80; }
@@ -302,7 +300,6 @@
   tr.is-done > td { background:#f3f5f7; }
   tr.is-done > td:not(.done-cell) { opacity:.5; }
   .empty { padding:22px; text-align:center; color:var(--muted); background:white; border:1px solid var(--line); border-radius:8px; }
-  .links a { display:inline-block; margin:0 8px 8px 0; }
   .diag-grid { display:grid; grid-template-columns:repeat(3,minmax(120px,1fr)); gap:8px; }
   .diag-item { border:1px solid #edf1f5; border-radius:8px; padding:8px; background:#fbfdff; }
   .diag-item b { display:block; color:var(--blue2); }
@@ -325,15 +322,6 @@
     border-top:1px solid #edf1f5;
     margin-top:10px;
     padding-top:10px;
-  }
-  .workday-links a {
-    display:inline-block;
-    margin:0 8px 8px 0;
-    padding:4px 8px;
-    border:1px solid #c6d9e9;
-    border-radius:999px;
-    background:#eef7ff;
-    text-decoration:none;
   }
   .nowrap { white-space:nowrap; }
   .topbar {
@@ -373,7 +361,7 @@
   .tabs button:hover { color:var(--blue2); }
   .tabs button[aria-selected="true"] { color:var(--blue2); border-bottom-color:var(--blue2); }
   .tabs button:focus-visible { outline:2px solid var(--blue); outline-offset:-2px; }
-  .config-view[hidden], .results-view[hidden] { display:none; }
+  .config-view[hidden], .results-view[hidden], .analytics-view[hidden] { display:none; }
   .results-view .card + .card, .results-view > .card { margin-top:0; margin-bottom:14px; }
   .count { font-weight:600; color:var(--muted); }
   @media (max-width:900px) {
@@ -544,6 +532,7 @@
   <p class="scan-status" id="hourlyStatus" role="status"></p>
   <nav class="tabs" role="tablist" aria-label="View">
     <button type="button" role="tab" id="tabSearch" aria-selected="true" aria-controls="resultsView">Search</button>
+    <button type="button" role="tab" id="tabAnalytics" aria-selected="false" aria-controls="analyticsView" tabindex="-1">Analytics</button>
     <button type="button" role="tab" id="tabConfig" aria-selected="false" aria-controls="configView" tabindex="-1">Configuration</button>
     <button type="button" role="tab" id="tabFeedback" aria-selected="false" aria-controls="feedbackView" tabindex="-1">Feedback</button>
   </nav>
@@ -702,7 +691,7 @@
         <div class="cfg-how-body">
           <p>One day is the daily scan; use seven days when the window needs backfill. Hour windows catch new postings between scans. Boards that give only a posting date, such as Workable, keep anything dated today.</p>
           <p>The Remote-US preset, in one click: 14-day window, US remote only, clears the metro filter, and turns off "Only show jobs with a posted salary range" (keeps your salary minimum).</p>
-          <p>US searches require a US location or explicit US/worldwide hiring eligibility. A bare "Remote" label is not enough. Check each posting for state restrictions. Metro areas use editable city lists.</p>
+          <p>US searches screen out jobs based in another country. A Main candidate needs a US location or a statement that the job hires in the US or worldwide; a job that doesn't say where it hires, such as one labeled only "Remote," can still reach the Review Queue. Check each posting for state restrictions. Metro areas use editable city lists.</p>
           <p>Required working hours reads the job description, not the job's location. Unchecking a time zone removes roles that require working its hours, such as "must work Eastern Time hours," "core hours are 9am-5pm ET," or "Hours: 9-5 ET." Roles that name no time zone, also allow a checked one, or call the hours preferred or flexible stay in, wherever the job is located. To limit hybrid and onsite roles by place, use Metro area.</p>
           <p>Screens explicit foreign business-hours requirements. A global team or occasional overseas meeting alone is not a restriction. Unstated schedules still need review.</p>
         </div>
@@ -835,10 +824,8 @@
       <dl class="cfg-formats">
         <dt>Most job boards</dt><dd><code>greenhouse|company-slug</code> <span>also ashby, lever, recruitee, workable, breezy, bamboohr, personio</span></dd>
         <dt>SmartRecruiters</dt><dd><code>smartrecruiters|CompanySlug</code></dd>
-        <dt>Workday (link-only)</dt><dd><code>workday|Company|host|tenant|site</code></dd>
         <dt>Keyword search</dt><dd><code>himalayas|remote-keyword-discovery</code> <code>remotive|remote-keyword-discovery</code></dd>
         <dt>Remote boards</dt><dd><code>arbeitnow|remote-board</code> <code>jobicy|remote-board</code></dd>
-        <dt>The Muse</dt><dd><code>themuse|role-category-discovery</code></dd>
         <dt>Comments</dt><dd>Lines starting with <code>#</code> are ignored.</dd>
       </dl>
       <textarea id="sourceList" class="cfg-source-list" aria-describedby="sourceList-help sourcesRequired"></textarea>
@@ -862,7 +849,7 @@
 
 <main class="results-view" id="resultsView" role="tabpanel" aria-labelledby="tabSearch">
     <div class="card">
-      <h2>Run Log</h2>
+      <h2>Scan Progress</h2>
       <div class="progress-wrap">
         <div class="progress-meta">
           <b id="progressLabel">Idle</b>
@@ -923,7 +910,6 @@
             <span class="viz-totals" id="scanVizTotals"></span>
           </div>
         </div>
-        <div class="log" id="log"></div>
       </div>
     </div>
 
@@ -943,13 +929,16 @@
     <div id="mainResults"></div>
     <div id="coachPanel"></div>
     <div id="reviewResults"></div>
-    <div id="diagnostics"></div>
-
-    <div class="card">
-      <h2>Source Links</h2>
-      <div class="links" id="searchLinks"></div>
-    </div>
 </main>
+
+<section class="analytics-view" id="analyticsView" role="tabpanel" aria-labelledby="tabAnalytics" hidden>
+  <div id="diagnostics"></div>
+  <div class="card">
+    <h2>Run Log</h2>
+    <p class="hint">Each scan's messages as they happened, newest at the bottom.</p>
+    <div class="log analytics-log" id="log"></div>
+  </div>
+</section>
 
 <section class="feedback-view" id="feedbackView" role="tabpanel" aria-labelledby="tabFeedback" hidden>
   <div class="card feedback-card" id="feedbackBox">
@@ -4068,40 +4057,6 @@ const BAMBOOHR_SOURCE_SLUGS = splitSourceText(`
 `);
 const PERSONIO_SOURCE_SLUGS = splitSourceText(`
 `);
-const WORKDAY_SOURCE_TENANTS = [
-  ["Salesforce", "salesforce.wd12", "salesforce", "External_Career_Site"],
-  ["Adobe", "adobe.wd5", "external_experienced", "External_Experienced_Career"],
-  ["NVIDIA", "nvidia.wd5", "nvidiaexternalcareersite", "NVIDIAExternalCareerSite"],
-  ["Intuit", "intuit.wd5", "usexternalcareers", "IntuitExternalCareerSite"],
-  ["Cisco", "cisco.wd5", "at_cisco", "Cisco_Careers"],
-  ["VMware", "broadcom.wd1", "External", "External_Career_Site"],
-  ["Autodesk", "autodesk.wd1", "Ext", "Autodesk"],
-  ["ADP", "adp.wd5", "ADP_External", "ADP_External_Career_Site"],
-  ["Workday", "workday.wd5", "Workday", "Workday"],
-  ["HPE", "hpe.wd5", "Jobsathpe", "Jobsathpe"],
-  ["Dell", "dell.wd1", "External", "ExternalCareerSite"],
-  ["Honeywell", "honeywell.wd1", "External", "Honeywell_Careers"],
-  ["Sony", "sonyglobal.wd1", "SonyGlobalCareers", "SonyGlobalCareers"],
-  ["Mastercard", "mastercard.wd1", "CorporateCareers", "CorporateCareers"],
-  ["Visa", "visa.wd1", "VISA", "Visa"],
-  ["PayPal", "paypal.wd1", "jobs", "jobs"],
-  ["Accenture", "accenture.wd3", "AccentureCareers", "AccentureCareers"],
-  ["Lincoln Financial", "lfg.wd1", "LFG", "LFG"],
-  ["T-Mobile", "tmobile.wd5", "External", "External"],
-  ["Verizon", "verizon.wd5", "Verizon_Careers", "VCG"],
-  ["Comcast", "comcast.wd5", "Comcast_Careers", "Comcast_Careers"],
-  ["Booking.com", "booking.wd3", "careers", "careers"],
-  ["Expedia", "expedia.wd5", "search", "search"],
-  ["Capital One", "capitalone.wd1", "Capital_One", "Capital_One"],
-  ["U.S. Bank", "usbank.wd1", "USBank_Careers", "USBank_Careers"],
-  ["Fidelity", "fidelity.wd5", "FidelityCareers", "FidelityCareers"],
-  ["Morgan Stanley", "ms.wd5", "External", "External"],
-  ["Bank of America", "bofa.wd1", "External", "External_Career_Site"],
-  ["Wells Fargo", "wd1", "wellsfargojobs", "wellsfargojobs"],
-  ["Prudential", "prudential.wd5", "PRU", "PRU"],
-  ["TIAA", "tiaa.wd5", "External", "External"],
-  ["Nationwide", "nationwide.wd1", "nwcareers", "nwcareers"]
-];
 const DEFAULT_SOURCE_LIST = [
   ...GH_SOURCE_SLUGS.map(slug => `greenhouse|${slug}`),
   ...ASHBY_SOURCE_SLUGS.map(slug => `ashby|${slug}`),
@@ -4114,15 +4069,16 @@ const DEFAULT_SOURCE_LIST = [
   ...BREEZY_SOURCE_SLUGS.map(slug => `breezy|${slug}`),
   ...BAMBOOHR_SOURCE_SLUGS.map(slug => `bamboohr|${slug}`),
   ...PERSONIO_SOURCE_SLUGS.map(slug => `personio|${slug}`),
-  ...WORKDAY_SOURCE_TENANTS.map(parts => `workday|${parts.join("|")}`),
   "himalayas|remote-keyword-discovery",
   "remotive|remote-keyword-discovery",
   "arbeitnow|remote-board",
-  "themuse|role-category-discovery",
   "jobicy|remote-board"
 ];
 // Former default sources (employer moved boards, was acquired, or was listed twice).
 // They are removed from saved source lists on load. Maintained with the catalog.
+// Platforms no longer supported: Workday (link-only) and The Muse (its API now sits behind a bot
+// challenge). Their lines are dropped from saved and pasted source lists.
+const RETIRED_PLATFORMS = ["workday", "themuse"];
 const RETIRED_DEFAULT_SOURCES = [
   "ashby|salesloft",
   "greenhouse|amplitude",
@@ -4280,7 +4236,6 @@ const state = {
   review: [],
   suppressed: [],
   errors: [],
-  blockedLinks: [],
   sourceRuns: [],
   stats: {}
 };
@@ -4478,7 +4433,7 @@ function syncLocationUi(changedId = "") {
   }
 }
 function isExpectedSourceIssue(message) {
-  return /HTTP (400|401|403|404|429)|Failed to fetch|NetworkError|Load failed|Himalayas (search unavailable|needs title keywords)|Workday is link-only/i.test(String(message || ""));
+  return /HTTP (400|401|403|404|429)|Failed to fetch|NetworkError|Load failed|Himalayas (search unavailable|needs title keywords)/i.test(String(message || ""));
 }
 function sourceIssueCount() {
   return state.sourceRuns.filter(r => r.status === "unavailable" || (r.status !== "ok" && isExpectedSourceIssue(r.error))).length;
@@ -4549,7 +4504,6 @@ function saveCriteria() {
   } catch (e) {
     setStatus("Settings could not be saved in this browser: " + (e?.message || e), { sticky: true });
   }
-  renderLinks();
 }
 function readStoredCriteria(key) {
   try {
@@ -4578,7 +4532,8 @@ function loadCriteria(reset = false) {
     // so a saved list still picks up sources added in newer versions of the app.
     const lines = Array.isArray(stored.sourceList) ? stored.sourceList : String(stored.sourceList).split(/\r?\n/);
     const retired = new Set(RETIRED_DEFAULT_SOURCES.map(sourceKey));
-    const merged = lines.map(x => String(x || "").trim()).filter(x => x && !retired.has(sourceKey(x)));
+    const merged = lines.map(x => String(x || "").trim()).filter(x => x && !retired.has(sourceKey(x))
+      && !RETIRED_PLATFORMS.includes(x.split("|")[0].trim().toLowerCase()));
     // Defaults the user deleted are recorded at save time and are not merged back.
     const removed = new Set((Array.isArray(stored.sourceDefaultsRemoved) ? stored.sourceDefaultsRemoved : []).map(sourceKey));
     const seen = new Set(merged.map(sourceKey));
@@ -4608,7 +4563,6 @@ function loadCriteria(reset = false) {
     for (const key of LEGACY_STORAGE_KEYS) localStorage.removeItem(key);
   }
   syncLocationUi();
-  renderLinks();
   refreshConfigWidgets();
 }
 function currentCriteria() {
@@ -4632,7 +4586,7 @@ function parseSources(text) {
     const key = `${src.platform}|${src.slug}|${src.parts.slice(2).join("|")}`.toLowerCase();
     if (seen.has(key)) return false;
     seen.add(key);
-    return Boolean(src.platform && src.slug);
+    return Boolean(src.platform && src.slug) && !RETIRED_PLATFORMS.includes(src.platform);
   });
 }
 function ageHours(dateLike) {
@@ -4850,6 +4804,9 @@ function isUsLocation(loc) {
   if (US_MAJOR_CITY_RX.test(l)) return true;
   return false;
 }
+// A US search screens out jobs based abroad. A job that doesn't say where it hires (a bare
+// "Remote", a city the scanner doesn't recognize) is kept, but can reach only the Review Queue.
+const US_UNVERIFIED = "US hiring eligibility unverified";
 function usEligibilityReason(job) {
   const loc = String(job.location || "");
   const body = String(job.body || "");
@@ -4873,7 +4830,7 @@ function usEligibilityReason(job) {
   // residency requirement counts too, including "continental", "contiguous" and "lower 48".
   if (/\b(?:remote (?:from|within|in|across|anywhere in) |work remotely (?:from|within|in) |(?:this role|this position) is open to (?:candidates (?:in|from) )?|(?:must|need to|required to) (?:currently )?(?:reside|live|be based|be located)(?: anywhere)? (?:in|within) )(?:the )?(?:(?:continental|contiguous|mainland) )?(?:united states|usa|u\.?s\.?)(?=[\s,;:.!?)]|$)/i.test(body)) return "";
   if (/\b(?:remote|reside|live|based|located|open to candidates)\b[^.!?;\n]{0,40}\b(?:lower|contiguous) 48\b/i.test(body)) return "";
-  return "US hiring eligibility unverified";
+  return US_UNVERIFIED;
 }
 function hasRequiredNonUsHours(text) {
   const foreignHours = /\b(?:CET|CEST|GMT(?!\s*[+-]\s*\d)|BST|IST|AEST|AEDT|SGT|JST|NZST|NZDT)\b|\b(?:Central European|British|India Standard|Australian Eastern|Japan Standard|Singapore Standard) Time\b|\b(?:European|Europe|France|French|Paris|UK|United Kingdom|India|Indian|Australia|Australian|Singapore|Asia|APAC|EMEA)[ -]+(?:business |working |office |core )?(?:hours|time ?zones?)\b/i;
@@ -4930,7 +4887,10 @@ function locationScreenReason(job, settings) {
   if (settings.excludeNonUsHours !== false && hasRequiredNonUsHours(job.body)) return "required non-US working hours";
   const zoneReason = timeZoneScreenReason(job, settings);
   if (zoneReason) return zoneReason;
-  if (isUnitedStatesCountry(settings.locationCountry)) return usEligibilityReason(job);
+  if (isUnitedStatesCountry(settings.locationCountry)) {
+    const why = usEligibilityReason(job);
+    return why === US_UNVERIFIED ? "" : why;
+  }
   return "";
 }
 // Aggregators often list a role as just "Remote" and put the hiring region in the
@@ -5022,6 +4982,8 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
   if (locationReason) return finish("suppressed", locationReason);
   if (!locationMatches(job, settings)) return finish("suppressed", "work arrangement or metro mismatch");
   if (!locationKnown(job.remote)) risks.push("location unclear");
+  const usUnverified = isUnitedStatesCountry(settings.locationCountry) && usEligibilityReason(job) === US_UNVERIFIED;
+  if (usUnverified) risks.push("US eligibility unverified");
 
   const hasSalaryRange = Boolean(job.comp?.low && job.comp?.high);
   const salaryMatchesSelection = salaryRangeCoversSelection(job.comp, settings);
@@ -5055,14 +5017,14 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
     risks.push(locationGate.reasons.join(" "));
     return finish("review", locationGate.reasons.join(" "));
   }
-  if (rounded >= mainScore && locationKnown(job.remote)) return finish("main", "meets the Main candidate score");
+  if (rounded >= mainScore && locationKnown(job.remote) && !usUnverified) return finish("main", "meets the Main candidate score");
   return finish("review", rounded >= mainScore
-    ? "Scores as a Main candidate, but the location is unclear."
+    ? (usUnverified ? "Scores as a Main candidate, but the posting doesn't say it hires in the US." : "Scores as a Main candidate, but the location is unclear.")
     : missedPoints(criteria, strongTitle, moderateTitle, seniorTitle, evidenceCount, rounded, mainScore));
 }
 // High: a title match plus description evidence and a known location. Medium: a title match.
 function confidenceLabel(job, gates, risks) {
-  if (gates?.title && gates?.evidence && !(risks || []).includes("location unclear")) return "High";
+  if (gates?.title && gates?.evidence && !(risks || []).some(r => r === "location unclear" || r === "US eligibility unverified")) return "High";
   if (gates?.title) return "Medium";
   return "Low";
 }
@@ -5072,7 +5034,7 @@ function missedPoints(criteria, strongTitle, moderateTitle, seniorTitle, evidenc
   const notes = [`Scored ${score}%; Main needs ${mainScore}%.`];
   const titleLists = criteria.titleStrong.length || criteria.titleModerate.length;
   if (titleLists && !strongTitle.length && !moderateTitle.length) {
-    notes.push("Title isn't on your title lists; to score roles like this, add it from the list above.");
+    notes.push("Title isn't on your title lists; to score roles like this, add it to Related titles in Configuration.");
   } else if (criteria.titleStrong.length && !strongTitle.length) {
     notes.push(`Related title "${moderateTitle[0]}"; move it to Primary titles if it's a core role.`);
   }
@@ -5469,35 +5431,6 @@ async function fetchArbeitnow(criteria) {
   if (failures === pages && !jobs.length) throw new Error("Arbeitnow unavailable");
   return jobs;
 }
-async function fetchTheMuse(criteria) {
-  const categories = ["Project Management", "Operations", "Business & Strategy", "Product Management", "Data Science"];
-  const jobs = [];
-  const seen = new Set();
-  let failures = 0, attempts = 0;
-  for (const category of categories) {
-    for (let page = 1; page <= 2; page++) {
-      attempts++;
-      try {
-        const data = await fetchJson(`https://www.themuse.com/api/public/jobs?category=${encodeURIComponent(category)}&page=${page}`, 15000);
-        for (const j of data.results || []) {
-          const url = j.refs?.landing_page || "";
-          const company = j.company?.name || "Unknown";
-          const title = j.name || "";
-          const key = `${norm(company)}|${norm(title)}|${url}`;
-          if (seen.has(key)) continue;
-          seen.add(key);
-          const location = (j.locations || []).map(l => l && l.name).filter(Boolean).join(", ") || "Flexible / Remote";
-          const body = words(j.contents || "");
-          jobs.push(baseJob(company, title, "themuse", url, location, String(j.publication_date || ""), body, parseComp(body), himalayasRemoteClass(location, body)));
-        }
-      } catch {
-        failures++;
-      }
-    }
-  }
-  if (failures === attempts && !jobs.length) throw new Error("The Muse unavailable");
-  return jobs;
-}
 async function fetchJobicy(criteria) {
   const jobs = [];
   const seen = new Set();
@@ -5517,13 +5450,6 @@ async function fetchJobicy(criteria) {
   }
   return jobs;
 }
-function workdaySearchLink(src) {
-  const company = src.parts[1] || src.slug || "Workday";
-  const host = src.parts[2] || "";
-  const site = src.parts[4] || "";
-  if (host && site) return `https://${host}.myworkdayjobs.com/en-US/${site}`;
-  return `https://www.google.com/search?q=${encodeURIComponent(company + " myworkdayjobs careers")}`;
-}
 async function fetchSource(src, criteria, settings = {}) {
   if (src.platform === "greenhouse") return fetchGreenhouse(src.slug, settings.ageDays);
   if (src.platform === "ashby") return fetchAshby(src.slug);
@@ -5537,12 +5463,7 @@ async function fetchSource(src, criteria, settings = {}) {
   if (src.platform === "himalayas") return fetchHimalayas(criteria);
   if (src.platform === "remotive") return fetchRemotive(criteria);
   if (src.platform === "arbeitnow") return fetchArbeitnow(criteria);
-  if (src.platform === "themuse") return fetchTheMuse(criteria);
   if (src.platform === "jobicy") return fetchJobicy(criteria);
-  if (src.platform === "workday") {
-    state.blockedLinks.push({ label: src.parts[1] || src.slug || "Workday", url: workdaySearchLink(src) });
-    throw new Error("Workday is link-only in this single-file build");
-  }
   throw new Error("unsupported source");
 }
 // Live scan view. Each row is one parallel connection, checking one board at a time.
@@ -5556,7 +5477,7 @@ const scanViz = (() => {
   const MAX_SECONDS = 8;
   const TICKS = [[0, "0"], [1, "1s"], [2, "2s"], [4, "4s"], [8, "8s+"]];
   const ABBR = { greenhouse:"GH", ashby:"AS", lever:"LV", smartrecruiters:"SR", workable:"WK", breezy:"BZ", bamboohr:"BH",
-    personio:"PE", recruitee:"RC", workday:"WD", himalayas:"HM", remotive:"RM", arbeitnow:"AN", themuse:"TM", jobicy:"JB" };
+    personio:"PE", recruitee:"RC", himalayas:"HM", remotive:"RM", arbeitnow:"AN", jobicy:"JB" };
   const reduced = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches:false };
   let canvas = null, ctx = null, w = 0, h = 0, lanes = [], raf = 0, lastTick = 0, phase = "idle";
   let totals = { jobs:0, empty:0, unavailable:0, error:0 };
@@ -5835,8 +5756,8 @@ const scanViz = (() => {
 const scanDash = (() => {
   const TODAY_KEY = `${STORAGE_KEY}:scansToday`;
   const NAMES = { greenhouse:"Greenhouse", ashby:"Ashby", lever:"Lever", smartrecruiters:"SmartRecruiters", workable:"Workable",
-    breezy:"Breezy HR", bamboohr:"BambooHR", personio:"Personio", recruitee:"Recruitee", workday:"Workday", himalayas:"Himalayas",
-    remotive:"Remotive", arbeitnow:"Arbeitnow", themuse:"The Muse", jobicy:"Jobicy" };
+    breezy:"Breezy HR", bamboohr:"BambooHR", personio:"Personio", recruitee:"Recruitee", himalayas:"Himalayas",
+    remotive:"Remotive", arbeitnow:"Arbeitnow", jobicy:"Jobicy" };
   const SAMPLE_MS = 5000, SAMPLES = 120;
   const FUNNEL = [["boards", "Boards checked"], ["fetched", "Postings fetched"], ["analyzed", "Within date range"],
     ["titles", "Title matches"], ["main", "Main candidates"], ["review", "Review"]];
@@ -5879,7 +5800,7 @@ const scanDash = (() => {
   function start(sources, maxConnections) {
     const platforms = new Map();
     for (const src of sources) {
-      const p = platforms.get(src.platform) || { total:0, done:0, issues:0, links:0, refused:0, recent:[] };
+      const p = platforms.get(src.platform) || { total:0, done:0, issues:0, refused:0, recent:[] };
       p.total++;
       platforms.set(src.platform, p);
     }
@@ -5898,11 +5819,10 @@ const scanDash = (() => {
     drawSpark();
   }
   function answered() { if (run) run.lastAnswerAt = Date.now(); }
-  // sourceRun: the board's result. Workday boards are link-only here, so they count as answered.
+  // sourceRun: the board's result.
   function board(src, sourceRun) {
     if (!run) return;
-    const links = /link-only/i.test(sourceRun?.error || "");
-    const ok = sourceRun?.status === "ok" || links;
+    const ok = sourceRun?.status === "ok";
     const now = Date.now();
     run.done++;
     run.lastAnswerAt = now;
@@ -5911,7 +5831,6 @@ const scanDash = (() => {
     if (p) {
       p.done++;
       p.recent.push(now);
-      if (links) p.links++;
       if (!ok) {
         p.issues++;
         if (/^(?:Rate limited|Timed out|Other source error|Blocked or unavailable source)$/.test(classifySourceRun(sourceRun || {}))) p.refused++;
@@ -6025,8 +5944,7 @@ const scanDash = (() => {
         width(rowEls.fills[1], p.issues / p.total);
         const share = n => Math.round(n / Math.max(1, p.done) * 100);
         const refusedPct = share(p.refused), missingPct = share(p.issues - p.refused);
-        const note = p.links && p.links === p.done ? `<small class="quiet"> · links only</small>`
-          : (refusedPct >= 1 ? `<small> · ${refusedPct}% refused</small>` : "") + (missingPct >= 1 ? `<small class="quiet"> · ${missingPct}% not found</small>` : "");
+        const note = (refusedPct >= 1 ? `<small> · ${refusedPct}% refused</small>` : "") + (missingPct >= 1 ? `<small class="quiet"> · ${missingPct}% not found</small>` : "");
         const html = `${fmt(p.done)} / ${fmt(p.total)}${note}`;
         if (rowEls.value.innerHTML !== html) rowEls.value.innerHTML = html;
       }
@@ -6051,10 +5969,10 @@ const scanDash = (() => {
       set(els.dNextSub, all.length ? "Turn on Continuous Hourly Scan to scan every hour." : "Run Search to start one.");
     }
     // Scan list, newest first.
-    const rows = all.slice().reverse().slice(0, 6).map(sc => {
+    const rows = all.slice().reverse().map(sc => {
       const status = sc.live ? `<span class="live">running</span>` : sc.stopped ? `<span class="stopped">stopped</span>` : `<span>done</span>`;
       return `<li><b>${esc(timeOfDay(sc.start))}</b>${status}<span>${fmt(sc.boards)} boards · ${fmt(sc.newMain)} new Main · ${fmt(sc.newReview)} new Review</span></li>`;
-    }).join("") + (all.length > 6 ? `<li><span></span><span></span><span>${all.length - 6} earlier scans</span></li>` : "");
+    }).join("");
     if (els.dScanList.innerHTML !== rows) els.dScanList.innerHTML = rows;
     const day = dayStart(now), span = 86400000, pos = ms => ((ms - day) / span * 100).toFixed(2) + "%";
     const key = all.map(sc => `${sc.start}:${sc.live ? "live" : sc.end}:${sc.newMain}`).join() + `|${Math.floor(now / 60000)}|${next}`;
@@ -6090,7 +6008,6 @@ function resetState() {
   state.review = [];
   state.suppressed = [];
   state.errors = [];
-  state.blockedLinks = [];
   state.sourceRuns = [];
   state.stats = {
     totalSources: 0,
@@ -6291,7 +6208,10 @@ async function playSoundAlert(preview = false) {
     if (!preview && now - lastChimeAt < CHIME_COOLDOWN_MS) return;
     playAlertChime(context);
     // The test chime does not start the 10-second gap, so a match found right away still chimes.
-    if (!preview) lastChimeAt = now;
+    if (!preview) {
+      lastChimeAt = now;
+      $("soundStatus").textContent = `Chimed at ${new Date().toLocaleTimeString([], { hour:"numeric", minute:"2-digit" })} for a new Main Candidate.`;
+    }
   } catch {
     if (context === alertAudio) {
       closeAudio();
@@ -6301,12 +6221,10 @@ async function playSoundAlert(preview = false) {
 }
 function playAlertChime(context) {
   const start = context.currentTime;
-  // Two overlapping notes and a quiet overtone, with soft attacks and decays.
-  for (const [pitch, offset, duration, volume] of [
-    [659.25, 0, 0.28, 0.18],
-    [987.77, 0.045, 0.29, 0.12],
-    [1975.53, 0.045, 0.115, 0.018]
-  ]) {
+  // Two overlapping notes and a quiet overtone, with soft attacks and decays, played twice so a
+  // single chime is hard to miss.
+  const notes = [[659.25, 0, 0.36, 0.32], [987.77, 0.045, 0.38, 0.22], [1975.53, 0.045, 0.14, 0.03]];
+  for (const [pitch, offset, duration, volume] of [...notes, ...notes.map(([f, o, d, v]) => [f, o + 0.42, d, v])]) {
     const tone = context.createOscillator();
     const envelope = context.createGain();
     const at = start + offset;
@@ -6367,7 +6285,6 @@ async function runScout(criteria, interactive, hourlyFollowUp = null) {
   if (keepEarlier) log(`Keeping ${earlierCount} earlier results; a job found again updates its earlier record.`);
   else if (settingsChanged && earlierCount) log(`Settings changed since the last search, so this search rescans the full ${ageLabel(chosenAge)} window and replaces the ${earlierCount} earlier results. Done marks stay.`);
   log(`Sources: ${sources.length}.`);
-  if (sources.some(src => src.platform === "workday")) log("Workday sources are link-only in this single-file build.");
   updateProgress(0, sources.length, "Starting run");
 
   runController = new AbortController();
@@ -6590,7 +6507,8 @@ function coachSuggestions(jobs) {
       counts.set(key, entry);
     }
   }
-  const ranked = [...counts.values()].sort((a, b) => b.count - a.count || b.phrase.split(" ").length - a.phrase.split(" ").length || a.phrase.localeCompare(b.phrase));
+  // One-off titles are noise here: a word must recur in at least COACH_MIN_TITLES titles.
+  const ranked = [...counts.values()].filter(c => c.count >= COACH_MIN_TITLES).sort((a, b) => b.count - a.count || b.phrase.split(" ").length - a.phrase.split(" ").length || a.phrase.localeCompare(b.phrase));
   const chosen = [];
   for (const item of ranked) {
     const key = norm(item.phrase);
@@ -6600,14 +6518,15 @@ function coachSuggestions(jobs) {
   }
   return chosen;
 }
+const COACH_MIN_TITLES = 8;
 let coachAdded = new Map();
 function renderCoachPanel(other) {
   const panel = $("coachPanel");
-  if (!other.length) {
+  const items = other.length ? coachSuggestions(other) : [];
+  if (!items.length && !coachAdded.size) {
     panel.innerHTML = "";
     return;
   }
-  const items = coachSuggestions(other);
   const added = [...coachAdded].map(([phrase, where]) => `<li class="coach-item coach-done"><span class="coach-phrase">${esc(phrase)}</span><span class="hint">${esc(where)}</span></li>`).join("");
   const rows = items.filter(item => !coachAdded.has(item.phrase)).map(item => `<li class="coach-item">
       <span class="coach-phrase">${esc(item.phrase)} <span class="hint">(${item.count})</span></span>
@@ -6616,8 +6535,8 @@ function renderCoachPanel(other) {
     </li>`).join("");
   panel.innerHTML = `<div class="coach-panel">
     <div class="section-title">Titles to sort from the Review Queue</div>
-    <p class="hint">Some Review Queue jobs have titles on neither your Primary nor Related titles; they are there because their descriptions matched. These words recur in those titles. <b>Add to Related titles</b> scores roles like these as matches on your next search; <b>Exclude</b> screens them out. Either one changes your Configuration, and the next search rescans the full Posted within window. Done marks stay.</p>
-    ${rows || added ? `<ul class="coach-list">${added}${rows}</ul>` : '<p class="hint">No recurring title words to suggest yet.</p>'}
+    <p class="hint">Some Review Queue jobs have titles on neither your Primary nor Related titles; they are there because their descriptions matched. These words recur in ${COACH_MIN_TITLES} or more of those titles. <b>Add to Related titles</b> scores roles like these as matches on your next search; <b>Exclude</b> screens them out. Either one changes your Configuration, and the next search rescans the full Posted within window. Done marks stay.</p>
+    <ul class="coach-list">${added}${rows}</ul>
   </div>`;
 }
 function coachAct(button) {
@@ -6742,14 +6661,9 @@ function locationSummary(settings) {
   const geo = [metro, settings.locationCountry].map(x => String(x || "").trim()).filter(Boolean).join(", ");
   return `${types.length ? types.join("/") : "No work arrangements selected"}${geo ? " in " + geo : ""}`;
 }
-function searchGeo(settings) {
-  const metroCity = (settings.metroCities || [])[0];
-  return [metroCity, settings.locationCountry].map(x => String(x || "").trim()).filter(Boolean).join(", ") || "United States";
-}
 function classifySourceRun(run) {
   if (run.status === "ok" && run.fetched > 0) return "Fetched postings";
   if (run.status === "ok") return "No postings returned";
-  if (/Workday is link-only/i.test(run.error || "")) return "Workday link-only";
   if (/HTTP 404/i.test(run.error || "")) return "Missing or renamed board";
   if (/HTTP (400|401|403)|Failed to fetch|NetworkError|Load failed/i.test(run.error || "")) return "Blocked or unavailable source";
   if (/HTTP 429/i.test(run.error || "")) return "Rate limited";
@@ -6768,6 +6682,7 @@ function groupedSourceHealth() {
   return groups;
 }
 function renderDiagnostics() {
+  if ($("analyticsView").hidden) return;
   const dropCounts = {};
   for (const r of state.suppressed) dropCounts[r.reason || "suppressed"] = (dropCounts[r.reason || "suppressed"] || 0) + 1;
   const dropRows = Object.entries(dropCounts)
@@ -6782,7 +6697,6 @@ function renderDiagnostics() {
     .map(([k, runs]) => `<div class="diag-item"><b>${runs.length}</b>${esc(k)}</div>`)
     .join("");
   const missingBoards = health["Missing or renamed board"]?.length || 0;
-  const workdayLinks = health["Workday link-only"]?.length || 0;
   const blockedUnavailable = health["Blocked or unavailable source"]?.length || 0;
   const rateLimited = health["Rate limited"]?.length || 0;
   const timedOut = health["Timed out"]?.length || 0;
@@ -6829,9 +6743,9 @@ function renderDiagnostics() {
     : "";
   const errorRows = state.errors.map(e => `<div class="source-row"><span>${esc(e.split(": ")[0])}</span><span class="bad">${esc(e.split(": ").slice(1).join(": ") || e)}</span></div>`).join("");
   const sourceNote = sourceIssueCount()
-    ? `<p><b>Source note:</b> ${esc(sourceIssueCount())} source issues: ${esc(missingBoards)} missing or renamed, ${esc(blockedUnavailable)} blocked or unavailable, ${esc(rateLimited)} rate-limited, ${esc(timedOut)} timed out, ${esc(himalayasUnavailable)} Himalayas unavailable, ${esc(himalayasNeedsTitle)} Himalayas needing title keywords, and ${esc(workdayLinks)} Workday link-only. ${esc(state.errors.length)} sources had actual run errors. Source issues do not invalidate postings fetched from working sources.</p>`
+    ? `<p><b>Source note:</b> ${esc(sourceIssueCount())} source issues: ${esc(missingBoards)} missing or renamed, ${esc(blockedUnavailable)} blocked or unavailable, ${esc(rateLimited)} rate-limited, ${esc(timedOut)} timed out, ${esc(himalayasUnavailable)} Himalayas unavailable, and ${esc(himalayasNeedsTitle)} Himalayas needing title keywords. ${esc(state.errors.length)} sources had actual run errors. Source issues do not invalidate postings fetched from working sources.</p>`
     : "";
-  const blocked = state.blockedLinks.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noreferrer">${esc(x.label)}</a>`).join(" ");
+  const openSections = new Set([...$("diagnostics").querySelectorAll("details[open]")].map(d => d.dataset.k));
   $("diagnostics").innerHTML = `
     <div class="section-title">Run Report</div>
     <div class="card">
@@ -6857,12 +6771,12 @@ function renderDiagnostics() {
       <div class="section-title">Source Health</div>
       <div class="diag-grid">${healthRows || "<div class='diag-item'><b>0</b>No sources checked yet</div>"}</div>
       ${activeSources ? `<div class="section-title">Most Active Sources</div>${activeSources}` : ""}
-      ${allSourceDetails ? `<details class="report-details"><summary>All attempted source details (${esc(state.sourceRuns.length)})</summary>${allSourceDetails}</details>` : ""}
-      ${nearMisses ? `<details class="report-details"><summary>Near misses (${esc(nearMisses.match(/source-row/g)?.length || 0)})</summary>${nearMisses}</details>` : ""}
-      ${blocked ? `<div class="section-title">Workday Links</div><div class="workday-links">${blocked}</div>` : ""}
-      ${issueDetails ? `<details class="report-details"><summary>Unavailable/link-only source details (${esc(issueDetails.match(/source-row/g)?.length || 0)})</summary>${issueDetails}</details>` : ""}
-      ${errorRows ? `<details class="report-details"><summary>Raw run errors (${esc(state.errors.length)})</summary>${errorRows}</details>` : ""}
+      ${allSourceDetails ? `<details class="report-details" data-k="sources"><summary>All attempted source details (${esc(state.sourceRuns.length)})</summary>${allSourceDetails}</details>` : ""}
+      ${nearMisses ? `<details class="report-details" data-k="near"><summary>Near misses (${esc(nearMisses.match(/source-row/g)?.length || 0)})</summary>${nearMisses}</details>` : ""}
+      ${issueDetails ? `<details class="report-details" data-k="issues"><summary>Unavailable source details (${esc(issueDetails.match(/source-row/g)?.length || 0)})</summary>${issueDetails}</details>` : ""}
+      ${errorRows ? `<details class="report-details" data-k="errors"><summary>Raw run errors (${esc(state.errors.length)})</summary>${errorRows}</details>` : ""}
     </div>`;
+  for (const d of $("diagnostics").querySelectorAll("details[data-k]")) if (openSections.has(d.dataset.k)) d.open = true;
 }
 let renderTimer = 0;
 let diagnosticsAt = 0;
@@ -6895,27 +6809,6 @@ function render(full = true) {
     renderDiagnostics();
   }
   if (runController) saveFoundJobs();
-}
-function renderLinks() {
-  const titleTerms = [...lines("titleStrong"), ...lines("titleModerate")].slice(0, 12);
-  if (!titleTerms.length) {
-    $("searchLinks").innerHTML = `<span class="hint">Add title keywords to generate broad search links.</span>`;
-    return;
-  }
-  const qTerms = titleTerms.map(x => `"${x}"`).join(" OR ");
-  const settings = currentLocationSettings();
-  const selected = selectedWorkTypes(settings);
-  const locationWord = selected.length === 1 ? selected[0] : "";
-  const query = [qTerms ? `(${qTerms})` : "", locationWord].filter(Boolean).join(" ");
-  const age = $("ageDays") ? $("ageDays").value : "1";
-  const floor = $("compFloor") ? Number($("compFloor").value || 0) : 0;
-  const linkedInWorkType = selected.length === 1 ? ({ remote: "2", hybrid: "3", onsite: "1" }[selected[0]] || "") : "";
-  const geo = searchGeo(settings);
-  const linkedIn = `https://www.linkedin.com/jobs/search/?keywords=${encodeURIComponent(query)}&location=${encodeURIComponent(geo)}${linkedInWorkType ? `&f_WT=${linkedInWorkType}` : ""}&f_TPR=r${Math.round(Number(age) * 86400)}`;
-  const indeed = `https://www.indeed.com/jobs?q=${encodeURIComponent(query)}&l=${encodeURIComponent(geo)}&fromage=${Math.max(1, Math.ceil(Number(age) || 1))}`;
-  const hiringCafe = `https://hiring.cafe/?search=${encodeURIComponent(query)}`;
-  const workday = `https://www.google.com/search?q=${encodeURIComponent('site:myworkdayjobs.com ' + query + ' "' + geo + '"')}`;
-  $("searchLinks").innerHTML = `<a href="${linkedIn}" target="_blank" rel="noreferrer">LinkedIn</a><a href="${indeed}" target="_blank" rel="noreferrer">Indeed</a><a href="${hiringCafe}" target="_blank" rel="noreferrer">HiringCafe</a><a href="${workday}" target="_blank" rel="noreferrer">Workday via Google</a>${floor ? `<span class="hint">Selected salary: ${money(floor)}</span>` : ""}`;
 }
 function csvCell(v) {
   const s = String(v ?? "");
@@ -6981,13 +6874,13 @@ function applyRemoteUsPreset() {
     if (el) el.dispatchEvent(new Event("change", { bubbles: true }));
   });
   saveCriteria();
-  renderLinks();
   render();
   refreshConfigDerived(false);
   setStatus("Preset applied: age 14 days, US remote, metro cleared, posted-salary not required. Now click Run Search.", { sticky: true });
 }
-// Two views: Search (results, the default once a title is set) and Configuration.
-const VIEWS = [["search", "tabSearch", "resultsView"], ["config", "tabConfig", "configView"], ["feedback", "tabFeedback", "feedbackView"]];
+// Views: Search (results, the default once a title is set), Analytics (Run Report and Run Log),
+// Configuration and Feedback.
+const VIEWS = [["search", "tabSearch", "resultsView"], ["analytics", "tabAnalytics", "analyticsView"], ["config", "tabConfig", "configView"], ["feedback", "tabFeedback", "feedbackView"]];
 function currentView() {
   return (VIEWS.find(([, , panel]) => !$(panel).hidden) || VIEWS[0])[0];
 }
@@ -7000,6 +6893,11 @@ function setView(view) {
   }
   updateConfigSummary();
   window.scrollTo(0, 0);
+  if (view === "analytics") {
+    renderDiagnostics();
+    flushLog();
+    $("log").scrollTop = $("log").scrollHeight;
+  }
 }
 function updateConfigSummary() {
   const parts = [];
@@ -7016,6 +6914,7 @@ function updateConfigSummary() {
   if (metro.value) parts.push(metro.options[metro.selectedIndex]?.text || metro.value);
   const floor = $("compFloor");
   if (floor.value && Number(floor.value) > 0) parts.push(`${floor.options[floor.selectedIndex]?.text || floor.value} minimum`);
+  if ($("requireSalaryRange").checked) parts.push("Posted salary required");
   const sources = parseSources($("sourceList").value);
   const count = sources.length;
   parts.push(`${count.toLocaleString()} sources`);
@@ -7033,7 +6932,7 @@ let sourceEditorOpen = false;
 let defaultSourceKeys = null;
 const lastAlertState = {};
 const CHIP_FIELDS = ["titleStrong", "titleModerate", "seniorityTerms", "bodyEvidence", "titleExclude", "bodyExclude"];
-const PLATFORM_NAMES = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", smartrecruiters: "SmartRecruiters", recruitee: "Recruitee", workable: "Workable", breezy: "Breezy HR", bamboohr: "BambooHR", personio: "Personio", workday: "Workday", himalayas: "Himalayas", remotive: "Remotive", arbeitnow: "Arbeitnow", themuse: "The Muse", jobicy: "Jobicy" };
+const PLATFORM_NAMES = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", smartrecruiters: "SmartRecruiters", recruitee: "Recruitee", workable: "Workable", breezy: "Breezy HR", bamboohr: "BambooHR", personio: "Personio", himalayas: "Himalayas", remotive: "Remotive", arbeitnow: "Arbeitnow", jobicy: "Jobicy" };
 const ICON_CHECK = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ICON_X = '<svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true" focusable="false"><path d="M2 2l6 6M8 2L2 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 const ALERT_ICONS = {
@@ -7778,7 +7677,6 @@ function init() {
     }
     syncLocationUi(id);
     saveCriteria();
-    renderLinks();
     render();
   }));
   $("runBtn").addEventListener("click", () => startSearch());
@@ -7803,6 +7701,8 @@ function init() {
   }
   $("soundBtn").addEventListener("click", toggleSoundAlerts);
   updateSoundButton();
+  // Opened without a click (a shortcut, a restored tab): say so now, not when the first match arrives.
+  if (soundWanted && !navigator.userActivation?.hasBeenActive) $("soundStatus").textContent = SOUND_NEEDS_CLICK;
   document.addEventListener("pointerdown", unlockAudio, true);
   document.addEventListener("keydown", unlockAudio, true);
   document.addEventListener("visibilitychange", () => {
@@ -7815,6 +7715,7 @@ function init() {
   $("csvBtn").addEventListener("click", exportCsv);
   $("feedbackForm").addEventListener("submit", sendFeedback);
   $("tabSearch").addEventListener("click", () => setView("search"));
+  $("tabAnalytics").addEventListener("click", () => setView("analytics"));
   $("tabConfig").addEventListener("click", () => setView("config"));
   $("tabFeedback").addEventListener("click", () => setView("feedback"));
   document.querySelector(".tabs").addEventListener("keydown", e => {
