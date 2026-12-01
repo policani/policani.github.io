@@ -406,6 +406,11 @@
   .summary { margin:2px 0 0; font-size:12px; overflow-wrap:anywhere; }
   .toolbar { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-left:auto; padding:7px 0; }
   .toolbar button { padding:6px 11px; font-size:13px; }
+  .toolbar .toolbar-age { margin:0; color:var(--muted); font-size:12px; white-space:nowrap; }
+  .toolbar .toolbar-age-select { width:auto; padding:5px 8px; margin-right:4px; }
+  /* The header stays one thin row (see fitTopbar): when the toolbar would wrap, the title goes first,
+     then the Posted within label. Both stay available to screen readers; the menu keeps its tooltip. */
+  .topbar.fit-brand .brand, .topbar.fit-label .toolbar-age { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
   /* Toggles show a dot: hollow when off, filled when on. A running search and an available Stop are solid. */
   .toolbar button[aria-pressed]::before, .toolbar button.is-running::before {
     content:""; display:inline-block; width:8px; height:8px; margin-right:7px; border-radius:50%;
@@ -421,7 +426,7 @@
   .scan-status { flex:1 1 100%; margin:0 0 7px; color:var(--muted); font-size:12px; }
   .scan-status:empty { display:none; }
   /* Routine status (next scan, last chime) is for screen readers only; the dashboard shows it.
-     A line that asks you to act (click so sound can play, fix a setting) stays visible. */
+     A Continuous Scan line that asks you to act (fix a setting) stays visible; sound lines never do. */
   .scan-status:not(.needs-action) { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
   .tabs { display:flex; gap:2px; flex:0 1 auto; align-items:stretch; }
   .tabs button { background:transparent; border:0; border-bottom:3px solid transparent; border-radius:0; color:var(--muted); padding:13px 11px 10px; font-size:13px; }
@@ -605,6 +610,8 @@
     <button type="button" role="tab" id="tabFeedback" aria-selected="false" aria-controls="feedbackView" tabindex="-1">Feedback</button>
   </nav>
   <div class="toolbar">
+    <label class="toolbar-age" for="ageDaysTop">Posted within</label>
+    <select id="ageDaysTop" class="toolbar-age-select" title="Same setting as Posted within in Configuration"></select>
     <button id="runBtn">Run Search</button>
     <button type="button" class="secondary" id="continuousBtn" aria-pressed="false" aria-describedby="continuousHelp">Continuous Scan<span id="continuousState" aria-hidden="true">: Off</span></button>
     <button type="button" class="secondary" id="soundBtn" aria-pressed="false" aria-describedby="soundHelp">Sound Alerts<span id="soundState" aria-hidden="true">: Off</span></button>
@@ -791,6 +798,7 @@
           <option value="0.125">3 hours</option>
           <option value="0.3333333">8 hours</option>
           <option value="0.5">12 hours</option>
+          <option value="0.75">18 hours</option>
           <option value="1" selected>1 day: daily scan</option>
           <option value="2">2 days</option>
           <option value="3">3 days</option>
@@ -1209,6 +1217,7 @@ function setRunButtons(running) {
   run.textContent = running ? "Searching\u2026" : "Run Search";
   $("stopBtn").disabled = !running;
   $("stopBtn").textContent = "Stop";
+  fitTopbar();
 }
 function stopScout() {
   if (!runController || runController.signal.aborted) return;
@@ -5086,6 +5095,31 @@ function applyCriteria(stored) {
   }
   syncLocationUi();
   refreshConfigWidgets();
+  syncAgeMirror();
+}
+// The toolbar's Posted within menu is a second view of the Configuration one (#ageDays), not a
+// separate setting: it copies those options, and every change, either way, lands on #ageDays.
+function syncAgeMirror() {
+  const source = $("ageDays"), mirror = $("ageDaysTop");
+  if (!source || !mirror) return;
+  if (mirror.options.length !== source.options.length) {
+    mirror.replaceChildren(...[...source.options].map(o => new Option(o.textContent.replace(/:.*$/, ""), o.value)));
+  }
+  mirror.value = source.value;
+}
+// Keeps the header one row on desktop widths: tabs beside the title, buttons on the right.
+// If the buttons would wrap, hide the title, then the toolbar's Posted within label.
+// Below 900px the tabs move to their own row by design, so nothing is hidden there.
+function fitTopbar() {
+  const bar = document.querySelector(".topbar"), tabs = bar?.querySelector(".tabs"), tools = bar?.querySelector(".toolbar");
+  if (!tabs || !tools) return;
+  bar.classList.remove("fit-brand", "fit-label");
+  if (matchMedia("(max-width:900px)").matches) return;
+  const wrapped = () => tools.getBoundingClientRect().top > tabs.getBoundingClientRect().top + 4;
+  if (wrapped()) bar.classList.add("fit-brand");
+  if (wrapped()) bar.classList.add("fit-label");
+  // Too narrow for one row either way: keep the title rather than hide it for nothing.
+  if (wrapped()) bar.classList.remove("fit-brand", "fit-label");
 }
 function currentCriteria() {
   return {
@@ -7526,6 +7560,7 @@ function applyRemoteUsPreset() {
   if ($("metroCities")) $("metroCities").value = "";
   $("requireSalaryRange").checked = false;
   syncLocationUi();
+  syncAgeMirror();
   const saved = saveCriteria({ quiet: true });
   render();
   refreshConfigDerived(false);
@@ -8623,6 +8658,14 @@ function init() {
     render();
     if (id === "scanFrom" || id === "scanUntil") scheduleContinuousSearch();
   }));
+  // A pick in the toolbar menu is made on the Configuration menu, so it saves and applies the same way.
+  $("ageDaysTop").addEventListener("change", e => {
+    $("ageDays").value = e.target.value;
+    $("ageDays").dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  $("ageDays").addEventListener("change", syncAgeMirror);
+  fitTopbar();
+  window.addEventListener("resize", fitTopbar);
   $("runBtn").addEventListener("click", () => startSearch());
   $("continuousBtn").addEventListener("click", toggleContinuousSearch);
   $("hideDone").checked = hideDone;
@@ -8643,7 +8686,9 @@ function init() {
       if (box) setDone(box.dataset.doneKey, box.checked, box.dataset.label, box);
     });
   }
-  for (const id of ["soundStatus", "continuousStatus"]) {
+  // Sound messages (including the click-to-enable prompt) stay screen-reader only so the header
+  // remains one thin row; the first click or key press unlocks audio on its own.
+  for (const id of ["continuousStatus"]) {
     const el = $(id);
     const mark = () => el.classList.toggle("needs-action", /\b(?:click|check)\b|could not/i.test(el.textContent));
     new MutationObserver(mark).observe(el, { childList: true, characterData: true, subtree: true });
