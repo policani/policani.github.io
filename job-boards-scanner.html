@@ -480,7 +480,9 @@
   .cfg-profile-field { flex:1 1 14rem; max-width:22rem; }
   .cfg-profile-field > :last-child { width:100%; }
   .cfg-profile-buttons { display:flex; flex-wrap:wrap; gap:8px; }
-  #profileCurrent, #profileStatus { overflow-wrap:anywhere; }
+  #profileCurrent, #profileStatus, #backupLast { overflow-wrap:anywhere; }
+  .cfg-profile-backup { margin-top:16px; padding-top:12px; border-top:1px solid var(--line); }
+  .cfg-profile-backup .cfg-label { margin:0 0 4px; }
 
   .cfg-section { background:var(--paper); border:1px solid var(--line); border-left:3px solid var(--line); border-radius:8px; box-shadow:var(--shadow); padding:20px; }
   .cfg-section.cfg-scores { border-left-color:#b9dcc9; }
@@ -663,6 +665,16 @@
         </div>
       </form>
       <p class="cfg-section-line" id="profileChoiceHelp"></p>
+      <div class="cfg-profile-backup">
+        <p class="cfg-label" id="backupTitle">Backup file</p>
+        <p class="cfg-section-line" id="backupHelp">Profiles and Done marks are kept only in this browser. Save a backup file to a folder you choose, such as Documents, so you can bring them back if browser data is cleared or move them to another computer. Restoring adds profiles and Done marks; it never replaces or deletes any. The profile that is active or opens by default can't be deleted.</p>
+        <div class="cfg-profile-buttons" role="group" aria-labelledby="backupTitle">
+          <button type="button" class="secondary" id="backupSave" aria-describedby="backupHelp">Save backup file…</button>
+          <button type="button" class="secondary" id="backupRestore" aria-describedby="backupHelp">Restore from backup file…</button>
+          <input type="file" id="backupFile" accept=".json,application/json" hidden>
+        </div>
+        <p class="cfg-section-line" id="backupLast"></p>
+      </div>
     </div>
     <p class="cfg-section-line" id="profileStatus" role="status"></p>
   </details>
@@ -8465,7 +8477,168 @@ function createProfile(name, settings) {
     return null;
   }
 }
+// Backup file: profiles and Done marks, saved where the person chooses. Chromium browsers open the
+// system Save dialog (File Explorer, Finder); others save through their usual download prompt.
+// Restoring only adds: profiles come in as new entries and Done marks merge, so nothing is lost.
+const BACKUP_KIND = "job-boards-scanner-backup";
+const BACKUP_KEY = `${STORAGE_KEY}:lastBackup`;
+function newProfileId() {
+  return crypto.getRandomValues(new Uint32Array(4)).join("-");
+}
+function backupFileName() {
+  const d = new Date(), pad = n => String(n).padStart(2, "0");
+  return `job-boards-scanner-backup-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.json`;
+}
+function backupData() {
+  const current = { id: "current", name: $("profileName").value.trim() || PERSONAL_PROFILE_NAME || "My search", settings: profileSnapshot() };
+  const entries = activeProfileId ? profileLibrary.entries : [current];
+  const defaultId = activeProfileId ? profileLibrary.defaultId : current.id;
+  return {
+    kind: BACKUP_KIND,
+    version: 1,
+    savedAt: new Date().toISOString(),
+    defaultId,
+    entries,
+    done: { marks: Object.fromEntries(doneJobs), hide: hideDone }
+  };
+}
+function showLastBackup() {
+  let note = "";
+  try { note = localStorage.getItem(BACKUP_KEY) || ""; } catch {}
+  $("backupLast").textContent = note || "No backup file saved from this browser yet.";
+}
+function noteBackup(text) {
+  const message = `Last backup: ${new Date().toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}, ${text}`;
+  try { localStorage.setItem(BACKUP_KEY, message); } catch {}
+  showLastBackup();
+}
+async function saveBackupFile() {
+  if (!flushPendingSave()) {
+    profileStatus("Your latest change has not been saved yet. Check the settings message below, then try again.");
+    return;
+  }
+  const text = JSON.stringify(backupData(), null, 2);
+  const name = backupFileName();
+  if (window.showSaveFilePicker) {
+    try {
+      const handle = await window.showSaveFilePicker({
+        id: "job-boards-scanner-backup",
+        suggestedName: name,
+        startIn: "documents",
+        types: [{ description: "Job Boards Scanner backup", accept: { "application/json": [".json"] } }]
+      });
+      const writable = await handle.createWritable();
+      await writable.write(text);
+      await writable.close();
+      noteBackup(`saved as ${handle.name}.`);
+      profileStatus(`Backup saved as ${handle.name}. Keep it somewhere you back up, such as Documents or a synced folder.`);
+      return;
+    } catch (e) {
+      if (e?.name === "AbortError") return;
+      // The Save dialog is not allowed here: fall back to the browser's download.
+    }
+  }
+  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  const link = Object.assign(document.createElement("a"), { href: url, download: name });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  noteBackup(`downloaded as ${name}.`);
+  profileStatus(`Backup downloaded as ${name}. Move it from your Downloads folder to somewhere you keep files, such as Documents.`);
+}
+function readBackup(text) {
+  const data = JSON.parse(text);
+  if (!data || data.kind !== BACKUP_KIND || !Array.isArray(data.entries)) throw new Error("not a backup");
+  const entries = data.entries.filter(p => p && typeof p.name === "string" && p.name.trim() &&
+    p.settings && typeof p.settings === "object" && !Array.isArray(p.settings));
+  const marks = data.done && typeof data.done.marks === "object" && data.done.marks ? data.done.marks : {};
+  if (!entries.length && !Object.keys(marks).length) throw new Error("empty backup");
+  return { entries, defaultId: data.defaultId, marks, hide: data.done?.hide === true };
+}
+async function restoreBackupFile(file) {
+  if (!file || !canLoadProfile()) return;
+  let backup;
+  try {
+    backup = readBackup(await file.text());
+  } catch {
+    profileStatus(`${file.name} is not a Job Boards Scanner backup file. Nothing was changed.`);
+    return;
+  }
+  const existing = activeProfileId ? profileLibrary.entries : [];
+  const taken = new Set(existing.map(p => p.name.toLowerCase()));
+  const uniqueName = base => {
+    let name = base.trim().slice(0, 80);
+    for (let i = 2; taken.has(name.toLowerCase()); i++) name = `${base.trim().slice(0, 74)} (${i})`;
+    taken.add(name.toLowerCase());
+    return name;
+  };
+  const sameSettings = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const added = [];
+  let restoredDefaultId = null;
+  for (const entry of backup.entries) {
+    const twin = existing.find(p => p.name.toLowerCase() === entry.name.trim().toLowerCase() && sameSettings(p.settings, entry.settings));
+    if (twin) {
+      if (entry.id === backup.defaultId) restoredDefaultId = twin.id;
+      continue;
+    }
+    const profile = { id: newProfileId(), name: uniqueName(entry.name), settings: entry.settings };
+    added.push(profile);
+    if (entry.id === backup.defaultId) restoredDefaultId = profile.id;
+  }
+  let loadAfter = null;
+  try {
+    if (activeProfileId) {
+      if (added.length) writeProfileLibrary({ ...profileLibrary, entries: [...profileLibrary.entries, ...added] });
+    } else if (added.length) {
+      // Settings not yet saved as a profile are kept as one, then the backup's default opens.
+      assertLegacyCriteriaCurrent();
+      const before = { id: newProfileId(), name: uniqueName("Settings before restore"), settings: profileSnapshot() };
+      const defaultId = restoredDefaultId || added[0].id;
+      writeProfileLibrary({ defaultId, entries: [...added, before] });
+      legacyNeedsProfile = false;
+      loadAfter = profileLibrary.entries.find(p => p.id === defaultId);
+    }
+  } catch (e) {
+    profileStatus("The backup could not be restored. " + (e?.message || e));
+    return;
+  }
+  let marksAdded = 0;
+  for (const [key, at] of Object.entries(backup.marks)) {
+    if (!doneJobs.has(key)) marksAdded++;
+    doneJobs.set(key, Math.max(Number(at) || 0, doneJobs.get(key) || 0));
+  }
+  if (backup.hide && !hideDone) {
+    hideDone = true;
+    $("hideDone").checked = true;
+  }
+  if (marksAdded || backup.hide) {
+    saveDone();
+    rerenderResultTables();
+  }
+  const names = added.map(p => p.name).join(", ");
+  const parts = [];
+  if (added.length) parts.push(`${added.length} profile${added.length === 1 ? "" : "s"} restored (${names})`);
+  if (marksAdded) parts.push(`${marksAdded.toLocaleString()} Done mark${marksAdded === 1 ? "" : "s"} added`);
+  if (loadAfter) {
+    loadProfile(loadAfter);
+    profileStatus(`${parts.join("; ")}. ${loadAfter.name} is loaded and opens by default; your earlier settings are saved as “Settings before restore”.`);
+  } else if (added.length) {
+    renderProfileControls(added[0].id);
+    profileStatus(`${parts.join("; ")}. Choose a profile and click Load to use it.`);
+  } else {
+    profileStatus(parts.length ? `${parts.join("; ")}. The profiles in this backup are already here.` : "Everything in this backup is already here. Nothing was changed.");
+  }
+}
 function initProfileControls() {
+  $("backupSave").addEventListener("click", saveBackupFile);
+  $("backupRestore").addEventListener("click", () => $("backupFile").click());
+  $("backupFile").addEventListener("change", async e => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    await restoreBackupFile(file);
+  });
+  showLastBackup();
   $("profilePanel").open = !activeProfileId || Boolean(settingsStorageProblem);
   if (settingsStorageProblem) {
     $("profileCurrent").hidden = true;
