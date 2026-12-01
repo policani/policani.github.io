@@ -964,7 +964,7 @@
         <label class="cfg-label" for="sourceList">Source list <span class="count" id="sourceCount"></span></label>
         <p class="cfg-help" id="sourceList-help">Use one source per line. At least one source is required before a search can run. Supported formats are shown below; each platform has its own source identifier.</p>
         <dl class="cfg-formats">
-          <dt>Most job boards</dt><dd><code>greenhouse|company-slug</code> <span>also ashby, lever, recruitee, workable, breezy, bamboohr, personio</span></dd>
+          <dt>Most job boards</dt><dd><code>greenhouse|company-slug</code> <span>also ashby, lever, recruitee, workable, breezy, bamboohr, personio, rippling</span></dd>
           <dt>SmartRecruiters</dt><dd><code>smartrecruiters|CompanySlug</code></dd>
           <dt>Remote-job feeds</dt><dd><code>himalayas|remote-keyword-discovery</code> <code>remotive|remote-keyword-discovery</code> <code>arbeitnow|remote-board</code> <code>jobicy|remote-board</code></dd>
           <dt>Comments</dt><dd>Lines starting with <code>#</code> are ignored.</dd>
@@ -1150,8 +1150,9 @@ const PLATFORM_MAX_CONNECTIONS = 8;
 // by drawing refusals. Workable allows about ten requests every ten seconds from one address and,
 // pushed past that for long, refuses every request for several minutes. One board start every
 // 1.1 seconds (at most 4 at once) keeps a full Workable pass under an hour without refusals.
+// Each Rippling board opens up to 4 job pages at once, so 3 boards at a time keeps it near 12.
 const PLATFORM_MIN_GAP_MS = { workable: 1100 };
-const PLATFORM_CONNECTION_CAP = { workable: 4 };
+const PLATFORM_CONNECTION_CAP = { workable: 4, rippling: 3 };
 const HOUR_MS = 60 * 60 * 1000;
 // Continuous Scan: the next scan starts 30 seconds after the previous one ends, but only inside
 // the daily scan hours (Configuration > Sources, this computer's clock). A scan still running when
@@ -4276,6 +4277,231 @@ const BAMBOOHR_SOURCE_SLUGS = splitSourceText(`
 `);
 const PERSONIO_SOURCE_SLUGS = splitSourceText(`
 `);
+const RIPPLING_SOURCE_SLUGS = splitSourceText(`
+15-lightyears-careers 23andme 360insights 3rd-street-youth-center-clinic 3rllc 514-careers aaca aalo-atomics
+aalyria-careers aamedical aapcho ab-spectrum abax-health abby-health abel-construction-jobs abh-newhampshire-careers
+abh-ohio-careers abi able-insurance-job-board abw-appliances accelerant acceleration-academies accelintjobboardtest
+accesspoint accommodations-plus-international accruity-careers ace acres actionist-consulting acumenfa ad-hoc-group
+adapt adden-energy adelaide advanced-energy-united-career-opportunities advanced-medaesthetic-partners-inc
+advanced-navigation advancementproject advisor360-llc advoc8 advocate-technologies-inc aegis aeris-communications-inc
+aerospike-inc aerwavecareers aery-aviation-llc aftons-job-board agelessrx agentsync-careers aggressive-hydraulics-inc
+agilitypr agora ai2io aigent-energy aimtal aiq-careers airloom-open-roles airo-mechanical-job-board aitp
+al-warren-oil-jobs albers-aersopace albert-invent-corp alger algo-communication-products allaboveall alleyoop
+allied-global-marketing allied-sports allsup allsup-employment-services alluviumhealth allview-real-estate allvoices
+alpha-usa alto-neuroscience-inc altom-transport-jobs aman-at-sea ambyint-careers
+america-west-medical-transport-careers american-technology-services amika-careers amopportunities ampa
+ampersand-biomedicines ampersandbrands ampliwork-inc ams anaconda analyte-health-careers anchorhome andesa-services
+andium-careers androscareers animal-farm-family-llc answering-service-care anthony-sylvan-pools
+anza-mortgage-insurance-company anza-re-llc apen-job-opportunities apexanalytix-careers apfcareers appriss-retail
+apptega appwork aptnexus arbor arcadiacareers arcgno-jobs archer ares-interactive-careers
+ares-technology-consultants-llc argyle arine arion-care-careers arion-care-referrals arkeuscareer arrow-electric
+artemis-careers arthaus artisan-management-group asc-careers ascension-coffee-careers ascentt ash-people asics-apps
+asite askaridefense asknicely aspen-custom-electronics-inc aspire astra ata athena-careers athennian
+athos-commerce-careers atlantic-coast-mortgage atlas-data-storage atmosphere-tv atmoszero-careers audyence
+augment-risk-services-llc auris-practice-solutions auxillium avadim-careers avenue360 avicado-join-our-team
+axil-health axios-hq axisair-careers azira-careers-page azzip-pizza b-street-collision baboveservices backwoodscareers
+bad-birdie bairdcareers bakkt-llc ball-body-shop ballentine-partners baltic-born balto bamboo-health-careers
+banner-house-at-t-bar-m bao-consulting barntools barr-careers barron-career-board barrys-careers
+baseball-lifestyle-101 bathhousecareers battlecreekchurch bay-fc-jobs baylandhealth bayrock-labs
+bc-stone-partnership-llc beazleysecurity bedrock-data beehive-industries bellhop benchmark-construction-technology
+bender-companies bethel-university-faculty bethel-university-staff bethel-university-students bfgcareers
+bgcgsl-careers bgus-job bid-employment-opportunities billingsleycareers birdeye-inc bitwise-asset-management-inc
+bizzycar black-kite blackrockneurotech blanchard bloomgrowth blue-water-autonomy bluefin-payment-systems
+bluejack-management-partners blueridge bluetree bluewave bmsc-careers bodwe-professional-services-group-companies
+bohme bolt-graphics bonsairoboticsmain bonusly bookmans-careers booknook-inc boom-supersonic boompop boosted bound
+bowery-valuation brainrider brewing-coach-opportunities brightbridge-aba brightscout brightside brightside-health-jobs
+brillian briowt brite-nites broadvoice bronco-ai bryson-gillette btc-inc buckeye-power-sales burlebo
+butler-shine-stern-partners button buxtoncocareers c2mg-builders caddy calibrate caliza callrevu camlin-careers
+campspot cancer-research-institute-inc capacity capital-b capitalize-data-analytics-llc carbon-health cardamom cardiff
+carecollab career-opportunities-at-mindset careers careers_at_infomc careers-at-bipsync careers-at-disco
+careers-neuronetics careers-page careers-quartile careers-ucfs cargosprint cartography-biosciences casa-esperanza
+caspermedicalimagingcareers cast-finance cat5-resources-llc catalystcr-careers catholic-charities catlin-gabel-school
+cccx cdata-software cdpeacock cedar-crest-dairy celebrityhh celerdataopenroles centr centricity-research ceo-lawyer
+cerby cfi-solutions cftc channel-fish-processing-co-inc chapman-management-group character-biosciences
+chartis-interactive chemistry-careers chesapeake-regional-rx cheselectriccareers chess chicagoathleticclubs
+childrenscouncilsf choice-digital chord-commerce christ-covenant-church chrome-hearts-careers
+cincinnati-school-of-music cintal circle-u-foods-inc citrine-informatics civie clackamas-womens-services
+clara-analytics clarity-clinic class-3-technologies-inc clean-energy-services-careers clearestate clearestate-fr
+clearhome-self-storage-llc clearpath clearstar clearsultingcareers cleo-robotics clicklease climatepower
+clinical-consulting-solutions closetworld cloud-synapps-inc cloudpoint-geospatial cloudtech cloyes
+clubessential-holdings-cjb cmls cmmce cnyf codehs coenterprise colheli collective-goods-holdings-inc collegewise
+collieraerospace colorofchangeorg column combocurve command commandlink communities-in-schools-of-the-dallas-region
+community-action-marin-careers community-phone-careers community-physicians comp-ai complycareers conab-job-board
+conceptplus concord-technologies conductor conferencecatalysts consensus conservation-northwest
+contractor-opportunities convo-communications-ca convo-communications-llc copado cor core-group-restorations
+core-sound-imaging corebridge cornerstone-energy-services corva coterie-careers counselfi covalent
+covenant-house-new-york covetcareers cozey cozey-fr cpp-careers craft3 crafty crane-center-careers-page
+crawford-mechanical-services crbwater createmusicgroup crenndininggroup crescent-communities cressy crio
+critical-response-group crjcareers crossroads crosswalk-health-inc crowd-pleasers-dance-camps-inc crowe-bgk
+cruciallogics cruiseplanners cs-erickson-careers cullen-jewellery curiosity-current-openings current-clinic
+current-energy-group curve-dental custer-inc cvert cycles d-wave-quantum dailyjournal daloopa dataspring datex-careers
+daversa-partners-jobs-external dbhw-wealth-partners dealeron decision-technologies-inc decisions del-mar-vacations
+delightree delos-careers demand-chain demandpdx democratic-national-committee dental-intelligence-careers
+desri-careers devolutions-inc-en dext-capital-llc dftba-jobs dgpt dgrsystems dialogue-en dialogue-fr differentai
+digital-experience-holdings-llc digital-promise digitalpathopenpositions digsdogcare directmeds dirty-hands
+disability-law-group-careers dispensed-careers distinctionllc divcon-controls dk-law dlb-associates dlrdmv dockwa
+domaine-careers donum-dei-classical-academy door door-controls-usa drbalcony drivenservices dtj-design-inc dub
+dunder-mifflin2b318e3b-60f0-4d80-98c0-8f70fa8cccf6
+dunder-mifflin50317daf-bf46-4119-a983-c418321babdc64b6d522e654ea8f9c154f84 duplocloud dusty-robotics-inc
+dwatts-construction dyadlaw-pc dynagenlending dynamic-slr dynamo-ai east-west-hospitality easy-dynamics-corporation
+ebizcharge ecc-job-board echeloncareers econorthwest ecowize-careers ecsbrands edgedelta edgehog-trading ega-job-board
+egelloc ehs-support-llc eleanor-health-careers electrosonic-careers elevaris-medical-devices elevate
+elevate-infrastructure elliott-physical-therapy emed-technologies-job-board empiric empist encamp endpointsnews
+energycap-external-career-page enertiv-jobs enervenue-inc engineered-medical-systems-careers ensembleiq
+entrada-partners entropico entrust-community-services-job-board envision-technology-advisors enzo-health epac-careers
+ephemeris-net epic-io-indeed epic-software epiphany-school epn erepublic eridu-ai essmetron essor etc ethermed etix
+etl-systems eurasia-group euvtech eva-nyc-careers eventeny everfi everflow everyday-speech everythingbagelcareers
+evgo-careers evidation evommune evosus-inc evotix-limited exacare-inc examresources excel exp-jobs expo
+external-job-board extrityservices exus-renewables-north-america facereality farmandforgeclub fello-careers
+ffaesthetics fieldpulse fifth-season-careers findhelp fintrx-careers fireclay-tile firegang-dental-marketing
+first-meridian-services firstfedcareers firstservicebank flex-dental flexai flighthouse flourish-and-thrive-labs
+fluid-life fluid2chip fluidai-medical-careers fluidlogic flyover-las-vegas fogsphere forbes-advisor forbestravelguide
+forest-family-dentistry foreup forgelive formant-careers forterra foundant-careers foundation-alloy
+foundation-robotics fragile framework frank-and-eileen franki freedom-house freedomafi fresh-baguette fresh-careers
+freshahead frogslayer front-line-mobile-health frontier-direct fsg fulcrumtechnologies fullthrottle1 functionofbeauty
+fusion-health futuri-careers gaiias-open-positions gains-intermediate gakinoamaagetfc galtrasolutions
+galvanizetherapeutics gamerschoice gamesight gather gearhead-outfitters-careers genesis-family genios-ai
+genlogs-corporation georgetownhill gershautism get-covered-insurance get-engaged gfg-career-page giftedsavings
+gigawatt-ai givebacks glass-roots-construction-llc glasshouse glen-group-v2 goalpoint-behavior-group gobolt
+goddard-technologies gofishdigital gold-leaf-farming golden good-samaritan-hospice gordian-biotechnology gotab
+gotenna-inc govly-inc gradguard grandcentralbakery greengas greenlancer greenpoint-psychotherapy-careers
+greentown-labs gridsight grifin grit-marketing growth-signals growthpoint-technology-partners gshawaii gsm-jobs gsos
+gtp-software-inc gts-transportation guestbook-job-requisitions guru-careers halborn halborn-inc halker-consulting
+hammer-creative hammerspace handscareers happy-to-help-caregiving happy-to-help-caregiving-east-idaho
+happy-to-help-caregiving-west-virginia harbor-it harborcompliance harrison-group harvest havenlybrands
+health-care-alliance-na healthbar-careers healthcare-provider-solutions healthlink-dimensions healthsnapcareers
+healthwarehouse-careers hearth-careers heed-health heymarvin hhrd-careers hhrocjobs highlight-careers highway-careers
+hinghamsavings hl-agency holly home-carpet-one home-life-inc hosmer-chiropractic-health hostie hrcrs_careers
+htx-labs-careers humane-society-for-tacoma-pierce-county hunterstrategy huntridge-labs-careers
+husted-communications-inc-hci hyperlayer hypervolt ias-careers icanotes-llc iclacademy iconic-care-support-services
+icp-globalcareers ieducate ihi-terrasun-solutions-inc ilead-law-group-pc impartner-software
+ims-technology-services-llc inair incline-pc-group incredible-health indieio indivisible-project-careers infinitygroup
+infra infusion inhance-technologies inkit-careers inlyte-energy inquired-careers inscipher-careers inseego
+inspectoriocareers inspiration-mobility integer integratecom-inc integrated-community-options
+integrity-automotive-scanning-and-calibration-solutions intelliguard internal-postings interplaylearning intersection
+intertwine-associates invaio-job-board invision invita-healthcare-technologies ioactive-tc ioi ip-house ipc iq-sig
+irecjobs isi-careers isonohealth issa it-voice-careers itc-jobs itv-studios-america-careers ivywoodclassicalacademy
+ixis-career-board j2-interactive jack-westin jacobson-lawrence-company janus japanese-friendship-garden-of-phoenix
+jaxen-grey jayway-travel-inc-openroles jbc-ventures-llc jccs-careers jhcecareers jm-pet-resort-veterinary-clinic
+jmark-careers job-openings jobboard jobs-at-tuesday-health jobs-in-true-legacy-homes jobsitecare-inc
+johnson-lambert-careers join-modern join-the-hipcamp-team joinroot jointheauctusteam journaltech jrmartincpa
+jsm-careers jubilee-housing juiceexchange jumpstartmd-careers just-appraised-jobs kai-cyber-inc kaizo-health kajabi
+kalamazoo-gospel-ministries kalkomey kaporcapital kaporcenter karoo-health kelcoindustries kellen keto-mojo-jobs
+kevel-careers keystone-ai kick kido-careers kidspacemuseum kii-health kin kindthread kinetic kinetic-custom-trailers
+kinetic-games-careers kingsburycountrydayschool kitchen-food-company-ltd klen-space-inc kline-company-inc knksoftware
+knotch-inc kolar-design-career-opportunities konabrewinghawaii kraken-robotics-inc krewe kubota-basol-llp-job-board
+kuvare-jobs l2l-openings labric lagos lake-wildwood-association-ca land-sea-career latentai-careers latitudesh-jobs
+lavender-careers lavu-inc lawvu-careers layer lcacareers le-research-employment-opportunities leap-group
+leapfrog-careers left-lane-hospitality-group-llc legacy-engineering legalontech legitscript-careers leverage-companies
+levin-nalbandyan-llp lexitas-open-positions liberty-in-north-korea liftoff-campaigns-llc lightguide
+lighthouse-senior-living lighthouseai-careers lilac-solutions lime-technology liminal linea-energy lineleap
+linus-health linxup lisinski-law-firm liveops livingstonclassicalacademy local-vacation-rentals locateai
+loggerhead-risk-management-llc logicbroker-inc long-center longevity-holdings longeye longshot lookout-local loop
+loti-ai-inc lpfch lpigroup_careers lucayan-technology-solutions-llc lucea-health luma-financial-technologies
+luminarycloud lunastacos lynx-software-technologies lyte madtree-careers mainline mainspringrecovery makers
+malone-center malwarebytes manhead-careers manly-bands manta-health marcus-thomas-careers marketonce martello-re
+martin-company martinbrulestudio mastery-logistics-systems matadoria-inc matic mats-research maxhealth-mso mccicareers
+mcculley-optix-gallery mcmjobs mdintegrations meadowood-napa-valley measurabljobs med-plus-staffing medcbo-inc
+medicom-careers mei-employment memacareers member-access-processing memryx menlochurch mergeco
+meridian-counseling-careers meritus-property-group messagegears-llc meundies-recruiting mexcor
+miebach-northamerica-career-page mila-careers mile-marker mills-current-openings millsroofinginc
+mindcaresolutions-careers mindfulhealthsolutions mindspan-institute mindstate-design-labs mira-home mission-action
+mission-underwriting-services misterpexpress mmgrea-careers modern-recovery-services moderncampus moleskine momentum
+momentumcareers mona-lee-inc mondrio monjur-inc montech-inc monteith montereyfinancial moon moov-pool-products
+more-perfect-union-action morton-wealth motion motive-power-careers motivo moving-proz moxie-communications-group
+moxiworks-careers mspark-careers mud-club-inc multiplayer-studio must-university muth-electric-inc
+my-diabetes-tutor-inc mydnainc mykaarma mymenopauserx myplanadvocate mytra national-speech-debate-association-jobs nbr
+ncco-brand-fulfillment ncd ncs-engineers ndi_careers ndi-consultant-talent-community neosigma nerdio-careers nest
+nesto nestocloud nestogroup netatwork netrio netwrix-corporation new-avenues-for-youth new-life-ranch
+newbranchescharteracademy newbridge-marketing newreacheducation nexcess nexploreusa night-day-logistics-inc nihao
+niron nla-tcs nocd nomacoinc nomni north-point-hospitality northern-montana-hospital northwest-extremity-specialists
+noteworthy-ai-inc novacapexpress novacapexprimez novata novella noviam nox-health npaihb nutrient nve nws nwsl
+nwsl-boston-open-positions o3-solutions oasissolutions obie obr occidentalroofing octasic-inc oguz-law olfactory-nyc
+omninet-property-management omnis-corporation on-point-holdings-llc oneclick-code-careers oneenergyrenewables
+oneorigin onerpm onescreenai onevalor onfleet-careers onward onyxcentersource oow-careers op-specialty-bracing
+open-jobs open-roles opendoor opennetworks opiniion optigon optimylbenefits orange-barrel-media orbitfab
+orchestry-software-inc orderco orion180 orthoatlanta orthofi-open-roles orthopediatrics osn ourcalling
+outbuild-technologies-inc ovationcxm overland-ai owc oxbridge-health ozmocareers pace pacific-exteriors-llc
+pacifica-christian packetlabs padel-haus page-insurance-careers pai-job-board panthera-careers panthera-dental-inc
+paper-careers paraconsulting paradise-media-recruitment parallax parentsquare partnerco partners-behavioral-healthcare
+pathos pathways-healthcare-careers patientfi patientnow patriot-erectors-llc paubox-careers paxafe pcccf pcmi pdq
+pdwcareers peach-finance peakhealth-ai pear-suites-career-page pediatric-therapy-network pediatrica-health-group-inc
+penzance-management perchpeek-careers performance-systems-development-of-ny-llc perle pet-screening-job-board
+petersen-automotive-museum petfolk pets-in-need pgcareers phase2-careers pimlico-capital pinch-creative
+pinehaven-farm-join-our-team planhub-inc plantiblefoods plmrcareers plume-network pmtbox pna-internal
+popstroke-job-board-1924 porter portside positron potomac power-takeoff-careers powerhouse-recycling
+pozez-jewish-community-center-of-northern-virginia ppa ppmw pragma praia-health prc premiercloud prepad prepory
+preveil preventive-medicine prg primary-diagnostics-inc primavera primavera-careers prime-data-centers primerx
+prisma-careers processunity profarm proformance-builder-solutions project-access-jobs project-zero-enterprises-llc
+pronghorn-careers propelledbrands proper-voltage prosearch-strategies-llc proshop protect-life-careers prowler prr
+psomagen ptmacareers pts-bb pure-infusion purefacts_jobs pushdigitalgroup pythian pzena-investment-management
+q4_careers qalamcareers qapel-medical-inc qc-ecosystem-of-companies qesolar qoria qpwblaw qu-careers
+quadrant-strategies quantum-industrial-services quavo-inc quotapath r2 r3-lithium-inc radian-generation radicl-defense
+rainey-careers rally-by-relentless rallyware-careers ramar-foods rancho-biosciences rand-engineering-architecture-dpc
+raptor-maps-inc raw-nutrition rbmediacareers rcx-sports readysetconnect reailizecareers realwork rebel-athletic
+recom-careers redblack redeemer-presbyterian-church-downtown redeemer-presbyterian-church-lsq redesigncareers
+redford-center redimindsinc redirect-health-careers refine-labs regardmgtpa regent-surgical-careers
+regent-surgical-health-groveplace regent-surgical-health-stuart rely-health rentspree rentsync_careers rentvine
+reperio reserv resident-advisor resourcemonitor resourcewise restart-inc resulting-careers results-contracting
+resurety reup-education rev-robotics revalia reverb-careers revhealth revive-hq-inc revolution-mortgage
+revolution-prep-careers revolutionspace revoptimal rewiring-america-careers rgausa rheosense-inc
+rhino-federated-computing-jobs richmond-aesthetic-surgery-and-dermlounge rimsys-careers riot-platforms-careers
+rippling ritual riveter-defense-llc rma-worldwide-chauffeured-transportation-careers-page rnwbl roar
+robbins-research-international roberts-civil-engineering-careers rocket-clicks-careers rockingham-harrisonburg-spca
+rollkall-technologies-llc routegenie routeware-careers rovia royalbrassandhose rpc_east_side rpc_west_side
+rr-head-labs rracapital rsa-security rts rts-careers rudderstack-careers rugsusa
+rural-communities-housing-development-corporation rust-automation-controls rxredefined safety-radar-careers safetyiq
+sage-health-careers sage-sound salad saliense salinastriallawcareers salternative-spa salus-careers sanas
+sanguine-biosciences-inc sarasota-arthritis-center satisfi-labs-inc satomic savi-security scc scene-health scentbird
+schwartz-brothers-restaurants sciens-logistics scm-job-board scope3pbc scratch-financial sdl seadc seamless
+searchbloom-careers season-health seasoncareers seattle-credit-union-careers secondmuse-llc securabio securis
+seentvhiring selfpublishingcom-careers serve-hospitality-group-careers_1 serve-hospitality-group-careers_2
+servicesanitation serviceupcareers set-forth-llc sevlaser sharetown-careers sharp-performance sheerid shelter-inc
+shermans_internal_applications shift shiji-us-careers shipium shippo shooster-holdings sibros-technologies
+sifted-open-jobs sightline-payments-careers sightmachine sigma-chi-jobs signaladvisors signwarehouse
+silvercrest-asset-management-group simeon-global-consulting simplex-health simply-solar singularity-defense
+sipcam-agro-usa-inc skeelo sketchy skillable-careers skyeton-inc skyportsdeliveries-limited slangai sleuth
+slifer-smith-frampton slo-classical-academy smartbug-media smartmedia-technologies-inc smartsuite smarttech smarty
+smcnational-careers smokeballcareers smooth-media snappy-kraken-careers snow-peak-usa sofive soleno solojobs
+soluna-us-services-llc solv-health somos-inc sonar-software soteria source spangleai sparq spartanx-llc species360
+spectrocloud speedyglass speer-technologies-inc sperry-rail-inc sphinx-ai sports-basement spreeai
+springboard-collaborative springhillsuitesgilbertaz sprintlaw-uk-careers stambaughness stampede-studios
+stark-carpet-corp stayntouch steamroller-animation stella-mental-health stellaromics-inc stem-inc
+stem-school-highlands-ranch steno-careers-page sterling-careers stocktwits storesight stormwater-pros-llc-careers
+strategic-analytix-careers strategic-operations-inc stream-companies strong-technical-services-inc structurecraft
+studiomuseumcareers studyfetch styliticscareers subbase sugaredandbronzed suiteop sumersports summer-discovery
+summerset summit summithq sunco-lighting sundaysfordogs sunnymac-careers sunshine-enterprise-usa-llc super-steel
+supernova-technology supper supplierio suvida-careers swag swimlane swimoutlet swingtech-careers swish-dental-test
+swoopishiring syscort t2-flex-force ta-realty-llc talent-101-inc talentneuroncareers talkny-therapy tarteel
+tavernresearch taxsolve tcm teachingcom team-outsider team1plastics teifi-digital tenpointtx tensorlake terra-energy
+terradot-careers terraytx tersus-solutions tesolife-us-inc tevet texanabank texas-democratic-party the-block
+the-brand-leader the-brewer-company the-channel-company-careers the-corning-museum-of-glass
+the-dermatology-specialists the-gel-group-inc the-hunt-institute the-immune-co the-mind-company the-mortgage-law-firm
+the-origin-way the-phoenix the-pulitzer-center-on-crisis-reporting the-road-home-dane-county the-rockwell-museum
+the-samaritans-cape-cod-and-the-islands the-shelf-careers the-tech thefinancestack theguarantors-open-positions
+theinformation-jobs therabody theravolve thoughtspot threatdown threeone thrive-scholars-jobs thriveglobal
+tidalwave-holdings timberlakechurch titan-secure-inc-usa tive-careers tixr tllignitejobs tmc-hospitality
+toho-international-inc tombrascareers topdoglaw topquadrant tort-experts torus touchstone-climbing tournesol-siteworks
+tpd-careers treehouse-job-board trees tri-merit-job-openings triplemoon troost-management-llc trovata trove-home-care
+trucut-incorporated-careers truecomp trussvetcareers trustible trustlayer-inc
+turning-point-center-for-youth-family-development tylsemi type-one-energy-group uga-finance ugsolutions uhin-careers
+umaf unchained union-kitchen united-way-bay-area-careers-board unityai-jobs uniuni universitymedicalpartners
+unlimited-tech-solutions uplinq urban-initiatives urban-sdk ursahealth us-lawshield usare useorigin utility
+valentra-llc valle-del-sol valmarmerchantservices vaya-adventures vbspineco vcheck veefriends-llc venncareers
+veracityinsurance-careers vergent-lms veridian-service-partners verndale-llc verra-opportunities vertical-insure
+veryable-careers ves-artex vesta vetncare vheda-health vidaa_career vimachem vintage-hill-consulting-llc
+vip-hospitality-llc virtual-front-office visio-lending-careers vividly vo-brothers-mechanical vodori-careers
+voltaiq-careers vouch-inc vq-career-page vse-careers vtdigger vulcanforms wa-opportunities wacbd wah-mei
+walden-robotics wam-global-careers wander wanta-thome warriorbabe-careers waymaker-resource-group wdscareers
+weaquatics weareipc wearephaedon wearerally webull weekenderhotels wellright wellspring wenrix western-camps-inc
+westmichiganacademyofenvironmentalscience westpak-inc when-we-first whisker-labs-careers whistic-careers
+whitehatgaming widewail williamsburg-learning windsorengineers wineenthusiast wingshack winston-artory-group
+wiq-careers wiredmessenger wisdems wisq-careers within-health-provider-services witricity wolfram-institute
+womens-coaching-alliance wonderist-agency workshop-design-llc workshopdigital workspan-inc workstreet
+wovenx-health-inc wpm-real-estate wsp xcures-inc xenter xrhealth-inc xwp xypncareers yaqeencareers yca yieldstreet
+youlify-inc young-americans-for-liberty youth-era youth-haven-inc youtooz zadentech zap-energy-careers zapata-quantum
+zededa zrg-partners-careers zrg-partners-llc-talent-community zuckerman-investment-group zumper zymeworks-careers
+`);
 const DEFAULT_SOURCE_LIST = [
   ...GH_SOURCE_SLUGS.map(slug => `greenhouse|${slug}`),
   ...ASHBY_SOURCE_SLUGS.map(slug => `ashby|${slug}`),
@@ -4288,6 +4514,7 @@ const DEFAULT_SOURCE_LIST = [
   ...BREEZY_SOURCE_SLUGS.map(slug => `breezy|${slug}`),
   ...BAMBOOHR_SOURCE_SLUGS.map(slug => `bamboohr|${slug}`),
   ...PERSONIO_SOURCE_SLUGS.map(slug => `personio|${slug}`),
+  ...RIPPLING_SOURCE_SLUGS.map(slug => `rippling|${slug}`),
   "himalayas|remote-keyword-discovery",
   "remotive|remote-keyword-discovery",
   "arbeitnow|remote-board",
@@ -5947,6 +6174,79 @@ async function fetchPersonio(slug) {
     return baseJob(slug, get("name"), "personio", url, location, posted, body, parseComp(body), remote);
   });
 }
+// Rippling: the job list (one entry per job and location, with REMOTE, HYBRID or ON_SITE) has no
+// posting dates, so each job's date, description and pay come from its own page. A job's date
+// never changes, so this tab remembers it and later scans fetch only jobs it has not seen (and
+// descriptions of jobs inside Posted within). At most RIPPLING_DETAIL_LIMIT pages a board per scan,
+// jobs whose titles match the title lists first; a job not yet dated is left for the next scan.
+const RIPPLING_DETAIL_LIMIT = 60;
+const RIPPLING_DETAIL_CONCURRENCY = 4;
+const RIPPLING_CACHE_MAX = 20000;
+const ripplingSeen = new Map(); // job id -> { posted, body?, comp? }
+const RIPPLING_PER_YEAR = { YEAR: 1, ANNUAL: 1, MONTH: 12, WEEK: 52, DAY: 260, HOUR: 2080 };
+function ripplingComp(ranges) {
+  const pay = (Array.isArray(ranges) ? ranges : ranges ? [ranges] : [])
+    .filter(r => r && (r.rangeStart || r.rangeEnd) && (!r.currency || r.currency === "USD"));
+  if (!pay.length) return null;
+  const perYear = r => RIPPLING_PER_YEAR[String(r.frequency || "YEAR").toUpperCase()] || 0;
+  const lows = pay.map(r => (r.rangeStart || r.rangeEnd) * perYear(r)).filter(Boolean);
+  const highs = pay.map(r => (r.rangeEnd || r.rangeStart) * perYear(r)).filter(Boolean);
+  if (!lows.length) return null;
+  const low = Math.round(Math.min(...lows)), high = Math.round(Math.max(...highs));
+  return { low, high, display: "$" + low.toLocaleString() + " - $" + high.toLocaleString(), currency: "USD", period: "year" };
+}
+async function fetchRippling(slug, ageDays, criteria = null) {
+  const board = encodeURIComponent(slug);
+  const jobs = new Map();
+  for (let page = 0, pages = 1; page < Math.min(pages, 10); page++) {
+    const data = await fetchJson(`https://ats.rippling.com/api/v2/board/${board}/jobs?page=${page}&pageSize=100`, 20000);
+    pages = Number(data.totalPages || 1);
+    for (const item of data.items || []) {
+      const job = jobs.get(item.id) || jobs.set(item.id, { id: item.id, title: item.name || "", url: item.url || `https://ats.rippling.com/${board}/jobs/${item.id}`, places: [] }).get(item.id);
+      job.places.push(...(item.locations || []));
+    }
+  }
+  const list = [...jobs.values()];
+  const titled = j => Boolean(criteria) && [criteria.titleStrong, criteria.titleModerate, criteria.seniorityTerms]
+    .some(terms => hasAnyTitle(j.title, terms || []).length);
+  // A page is needed for a job with no known date, or for a dated job inside the window whose
+  // description this tab has not kept.
+  const needs = list.filter(j => {
+    const seen = ripplingSeen.get(j.id);
+    return !seen || (seen.body === undefined && bodyWanted(seen.posted, ageDays));
+  });
+  const queue = [...needs.filter(titled), ...needs.filter(j => !titled(j))].slice(0, RIPPLING_DETAIL_LIMIT);
+  let next = 0, refused = null;
+  const pull = async () => {
+    while (next < queue.length && !refused) {
+      const j = queue[next++];
+      try {
+        const d = await fetchJson(`https://api.rippling.com/platform/api/ats/v1/board/${board}/jobs/${encodeURIComponent(j.id)}`, 15000);
+        const posted = String(d.createdOn || "");
+        const entry = { posted, company: String(d.companyName || "").trim() };
+        if (bodyWanted(posted, ageDays)) {
+          entry.body = words([d.description?.role, d.description?.company].filter(Boolean).join(" "));
+          entry.comp = ripplingComp(d.payRangeDetails) || parseComp(entry.body);
+        }
+        if (ripplingSeen.size >= RIPPLING_CACHE_MAX) ripplingSeen.clear();
+        ripplingSeen.set(j.id, entry);
+      } catch (e) {
+        // A refusal is the board's answer, so the scan paces Rippling and checks the board again.
+        if (/HTTP 429|HTTP 50[234]/.test(e?.message || "")) refused = e;
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(RIPPLING_DETAIL_CONCURRENCY, queue.length) }, pull));
+  if (refused) throw refused;
+  return list.filter(j => ripplingSeen.has(j.id)).map(j => {
+    const seen = ripplingSeen.get(j.id);
+    const body = bodyWanted(seen.posted, ageDays) ? seen.body || "" : "";
+    const types = new Set(j.places.map(p => String(p.workplaceType || "").toUpperCase()));
+    const location = [...new Set(j.places.map(p => p.name || [p.city, p.stateCode || p.state, p.country].filter(Boolean).join(", ")).filter(Boolean))].join(" / ");
+    const declared = types.has("REMOTE") ? "remote" : types.has("HYBRID") ? "hybrid" : types.has("ON_SITE") ? "onsite" : "";
+    return baseJob(seen.company || slug, j.title, "rippling", j.url, location, seen.posted, body, body ? seen.comp : null, remoteClass(location, body, declared));
+  });
+}
 function himalayasRemoteClass(location, body) {
   if (/\b(canada|mexico|uk|united kingdom|ireland|india|australia|germany|france|netherlands|singapore|emea|apac|latam|brazil|colombia|philippines|dubai|united arab emirates|uae|poland|bengaluru)\b/i.test(location || "")) return "onsite";
   const remote = remoteClass(location, body);
@@ -6074,6 +6374,7 @@ async function fetchSource(src, criteria, settings = {}) {
   if (src.platform === "breezy") return fetchBreezy(src.slug, settings.ageDays);
   if (src.platform === "bamboohr") return fetchBambooHR(src.slug);
   if (src.platform === "personio") return fetchPersonio(src.slug);
+  if (src.platform === "rippling") return fetchRippling(src.slug, settings.ageDays, criteria);
   if (src.platform === "himalayas") return fetchHimalayas(criteria);
   if (src.platform === "remotive") return fetchRemotive();
   if (src.platform === "arbeitnow") return fetchArbeitnow(criteria);
@@ -6091,7 +6392,7 @@ const scanViz = (() => {
   const MAX_SECONDS = 8;
   const TICKS = [[0, "0"], [1, "1s"], [2, "2s"], [4, "4s"], [8, "8s+"]];
   const ABBR = { greenhouse:"GH", ashby:"AS", lever:"LV", smartrecruiters:"SR", workable:"WK", breezy:"BZ", bamboohr:"BH",
-    personio:"PE", recruitee:"RC", himalayas:"HM", remotive:"RM", arbeitnow:"AN", jobicy:"JB" };
+    personio:"PE", rippling:"RP", recruitee:"RC", himalayas:"HM", remotive:"RM", arbeitnow:"AN", jobicy:"JB" };
   const reduced = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches:false };
   let canvas = null, ctx = null, w = 0, h = 0, lanes = [], raf = 0, lastTick = 0, phase = "idle";
   let totals = { jobs:0, empty:0, unavailable:0, error:0 };
@@ -6390,7 +6691,7 @@ const scanViz = (() => {
 const scanDash = (() => {
   const TODAY_KEY = `${STORAGE_KEY}:scansToday`;
   const NAMES = { greenhouse:"Greenhouse", ashby:"Ashby", lever:"Lever", smartrecruiters:"SmartRecruiters", workable:"Workable",
-    breezy:"Breezy HR", bamboohr:"BambooHR", personio:"Personio", recruitee:"Recruitee", himalayas:"Himalayas",
+    breezy:"Breezy HR", bamboohr:"BambooHR", personio:"Personio", rippling:"Rippling", recruitee:"Recruitee", himalayas:"Himalayas",
     remotive:"Remotive", arbeitnow:"Arbeitnow", jobicy:"Jobicy" };
   const SAMPLE_MS = 5000, SAMPLES = 120;
   const FUNNEL = [["boards", "Boards checked"], ["fetched", "Postings fetched"], ["analyzed", "Within date range"],
@@ -7699,7 +8000,7 @@ let sourceEditorOpen = false;
 let defaultSourceKeys = null;
 const lastAlertState = {};
 const CHIP_FIELDS = ["titleStrong", "titleModerate", "seniorityTerms", "bodyEvidence", "titleExclude", "bodyExclude"];
-const PLATFORM_NAMES = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", smartrecruiters: "SmartRecruiters", recruitee: "Recruitee", workable: "Workable", breezy: "Breezy HR", bamboohr: "BambooHR", personio: "Personio", himalayas: "Himalayas", remotive: "Remotive", arbeitnow: "Arbeitnow", jobicy: "Jobicy" };
+const PLATFORM_NAMES = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", smartrecruiters: "SmartRecruiters", recruitee: "Recruitee", workable: "Workable", breezy: "Breezy HR", bamboohr: "BambooHR", personio: "Personio", rippling: "Rippling", himalayas: "Himalayas", remotive: "Remotive", arbeitnow: "Arbeitnow", jobicy: "Jobicy" };
 const ICON_CHECK = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ICON_X = '<svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true" focusable="false"><path d="M2 2l6 6M8 2L2 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 const ALERT_ICONS = {
