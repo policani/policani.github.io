@@ -4399,14 +4399,29 @@ function $(id) { return document.getElementById(id); }
 function lines(id) {
   return $(id).value.split(/\n+/).map(x => x.trim()).filter(Boolean);
 }
+// Each character reference (&name; &#123; &#x1F; and the legacy forms without ";") decodes the
+// same wherever it sits in text, so the browser decodes each distinct one once and the result is
+// reused. Running every description through the HTML parser stalled the page during scans.
+const ENTITY_TOKEN = /&(?:#[xX][0-9a-fA-F]*|#[0-9]*|[A-Za-z0-9]+);?/g;
+const entityCache = new Map();
+let entityEl = null;
+function decodeEntityToken(token) {
+  let out = entityCache.get(token);
+  if (out === undefined) {
+    entityEl ||= document.createElement("textarea");
+    entityEl.innerHTML = token;
+    out = entityEl.value;
+    if (entityCache.size > 5000) entityCache.clear();
+    entityCache.set(token, out);
+  }
+  return out;
+}
 function decodeEntities(s) {
   let text = String(s ?? "");
   if (!text.includes("&")) return text;
   if (typeof document !== "undefined") {
-    const el = document.createElement("textarea");
     for (let i = 0; i < 3; i++) {
-      el.innerHTML = text;
-      const decoded = el.value;
+      const decoded = text.replace(ENTITY_TOKEN, decodeEntityToken);
       if (decoded === text) break;
       text = decoded;
     }
@@ -4807,6 +4822,11 @@ function isFresh(dateLike, maxDays) {
   const t = new Date(raw).getTime() + (dateOnly ? 86400000 - 1 : 0);
   if (!Number.isFinite(t)) return true;
   return (Date.now() - t) / 86400000 <= maxDays;
+}
+// The scan drops postings outside Posted within on their date alone, so a board's fetcher skips
+// cleaning their descriptions. Same date string and test as processSource uses.
+function bodyWanted(posted, ageDays) {
+  return !(ageDays > 0) || isFresh(posted, ageDays);
 }
 function ageLabel(days) {
   const d = Number(days) || 0;
@@ -5257,15 +5277,16 @@ async function ghFetchJson(url) {
     }
   }
 }
-function greenhouseJob(slug, j) {
-  const body = words(j.content || "");
+function greenhouseJob(slug, j, ageDays) {
+  const posted = String(j.first_published || j.updated_at || "");
+  const body = bodyWanted(posted, ageDays) ? words(j.content || "") : "";
   const comp = parseComp(body);
   const remote = remoteClass(j.location?.name, body);
-  return baseJob(slug, j.title || "", "greenhouse", j.absolute_url || "", j.location?.name || "", String(j.first_published || j.updated_at || ""), body, comp, remote);
+  return baseJob(slug, j.title || "", "greenhouse", j.absolute_url || "", j.location?.name || "", posted, body, comp, remote);
 }
 async function fetchGreenhouse(slug, ageDays) {
   const base = `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(slug)}/jobs`;
-  const fetchFull = async () => ((await ghFetchJson(`${base}?content=true`)).jobs || []).map(j => greenhouseJob(slug, j));
+  const fetchFull = async () => ((await ghFetchJson(`${base}?content=true`)).jobs || []).map(j => greenhouseJob(slug, j, ageDays));
   if (!(ageDays > 0)) return fetchFull();
   const list = (await ghFetchJson(base)).jobs || [];
   const fresh = list.filter(j => isFresh(String(j.first_published || j.updated_at || ""), ageDays));
@@ -5287,31 +5308,43 @@ async function fetchGreenhouse(slug, ageDays) {
   // The single-job endpoint omits first_published; keep the list's value.
   return list.map(j => {
     const d = details.get(j.id);
-    return greenhouseJob(slug, d ? { ...d, first_published: d.first_published || j.first_published } : j);
+    return greenhouseJob(slug, d ? { ...d, first_published: d.first_published || j.first_published } : j, ageDays);
   });
 }
-async function fetchAshby(slug) {
+// Ashby keeps the pay range in components: summaryComponents spans every tier, and each tier lists
+// its own. Only the Salary component carries the range (equity and bonus are flags). Hourly,
+// weekly and monthly pay is annualized (2,080 hours) so the salary floor compares like with like.
+const ASHBY_PER_YEAR = { HOUR: 2080, DAY: 260, WEEK: 52, MONTH: 12, YEAR: 1 };
+function ashbyComp(c) {
+  if (!c) return null;
+  const parts = [...(c.summaryComponents || []), ...(c.compensationTiers || []).flatMap(t => t?.components || [])];
+  const pay = parts.find(p => p?.compensationType === "Salary" && (p.minValue || p.maxValue));
+  if (!pay) return null;
+  const unit = String(pay.interval || "1 YEAR").trim().split(/\s+/).pop().toUpperCase();
+  const perYear = ASHBY_PER_YEAR[unit];
+  if (!perYear) return null;
+  const low = Math.round((pay.minValue || pay.maxValue) * perYear);
+  const high = Math.round((pay.maxValue || pay.minValue) * perYear);
+  const display = c.scrapeableCompensationSalarySummary || c.compensationTierSummary || "";
+  return { low, high, display, currency: pay.currencyCode || "USD", period: "year" };
+}
+async function fetchAshby(slug, ageDays) {
   const data = await fetchJson(`https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(slug)}?includeCompensation=true`, 25000);
   const company = data.name || slug;
   return (data.jobs || []).map(j => {
-    const body = words(j.descriptionHtml || j.descriptionPlain || j.description || "");
-    let comp = null;
-    const c = j.compensation || j.compensationTierSummary;
-    if (c?.compensationTiers?.[0]) {
-      const tier = c.compensationTiers[0];
-      if (tier.minValue || tier.maxValue) comp = { low: tier.minValue || "", high: tier.maxValue || "", display: c.summary || "", currency: tier.currencyCode || "USD", period: tier.interval || "year" };
-    }
-    if (!comp) comp = parseComp(body);
+    const posted = String(j.publishedAt || "");
+    const body = bodyWanted(posted, ageDays) ? words(j.descriptionHtml || j.descriptionPlain || j.description || "") : "";
+    const comp = ashbyComp(j.compensation) || parseComp(body);
     const country = j.address?.postalAddress?.addressCountry;
     const rawLocation = String(j.location || "").trim();
     const location = country && (!rawLocation || /^remote$/i.test(rawLocation))
       ? [rawLocation, country].filter(Boolean).join(", ") : rawLocation;
     const workplace = j.workplaceType || (j.isRemote === true ? "remote" : "");
     const remote = remoteClass(location, body, workplace);
-    return baseJob(company, j.title || "", "ashby", j.applyUrl || j.jobUrl || "", location, String(j.publishedAt || ""), body, comp, remote);
+    return baseJob(company, j.title || "", "ashby", j.applyUrl || j.jobUrl || "", location, posted, body, comp, remote);
   });
 }
-async function fetchLever(slug) {
+async function fetchLever(slug, ageDays) {
   const data = await fetchJson(`https://api.lever.co/v0/postings/${encodeURIComponent(slug)}?mode=json`, 20000);
   return (Array.isArray(data) ? data : []).map(j => {
     const location = [
@@ -5319,35 +5352,34 @@ async function fetchLever(slug) {
       j.categories?.location,
       j.country
     ].filter(Boolean).join(", ");
-    const listText = (j.lists || []).map(leverListText).filter(Boolean).join(" ");
-    const body = words([
+    const posted = j.createdAt ? new Date(j.createdAt).toISOString() : "";
+    const body = bodyWanted(posted, ageDays) ? words([
       j.descriptionPlain,
       j.descriptionBodyPlain,
       j.additionalPlain,
       j.openingPlain,
-      listText
-    ].filter(Boolean).join(" "));
+      (j.lists || []).map(leverListText).filter(Boolean).join(" ")
+    ].filter(Boolean).join(" ")) : "";
     const workModel = [location, j.workplaceType].filter(Boolean).join(" ");
     let remote = remoteClass(workModel, body);
     if (j.workplaceType === "remote" && remote === "unclear" && /\b(united states|usa|u\.s\.|us|remote)\b/i.test(workModel)) remote = "remote";
-    const posted = j.createdAt ? new Date(j.createdAt).toISOString() : "";
     return baseJob(slug, j.text || "", "lever", j.hostedUrl || j.applyUrl || "", location, posted, body, parseComp(body), remote);
   });
 }
-async function fetchRecruitee(slug) {
+async function fetchRecruitee(slug, ageDays) {
   const data = await fetchJson(`https://${encodeURIComponent(slug)}.recruitee.com/api/offers/`, 20000);
   return (data.offers || []).map(j => {
     const location = [j.city, j.state_name, j.country].filter(Boolean).join(", ");
-    const body = words([
+    const posted = String(j.published_at || j.created_at || j.updated_at || "");
+    const body = bodyWanted(posted, ageDays) ? words([
       j.description,
       j.requirements,
       j.sharing_description,
       j.translations?.en?.description
-    ].filter(Boolean).join(" "));
+    ].filter(Boolean).join(" ")) : "";
     const workModel = [location, j.remote ? "remote" : "", j.hybrid ? "hybrid" : "", j.on_site ? "onsite" : ""].filter(Boolean).join(" ");
     let remote = remoteClass(workModel, body);
     if (j.remote === true && remote === "unclear" && /\b(united states|usa|u\.s\.|us|remote)\b/i.test(workModel)) remote = "remote";
-    const posted = String(j.published_at || j.created_at || j.updated_at || "");
     return baseJob(j.company_name || slug, j.title || j.sharing_title || "", "recruitee", j.careers_url || j.careers_apply_url || "", location, posted, body, parseComp([j.salary, body].filter(Boolean).join(" ")), remote);
   });
 }
@@ -5412,17 +5444,17 @@ async function fetchWorkable(slug, ageDays) {
     return baseJob(company, j.title || "", "workable", url, location, posted, body, parseComp(body), remote);
   });
 }
-async function fetchBreezy(slug) {
+async function fetchBreezy(slug, ageDays) {
   const data = await fetchJson(`https://${encodeURIComponent(slug)}.breezy.hr/json`, 20000);
   const list = Array.isArray(data) ? data : (data.positions || []);
   return list.filter(j => j && j.name).map(j => {
     const loc = j.location || {};
     const location = loc.name || [loc.city, loc.state?.name || loc.state, loc.country?.name || loc.country].filter(Boolean).join(", ");
-    const body = words(j.description || "");
+    const posted = String(j.published_date || j.creation_date || j.updated_date || "");
+    const body = bodyWanted(posted, ageDays) ? words(j.description || "") : "";
     const workModel = [location, loc.is_remote ? "remote" : ""].filter(Boolean).join(" ");
     let remote = remoteClass(workModel, body);
     if (loc.is_remote && remote === "unclear" && /\b(united states|usa|u\.s\.|us|remote)\b/i.test(workModel)) remote = "remote";
-    const posted = String(j.published_date || j.creation_date || j.updated_date || "");
     const id = j._id || j.id || j.friendly_id || "";
     const url = j.url || (id ? `https://${slug}.breezy.hr/p/${id}` : "");
     return baseJob(slug, j.name || "", "breezy", url, location, posted, body, parseComp(body), remote);
@@ -5593,12 +5625,12 @@ async function fetchJobicy(criteria) {
 }
 async function fetchSource(src, criteria, settings = {}) {
   if (src.platform === "greenhouse") return fetchGreenhouse(src.slug, settings.ageDays);
-  if (src.platform === "ashby") return fetchAshby(src.slug);
-  if (src.platform === "lever") return fetchLever(src.slug);
-  if (src.platform === "recruitee") return fetchRecruitee(src.slug);
+  if (src.platform === "ashby") return fetchAshby(src.slug, settings.ageDays);
+  if (src.platform === "lever") return fetchLever(src.slug, settings.ageDays);
+  if (src.platform === "recruitee") return fetchRecruitee(src.slug, settings.ageDays);
   if (src.platform === "smartrecruiters") return fetchSmartRecruiters(src.slug, settings.ageDays);
   if (src.platform === "workable") return fetchWorkable(src.slug, settings.ageDays);
-  if (src.platform === "breezy") return fetchBreezy(src.slug);
+  if (src.platform === "breezy") return fetchBreezy(src.slug, settings.ageDays);
   if (src.platform === "bamboohr") return fetchBambooHR(src.slug);
   if (src.platform === "personio") return fetchPersonio(src.slug);
   if (src.platform === "himalayas") return fetchHimalayas(criteria);
