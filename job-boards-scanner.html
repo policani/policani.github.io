@@ -469,6 +469,13 @@
   .cfg-status { min-height:1.6em; margin:8px 0 10px; font-size:.75rem; line-height:1.5; color:var(--ink); display:flex; align-items:flex-start; gap:6px; }
   .cfg-status.is-saved { color:var(--muted); }
   .cfg-status svg { color:var(--green); flex:none; margin-top:2px; }
+  .cfg-profiles { margin:12px 0 0; }
+  .cfg-profiles > summary { cursor:pointer; font-weight:600; }
+  .cfg-profile-row { display:flex; flex-wrap:wrap; align-items:end; gap:8px; margin-top:12px; }
+  .cfg-profile-field { flex:1 1 14rem; max-width:22rem; }
+  .cfg-profile-field > :last-child { width:100%; }
+  .cfg-profile-buttons { display:flex; flex-wrap:wrap; gap:8px; }
+  #profileCurrent, #profileStatus { overflow-wrap:anywhere; }
 
   .cfg-section { background:var(--paper); border:1px solid var(--line); border-left:3px solid var(--line); border-radius:8px; box-shadow:var(--shadow); padding:20px; }
   .cfg-section.cfg-scores { border-left-color:#b9dcc9; }
@@ -615,13 +622,43 @@
     <div class="cfg-top-text">
       <h2 class="cfg-page-title">Configuration</h2>
       <p class="cfg-intro">Settings save automatically in this browser. Run Search uses them and switches to the Search view.</p>
-      <p class="cfg-start" id="cfgStart" hidden><b>Start here.</b> Add at least one Primary or Related title below, adjust the screens if you like, then click Run Search. Next time, the scanner opens on Search.</p>
+      <p class="cfg-start" id="cfgStart" hidden><b>Start here.</b> Add at least one Primary or Related title below, adjust your filters, then click Run Search.</p>
     </div>
     <div class="cfg-preset">
       <button type="button" class="secondary" id="presetRemoteUsBtn" aria-describedby="presetHelp">Apply Remote-US preset</button>
       <p class="cfg-help" id="presetHelp">14 days, US remote, any metro, range not required. Keeps your salary minimum.</p>
     </div>
   </div>
+  <details class="cfg-section cfg-profiles" id="profilePanel">
+    <summary>Search profiles</summary>
+    <p class="cfg-section-line" id="profileCurrent"></p>
+    <p class="cfg-section-line" id="profilePrompt" hidden>Save your current settings as your default profile to unlock example profiles.</p>
+    <div id="profileControls">
+      <div class="cfg-profile-row" id="profileChooser" hidden>
+        <div class="cfg-profile-field">
+          <label class="cfg-label" for="profileSelect">Choose a profile</label>
+          <select id="profileSelect"></select>
+        </div>
+        <div class="cfg-profile-buttons" id="profileSavedActions" hidden>
+          <button type="button" class="secondary" id="profileLoad">Load</button>
+          <button type="button" class="secondary" id="profileDefault">Set as default</button>
+          <button type="button" class="secondary" id="profileDelete">Delete</button>
+        </div>
+      </div>
+      <form class="cfg-profile-row" id="profileSaveForm">
+        <div class="cfg-profile-field">
+          <label class="cfg-label" for="profileName">Profile name</label>
+          <input id="profileName" type="text" maxlength="80" autocomplete="off" required>
+        </div>
+        <div class="cfg-profile-buttons">
+          <button type="submit" class="secondary" id="profileSave">Create profile</button>
+          <button type="submit" class="secondary" id="profileCopy" hidden>Save as copy</button>
+        </div>
+      </form>
+      <p class="cfg-section-line" id="profileChoiceHelp"></p>
+    </div>
+    <p class="cfg-section-line" id="profileStatus" role="status"></p>
+  </details>
   <div class="cfg-status" id="saveStatus" role="status"></div>
 
   <div class="cfg-group cfg-group-score">
@@ -1081,6 +1118,8 @@ window.JOB_SEARCH_METRO_DATA = {"version":"2023-census-geonames-pop1000","source
 
 const STORAGE_KEY = "jobSearchEngineCriteria_v1";
 const LEGACY_STORAGE_KEYS = [];
+const PROFILES_KEY = `${STORAGE_KEY}:profiles:v1`;
+const PERSONAL_PROFILE_NAME = "";
 // Default for the Maximum parallel connections setting. Every request leaves the visitor's own
 // browser, and the scanner tunes the actual number in real time (see platformQueue).
 const SOURCE_CONCURRENCY = 16;
@@ -4362,6 +4401,228 @@ const pointsId = key => "pts_" + key;
 const DEFAULT_POINTS = Object.fromEntries(POINT_FIELDS.map(f => [f.key, f.def]));
 Object.assign(DEFAULTS, Object.fromEntries(Object.entries(SCORE_DEFAULTS).map(([k, v]) => [k, String(v)])),
   Object.fromEntries(POINT_FIELDS.map(f => [pointsId(f.key), String(f.def)])));
+function roleTemplate(name, titleStrong, titleModerate, bodyEvidence, options = {}) {
+  return {
+    name,
+    settings: {
+      titleStrong, titleModerate, bodyEvidence,
+      seniorityTerms: ["Senior", "Lead", "Principal"],
+      titleExclude: ["Internship"],
+      ageDays: "7",
+      ...options
+    }
+  };
+}
+const EXECUTIVE_KEYWORDS = ["Chief", "President", "Executive Vice President"];
+const PUBLIC_PROFILE_GROUPS = [
+  ["Product, program and project management", [
+    roleTemplate("Technology Program Management",
+      ["Technical Program Manager", "IT Program Manager", "Technology Program Manager"],
+      ["Delivery Manager", "IT Project Manager", "Program Lead"],
+      ["cross-functional delivery", "roadmap", "dependencies", "risk management"],
+      { titleExclude: ["Internship", "Coordinator"], bodyExclude: ["active security clearance required"] }),
+    roleTemplate("Product Management",
+      ["Product Manager", "Technical Product Manager", "Product Owner"],
+      ["Product Lead", "Product Management Director"],
+      ["product discovery", "customer research", "product strategy", "product roadmap"]),
+    roleTemplate("Project Management",
+      ["Project Manager", "Implementation Project Manager"],
+      ["Project Lead", "Delivery Manager", "Implementation Manager"],
+      ["project schedule", "milestones", "scope management", "stakeholder communication"],
+      { titleExclude: ["Internship", "Project Coordinator"] }),
+    roleTemplate("Portfolio Management and PMO",
+      ["Project Portfolio Manager", "PMO Director", "PMO Lead"],
+      ["Portfolio Director", "Enterprise Program Manager", "Project Management Office"],
+      ["portfolio governance", "investment prioritization", "resource planning", "benefits realization"]),
+    roleTemplate("Agile Delivery",
+      ["Scrum Master", "Agile Delivery Lead", "Agile Coach"],
+      ["Delivery Manager", "Release Train Engineer"],
+      ["sprint planning", "team facilitation", "continuous improvement", "delivery metrics"])
+  ]],
+  ["Software development", [
+    roleTemplate("Software Engineering",
+      ["Software Engineer", "Backend Engineer", "Full Stack Engineer"],
+      ["Software Developer", "Platform Engineer", "Application Engineer"],
+      ["distributed systems", "API design", "automated testing", "observability"],
+      { seniorityTerms: ["Senior", "Staff", "Tech Lead"], titleExclude: ["Internship", "Engineering Manager"] }),
+    roleTemplate("Frontend Development",
+      ["Frontend Engineer", "Front End Developer", "UI Engineer"],
+      ["Web Developer", "Design Systems Engineer"],
+      ["TypeScript", "accessibility", "design systems", "web performance"]),
+    roleTemplate("Backend Development",
+      ["Backend Engineer", "Back End Developer", "API Engineer"],
+      ["Server Side Developer", "Distributed Systems Engineer"],
+      ["API design", "distributed systems", "databases", "service reliability"]),
+    roleTemplate("Full Stack Development",
+      ["Full Stack Developer", "Full Stack Engineer"],
+      ["Web Application Developer", "Product Engineer"],
+      ["TypeScript", "REST API", "database design", "integration testing"]),
+    roleTemplate("Mobile Development",
+      ["Mobile Engineer", "iOS Engineer", "Android Engineer"],
+      ["Mobile Developer", "React Native Developer", "Flutter Developer"],
+      ["Swift", "Kotlin", "mobile app performance", "app store release"]),
+    roleTemplate("Platform Engineering and SRE",
+      ["Platform Engineer", "Site Reliability Engineer", "DevOps Engineer"],
+      ["Infrastructure Engineer", "Cloud Engineer"],
+      ["Kubernetes", "infrastructure as code", "observability", "service level objectives"]),
+    roleTemplate("Quality Engineering and Test Automation",
+      ["Test Automation Engineer", "Software Development Engineer in Test", "Quality Engineer"],
+      ["QA Engineer", "Software Test Engineer", "SDET"],
+      ["automated testing", "CI/CD", "regression testing", "test coverage"]),
+    roleTemplate("AI and Machine Learning Engineering",
+      ["Machine Learning Engineer", "AI Engineer", "Applied ML Engineer"],
+      ["Applied Scientist", "ML Platform Engineer"],
+      ["model evaluation", "model serving", "training pipelines", "MLOps"])
+  ]],
+  ["Data, cybersecurity and IT", [
+    roleTemplate("Data and Analytics",
+      ["Data Analyst", "Analytics Engineer", "Business Intelligence Analyst"],
+      ["BI Developer", "Product Analyst", "Reporting Analyst"],
+      ["SQL", "data modeling", "dashboard", "experimentation"],
+      { titleExclude: ["Internship", "Data Entry"], ageDays: "14" }),
+    roleTemplate("Data Engineering",
+      ["Data Engineer", "Data Platform Engineer"],
+      ["ETL Developer", "Analytics Engineer"],
+      ["data pipelines", "data warehouse", "data quality", "orchestration"]),
+    roleTemplate("Cybersecurity",
+      ["Security Engineer", "Application Security Engineer", "Cloud Security Engineer"],
+      ["Security Analyst", "Detection Engineer", "Security Consultant"],
+      ["threat modeling", "incident response", "vulnerability management", "security automation"],
+      { titleExclude: ["Internship", "Physical Security"], ageDays: "14" }),
+    roleTemplate("IT Infrastructure and Administration",
+      ["Systems Administrator", "IT Infrastructure Engineer", "Network Administrator"],
+      ["IT Systems Engineer", "Endpoint Engineer", "Network Engineer"],
+      ["endpoint management", "identity management", "network troubleshooting", "system administration"]),
+    roleTemplate("IT Service Desk",
+      ["Service Desk Analyst", "IT Support Specialist", "Desktop Support Technician"],
+      ["Help Desk Analyst", "IT Support Technician"],
+      ["ticket triage", "endpoint troubleshooting", "incident management", "knowledge base"]),
+    roleTemplate("IT Leadership",
+      ["IT Director", "Head of IT", "IT Operations Director"],
+      ["Infrastructure Director", "IT Operations Manager"],
+      ["IT strategy", "vendor management", "service delivery", "technology governance"],
+      { seniorityTerms: ["Head", "Director", "VP"] })
+  ]],
+  ["C-suite and executive leadership", [
+    roleTemplate("Chief Executive Officer",
+      ["Chief Executive Officer", "CEO"],
+      ["Managing Director", "Executive Director", "General Manager"],
+      ["business strategy", "board of directors", "profit and loss", "enterprise growth"],
+      { seniorityTerms: EXECUTIVE_KEYWORDS }),
+    roleTemplate("Chief Operating Officer",
+      ["Chief Operating Officer"],
+      ["President of Operations", "VP Operations", "Head of Operations"],
+      ["operating model", "operational excellence", "business transformation", "profit and loss"],
+      { seniorityTerms: EXECUTIVE_KEYWORDS }),
+    roleTemplate("Chief Financial Officer",
+      ["Chief Financial Officer", "CFO"],
+      ["VP Finance", "Head of Finance", "Finance Director"],
+      ["capital allocation", "financial planning", "cash flow", "board reporting"],
+      { seniorityTerms: EXECUTIVE_KEYWORDS }),
+    roleTemplate("Chief Technology Officer",
+      ["Chief Technology Officer"],
+      ["VP Engineering", "Head of Engineering"],
+      ["technology strategy", "engineering organization", "software architecture", "technical roadmap"],
+      { seniorityTerms: EXECUTIVE_KEYWORDS }),
+    roleTemplate("Chief Information Officer",
+      ["Chief Information Officer", "CIO"],
+      ["VP Information Technology", "Head of IT"],
+      ["enterprise systems", "IT governance", "technology investment", "digital transformation"],
+      { seniorityTerms: EXECUTIVE_KEYWORDS }),
+    roleTemplate("Chief Information Security Officer",
+      ["Chief Information Security Officer", "CISO"],
+      ["VP Security", "Head of Information Security"],
+      ["security strategy", "enterprise risk", "security governance", "incident response"],
+      { seniorityTerms: EXECUTIVE_KEYWORDS }),
+    roleTemplate("Chief Marketing Officer",
+      ["Chief Marketing Officer", "CMO"],
+      ["VP Marketing", "Head of Marketing"],
+      ["go-to-market strategy", "brand strategy", "pipeline growth", "marketing investment"],
+      { seniorityTerms: EXECUTIVE_KEYWORDS })
+  ]],
+  ["Recruiting and human resources", [
+    roleTemplate("Technical Recruiting",
+      ["Technical Recruiter", "Engineering Recruiter", "Technical Sourcer"],
+      ["Talent Acquisition Partner", "Recruiting Partner"],
+      ["technical sourcing", "candidate pipelines", "hiring managers", "interview process"]),
+    roleTemplate("Talent Acquisition Leadership",
+      ["Head of Talent Acquisition", "Talent Acquisition Director", "Recruiting Director"],
+      ["Recruiting Manager", "Talent Acquisition Manager"],
+      ["workforce planning", "recruiting operations", "hiring strategy", "talent market"],
+      { seniorityTerms: ["Head", "Director", "VP"] }),
+    roleTemplate("HR Executive and Chief People Officer",
+      ["Chief People Officer", "Chief Human Resources Officer", "CHRO", "VP Human Resources"],
+      ["Head of People", "People Director", "HR Director"],
+      ["people strategy", "organizational design", "succession planning", "total rewards"],
+      { seniorityTerms: EXECUTIVE_KEYWORDS }),
+    roleTemplate("Human Resources Business Partner",
+      ["HR Business Partner", "Human Resources Business Partner", "People Partner"],
+      ["HR Manager", "Employee Relations Manager"],
+      ["employee relations", "performance management", "workforce planning", "manager coaching"])
+  ]],
+  ["Legal and compliance", [
+    roleTemplate("In-House Counsel",
+      ["Corporate Counsel", "Commercial Counsel", "General Counsel"],
+      ["Legal Counsel", "Commercial Attorney", "Associate General Counsel"],
+      ["commercial agreements", "contract negotiation", "legal advice", "corporate governance"]),
+    roleTemplate("Legal Operations",
+      ["Legal Operations Manager", "Legal Operations Director", "Legal Operations Specialist"],
+      ["Legal Program Manager", "Contracts Operations Manager"],
+      ["contract lifecycle management", "matter management", "outside counsel", "legal technology"]),
+    roleTemplate("Privacy and Compliance",
+      ["Privacy Counsel", "Privacy Manager", "Compliance Manager"],
+      ["Data Protection Officer", "Compliance Counsel"],
+      ["data protection", "privacy impact assessment", "regulatory compliance", "privacy program"])
+  ]],
+  ["Sales and customer operations", [
+    roleTemplate("B2B Sales and Account Executive",
+      ["Account Executive", "Enterprise Account Executive", "Commercial Account Executive"],
+      ["Sales Executive", "Enterprise Account Manager"],
+      ["sales quota", "pipeline management", "complex sales", "contract negotiation"]),
+    roleTemplate("Sales Leadership",
+      ["Chief Revenue Officer", "VP Sales", "Sales Director"],
+      ["Head of Sales", "Regional Sales Director", "Revenue Operations Director"],
+      ["revenue strategy", "forecasting", "sales team", "territory planning"]),
+    roleTemplate("Sales Engineering",
+      ["Sales Engineer", "Solutions Engineer", "Pre-Sales Engineer"],
+      ["Solutions Consultant", "Pre-Sales Architect"],
+      ["technical discovery", "product demonstrations", "proof of concept", "sales cycle"]),
+    roleTemplate("Customer Success",
+      ["Customer Success Manager", "Customer Success Director"],
+      ["Client Success Manager", "Customer Onboarding Manager"],
+      ["customer adoption", "renewals", "success plans", "customer health"]),
+    roleTemplate("Technical and Customer Support",
+      ["Technical Support Engineer", "Customer Support Specialist", "Product Support Specialist"],
+      ["Customer Support Engineer", "Support Analyst", "Customer Support Manager"],
+      ["issue resolution", "escalations", "incident triage", "knowledge base"])
+  ]],
+  ["Marketing and communications", [
+    roleTemplate("Product Marketing",
+      ["Product Marketing Manager", "Product Marketing Director"],
+      ["Go-to-Market Manager", "Solutions Marketing Manager"],
+      ["positioning", "messaging", "product launches", "sales enablement"]),
+    roleTemplate("Growth and Demand Generation",
+      ["Growth Marketing Manager", "Demand Generation Manager", "Performance Marketing Manager"],
+      ["Acquisition Marketing Manager", "Growth Lead"],
+      ["marketing experimentation", "pipeline generation", "conversion optimization", "campaign measurement"]),
+    roleTemplate("Brand and Communications",
+      ["Brand Manager", "Communications Manager", "Brand Marketing Director"],
+      ["Corporate Communications Director", "Public Relations Manager"],
+      ["brand strategy", "editorial calendar", "media relations", "campaign planning"])
+  ]]
+];
+const STARTER_PROFILE = PERSONAL_PROFILE_NAME
+  ? { name: PERSONAL_PROFILE_NAME, settings: {} }
+  : PUBLIC_PROFILE_GROUPS[0][1][0];
+const PROFILE_TEMPLATE_GROUPS = PERSONAL_PROFILE_NAME ? [["Built-in profile", [STARTER_PROFILE]]] : PUBLIC_PROFILE_GROUPS;
+const PROFILE_TEMPLATES = PROFILE_TEMPLATE_GROUPS.flatMap(([, templates]) => templates);
+const BLANK_PROFILE_SETTINGS = {
+  titleStrong: [], titleModerate: [], seniorityTerms: [], bodyEvidence: [], titleExclude: [], bodyExclude: [],
+  locRemote: true, locHybrid: true, locOnsite: true,
+  countryPreset: "", excludeNonUsHours: false,
+  tzPacific: true, tzMountain: true, tzCentral: true, tzEastern: true,
+  compFloor: "0"
+};
 // The points a job can earn with these lists and settings. Empty lists add nothing.
 function availablePoints(P, criteria, settings) {
   const titleMax = Math.max(criteria.titleStrong.length ? P.primaryTitle : 0, criteria.titleModerate.length ? P.relatedTitle : 0);
@@ -4655,52 +4916,144 @@ function hasAnyTitle(text, terms) {
 function hasPhrase(text, term) {
   return norm(text).includes(norm(term));
 }
-function saveCriteria() {
-  cancelPendingSave();
+const CRITERIA_FIELDS = [...Object.keys(DEFAULTS), ...Object.keys(RUN_DEFAULTS)];
+let profileLibrary = { defaultId: null, entries: [] };
+let profileLibraryRaw = null;
+let activeProfileId = null;
+let legacyCriteriaRaw = null;
+let legacyFallback = null;
+let legacyNeedsProfile = false;
+let settingsStorageProblem = "";
+let criteriaSaveFailed = false;
+
+function readCriteriaFields() {
   const data = {};
-  for (const key of Object.keys(DEFAULTS)) {
+  for (const key of CRITERIA_FIELDS) {
     const el = $(key);
     if (!el) continue;
     data[key] = el.type === "checkbox" ? el.checked : el.value;
   }
-  for (const key of Object.keys(RUN_DEFAULTS)) {
-    const el = $(key);
-    if (!el) continue;
-    data[key] = el.type === "checkbox" ? el.checked : el.value;
+  return data;
+}
+function profileSnapshot(data = readCriteriaFields()) {
+  // Keep default catalogs compact. A customized list is stored exactly, including an empty list.
+  if (data.sourceList === DEFAULTS.sourceList.join("\n")) delete data.sourceList;
+  return data;
+}
+function assertLegacyCriteriaCurrent() {
+  if (localStorage.getItem(STORAGE_KEY) !== legacyCriteriaRaw ||
+      (legacyFallback && localStorage.getItem(legacyFallback.key) !== legacyFallback.raw)) {
+    throw new Error("Settings changed in another tab. Reload this page to see them.");
   }
+}
+function writeLegacyCriteria(data) {
+  assertLegacyCriteriaCurrent();
+  if (localStorage.getItem(PROFILES_KEY) !== null) throw new Error("A profile was saved in another tab. Reload this page to use it.");
   data.sourceDefaultsRemoved = removedDefaultSources($("sourceList").value);
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-  } catch (e) {
-    setStatus("Settings could not be saved in this browser: " + (e?.message || e), { sticky: true });
+  const raw = JSON.stringify(data);
+  localStorage.setItem(STORAGE_KEY, raw);
+  legacyCriteriaRaw = raw;
+  legacyFallback = null;
+  if (!legacyNeedsProfile) {
+    legacyNeedsProfile = true;
+    renderProfileControls();
   }
 }
-function readStoredCriteria(key) {
-  try {
-    return JSON.parse(localStorage.getItem(key) || "null");
-  } catch {
-    return null;
+function assertProfileLibraryCurrent() {
+  if (localStorage.getItem(PROFILES_KEY) !== profileLibraryRaw) {
+    throw new Error("Profiles changed in another tab. Reload this page to see them.");
   }
 }
-function hasSourceListValue(value) {
-  return Array.isArray(value)
-    ? value.some(line => String(line || "").trim())
-    : Boolean(String(value || "").trim());
+function writeProfileLibrary(next) {
+  if (settingsStorageProblem) throw new Error(settingsStorageProblem);
+  assertProfileLibraryCurrent();
+  const raw = JSON.stringify(next);
+  if (raw !== profileLibraryRaw) localStorage.setItem(PROFILES_KEY, raw);
+  profileLibraryRaw = raw;
+  profileLibrary = next;
 }
-function loadCriteria(reset = false) {
-  let stored = reset ? null : readStoredCriteria(STORAGE_KEY);
-  if (!stored && !reset) {
-    for (const key of LEGACY_STORAGE_KEYS) {
-      stored = readStoredCriteria(key);
-      if (stored) break;
+function saveCriteria({ quiet = false } = {}) {
+  cancelPendingSave();
+  const data = readCriteriaFields();
+  try {
+    if (settingsStorageProblem) throw new Error(settingsStorageProblem);
+    if (activeProfileId) {
+      const settings = profileSnapshot(data);
+      const entries = profileLibrary.entries.map(profile =>
+        profile.id === activeProfileId ? { ...profile, settings } : profile);
+      writeProfileLibrary({ ...profileLibrary, entries });
+    } else {
+      writeLegacyCriteria(data);
     }
+  } catch (e) {
+    criteriaSaveFailed = true;
+    setStatus("Settings could not be saved in this browser: " + (e?.message || e), { sticky: true });
+    return false;
   }
-  if (stored && !hasSourceListValue(stored.sourceList)) {
+  criteriaSaveFailed = false;
+  if (!quiet) noteSaved();
+  return true;
+}
+function readSettingsObject(raw) {
+  const value = JSON.parse(raw);
+  if (!value || typeof value !== "object" || Array.isArray(value)) throw new Error("Invalid saved settings.");
+  return value;
+}
+function readProfileLibrary(raw) {
+  const stored = readSettingsObject(raw);
+  const ids = new Set();
+  if (!Array.isArray(stored.entries) || !stored.entries.every(profile => {
+    if (!profile || typeof profile.id !== "string" || !profile.id || ids.has(profile.id) ||
+        typeof profile.name !== "string" || !profile.name.trim() ||
+        !profile.settings || typeof profile.settings !== "object" || Array.isArray(profile.settings)) return false;
+    ids.add(profile.id);
+    return true;
+  }) || !ids.has(stored.defaultId)) {
+    throw new Error("Invalid saved profiles.");
+  }
+  return stored;
+}
+function loadSearchSettings() {
+  try {
+    profileLibraryRaw = localStorage.getItem(PROFILES_KEY);
+    if (profileLibraryRaw !== null) {
+      profileLibrary = readProfileLibrary(profileLibraryRaw);
+      activeProfileId = profileLibrary.defaultId;
+      return profileLibrary.entries.find(profile => profile.id === activeProfileId).settings;
+    }
+  } catch {
+    settingsStorageProblem = "Saved profiles could not be read. The browser's stored data was kept.";
+  }
+  try {
+    legacyCriteriaRaw = localStorage.getItem(STORAGE_KEY);
+    if (legacyCriteriaRaw !== null) {
+      legacyNeedsProfile = true;
+      return migrateLegacyCriteria(readSettingsObject(legacyCriteriaRaw));
+    }
+    for (const key of LEGACY_STORAGE_KEYS) {
+      const raw = localStorage.getItem(key);
+      if (raw === null) continue;
+      legacyNeedsProfile = true;
+      legacyFallback = { key, raw };
+      return migrateLegacyCriteria(readSettingsObject(raw));
+    }
+  } catch {
+    settingsStorageProblem = "Saved settings could not be read. The browser's stored data was kept.";
+  }
+  return settingsStorageProblem ? {} : STARTER_PROFILE.settings;
+}
+function migrateLegacyCriteria(stored) {
+  if (stored.sourceList == null) {
     stored.sourceList = DEFAULT_SOURCE_LIST;
-  } else if (stored && hasSourceListValue(stored.sourceList)) {
+  } else {
+    const lines = Array.isArray(stored.sourceList) ? stored.sourceList : String(stored.sourceList).split(/\r?\n/);
+    const hasBoard = lines.some(line => {
+      const text = String(line || "").trim();
+      return text && !text.startsWith("#");
+    });
+    if (!hasBoard) return stored;
     // Merge in any newly-added default sources (e.g. aggregators, new companies)
     // so a saved list still picks up sources added in newer versions of the app.
-    const lines = Array.isArray(stored.sourceList) ? stored.sourceList : String(stored.sourceList).split(/\r?\n/);
     const retired = new Set(RETIRED_DEFAULT_SOURCES.map(sourceKey));
     const merged = lines.map(x => String(x || "").trim()).filter(x => x && !retired.has(sourceKey(x))
       && !RETIRED_PLATFORMS.includes(x.split("|")[0].trim().toLowerCase()));
@@ -4713,24 +5066,23 @@ function loadCriteria(reset = false) {
     }
     stored.sourceList = merged;
   }
+  return stored;
+}
+function applyCriteria(stored) {
   for (const [key, val] of Object.entries(DEFAULTS)) {
     const el = $(key);
     if (!el) continue;
-    const current = stored && stored[key] !== undefined ? stored[key] : val;
+    const current = Object.hasOwn(stored, key) ? stored[key] : val;
     if (el.type === "checkbox") el.checked = Boolean(current);
     else el.value = Array.isArray(current) ? current.join("\n") : String(current ?? "");
   }
   for (const [key, val] of Object.entries(RUN_DEFAULTS)) {
     const el = $(key);
     if (!el) continue;
-    let current = stored && stored[key] !== undefined ? stored[key] : val;
+    let current = Object.hasOwn(stored, key) ? stored[key] : val;
     if (key === "metroPreset") current = normalizeMetroValue(current);
     if (el.type === "checkbox") el.checked = current === true || current === "true";
-    else el.value = Array.isArray(current) ? current.join("\n") : String(current || "");
-  }
-  if (reset) {
-    localStorage.removeItem(STORAGE_KEY);
-    for (const key of LEGACY_STORAGE_KEYS) localStorage.removeItem(key);
+    else el.value = Array.isArray(current) ? current.join("\n") : String(current ?? "");
   }
   syncLocationUi();
   refreshConfigWidgets();
@@ -6303,7 +6655,11 @@ function resultKey(job) {
 }
 function loadMainMatchHistory() {
   const oldestDay = Math.floor(Date.now() / DAY_MS) - MAIN_HISTORY_DAYS;
-  for (const [key, day] of Object.entries(readStoredCriteria(MAIN_HISTORY_KEY) || {})) {
+  let history = {};
+  try {
+    history = readSettingsObject(localStorage.getItem(MAIN_HISTORY_KEY) || "{}");
+  } catch { /* a fresh match history can still be used in this tab */ }
+  for (const [key, day] of Object.entries(history)) {
     if (Number.isInteger(day) && day >= oldestDay && day > (seenMainMatches.get(key) ?? -1)) seenMainMatches.set(key, day);
   }
   for (const [key, day] of seenMainMatches) {
@@ -7169,15 +7525,11 @@ function applyRemoteUsPreset() {
   $("metroPreset").value = "";
   if ($("metroCities")) $("metroCities").value = "";
   $("requireSalaryRange").checked = false;
-  // Fire change events so the app's own handlers apply + persist every field (age was not sticking before).
-  ["ageDays", "locRemote", "locHybrid", "locOnsite", "countryPreset", "metroPreset", "metroCities", "requireSalaryRange"].forEach(id => {
-    const el = $(id);
-    if (el) el.dispatchEvent(new Event("change", { bubbles: true }));
-  });
-  saveCriteria();
+  syncLocationUi();
+  const saved = saveCriteria({ quiet: true });
   render();
   refreshConfigDerived(false);
-  setStatus("Preset applied: age 14 days, US remote, metro cleared, posted-salary not required. Now click Run Search.", { sticky: true });
+  if (saved) setStatus("Preset applied: age 14 days, US remote, metro cleared, posted-salary not required. Now click Run Search.", { sticky: true });
 }
 // Views: Search (results, the default once a title is set), Analytics (Run Report and Run Log),
 // Configuration and Feedback.
@@ -7252,7 +7604,7 @@ function getDefaultSourceKeys() {
   return defaultSourceKeys;
 }
 // Default sources the user deleted, so a reload does not merge them back in.
-// An empty or comment-only list records nothing and falls back to the defaults on reload.
+// Empty and comment-only lists are preserved as entered.
 function removedDefaultSources(text) {
   if (!parseSources(text).length) return [];
   const have = new Set(String(text || "").split(/\n+/).map(sourceKey));
@@ -7275,7 +7627,7 @@ function scheduleSave(delay = 800) {
   }, delay);
 }
 function flushPendingSave() {
-  if (saveTimer) saveCriteria();
+  return saveTimer ? saveCriteria() : !criteriaSaveFailed;
 }
 
 let announceQueue = [];
@@ -7755,9 +8107,9 @@ function refreshScoringNotes() {
 function resetScoring() {
   for (const [key, val] of Object.entries(SCORE_DEFAULTS)) $(key).value = String(val);
   for (const f of POINT_FIELDS) $(pointsId(f.key)).value = String(f.def);
-  saveCriteria();
+  const saved = saveCriteria({ quiet: true });
   refreshScoringNotes();
-  setStatus("Scoring reset to defaults.", { sticky: true });
+  if (saved) setStatus("Scoring reset to defaults.", { sticky: true });
 }
 // END scoring settings
 function refreshConfigDerived(announceNew = true) {
@@ -7929,11 +8281,20 @@ async function startSearch(mode = "manual") {
   }
 }
 function resetAllSettings() {
-  if (!confirm("Reset all settings to defaults? This clears your keywords, filters, and source edits in this browser.")) return;
+  if (runController || continuousSearch) {
+    setStatus("Stop the current scan and turn off Continuous Scan before resetting settings.", { sticky: true });
+    return;
+  }
+  if (!confirm("Reset the current search settings to the scanner defaults? This replaces the current keywords, filters, and source list.")) return;
+  const previous = readCriteriaFields();
   cancelPendingSave();
   metroEditorOpen = false;
   setSourceEditor(false);
-  loadCriteria(true);
+  applyCriteria(STARTER_PROFILE.settings);
+  if (!saveCriteria({ quiet: true })) {
+    applyCriteria(previous);
+    return;
+  }
   render();
   updateConfigSummary();
   setStatus("Settings reset to defaults.", { sticky: true });
@@ -7943,24 +8304,230 @@ function restoreDefaultSources() {
   cancelPendingSave();
   $("sourceList").value = DEFAULT_SOURCE_LIST.join("\n");
   $("sourceList").dispatchEvent(new Event("change", { bubbles: true }));
-  setStatus("Default source list restored.", { sticky: true });
+  if (!criteriaSaveFailed) setStatus("Default source list restored.", { sticky: true });
+}
+function selectedProfile() {
+  return profileLibrary.entries.find(profile => profile.id === $("profileSelect").value);
+}
+function selectedTemplate() {
+  const value = $("profileSelect").value;
+  return value.startsWith("template:") ? PROFILE_TEMPLATES[Number(value.slice("template:".length))] : null;
+}
+function updateProfileSelection() {
+  const selected = selectedProfile();
+  const template = selectedTemplate();
+  $("profileSavedActions").hidden = !selected;
+  $("profileLoad").disabled = !selected || selected.id === activeProfileId;
+  $("profileDefault").disabled = !selected || selected.id === profileLibrary.defaultId;
+  $("profileDelete").disabled = !selected || [activeProfileId, profileLibrary.defaultId].includes(selected.id);
+  $("profileChooser").hidden = legacyNeedsProfile;
+  $("profileCopy").hidden = !selected;
+  if (legacyNeedsProfile) {
+    $("profileSave").textContent = "Save as default profile";
+    $("profileChoiceHelp").textContent = "";
+    if (!$("profileName").value) $("profileName").value = PERSONAL_PROFILE_NAME || "My search";
+  } else if (selected) {
+    $("profileName").value = selected.name;
+    $("profileSave").textContent = "Rename profile";
+    $("profileChoiceHelp").textContent = "";
+  } else if (template) {
+    $("profileName").value = availableProfileName(template.name);
+    $("profileSave").textContent = "Save and load template";
+    $("profileChoiceHelp").textContent = "Templates open as editable copies.";
+  } else {
+    $("profileName").value = "";
+    $("profileSave").textContent = "Create profile";
+    $("profileChoiceHelp").textContent = "Start with empty role lists and set your own filters.";
+  }
+}
+function profileStatus(message) {
+  $("profileStatus").textContent = message;
+}
+function renderProfileControls(preferred = activeProfileId || "template:0") {
+  const active = profileLibrary.entries.find(profile => profile.id === activeProfileId);
+  $("profileCurrent").textContent = active
+    ? `${active.name} is active${active.id === profileLibrary.defaultId ? " and opens by default." : "."}`
+    : legacyNeedsProfile ? "Your existing settings are active."
+    : `${STARTER_PROFILE.name}${PERSONAL_PROFILE_NAME ? "" : " example"} is active.`;
+  $("profilePrompt").hidden = !legacyNeedsProfile || Boolean(settingsStorageProblem);
+  $("profilePrompt").textContent = PERSONAL_PROFILE_NAME
+    ? "Save your current settings as your default profile."
+    : "Save your current settings as your default profile to see the role templates.";
+  $("profileControls").hidden = Boolean(settingsStorageProblem);
+  const select = $("profileSelect");
+  select.replaceChildren();
+  if (!legacyNeedsProfile && !settingsStorageProblem) {
+    select.add(new Option("Create new profile", "new"));
+    if (active) {
+      const saved = document.createElement("optgroup");
+      saved.label = "Saved profiles";
+      for (const profile of profileLibrary.entries) {
+        const label = profile.name + (profile.id === profileLibrary.defaultId ? " (default)" : "");
+        saved.append(new Option(label, profile.id));
+      }
+      select.append(saved);
+    }
+    for (const [label, templates] of PROFILE_TEMPLATE_GROUPS) {
+      const group = document.createElement("optgroup");
+      group.label = label;
+      for (const template of templates) {
+        group.append(new Option(template.name, "template:" + PROFILE_TEMPLATES.indexOf(template)));
+      }
+      select.append(group);
+    }
+    select.value = preferred;
+  }
+  updateProfileSelection();
+}
+function canLoadProfile() {
+  if (runController || continuousSearch) {
+    profileStatus("Stop the current scan and turn off Continuous Scan before loading another profile.");
+    return false;
+  }
+  if (!flushPendingSave()) {
+    profileStatus("Save your current settings before switching profiles. Check the settings message below.");
+    return false;
+  }
+  return true;
+}
+function loadProfile(profile) {
+  activeProfileId = profile.id;
+  cancelPendingSave();
+  criteriaSaveFailed = false;
+  metroEditorOpen = false;
+  setSourceEditor(false);
+  applyCriteria(profile.settings);
+  $("cfgStart").hidden = hasRoleTitles();
+  updateConfigSummary();
+  scanViz.setLanes(currentConnections());
+  render();
+  renderProfileControls();
+  setStatus("");
+  profileStatus(`${profile.name} loaded. Run Search to refresh results.`);
+}
+function hasProfileName(name, exceptId) {
+  return profileLibrary.entries.some(profile => profile.id !== exceptId && profile.name.toLowerCase() === name.toLowerCase());
+}
+function availableProfileName(baseName) {
+  let name = baseName;
+  for (let i = 2; hasProfileName(name); i++) name = `${baseName} (${i})`;
+  return name;
+}
+function createProfile(name, settings) {
+  if (!name || hasProfileName(name)) {
+    profileStatus(name ? "A profile already uses that name. Choose a different name." : "Enter a name for the new profile.");
+    return null;
+  }
+  const id = crypto.getRandomValues(new Uint32Array(4)).join("-");
+  const profile = { id, name, settings };
+  try {
+    if (!activeProfileId) assertLegacyCriteriaCurrent();
+    writeProfileLibrary({ defaultId: profileLibrary.defaultId || id, entries: [...profileLibrary.entries, profile] });
+    legacyNeedsProfile = false;
+    return profile;
+  } catch (e) {
+    profileStatus("Profile could not be saved. " + (e?.message || e));
+    return null;
+  }
+}
+function initProfileControls() {
+  $("profilePanel").open = !activeProfileId || Boolean(settingsStorageProblem);
+  if (settingsStorageProblem) {
+    $("profileCurrent").hidden = true;
+    profileStatus(settingsStorageProblem);
+  }
+  $("profileSaveForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const name = $("profileName").value.trim();
+    if (legacyNeedsProfile) {
+      const profile = createProfile(name, profileSnapshot());
+      if (!profile) return;
+      activeProfileId = profile.id;
+      cancelPendingSave();
+      criteriaSaveFailed = false;
+      setStatus("");
+      renderProfileControls();
+      profileStatus(`${profile.name} saved as your default profile.`);
+      return;
+    }
+    const selected = selectedProfile();
+    if (selected && e.submitter?.id !== "profileCopy") {
+      if (!name || hasProfileName(name, selected.id)) {
+        profileStatus(name ? "A profile already uses that name. Choose a different name." : "Enter a name for the profile.");
+        return;
+      }
+      try {
+        const entries = profileLibrary.entries.map(profile => profile.id === selected.id ? { ...profile, name } : profile);
+        writeProfileLibrary({ ...profileLibrary, entries });
+        renderProfileControls(selected.id);
+        profileStatus(`Profile renamed to ${name}.`);
+      } catch (e) {
+        profileStatus("Profile could not be renamed. " + (e?.message || e));
+      }
+      return;
+    }
+    if (!canLoadProfile() || legacyNeedsProfile) return;
+    const base = selectedProfile()?.settings || selectedTemplate()?.settings || BLANK_PROFILE_SETTINGS;
+    const settings = selected ? base : { ...DEFAULTS, ...RUN_DEFAULTS, ...base };
+    if (!selected) delete settings.sourceList;
+    const profile = createProfile(name, settings);
+    if (profile) loadProfile(profile);
+  });
+  $("profileSelect").addEventListener("change", () => {
+    updateProfileSelection();
+    profileStatus("");
+  });
+  $("profileLoad").addEventListener("click", () => {
+    const profile = selectedProfile();
+    if (!profile || profile.id === activeProfileId || !canLoadProfile()) return;
+    try {
+      assertProfileLibraryCurrent();
+    } catch (e) {
+      profileStatus("Profile could not be loaded. " + (e?.message || e));
+      return;
+    }
+    loadProfile(profile);
+  });
+  $("profileDefault").addEventListener("click", () => {
+    const profile = selectedProfile();
+    if (!profile) return;
+    try {
+      writeProfileLibrary({ ...profileLibrary, defaultId: profile.id });
+      renderProfileControls(profile.id);
+      profileStatus(`${profile.name} will open by default.`);
+    } catch (e) {
+      profileStatus("Default profile could not be changed. " + (e?.message || e));
+    }
+  });
+  $("profileDelete").addEventListener("click", () => {
+    const profile = selectedProfile();
+    if (!profile || [activeProfileId, profileLibrary.defaultId].includes(profile.id)) return;
+    if (!confirm(`Delete the saved profile “${profile.name}”?`)) return;
+    try {
+      writeProfileLibrary({ ...profileLibrary, entries: profileLibrary.entries.filter(entry => entry.id !== profile.id) });
+      renderProfileControls();
+      profileStatus(`${profile.name} deleted.`);
+    } catch (e) {
+      profileStatus("Profile could not be deleted. " + (e?.message || e));
+    }
+  });
+  renderProfileControls();
 }
 function initConfigWidgets() {
   const view = $("configView");
   CHIP_FIELDS.forEach(wireChipField);
   // A user's own edit clears a preset/reset message and earns a "Saved" notice.
   const onUserAction = e => {
-    if (!e.isTrusted) return;
+    if (!e.isTrusted || !e.target.matches("input, textarea, select") || e.target.closest("#profilePanel")) return;
     if (statusSticky) {
       statusSticky = false;
       $("saveStatus").textContent = "";
     }
-    if (!e.target.classList?.contains("chip-input")) noteSaved();
   };
   ["input", "change"].forEach(type => view.addEventListener(type, onUserAction, true));
   view.addEventListener("change", e => {
     if (e.target.id === "metroPreset") metroEditorOpen = false;
-    if (!e.target.classList?.contains("chip-input")) refreshConfigDerived(true);
+    if (CRITERIA_FIELDS.includes(e.target.id)) refreshConfigDerived(true);
   });
   ["metroCities", "sourceList", "customCountry"].forEach(id => $(id).addEventListener("input", () => scheduleSave(800)));
   $("metroCities").addEventListener("input", () => refreshAlerts(true));
@@ -8044,11 +8611,8 @@ function init() {
   populateCompFloorOptions();
   populateScanHourOptions();
   populateMetroOptions();
-  loadCriteria();
-  document.querySelectorAll("textarea,input,select").forEach(el => {
-    if (Object.keys(RUN_DEFAULTS).includes(el.id)) return;
-    el.addEventListener("change", saveCriteria);
-  });
+  applyCriteria(loadSearchSettings());
+  Object.keys(DEFAULTS).forEach(id => $(id).addEventListener("change", () => saveCriteria()));
   Object.keys(RUN_DEFAULTS).forEach(id => $(id).addEventListener("change", () => {
     if (id === "connections") {
       $(id).value = String(currentConnections());
@@ -8088,7 +8652,8 @@ function init() {
   updateSoundButton();
   // Opened without a click (a shortcut, a restored tab): say so now, not when the first match arrives.
   if (soundWanted && !navigator.userActivation?.hasBeenActive) $("soundStatus").textContent = SOUND_NEEDS_CLICK;
-  document.addEventListener("pointerdown", unlockAudio, true);
+  // Clearing the sound prompt can move the tabs on small screens. Wait for the click target.
+  document.addEventListener("click", unlockAudio, true);
   document.addEventListener("keydown", unlockAudio, true);
   document.addEventListener("visibilitychange", () => {
     if (continuousSearch && !document.hidden) scheduleContinuousSearch();
@@ -8112,16 +8677,16 @@ function init() {
     setView(VIEWS[index][0]);
     $(VIEWS[index][1]).focus();
   });
-  document.querySelectorAll("#configView textarea, #configView input, #configView select").forEach(el => {
-    el.addEventListener("change", updateConfigSummary);
-  });
+  CRITERIA_FIELDS.forEach(id => $(id).addEventListener("change", updateConfigSummary));
   initConfigWidgets();
+  initProfileControls();
   scanViz.init();
   scanDash.init();
-  // Until a title is set there is nothing to search for, so a first visit opens Configuration.
+  // A first visit opens Configuration so visitors can review the starting criteria.
   const configured = hasRoleTitles();
   $("cfgStart").hidden = configured;
-  setView(configured ? "search" : "config");
+  const firstVisit = legacyCriteriaRaw === null && !legacyFallback && !activeProfileId;
+  setView(configured && (!firstVisit || PERSONAL_PROFILE_NAME) ? "search" : "config");
   const restored = restoreFoundJobs();
   render();
   if (restored) log(`Restored ${restored} jobs found earlier in this tab. The next search with the same settings keeps and updates them.`);
