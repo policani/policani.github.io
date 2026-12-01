@@ -1146,6 +1146,12 @@ const SOURCE_CONCURRENCY = 16;
 const MAX_CONNECTIONS = 32;
 // No job-board platform gets more than this many connections, or half the maximum if lower.
 const PLATFORM_MAX_CONNECTIONS = 8;
+// Platforms with a known request limit start already paced to stay under it, instead of finding it
+// by drawing refusals. Workable allows about ten requests every ten seconds from one address and,
+// pushed past that for long, refuses every request for several minutes. One board start every
+// 1.1 seconds (at most 4 at once) keeps a full Workable pass under an hour without refusals.
+const PLATFORM_MIN_GAP_MS = { workable: 1100 };
+const PLATFORM_CONNECTION_CAP = { workable: 4 };
 const HOUR_MS = 60 * 60 * 1000;
 // Continuous Scan: the next scan starts 30 seconds after the previous one ends, but only inside
 // the daily scan hours (Configuration > Sources, this computer's clock). A scan still running when
@@ -6060,7 +6066,11 @@ const scanViz = (() => {
     target = n;
     idleWhy = why;
     // Called four times a second during a scan, so idle rows fade even when nothing else moves.
-    if (!raf && phase === "running") draw(performance.now());
+    if (!raf && phase === "running") safeDraw(performance.now());
+  }
+  // A drawing error must never stop the view: it skips one frame and the next frame tries again.
+  function safeDraw(now) {
+    try { draw(now); } catch (error) { console.warn("Connections view skipped a frame:", error); }
   }
   const IDLE_AFTER = 1500;
   const HEADER = 26;
@@ -6079,7 +6089,7 @@ const scanViz = (() => {
     canvas.width = Math.max(1, Math.round(w * dpr));
     canvas.height = Math.max(1, Math.round(h * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    draw(performance.now());
+    safeDraw(performance.now());
   }
   function init() {
     canvas = $("scanViz");
@@ -6147,12 +6157,16 @@ const scanViz = (() => {
     }
     return true;
   }
-  function tick(now) {
-    const dt = Math.min(80, now - lastTick);
+  // The frame's own clock (performance.now), not the frame timestamp: after the tab was hidden or
+  // busy, that timestamp can be older than a board's start time, and negative times drew circles
+  // with a negative size, which stopped the animation.
+  function tick() {
+    const now = performance.now();
+    const dt = Math.max(0, Math.min(80, now - lastTick));
     lastTick = now;
     let active = false;
     lanes.forEach(lane => { if (advance(lane, dt)) active = true; });
-    draw(now);
+    safeDraw(now);
     raf = active ? requestAnimationFrame(tick) : 0;
   }
   function fit(text, max) {
@@ -6165,13 +6179,13 @@ const scanViz = (() => {
   function dot(x, y, r, color, alpha = 1) {
     ctx.globalAlpha = alpha;
     ctx.fillStyle = color;
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, Math.max(0, r), 0, Math.PI * 2); ctx.fill();
     ctx.globalAlpha = 1;
   }
   function ring(x, y, r, color, alpha = 1, width = 1.5) {
-    ctx.globalAlpha = alpha;
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
     ctx.strokeStyle = color; ctx.lineWidth = width;
-    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, y, Math.max(0, r), 0, Math.PI * 2); ctx.stroke();
     ctx.globalAlpha = 1;
   }
   function line(x1, y1, x2, y2, color, width = 1, alpha = 1) {
@@ -6289,11 +6303,11 @@ const scanViz = (() => {
       }
       if (!item.outcome) {
         // Waiting: the dot sits at how long this board has taken so far.
-        const secs = (now - item.startedAt) / 1000;
+        const secs = Math.max(0, now - item.startedAt) / 1000;
         const x = xAt(secs);
         line(x0, y, x, y, C.req, 2, 0.45);
         if (!reduced.matches) {
-          const k = ((now - item.startedAt) % 1000) / 1000;
+          const k = (Math.max(0, now - item.startedAt) % 1000) / 1000;
           ring(x, y, 4 + k * 7, C.req, 1 - k);
         }
         dot(x, y, 3.5, C.req);
@@ -6344,7 +6358,7 @@ const scanDash = (() => {
   const SAMPLE_MS = 5000, SAMPLES = 120;
   const FUNNEL = [["boards", "Boards checked"], ["fetched", "Postings fetched"], ["analyzed", "Within date range"],
     ["titles", "Title matches"], ["main", "Main candidates"], ["review", "Review"]];
-  let run = null, samples = [], sampledAt = 0, peakRate = 0, scans = [];
+  let run = null, samples = [], sampledAt = 0, peakRate = 0, scans = [], markNext = false;
   const els = {}, funnelRows = {}, platformRows = new Map();
   const fmt = n => Math.round(n).toLocaleString();
   const clock = ms => {
@@ -6390,7 +6404,11 @@ const scanDash = (() => {
     const prev = state.previousCandidates;
     run = { startedAt:Date.now(), endedAt:0, total:sources.length, maxConnections, done:0, lastAnswerAt:0, recent:[], platforms,
       prevKeys:new Set(prev ? [...prev.main, ...prev.review].map(resultKey) : []), stopped:false, newMain:0, newReview:0 };
-    samples = []; sampledAt = 0; peakRate = 0;
+    // The chart keeps the last ten minutes across scans: a new scan draws a line where it began,
+    // and the chart starts empty only when the previous samples have aged out of the window.
+    if (!samples.length || Date.now() - sampledAt > SAMPLES * SAMPLE_MS) samples = [];
+    else markNext = true;
+    sampledAt = 0; peakRate = 0;
     platformRows.clear();
     els.dPlatforms.textContent = "";
     [...platforms.entries()].sort((a, b) => b[1].total - a[1].total).forEach(([name]) => {
@@ -6489,6 +6507,17 @@ const scanDash = (() => {
     ctx.beginPath();
     samples.forEach((s, i) => { const px = x(i), py = y(s.rate, maxRate); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
     ctx.strokeStyle = "#7cc4ff"; ctx.lineWidth = 2; ctx.lineJoin = "round"; ctx.stroke();
+    // Where each new scan began: a dashed vertical line, labeled when there is room.
+    ctx.font = "10px system-ui,-apple-system,Segoe UI,sans-serif"; ctx.textBaseline = "top"; ctx.textAlign = "left";
+    samples.forEach((s, i) => {
+      if (!s.scanStart || i === 0) return;
+      const px = Math.round(x(i)) + 0.5;
+      ctx.save();
+      ctx.setLineDash([3, 3]); ctx.strokeStyle = "rgba(200,216,234,.55)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke();
+      ctx.restore();
+      if (w - px > 64) { ctx.fillStyle = "#8ea2bb"; ctx.fillText("new scan", px + 4, 2); }
+    });
   }
   function tick() {
     if (!els.dFunnel) return;
@@ -6499,7 +6528,8 @@ const scanDash = (() => {
       const snap = live && activeQueue ? activeQueue.snapshot() : null;
       if (live && now - sampledAt >= SAMPLE_MS) {
         sampledAt = now;
-        samples.push({ rate:r, conns:snap ? snap.running : 0 });
+        samples.push({ rate:r, conns:snap ? snap.running : 0, scanStart:markNext });
+        markNext = false;
         if (samples.length > SAMPLES) samples.shift();
         drawSpark();
       }
@@ -7926,7 +7956,8 @@ function platformQueue(sources, connections, signal, canRoll = () => false) {
   sources.forEach((src, index) => {
     if (!lists.has(src.platform)) {
       lists.set(src.platform, { items: [], next: 0, handed: -1 });
-      tune.set(src.platform, { busy: 0, limit: Math.min(2, cap), slowStart: true, cutAt: -Infinity, best: Infinity, trouble: Infinity, pausedUntil: 0, streak: 0, answered: 0, gap: 0, nextStart: 0, starts: [] });
+      const floor = PLATFORM_MIN_GAP_MS[src.platform] || 0;
+      tune.set(src.platform, { busy: 0, limit: Math.min(2, cap), slowStart: true, cutAt: -Infinity, best: Infinity, trouble: Infinity, pausedUntil: 0, streak: 0, answered: 0, gap: floor, floor, nextStart: 0, starts: [] });
     }
     lists.get(src.platform).items.push(index);
   });
@@ -7936,21 +7967,28 @@ function platformQueue(sources, connections, signal, canRoll = () => false) {
   signal?.addEventListener("abort", wake, { once: true });
   const left = () => [...lists.values()].some(l => l.next < l.items.length);
   // Continuous Scan only: once every platform with boards left has turned requests away this scan,
-  // and at least ROLL_MIN_BOARDS are left, those boards move to the next scan.
+  // and at least ROLL_MIN_BOARDS are left, those boards move to the next scan. A platform that keeps
+  // refusing every request moves its boards to the next scan right away (see pushback).
   let rolled = [];
+  const isRolled = platform => rolled.some(r => r.platform === platform);
+  function rollPlatform(platform) {
+    const l = lists.get(platform);
+    // Resume at the first board this scan never reached; refused boards waiting for a retry are
+    // checked on the next pass, with a look-back to their own last check.
+    const rest = l.items.slice(l.next);
+    const start = rest.find(index => index > l.handed) ?? rest[0];
+    const count = new Set(rest).size;
+    rolled.push({ platform, count, from: sources[start] });
+    l.next = l.items.length;
+    scanDash.rolled(platform, count);
+    return count;
+  }
   function maybeRoll() {
-    if (rolled.length || !canRoll()) return;
+    if (!canRoll()) return;
     const open = [...lists].filter(([, l]) => l.next < l.items.length);
     if (!open.length || !open.every(([p]) => tune.get(p).cutAt > -Infinity && !tune.get(p).gaveUp)) return;
     if (open.reduce((n, [, l]) => n + l.items.length - l.next, 0) < ROLL_MIN_BOARDS) return;
-    for (const [platform, l] of open) {
-      // Resume at the first board this scan never reached; refused boards waiting for a retry are
-      // checked on the next pass, with a look-back to their own last check.
-      const rest = l.items.slice(l.next);
-      const start = rest.find(index => index > l.handed) ?? rest[0];
-      rolled.push({ platform, count: new Set(rest).size, from: sources[start] });
-      l.next = l.items.length;
-    }
+    for (const [platform] of open) rollPlatform(platform);
     wake();
   }
   async function take() {
@@ -8002,7 +8040,7 @@ function platformQueue(sources, connections, signal, canRoll = () => false) {
   function capFor(platform) {
     let open = 0;
     for (const [p, l] of lists) if (l.next < l.items.length || tune.get(p).busy) open++;
-    return open <= 2 ? TAIL_CAP : cap;
+    return Math.min(PLATFORM_CONNECTION_CAP[platform] || Infinity, open <= 2 ? TAIL_CAP : cap);
   }
   // A board answered. Only answers close to the time limit (over 12 seconds) hold the limit:
   // large boards are slow to download, and that alone says nothing about the platform's load.
@@ -8013,7 +8051,7 @@ function platformQueue(sources, connections, signal, canRoll = () => false) {
     t.streak = 0;
     t.answered++;
     t.best = Math.min(t.best, ms);
-    if (t.gap) t.gap = t.gap < 100 ? 0 : t.gap * 0.97;
+    if (t.gap > t.floor) t.gap = Math.max(t.floor, t.gap < 100 ? 0 : t.gap * 0.97);
     // Two minutes without a refusal: the level that caused trouble earlier no longer applies.
     if (now - t.cutAt > 120000) t.trouble = Infinity;
     if (ms > 12000) return;
@@ -8034,7 +8072,7 @@ function platformQueue(sources, connections, signal, canRoll = () => false) {
     const index = sources.indexOf(src);
     const tries = retries.get(index) || 0;
     // After a roll-over, a refused board waits for the next pass instead of holding this scan open.
-    if (index < 0 || tries >= 6 || tune.get(src.platform)?.gaveUp || rolled.length) return false;
+    if (index < 0 || tries >= 6 || tune.get(src.platform)?.gaveUp || isRolled(src.platform)) return false;
     retries.set(index, tries + 1);
     const l = lists.get(src.platform);
     l.items.splice(l.next, 0, index);
@@ -8045,7 +8083,7 @@ function platformQueue(sources, connections, signal, canRoll = () => false) {
   // platform is cut at most once every two seconds.
   function pushback(platform, now = Date.now()) {
     const t = tune.get(platform);
-    if (!t || t.gaveUp || now - t.cutAt < 2000) return;
+    if (!t || t.gaveUp || isRolled(platform) || now - t.cutAt < 2000) return;
     t.cutAt = now;
     t.slowStart = false;
     t.trouble = Math.floor(t.limit);
@@ -8059,10 +8097,17 @@ function platformQueue(sources, connections, signal, canRoll = () => false) {
     // The pause lets requests already in flight drain; refusals in a row stretch it.
     t.streak++;
     // About three minutes of refusals with no answer in between: the platform is blocking this
-    // browser for now, so its remaining boards are skipped this scan instead of waiting for hours.
+    // browser for now. Under Continuous Scan its remaining boards continue in the next scan, where
+    // they were left; otherwise they are skipped this scan instead of waiting for hours.
     if (t.streak >= 8) {
-      t.gaveUp = true;
       const l = lists.get(platform);
+      if (canRoll() && l.items.length - l.next >= ROLL_MIN_BOARDS) {
+        const count = rollPlatform(platform);
+        log(`${PLATFORM_NAMES[platform] || platform} kept refusing requests for about three minutes, so its other ${count.toLocaleString()} boards continue in the next scan, where they were left.`);
+        wake();
+        return;
+      }
+      t.gaveUp = true;
       log(`${PLATFORM_NAMES[platform] || platform} kept refusing requests for about three minutes, so its remaining ${l.items.length - l.next} boards are skipped this scan. The next scan tries them again.`);
       wake();
       return;
@@ -8104,13 +8149,15 @@ function platformQueue(sources, connections, signal, canRoll = () => false) {
     const name = p => PLATFORM_NAMES[p] || p;
     const paused = platforms.filter(([p]) => !tune.get(p).gaveUp && tune.get(p).pausedUntil > now)
       .map(([p]) => `${name(p)} ${Math.ceil((tune.get(p).pausedUntil - now) / 1000)}s`);
-    const paced = platforms.filter(([p]) => !tune.get(p).gaveUp && tune.get(p).gap >= 300)
+    const paced = platforms.filter(([p]) => !tune.get(p).gaveUp && tune.get(p).gap >= 300 && tune.get(p).gap > tune.get(p).floor + 1)
       .map(([p]) => `${name(p)} 1 every ${(tune.get(p).gap / 1000).toFixed(1)}s`);
+    const limited = platforms.filter(([p]) => tune.get(p).floor && tune.get(p).gap <= tune.get(p).floor + 1)
+      .map(([p]) => `${name(p)} 1 every ${(tune.get(p).floor / 1000).toFixed(1)}s`);
     const why = remaining + total < connections ? "fewer boards left than connections"
       : paused.length ? `paused after refusals: ${paused.join(", ")}`
       : paced.length ? `spacing requests after refusals: ${paced.join(", ")}`
       : page < connections && page <= allowed ? "eased while the page catches up"
-      : allowed < connections ? `${platforms.length === 1 ? "only one platform" : `only ${platforms.length} platforms`} left: ${platforms.map(([p, k]) => `${name(p)} ${k} at once`).join(", ")}`
+      : allowed < connections ? `${platforms.length === 1 ? "only one platform" : `only ${platforms.length} platforms`} left: ${platforms.map(([p, k]) => `${name(p)} ${k} at once`).join(", ")}${limited.length ? `; within request limits: ${limited.join(", ")}` : ""}`
       : "waiting for the next board";
     return { running: total, target, peak, page, platforms, why };
   }
