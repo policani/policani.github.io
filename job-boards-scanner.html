@@ -145,7 +145,7 @@
   .scan-viz-legend .viz-key { display:inline-flex; align-items:center; gap:6px; }
   .scan-viz-legend .viz-mark { font-weight:800; width:12px; text-align:center; }
   .scan-viz-legend .viz-totals { flex-basis:100%; color:#dbe6f2; font-variant-numeric:tabular-nums; }
-  .analytics-log { height:min(60vh, 560px); }
+  .analytics-log { height:auto; min-height:120px; max-height:min(60vh, 560px); }
   .progress-wrap { margin-bottom:10px; }
   .progress-meta h2 { margin:0; flex:none; }
   .progress-meta #progressLabel { flex:1 1 auto; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
@@ -253,6 +253,51 @@
   }
   .stat b { display:block; font-size:20px; color:var(--blue2); }
   .stat span { display:block; font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  /* Analytics. Blue = what was checked, green = matches, amber = set aside, red = errors. */
+  .analytics-view { display:flex; flex-direction:column; gap:14px; }
+  .an-head { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 14px; }
+  .an-title { margin:0; font-size:18px; color:var(--ink); }
+  .an-sub { color:var(--muted); font-size:13px; }
+  .an-card { background:var(--paper); border:1px solid var(--line); border-radius:10px; box-shadow:var(--shadow); padding:16px 18px; min-width:0; }
+  #diagnostics { display:flex; flex-direction:column; gap:14px; }
+  .an-h { margin:0 0 10px; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--blue2); }
+  .an-count { display:inline-block; margin-left:6px; padding:0 7px; border-radius:999px; background:#fff3dc; color:var(--amber); letter-spacing:0; }
+  .an-groups { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; }
+  .an-two { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; }
+  .tone-line-blue { border-top:3px solid #7fb1d6; }
+  .tone-line-green { border-top:3px solid #7cc4a2; }
+  .tone-line-amber { border-top:3px solid #e8b867; }
+  .an-row { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:7px 0; border-top:1px solid #edf1f5; }
+  .an-row:first-of-type { border-top:0; }
+  .an-k { color:var(--ink); min-width:0; overflow-wrap:anywhere; }
+  .an-v { font-weight:700; font-variant-numeric:tabular-nums; color:var(--blue2); white-space:nowrap; text-align:right; }
+  .an-v small { margin-left:6px; font-weight:400; color:var(--muted); font-size:12px; }
+  .an-row.is-main .an-v { color:var(--green); }
+  .an-row.is-warn .an-v { color:var(--amber); }
+  .an-row.is-bad .an-v { color:var(--red); }
+  .an-bar { display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:3px 12px; padding:6px 0; }
+  .an-bar .an-k { font-size:13px; }
+  .an-track { grid-column:1 / -1; height:6px; border-radius:3px; background:#eef2f6; overflow:hidden; }
+  .an-track i { display:block; height:100%; border-radius:3px; }
+  .an-strip { display:flex; height:10px; gap:2px; margin:0 0 10px; border-radius:5px; overflow:hidden; }
+  .an-strip i { display:block; min-width:3px; }
+  .tone-good { background:#5fb38c; }
+  .tone-quiet { background:#b9c6d4; }
+  .tone-warn { background:#e3a94c; }
+  .tone-bad { background:#d0695c; }
+  .an-note { padding:10px 14px; border:1px solid #b8d8ef; border-left:3px solid var(--blue); border-radius:8px; background:#f3f8fc; }
+  .an-note p { margin:2px 0; }
+  .an-empty { margin:0; color:var(--muted); }
+  .an-table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  .an-table th { text-align:right; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); padding:0 0 6px 12px; border-bottom:1px solid var(--line); }
+  .an-table th:first-child, .an-table td:first-child { text-align:left; padding-left:0; }
+  .an-table td { text-align:right; padding:6px 0 6px 12px; border-top:1px solid #edf1f5; }
+  .an-table td:first-child { overflow-wrap:anywhere; }
+  .an-table td.is-main { color:var(--green); font-weight:700; }
+  .an-card .report-details { margin-top:6px; }
+  .an-card .log { margin-top:8px; }
+  @media (max-width:900px) { .an-groups, .an-two { grid-template-columns:minmax(0, 1fr); } }
+  @media (max-width:600px) { .an-card { padding:14px; } .an-table { font-size:12px; } .an-table th, .an-table td { padding-left:8px; } }
   .issue-group { border-top:1px solid #edf1f5; padding:8px 0; }
   .issue-group:first-of-type { border-top:0; }
   .issue-group summary { cursor:pointer; font-size:13px; list-style:none; }
@@ -348,15 +393,19 @@
     align-items:center;
     justify-content:space-between;
     flex-wrap:wrap;
-    margin:-22px -22px 12px;
-    padding:9px 22px;
+    margin:-22px -22px 14px;
+    padding:0 22px;
+    column-gap:20px;
+    align-items:stretch;
     background:var(--paper);
     border-bottom:1px solid var(--line);
     box-shadow:var(--shadow);
   }
-  .brand { min-width:0; flex:1 1 320px; }
+  .brand { flex:none; display:flex; align-items:center; }
+  .brand h1 { font-size:18px; white-space:nowrap; }
   .summary { margin:2px 0 0; font-size:12px; overflow-wrap:anywhere; }
-  .toolbar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .toolbar { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-left:auto; padding:7px 0; }
+  .toolbar button { padding:6px 11px; font-size:13px; }
   /* Toggles show a dot: hollow when off, filled when on. A running search and an available Stop are solid. */
   .toolbar button[aria-pressed]::before, .toolbar button.is-running::before {
     content:""; display:inline-block; width:8px; height:8px; margin-right:7px; border-radius:50%;
@@ -369,13 +418,13 @@
   .toolbar #stopBtn:not(:disabled) { background:#b45309; border-color:#b45309; color:white; }
   @keyframes run-pulse { 50% { opacity:.2; } }
   @media (prefers-reduced-motion: reduce) { .toolbar button.is-running::before { animation:none; } }
-  .scan-status { flex:1 1 100%; margin:0; color:var(--muted); font-size:12px; }
+  .scan-status { flex:1 1 100%; margin:0 0 7px; color:var(--muted); font-size:12px; }
   .scan-status:empty { display:none; }
   /* Routine status (next scan, last chime) is for screen readers only; the dashboard shows it.
      A line that asks you to act (click so sound can play, fix a setting) stays visible. */
   .scan-status:not(.needs-action) { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
-  .tabs { display:flex; gap:2px; flex:1 1 100%; margin:2px -22px -14px; padding:0 22px; border-top:1px solid var(--line); }
-  .tabs button { background:transparent; border:0; border-bottom:3px solid transparent; border-radius:0; color:var(--muted); padding:7px 13px 6px; }
+  .tabs { display:flex; gap:2px; flex:0 1 auto; align-items:stretch; }
+  .tabs button { background:transparent; border:0; border-bottom:3px solid transparent; border-radius:0; color:var(--muted); padding:13px 11px 10px; font-size:13px; }
   .tabs button:hover { color:var(--blue2); }
   .tabs button[aria-selected="true"] { color:var(--blue2); border-bottom-color:var(--blue2); }
   .tabs button:focus-visible { outline:2px solid var(--blue); outline-offset:-2px; }
@@ -384,8 +433,9 @@
   .count { font-weight:600; color:var(--muted); }
   @media (max-width:900px) {
     body { padding:16px; }
-    .topbar { margin:-16px -16px 14px; padding:12px 16px; }
-    .tabs { margin:2px -16px -12px; padding:0 16px; }
+    .topbar { margin:-16px -16px 14px; padding:0 16px; }
+    .tabs { order:5; flex:1 1 100%; margin:0 -16px; padding:0 16px; border-top:1px solid var(--line); overflow-x:auto; }
+    .tabs button { padding:9px 11px 7px; }
   }
   @media (max-width:1100px) {
     .grid { grid-template-columns:minmax(0,1fr); }
@@ -416,14 +466,18 @@
   .cfg-intro { font-size:.8125rem; line-height:1.45; color:var(--muted); max-width:72ch; }
   .cfg-preset { display:flex; flex-direction:column; align-items:flex-end; gap:4px; max-width:40%; }
   .cfg-preset .cfg-help { text-align:right; }
-  .cfg-status { min-height:3em; margin:6px 0 4px; font-size:.75rem; line-height:1.5; color:var(--ink); display:flex; align-items:flex-start; gap:6px; }
+  .cfg-status { min-height:1.6em; margin:8px 0 10px; font-size:.75rem; line-height:1.5; color:var(--ink); display:flex; align-items:flex-start; gap:6px; }
   .cfg-status.is-saved { color:var(--muted); }
   .cfg-status svg { color:var(--green); flex:none; margin-top:2px; }
 
   .cfg-section { background:var(--paper); border:1px solid var(--line); border-left:3px solid var(--line); border-radius:8px; box-shadow:var(--shadow); padding:20px; }
   .cfg-section.cfg-scores { border-left-color:#b9dcc9; }
   .cfg-section.cfg-screens { border-left-color:#efc98d; }
-  .cfg-group { display:flex; flex-direction:column; gap:12px; margin:28px 0; }
+  .cfg-group { display:flex; flex-direction:column; gap:12px; margin:0 0 30px; }
+  .cfg-group-head { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 12px; padding:0 2px 6px; border-bottom:1px solid var(--line); }
+  .config-view .cfg-group-title { margin:0; font-size:.75rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--blue2); }
+  .cfg-group-line { font-size:.8125rem; color:var(--muted); }
+  .cfg-section.cfg-sources { border-left-color:#b8d8ef; }
   .cfg-section-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
   .config-view .cfg-section-title { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:0; font-size:1rem; font-weight:600; line-height:1.3; color:var(--ink); }
   .cfg-section-line { margin-top:4px !important; font-size:.8125rem; line-height:1.45; color:var(--muted); max-width:80ch; }
@@ -536,8 +590,13 @@
 <header class="topbar">
   <div class="brand">
     <h1>Job Boards Scanner</h1>
-    <p class="summary" id="configSummary">Local job search across employer job boards.</p>
   </div>
+  <nav class="tabs" role="tablist" aria-label="View">
+    <button type="button" role="tab" id="tabSearch" aria-selected="true" aria-controls="resultsView">Search</button>
+    <button type="button" role="tab" id="tabAnalytics" aria-selected="false" aria-controls="analyticsView" tabindex="-1">Analytics</button>
+    <button type="button" role="tab" id="tabConfig" aria-selected="false" aria-controls="configView" tabindex="-1">Configuration</button>
+    <button type="button" role="tab" id="tabFeedback" aria-selected="false" aria-controls="feedbackView" tabindex="-1">Feedback</button>
+  </nav>
   <div class="toolbar">
     <button id="runBtn">Run Search</button>
     <button type="button" class="secondary" id="continuousBtn" aria-pressed="false" aria-describedby="continuousHelp">Continuous Scan<span id="continuousState" aria-hidden="true">: Off</span></button>
@@ -545,16 +604,10 @@
     <button class="warn" id="stopBtn" disabled>Stop</button>
     <button class="secondary" id="csvBtn">Export CSV</button>
   </div>
-  <p class="sr-only" id="continuousHelp">Turning Continuous Scan on starts a search now using your Posted within window, then starts the next scan 30 seconds after each one finishes, during your Continuous Scan hours (set in Configuration), while this tab is open and awake. Each repeat checks jobs posted since the previous scan started. Turning it off lets a scan already in progress finish.</p>
+  <p class="sr-only" id="continuousHelp">Turning Continuous Scan on starts a search now using your Posted within window, then starts the next scan 30 seconds after each one finishes, repeating only during your Continuous Scan hours (set in Configuration), while this tab is open and awake. Each repeat checks jobs posted since the previous scan started. Turning it off lets a scan already in progress finish.</p>
   <p class="sr-only" id="soundHelp">On by default. New Main Candidates chime in any search mode; the Review Queue does not. Turning alerts on plays a test chime.</p>
   <p class="scan-status" id="soundStatus" role="status"></p>
   <p class="scan-status" id="continuousStatus" role="status"></p>
-  <nav class="tabs" role="tablist" aria-label="View">
-    <button type="button" role="tab" id="tabSearch" aria-selected="true" aria-controls="resultsView">Search</button>
-    <button type="button" role="tab" id="tabAnalytics" aria-selected="false" aria-controls="analyticsView" tabindex="-1">Analytics</button>
-    <button type="button" role="tab" id="tabConfig" aria-selected="false" aria-controls="configView" tabindex="-1">Configuration</button>
-    <button type="button" role="tab" id="tabFeedback" aria-selected="false" aria-controls="feedbackView" tabindex="-1">Feedback</button>
-  </nav>
 </header>
 
 <section class="config-view" id="configView" role="tabpanel" aria-labelledby="tabConfig" hidden>
@@ -571,135 +624,110 @@
   </div>
   <div class="cfg-status" id="saveStatus" role="status"></div>
 
-  <section class="cfg-section cfg-scores" aria-labelledby="secRole">
-    <div class="cfg-section-head">
-      <h3 class="cfg-section-title" id="secRole">Role match<span class="sr-only">, </span><span class="effect-tag tag-scores"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 11h2.4V7.4H1zM4.8 11h2.4V4.2H4.8zM8.6 11H11V1H8.6z" fill="currentColor"/></svg>Scores jobs</span></h3>
+  <div class="cfg-group cfg-group-score">
+    <div class="cfg-group-head">
+      <h3 class="cfg-group-title">What you're looking for</h3>
+      <p class="cfg-group-line">Titles and evidence earn points, and the score decides Main Candidates or the Review Queue.</p>
     </div>
-    <p class="cfg-section-line">Within each list, entries are alternatives: a job needs to match any one. Each list earns the points set under it, and the points add up to one score (see Scoring below). Adding entries to a list never lowers a score. Strong matches go to Main, near-misses to Review, and weak matches are screened out.</p>
-    <details class="cfg-how">
-      <summary>How this works<span class="sr-only">, Role match</span></summary>
-      <div class="cfg-how-body">
-        <p>Press Enter to add each entry. Pasting several lines adds one entry per line. Double-click an entry to edit it. Matching ignores capitalization and punctuation.</p>
-        <p><b>Primary titles.</b> Use one title keyword or phrase per entry. Multi-word phrases can also match titles with a short word gap, such as AI Manager matching AI Program Manager. Quotation marks are not required.</p>
-        <p><b>Related titles.</b> Use one related title word or phrase per entry. These broaden discovery when the exact title varies across employers, including short word gaps in title phrases.</p>
-        <p><b>Seniority words.</b> Use one seniority word or phrase per entry. These are checked against the job title, such as Director, Principal, Lead, or Senior Manager.</p>
-        <p><b>Body evidence.</b> Use one keyword or phrase per entry. These are searched in the job description to prove the role contains work you care about, not just a matching title.</p>
-      </div>
-    </details>
-    <div class="cfg-alert cfg-alert-error" id="titlesRequired" hidden></div>
-    <div class="cfg-cols cfg-cols-4">
-      <div class="cfg-field">
-        <label class="cfg-label" for="titleStrong-entry" id="titleStrong-lbl">Primary titles</label>
-        <p class="cfg-lead" id="titleStrong-help">The job titles you are aiming for. A match is the strongest title signal and the usual route into Main. Phrases also match with a few words between, so AI Manager matches AI Program Manager.</p>
-        <div class="chip-box" data-field="titleStrong" data-label="Primary titles">
-          <ul class="chip-list" role="list" aria-labelledby="titleStrong-lbl" hidden></ul>
-          <input class="chip-input" id="titleStrong-entry" type="text" autocomplete="off" placeholder="e.g. Program Manager" aria-describedby="titleStrong-help titlesRequired">
-          <textarea id="titleStrong" hidden></textarea>
-        </div>
-        <div class="cfg-points-row"><label for="pts_primaryTitle">Points for a match</label><input type="number" id="pts_primaryTitle" min="0" max="100" step="1" inputmode="numeric" aria-describedby="titleStrong-help"></div>
-      </div>
-      <div class="cfg-field">
-        <label class="cfg-label" for="titleModerate-entry" id="titleModerate-lbl">Related titles</label>
-        <p class="cfg-lead" id="titleModerate-help">Broader title words for roles you would also consider. A match usually earns fewer points than a primary title, so these jobs tend to land in Review.</p>
-        <div class="chip-box" data-field="titleModerate" data-label="Related titles">
-          <ul class="chip-list" role="list" aria-labelledby="titleModerate-lbl" hidden></ul>
-          <input class="chip-input" id="titleModerate-entry" type="text" autocomplete="off" placeholder="e.g. Operations" aria-describedby="titleModerate-help titlesRequired">
-          <textarea id="titleModerate" hidden></textarea>
-        </div>
-        <div class="cfg-points-row"><label for="pts_relatedTitle">Points for a match</label><input type="number" id="pts_relatedTitle" min="0" max="100" step="1" inputmode="numeric" aria-describedby="titleModerate-help"></div>
-      </div>
-      <div class="cfg-field">
-        <label class="cfg-label" for="seniorityTerms-entry" id="seniorityTerms-lbl">Seniority words</label>
-        <p class="cfg-lead" id="seniorityTerms-help">Levels you want, such as Senior or Junior, checked in the job title. Leave it empty if level doesn't matter: once it has entries, jobs without a match score a little lower.</p>
-        <div class="chip-box" data-field="seniorityTerms" data-label="Seniority words">
-          <ul class="chip-list" role="list" aria-labelledby="seniorityTerms-lbl" hidden></ul>
-          <input class="chip-input" id="seniorityTerms-entry" type="text" autocomplete="off" placeholder="e.g. Director" aria-describedby="seniorityTerms-help">
-          <textarea id="seniorityTerms" hidden></textarea>
-        </div>
-        <div class="cfg-points-row"><label for="pts_seniority">Points for a match</label><input type="number" id="pts_seniority" min="0" max="100" step="1" inputmode="numeric" aria-describedby="seniorityTerms-help"></div>
-      </div>
-      <div class="cfg-field">
-        <label class="cfg-label" for="bodyEvidence-entry" id="bodyEvidence-lbl">Body evidence</label>
-        <p class="cfg-lead" id="bodyEvidence-help">Phrases from job descriptions that show the work fits, such as no experience required. Each matching phrase earns points, up to three phrases.</p>
-        <div class="chip-box" data-field="bodyEvidence" data-label="Body evidence">
-          <ul class="chip-list" role="list" aria-labelledby="bodyEvidence-lbl" hidden></ul>
-          <input class="chip-input" id="bodyEvidence-entry" type="text" autocomplete="off" placeholder="e.g. Portfolio governance" aria-describedby="bodyEvidence-help">
-          <textarea id="bodyEvidence" hidden></textarea>
-        </div>
-        <div class="cfg-points-row"><label for="pts_evidence">Points per phrase, up to 3</label><input type="number" id="pts_evidence" min="0" max="100" step="1" inputmode="numeric" aria-describedby="bodyEvidence-help"></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="cfg-section cfg-scores" aria-labelledby="secScoring">
-    <div class="cfg-section-head">
-      <h3 class="cfg-section-title" id="secScoring">Scoring<span class="sr-only">, </span><span class="effect-tag tag-scores"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 11h2.4V7.4H1zM4.8 11h2.4V4.2H4.8zM8.6 11H11V1H8.6z" fill="currentColor"/></svg>Scores jobs</span></h3>
-    </div>
-    <!-- BEGIN scoring section -->
-    <p class="cfg-section-line">A job's score is the share of the available points it earns from your Role match lists and salary minimum. Only lists you fill in count, so a primary title match can score 100% when titles are all you entered.</p>
-    <details class="cfg-how">
-      <summary>How this works<span class="sr-only">, Scoring</span></summary>
-      <div class="cfg-how-body">
-        <p><b>Points.</b> Each Role match list has its own point value, set under the list. A title earns the larger of its Primary or Related points, Seniority words earn their points once, and Body evidence earns its points for each matching phrase, up to three. The salary minimum earns its points when a job posts a range that meets it.</p>
-        <p><b>Score.</b> The points a job earns, divided by the points it could earn from the lists you filled in, as a percentage. An empty list adds nothing, so it never counts against a job.</p>
-        <p><b>Routing.</b> Jobs at or above the Main candidate score go to Main Candidates, jobs at or above the Review queue score go to the Review Queue, and the rest are screened out. A job whose location is unclear goes to Review even with a Main score. Hard stops, Where &amp; when, and Salary screen jobs out before any scoring.</p>
-      </div>
-    </details>
-    <div class="cfg-alert cfg-alert-warning" id="scoreOrderWarning" hidden></div>
-    <div class="cfg-cols cfg-cols-2 cfg-cols-plain cfg-thresholds">
-      <div class="cfg-field">
-        <label class="cfg-label" for="scoreMain">Main candidate score</label>
-        <p class="cfg-lead" id="scoreMain-help">Jobs at or above this percentage go to Main Candidates. Raise it to make Main stricter.</p>
-        <div class="cfg-pct"><input type="number" id="scoreMain" min="0" max="100" step="1" inputmode="numeric" aria-describedby="scoreMain-help"><span aria-hidden="true">%</span></div>
-      </div>
-      <div class="cfg-field">
-        <label class="cfg-label" for="scoreReview">Review queue score</label>
-        <p class="cfg-lead" id="scoreReview-help">Jobs at or above this percentage that miss Main go to the Review Queue. The rest are screened out.</p>
-        <div class="cfg-pct"><input type="number" id="scoreReview" min="0" max="100" step="1" inputmode="numeric" aria-describedby="scoreReview-help"><span aria-hidden="true">%</span></div>
-      </div>
-    </div>
-    <div class="cfg-weights-foot">
-      <p class="cfg-help" id="weightTotal" aria-live="polite"></p>
-      <button type="button" class="secondary" id="resetScoringBtn">Reset scoring to defaults</button>
-    </div>
-    <!-- END scoring section -->
-  </section>
-
-  <div class="cfg-group cfg-group-screen">
-    <section class="cfg-section cfg-screens" aria-labelledby="secStops">
+    <section class="cfg-section cfg-scores" aria-labelledby="secRole">
       <div class="cfg-section-head">
-        <h3 class="cfg-section-title" id="secStops">Hard stops<span class="sr-only">, </span><span class="effect-tag tag-screens"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 1.5h10L7.2 6.4V10L4.8 11.2V6.4Z" fill="currentColor"/></svg>Screens out jobs</span></h3>
+        <h3 class="cfg-section-title" id="secRole">Role match<span class="sr-only">, </span><span class="effect-tag tag-scores"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 11h2.4V7.4H1zM4.8 11h2.4V4.2H4.8zM8.6 11H11V1H8.6z" fill="currentColor"/></svg>Scores jobs</span></h3>
       </div>
-      <p class="cfg-section-line">Any single match removes the job, so every entry you add can only remove more jobs. Matching ignores capitalization and punctuation.</p>
+      <p class="cfg-section-line">Within each list, entries are alternatives: a job needs to match any one. Each list earns the points set under it, and the points add up to one score (see Scoring below). Adding entries to a list never lowers a score. Strong matches go to Main, near-misses to Review, and weak matches are screened out.</p>
       <details class="cfg-how">
-        <summary>How this works<span class="sr-only">, Hard stops</span></summary>
+        <summary>How this works<span class="sr-only">, Role match</span></summary>
         <div class="cfg-how-body">
-          <p><b>Excluded titles.</b> Use one title keyword or phrase per entry. Matching titles are removed before body-text evidence is considered.</p>
-          <p><b>Body exclusions.</b> Use one keyword or phrase per entry. If a phrase appears in the title, location, or job description, the role is removed as a hard stop.</p>
+          <p>Press Enter to add each entry. Pasting several lines adds one entry per line. Double-click an entry to edit it. Matching ignores capitalization and punctuation.</p>
+          <p><b>Primary titles.</b> Use one title keyword or phrase per entry. Multi-word phrases can also match titles with a short word gap, such as AI Manager matching AI Program Manager. Quotation marks are not required.</p>
+          <p><b>Related titles.</b> Use one related title word or phrase per entry. These broaden discovery when the exact title varies across employers, including short word gaps in title phrases.</p>
+          <p><b>Seniority words.</b> Use one seniority word or phrase per entry. These are checked against the job title, such as Director, Principal, Lead, or Senior Manager.</p>
+          <p><b>Body evidence.</b> Use one keyword or phrase per entry. These are searched in the job description to prove the role contains work you care about, not just a matching title.</p>
         </div>
       </details>
-      <div class="cfg-cols cfg-cols-2">
+      <div class="cfg-alert cfg-alert-error" id="titlesRequired" hidden></div>
+      <div class="cfg-cols cfg-cols-4">
         <div class="cfg-field">
-          <label class="cfg-label" for="titleExclude-entry" id="titleExclude-lbl">Excluded titles</label>
-          <p class="cfg-lead" id="titleExclude-help">Removes any job whose title contains one of these. It also matches inside longer words, so Engineer removes Engineering Manager.</p>
-          <div class="chip-box" data-field="titleExclude" data-label="Excluded titles">
-            <ul class="chip-list" role="list" aria-labelledby="titleExclude-lbl" hidden></ul>
-            <input class="chip-input" id="titleExclude-entry" type="text" autocomplete="off" placeholder="e.g. Account Executive" aria-describedby="titleExclude-help">
-            <textarea id="titleExclude" hidden></textarea>
+          <label class="cfg-label" for="titleStrong-entry" id="titleStrong-lbl">Primary titles</label>
+          <p class="cfg-lead" id="titleStrong-help">The job titles you are aiming for. A match is the strongest title signal and the usual route into Main. Phrases also match with a few words between, so AI Manager matches AI Program Manager.</p>
+          <div class="chip-box" data-field="titleStrong" data-label="Primary titles">
+            <ul class="chip-list" role="list" aria-labelledby="titleStrong-lbl" hidden></ul>
+            <input class="chip-input" id="titleStrong-entry" type="text" autocomplete="off" placeholder="e.g. Program Manager" aria-describedby="titleStrong-help titlesRequired">
+            <textarea id="titleStrong" hidden></textarea>
           </div>
+          <div class="cfg-points-row"><label for="pts_primaryTitle">Points for a match</label><input type="number" id="pts_primaryTitle" min="0" max="100" step="1" inputmode="numeric" aria-describedby="titleStrong-help"></div>
         </div>
         <div class="cfg-field">
-          <label class="cfg-label" for="bodyExclude-entry" id="bodyExclude-lbl">Body exclusions</label>
-          <p class="cfg-lead" id="bodyExclude-help">Removes any job that mentions one of these in its title, location, or description, even inside a phrase like &ldquo;no security clearance required.&rdquo; Use specific phrases; a common word can remove good jobs.</p>
-          <div class="chip-box" data-field="bodyExclude" data-label="Body exclusions">
-            <ul class="chip-list" role="list" aria-labelledby="bodyExclude-lbl" hidden></ul>
-            <input class="chip-input" id="bodyExclude-entry" type="text" autocomplete="off" placeholder="e.g. Security clearance" aria-describedby="bodyExclude-help">
-            <textarea id="bodyExclude" hidden></textarea>
+          <label class="cfg-label" for="titleModerate-entry" id="titleModerate-lbl">Related titles</label>
+          <p class="cfg-lead" id="titleModerate-help">Broader title words for roles you would also consider. A match usually earns fewer points than a primary title, so these jobs tend to land in Review.</p>
+          <div class="chip-box" data-field="titleModerate" data-label="Related titles">
+            <ul class="chip-list" role="list" aria-labelledby="titleModerate-lbl" hidden></ul>
+            <input class="chip-input" id="titleModerate-entry" type="text" autocomplete="off" placeholder="e.g. Operations" aria-describedby="titleModerate-help titlesRequired">
+            <textarea id="titleModerate" hidden></textarea>
           </div>
+          <div class="cfg-points-row"><label for="pts_relatedTitle">Points for a match</label><input type="number" id="pts_relatedTitle" min="0" max="100" step="1" inputmode="numeric" aria-describedby="titleModerate-help"></div>
+        </div>
+        <div class="cfg-field">
+          <label class="cfg-label" for="seniorityTerms-entry" id="seniorityTerms-lbl">Seniority words</label>
+          <p class="cfg-lead" id="seniorityTerms-help">Levels you want, such as Senior or Junior, checked in the job title. Leave it empty if level doesn't matter: once it has entries, jobs without a match score a little lower.</p>
+          <div class="chip-box" data-field="seniorityTerms" data-label="Seniority words">
+            <ul class="chip-list" role="list" aria-labelledby="seniorityTerms-lbl" hidden></ul>
+            <input class="chip-input" id="seniorityTerms-entry" type="text" autocomplete="off" placeholder="e.g. Director" aria-describedby="seniorityTerms-help">
+            <textarea id="seniorityTerms" hidden></textarea>
+          </div>
+          <div class="cfg-points-row"><label for="pts_seniority">Points for a match</label><input type="number" id="pts_seniority" min="0" max="100" step="1" inputmode="numeric" aria-describedby="seniorityTerms-help"></div>
+        </div>
+        <div class="cfg-field">
+          <label class="cfg-label" for="bodyEvidence-entry" id="bodyEvidence-lbl">Body evidence</label>
+          <p class="cfg-lead" id="bodyEvidence-help">Phrases from job descriptions that show the work fits, such as no experience required. Each matching phrase earns points, up to three phrases.</p>
+          <div class="chip-box" data-field="bodyEvidence" data-label="Body evidence">
+            <ul class="chip-list" role="list" aria-labelledby="bodyEvidence-lbl" hidden></ul>
+            <input class="chip-input" id="bodyEvidence-entry" type="text" autocomplete="off" placeholder="e.g. Portfolio governance" aria-describedby="bodyEvidence-help">
+            <textarea id="bodyEvidence" hidden></textarea>
+          </div>
+          <div class="cfg-points-row"><label for="pts_evidence">Points per phrase, up to 3</label><input type="number" id="pts_evidence" min="0" max="100" step="1" inputmode="numeric" aria-describedby="bodyEvidence-help"></div>
         </div>
       </div>
     </section>
+    <section class="cfg-section cfg-scores" aria-labelledby="secScoring">
+      <div class="cfg-section-head">
+        <h3 class="cfg-section-title" id="secScoring">Scoring<span class="sr-only">, </span><span class="effect-tag tag-scores"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 11h2.4V7.4H1zM4.8 11h2.4V4.2H4.8zM8.6 11H11V1H8.6z" fill="currentColor"/></svg>Scores jobs</span></h3>
+      </div>
+      <!-- BEGIN scoring section -->
+      <p class="cfg-section-line">A job's score is the share of the available points it earns from your Role match lists and salary minimum. Only lists you fill in count, so a primary title match can score 100% when titles are all you entered.</p>
+      <details class="cfg-how">
+        <summary>How this works<span class="sr-only">, Scoring</span></summary>
+        <div class="cfg-how-body">
+          <p><b>Points.</b> Each Role match list has its own point value, set under the list. A title earns the larger of its Primary or Related points, Seniority words earn their points once, and Body evidence earns its points for each matching phrase, up to three. The salary minimum earns its points when a job posts a range that meets it.</p>
+          <p><b>Score.</b> The points a job earns, divided by the points it could earn from the lists you filled in, as a percentage. An empty list adds nothing, so it never counts against a job.</p>
+          <p><b>Routing.</b> Jobs at or above the Main candidate score go to Main Candidates, jobs at or above the Review queue score go to the Review Queue, and the rest are screened out. A job whose location is unclear goes to Review even with a Main score. Hard stops, Where &amp; when, and Salary screen jobs out before any scoring.</p>
+        </div>
+      </details>
+      <div class="cfg-alert cfg-alert-warning" id="scoreOrderWarning" hidden></div>
+      <div class="cfg-cols cfg-cols-2 cfg-thresholds">
+        <div class="cfg-field">
+          <label class="cfg-label" for="scoreMain">Main candidate score</label>
+          <p class="cfg-lead" id="scoreMain-help">Jobs at or above this percentage go to Main Candidates. Raise it to make Main stricter.</p>
+          <div class="cfg-pct"><input type="number" id="scoreMain" min="0" max="100" step="1" inputmode="numeric" aria-describedby="scoreMain-help"><span aria-hidden="true">%</span></div>
+        </div>
+        <div class="cfg-field">
+          <label class="cfg-label" for="scoreReview">Review queue score</label>
+          <p class="cfg-lead" id="scoreReview-help">Jobs at or above this percentage that miss Main go to the Review Queue. The rest are screened out.</p>
+          <div class="cfg-pct"><input type="number" id="scoreReview" min="0" max="100" step="1" inputmode="numeric" aria-describedby="scoreReview-help"><span aria-hidden="true">%</span></div>
+        </div>
+      </div>
+      <div class="cfg-weights-foot">
+        <p class="cfg-help" id="weightTotal" aria-live="polite"></p>
+        <button type="button" class="secondary" id="resetScoringBtn">Reset scoring to defaults</button>
+      </div>
+      <!-- END scoring section -->
+    </section>
+  </div>
 
+  <div class="cfg-group cfg-group-screen">
+    <div class="cfg-group-head">
+      <h3 class="cfg-group-title">What to rule out</h3>
+      <p class="cfg-group-line">A job that fails any of these is screened out before scoring.</p>
+    </div>
     <section class="cfg-section cfg-screens" aria-labelledby="secWhere">
       <div class="cfg-section-head">
         <h3 class="cfg-section-title" id="secWhere">Where &amp; when<span class="sr-only">, </span><span class="effect-tag tag-screens"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 1.5h10L7.2 6.4V10L4.8 11.2V6.4Z" fill="currentColor"/></svg>Screens out jobs</span></h3>
@@ -822,47 +850,93 @@
         </div>
       </div>
     </section>
+    <section class="cfg-section cfg-screens" aria-labelledby="secStops">
+      <div class="cfg-section-head">
+        <h3 class="cfg-section-title" id="secStops">Hard stops<span class="sr-only">, </span><span class="effect-tag tag-screens"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 1.5h10L7.2 6.4V10L4.8 11.2V6.4Z" fill="currentColor"/></svg>Screens out jobs</span></h3>
+      </div>
+      <p class="cfg-section-line">Any single match removes the job, so every entry you add can only remove more jobs. Matching ignores capitalization and punctuation.</p>
+      <details class="cfg-how">
+        <summary>How this works<span class="sr-only">, Hard stops</span></summary>
+        <div class="cfg-how-body">
+          <p><b>Excluded titles.</b> Use one title keyword or phrase per entry. Matching titles are removed before body-text evidence is considered.</p>
+          <p><b>Body exclusions.</b> Use one keyword or phrase per entry. If a phrase appears in the title, location, or job description, the role is removed as a hard stop.</p>
+        </div>
+      </details>
+      <div class="cfg-cols cfg-cols-2">
+        <div class="cfg-field">
+          <label class="cfg-label" for="titleExclude-entry" id="titleExclude-lbl">Excluded titles</label>
+          <p class="cfg-lead" id="titleExclude-help">Removes any job whose title contains one of these. It also matches inside longer words, so Engineer removes Engineering Manager.</p>
+          <div class="chip-box" data-field="titleExclude" data-label="Excluded titles">
+            <ul class="chip-list" role="list" aria-labelledby="titleExclude-lbl" hidden></ul>
+            <input class="chip-input" id="titleExclude-entry" type="text" autocomplete="off" placeholder="e.g. Account Executive" aria-describedby="titleExclude-help">
+            <textarea id="titleExclude" hidden></textarea>
+          </div>
+        </div>
+        <div class="cfg-field">
+          <label class="cfg-label" for="bodyExclude-entry" id="bodyExclude-lbl">Body exclusions</label>
+          <p class="cfg-lead" id="bodyExclude-help">Removes any job that mentions one of these in its title, location, or description, even inside a phrase like &ldquo;no security clearance required.&rdquo; Use specific phrases; a common word can remove good jobs.</p>
+          <div class="chip-box" data-field="bodyExclude" data-label="Body exclusions">
+            <ul class="chip-list" role="list" aria-labelledby="bodyExclude-lbl" hidden></ul>
+            <input class="chip-input" id="bodyExclude-entry" type="text" autocomplete="off" placeholder="e.g. Security clearance" aria-describedby="bodyExclude-help">
+            <textarea id="bodyExclude" hidden></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 
-  <section class="cfg-section cfg-sources" aria-labelledby="secSources">
-    <div class="cfg-section-head">
-      <h3 class="cfg-section-title" id="secSources">Sources<span class="sr-only">, </span><span class="effect-tag tag-sources"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 1.6h10V3H1zM1 5.3h10v1.4H1zM1 9h10v1.4H1z" fill="currentColor"/></svg>Where to look</span></h3>
+  <div class="cfg-group cfg-group-scan">
+    <div class="cfg-group-head">
+      <h3 class="cfg-group-title">Where and how to scan</h3>
+      <p class="cfg-group-line">The job boards to check, and how the scanner runs.</p>
     </div>
-    <div class="cfg-summary-row">
-      <div class="cfg-source-summary">
-        <span class="cfg-count" id="sourceSummaryCount"></span>
-        <span class="cfg-pill" id="sourceSummaryState"></span>
-        <span class="cfg-breakdown" id="sourceSummaryBreakdown"></span>
+    <section class="cfg-section cfg-sources" aria-labelledby="secSources">
+      <div class="cfg-section-head">
+        <h3 class="cfg-section-title" id="secSources">Sources<span class="sr-only">, </span><span class="effect-tag tag-sources"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 1.6h10V3H1zM1 5.3h10v1.4H1zM1 9h10v1.4H1z" fill="currentColor"/></svg>Where to look</span></h3>
       </div>
-      <button type="button" class="secondary cfg-small-btn" id="sourceEditBtn" aria-expanded="false" aria-controls="sourceEditor">Edit list<span class="sr-only">, sources</span></button>
-    </div>
-    <div class="cfg-alert cfg-alert-error" id="sourcesRequired" hidden></div>
-    <div class="cfg-editor" id="sourceEditor" hidden>
-      <label class="cfg-label" for="sourceList">Source list <span class="count" id="sourceCount"></span></label>
-      <p class="cfg-help" id="sourceList-help">Use one source per line. At least one source is required before a search can run. Supported formats are shown below; each platform has its own source identifier.</p>
-      <dl class="cfg-formats">
-        <dt>Most job boards</dt><dd><code>greenhouse|company-slug</code> <span>also ashby, lever, recruitee, workable, breezy, bamboohr, personio</span></dd>
-        <dt>SmartRecruiters</dt><dd><code>smartrecruiters|CompanySlug</code></dd>
-        <dt>Keyword search</dt><dd><code>himalayas|remote-keyword-discovery</code> <code>remotive|remote-keyword-discovery</code></dd>
-        <dt>Remote boards</dt><dd><code>arbeitnow|remote-board</code> <code>jobicy|remote-board</code></dd>
-        <dt>Comments</dt><dd>Lines starting with <code>#</code> are ignored.</dd>
-      </dl>
-      <textarea id="sourceList" class="cfg-source-list" aria-describedby="sourceList-help sourcesRequired"></textarea>
-      <div class="cfg-editor-foot">
-        <button type="button" class="cfg-link-btn" id="restoreSourcesBtn">Restore default list</button>
+      <div class="cfg-summary-row">
+        <div class="cfg-source-summary">
+          <span class="cfg-count" id="sourceSummaryCount"></span>
+          <span class="cfg-pill" id="sourceSummaryState"></span>
+          <span class="cfg-breakdown" id="sourceSummaryBreakdown"></span>
+        </div>
+        <button type="button" class="secondary cfg-small-btn" id="sourceEditBtn" aria-expanded="false" aria-controls="sourceEditor">Edit list<span class="sr-only">, sources</span></button>
       </div>
-    </div>
-    <div class="cfg-field cfg-connections">
-      <label class="cfg-label" for="connections">Maximum parallel connections</label>
-      <p class="cfg-lead" id="connections-help">The most job boards your browser checks at once, from 1 to 32. The scanner tunes the actual number while it runs: it adds connections while job boards answer quickly, and cuts back when one slows down or turns requests away, or when this page starts to lag. No single job-board platform gets more than 8 at once. Lower the maximum on a slow, shared or VPN connection, or on a phone or older laptop.</p>
-      <div class="cfg-pct"><input type="number" id="connections" min="1" max="32" step="1" inputmode="numeric" aria-describedby="connections-help"></div>
-    </div>
-    <div class="cfg-field cfg-scan-hours">
-      <label class="cfg-label" for="scanFrom">Continuous Scan hours</label>
-      <p class="cfg-lead" id="scanHours-help">Continuous Scan starts new scans only between these times each day, by this computer's clock, and waits for the next start time outside them. A scan still running at the end time finishes. Run Search works at any time. Choose the same time twice to scan around the clock.</p>
-      <div class="cfg-pct"><select id="scanFrom" aria-describedby="scanHours-help"></select> to <select id="scanUntil" aria-label="Continuous Scan hours, end time" aria-describedby="scanHours-help"></select></div>
-    </div>
-  </section>
+      <div class="cfg-alert cfg-alert-error" id="sourcesRequired" hidden></div>
+      <div class="cfg-editor" id="sourceEditor" hidden>
+        <label class="cfg-label" for="sourceList">Source list <span class="count" id="sourceCount"></span></label>
+        <p class="cfg-help" id="sourceList-help">Use one source per line. At least one source is required before a search can run. Supported formats are shown below; each platform has its own source identifier.</p>
+        <dl class="cfg-formats">
+          <dt>Most job boards</dt><dd><code>greenhouse|company-slug</code> <span>also ashby, lever, recruitee, workable, breezy, bamboohr, personio</span></dd>
+          <dt>SmartRecruiters</dt><dd><code>smartrecruiters|CompanySlug</code></dd>
+          <dt>Remote-job feeds</dt><dd><code>himalayas|remote-keyword-discovery</code> <code>remotive|remote-keyword-discovery</code> <code>arbeitnow|remote-board</code> <code>jobicy|remote-board</code></dd>
+          <dt>Comments</dt><dd>Lines starting with <code>#</code> are ignored.</dd>
+        </dl>
+        <textarea id="sourceList" class="cfg-source-list" aria-describedby="sourceList-help sourcesRequired"></textarea>
+        <div class="cfg-editor-foot">
+          <button type="button" class="cfg-link-btn" id="restoreSourcesBtn">Restore default list</button>
+        </div>
+      </div>
+    </section>
+    <section class="cfg-section cfg-sources" aria-labelledby="secScanning">
+      <div class="cfg-section-head">
+        <h3 class="cfg-section-title" id="secScanning">Scanning<span class="sr-only">, </span><span class="effect-tag tag-sources"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 1a5 5 0 1 0 0 10A5 5 0 0 0 6 1zm.7 2.2v2.5l1.9 1.2-.7 1.1-2.5-1.6V3.2z" fill="currentColor"/></svg>How it runs</span></h3>
+      </div>
+      <p class="cfg-section-line">How hard the scanner works, and when Continuous Scan may repeat.</p>
+      <div class="cfg-cols cfg-cols-2">
+        <div class="cfg-field cfg-connections">
+          <label class="cfg-label" for="connections">Maximum parallel connections</label>
+          <p class="cfg-lead" id="connections-help">The most job boards your browser checks at once, from 1 to 32. The scanner tunes the actual number while it runs: it adds connections while job boards answer quickly, and cuts back when one slows down or turns requests away, or when this page starts to lag. No single job-board platform gets more than 8 at once. Lower the maximum on a slow, shared or VPN connection, or on a phone or older laptop.</p>
+          <div class="cfg-pct"><input type="number" id="connections" min="1" max="32" step="1" inputmode="numeric" aria-describedby="connections-help"></div>
+        </div>
+        <div class="cfg-field cfg-scan-hours">
+          <label class="cfg-label" for="scanFrom">Continuous Scan hours</label>
+          <p class="cfg-lead" id="scanHours-help">Continuous Scan repeats only between these times each day, by this computer's clock, so it never keeps scanning overnight by accident. Turning it on outside these hours still runs one scan right away; the next one waits for the start time. A scan still running at the end time finishes, and Run Search works at any time. Choose the same time twice to scan around the clock.</p>
+          <div class="cfg-pct"><select id="scanFrom" aria-describedby="scanHours-help"></select> to <select id="scanUntil" aria-label="Continuous Scan hours, end time" aria-describedby="scanHours-help"></select></div>
+        </div>
+      </div>
+    </section>
+  </div>
 
   <div class="cfg-footer">
     <button type="button" class="cfg-link-btn cfg-reset" id="resetBtn">Reset all settings…</button>
@@ -872,13 +946,6 @@
 <div class="sr-only" id="cfgAnnounce" aria-live="polite" aria-atomic="true"></div>
 
 <main class="results-view" id="resultsView" role="tabpanel" aria-labelledby="tabSearch">
-    <div class="stats">
-      <div class="stat"><b id="sSources">0</b><span>boards checked</span></div>
-      <div class="stat"><b id="sFetched">0</b><span>in date range / fetched</span></div>
-      <div class="stat"><b id="sRouted">0</b><span>title hits</span></div>
-      <div class="stat"><b id="sMain">0</b><span>Main candidates</span></div>
-      <div class="stat"><b id="sReview">0</b><span>Review queue</span></div>
-    </div>
     <div class="card">
       <div class="progress-wrap">
         <div class="progress-meta">
@@ -944,6 +1011,14 @@
       </section>
     </div>
 
+    <div class="stats">
+      <div class="stat"><b id="sSources">0</b><span>boards checked</span></div>
+      <div class="stat"><b id="sFetched">0</b><span>in date range / fetched</span></div>
+      <div class="stat"><b id="sRouted">0</b><span>title hits</span></div>
+      <div class="stat"><b id="sMain">0</b><span>Main candidates</span></div>
+      <div class="stat"><b id="sReview">0</b><span>Review queue</span></div>
+    </div>
+
     <div class="results-tools" id="resultsTools" hidden>
       <label><input type="checkbox" id="hideDone"> Hide done jobs</label>
       <span class="hint">Tick Done on a job you've finished with, whether you applied or passed. It moves below the others and stays marked until you close this tab.</span>
@@ -955,11 +1030,11 @@
 
 <section class="analytics-view" id="analyticsView" role="tabpanel" aria-labelledby="tabAnalytics" hidden>
   <div id="diagnostics"></div>
-  <div class="card">
-    <h2>Run Log</h2>
+  <section class="an-card" aria-labelledby="anLog">
+    <h3 class="an-h" id="anLog">Run log</h3>
     <p class="hint">Each scan's messages as they happened, newest at the bottom.</p>
     <div class="log analytics-log" id="log"></div>
-  </div>
+  </section>
 </section>
 
 <section class="feedback-view" id="feedbackView" role="tabpanel" aria-labelledby="tabFeedback" hidden>
@@ -6827,30 +6902,15 @@ function sourceIssuesHtml() {
   const errors = state.errors.map(e => `<div class="source-row"><span>${esc(e.split(": ")[0])}</span><span class="bad">${esc(e.split(": ").slice(1).join(": ") || e)}</span></div>`).join("");
   const errorGroup = errors ? `<details class="issue-group" data-k="issue-errors"><summary><b>${state.errors.length.toLocaleString()}</b>Run errors</summary><span class="hint">Unexpected errors while reading a board's answer.</span>${errors}</details>` : "";
   const total = sourceIssueCount() + state.errors.length;
-  return `<div class="section-title">Source Issues (${total.toLocaleString()})</div>
-    <div class="card">${html || errorGroup ? `<p class="hint" style="margin-top:0">Boards that could not be read in the latest scans, grouped by cause. Open a group to see each board and its error. Postings from every other board are unaffected.</p>${html}${errorGroup}` : "<p class='hint' style='margin:0'>No source issues so far.</p>"}</div>`;
+  return `<section class="an-card" aria-labelledby="anIssues"><h3 class="an-h" id="anIssues">Boards that could not be read <span class="an-count">${total.toLocaleString()}</span></h3>
+    <div>${html || errorGroup ? `<p class="hint" style="margin-top:0">Grouped by cause from the latest scans. Open a group to see each board and its error. Postings from every other board are unaffected.</p>${html}${errorGroup}` : "<p class='hint' style='margin:0'>No source issues so far.</p>"}</div></section>`;
 }
 function renderDiagnostics() {
   if ($("analyticsView").hidden) return;
   const dropCounts = {};
   for (const r of state.suppressed) dropCounts[r.reason || "suppressed"] = (dropCounts[r.reason || "suppressed"] || 0) + 1;
-  const dropRows = Object.entries(dropCounts)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 12)
-    .map(([k, v]) => `<div class="diag-item"><b>${esc(v)}</b>${esc(k)}</div>`)
-    .join("");
 
   const health = groupedSourceHealth();
-  const healthRows = Object.entries(health)
-    .sort((a, b) => b[1].length - a[1].length)
-    .map(([k, runs]) => `<div class="diag-item"><b>${runs.length}</b>${esc(k)}</div>`)
-    .join("");
-  const missingBoards = health["Missing or renamed board"]?.length || 0;
-  const blockedUnavailable = health["Blocked or unavailable source"]?.length || 0;
-  const rateLimited = health["Rate limited"]?.length || 0;
-  const timedOut = health["Timed out"]?.length || 0;
-  const himalayasUnavailable = health["Himalayas unavailable"]?.length || 0;
-  const himalayasNeedsTitle = health["Himalayas needs title keywords"]?.length || 0;
   const allSourceDetails = state.sourceRuns
     .map(r => {
       const detail = r.status === "ok"
@@ -6860,12 +6920,6 @@ function renderDiagnostics() {
     })
     .join("");
 
-  const activeSources = state.sourceRuns
-    .filter(r => r.status === "ok" && (r.fetched || r.titleMatched || r.titleRouted || r.main || r.review))
-    .sort((a, b) => (b.main + b.review) - (a.main + a.review) || (b.titleMatched || 0) - (a.titleMatched || 0) || b.titleRouted - a.titleRouted || b.fetched - a.fetched)
-    .slice(0, 10)
-    .map(r => `<div class="source-row"><span><b>${esc(r.source)}</b></span><span>fetched ${esc(r.fetched)}, title hits ${esc(r.titleMatched || 0)}, role-lane routed ${esc(r.titleRouted)}, main ${esc(r.main)}, review ${esc(r.review)}</span></div>`)
-    .join("");
   const nearMisses = state.suppressed
     .filter(r => r.score >= 40 && !/^title exclude|location mismatch|body exclude/.test(r.reason || ""))
     .sort((a, b) => b.score - a.score)
@@ -6875,50 +6929,97 @@ function renderDiagnostics() {
 
   const suggestions = [];
   if (!state.main.length && state.stats.sourcesAttempted) {
-    suggestions.push(Number($("ageDays")?.value || 0) < 7 ? "use 7-day backfill" : "widen posting age");
-    suggestions.push("adjust the selected salary amount");
-    if (state.stats.titleMatched && state.stats.titleRouted < state.stats.titleMatched) suggestions.push("inspect location and exclusion drops");
-    if (state.stats.titleMatched && !state.stats.titleRouted) suggestions.push("select more work arrangements for diagnosis");
-    if (sourceIssueCount()) suggestions.push("check source health");
-    if (!state.stats.bodyHydrated) suggestions.push("source bodies may not be hydrating");
+    suggestions.push(Number($("ageDays")?.value || 0) < 7 ? "use a 7-day Posted within window" : "widen Posted within");
+    suggestions.push("lower the salary minimum");
+    if (state.stats.titleMatched && state.stats.titleRouted < state.stats.titleMatched) suggestions.push("check the location and exclusion screens below");
+    if (state.stats.titleMatched && !state.stats.titleRouted) suggestions.push("select more work arrangements");
   }
   const ageDays = Number($("ageDays")?.value || 0);
-  const zeroContext = !state.main.length && !state.review.length && state.stats.fetched
-    ? `<p><b>No surfaced roles under this run.</b> The selected window and filters found no export-ready roles. The run fetched ${esc(state.stats.fetched || 0)} postings, but only ${esc(state.stats.analyzed || 0)} were inside the selected ${esc(ageDays ? ageLabel(ageDays) : "?")} window. ${ageDays < 7 ? "Use 7-day backfill when a short window comes back empty." : "Broaden the location or keyword filters when you want to audit borderline roles."}</p>`
-    : "";
-  const sourceNote = sourceIssueCount()
-    ? `<p><b>Source note:</b> ${esc(sourceIssueCount())} source issues: ${esc(missingBoards)} missing or renamed, ${esc(blockedUnavailable)} blocked or unavailable, ${esc(rateLimited)} rate-limited, ${esc(timedOut)} timed out, ${esc(himalayasUnavailable)} Himalayas unavailable, and ${esc(himalayasNeedsTitle)} Himalayas needing title keywords. ${esc(state.errors.length)} sources had actual run errors. Source issues do not invalidate postings fetched from working sources.</p>`
-    : "";
+  const s = state.stats;
+  const fmt = n => Number(n || 0).toLocaleString();
+  const pct = (n, d) => d ? `${Math.round(n / d * 100)}%` : "";
+  const row = (label, value, note = "", cls = "") =>
+    `<div class="an-row${cls ? " " + cls : ""}"><span class="an-k">${esc(label)}</span><span class="an-v">${esc(value)}${note ? `<small>${esc(note)}</small>` : ""}</span></div>`;
+  const total = s.totalSources || s.sourcesAttempted || 0;
+  const issues = sourceIssueCount();
+
+  // Ranked bars: label, count, and a thin bar scaled to the largest.
+  const bars = (rows, tone) => {
+    const max = Math.max(1, ...rows.map(r => r[1]));
+    return rows.map(([label, n, rowTone]) => `<div class="an-bar"><span class="an-k">${esc(label)}</span><span class="an-v">${fmt(n)}</span><span class="an-track"><i class="tone-${rowTone || tone}" style="width:${Math.max(1.5, n / max * 100).toFixed(1)}%"></i></span></div>`).join("");
+  };
+  const dropList = Object.entries(dropCounts).sort((a, b) => b[1] - a[1]);
+  const shownDrops = dropList.slice(0, 10);
+  const otherDrops = dropList.slice(10).reduce((n, [, v]) => n + v, 0);
+  if (otherDrops) shownDrops.push([`${dropList.length - 10} other reasons`, otherDrops]);
+  const reasonLabel = k => k.charAt(0).toUpperCase() + k.slice(1);
+  const healthTone = k => k === "Fetched postings" ? "good" : k === "No postings returned" ? "quiet" : k === "Other source error" ? "bad" : "warn";
+  const healthList = Object.entries(health).sort((a, b) => b[1].length - a[1].length);
+  const healthTotal = healthList.reduce((n, [, runs]) => n + runs.length, 0);
+  const healthStrip = healthTotal ? `<div class="an-strip" role="img" aria-label="${esc(healthList.map(([k, runs]) => `${k} ${runs.length}`).join(", "))}">${healthList.map(([k, runs]) => `<i class="tone-${healthTone(k)}" style="flex:${runs.length}" title="${esc(k)}: ${fmt(runs.length)}"></i>`).join("")}</div>` : "";
+
+  const productive = state.sourceRuns
+    .filter(r => r.status === "ok" && (r.main || r.review || r.titleMatched))
+    .sort((a, b) => (b.main || 0) - (a.main || 0) || (b.review || 0) - (a.review || 0) || (b.titleMatched || 0) - (a.titleMatched || 0) || b.fetched - a.fetched)
+    .slice(0, 10);
+  const productiveTable = productive.length ? `<table class="an-table"><thead><tr><th scope="col">Board</th><th scope="col">Postings</th><th scope="col">Title hits</th><th scope="col">Main</th><th scope="col">Review</th></tr></thead><tbody>${productive.map(r => `<tr><td>${esc(r.source)}</td><td>${fmt(r.fetched)}</td><td>${fmt(r.titleMatched)}</td><td class="${r.main ? "is-main" : ""}">${fmt(r.main)}</td><td>${fmt(r.review)}</td></tr>`).join("")}</tbody></table>` : `<p class="an-empty">Boards that produce title hits list here after a search.</p>`;
+
+  const notes = [];
+  if (!state.main.length && !state.review.length && s.fetched) notes.push(`No jobs reached Main or Review. ${fmt(s.analyzed)} of ${fmt(s.fetched)} postings were inside your Posted within window${ageDays ? ` (${ageLabel(ageDays)})` : ""}.`);
+  if (suggestions.length) notes.push(`To widen the search: ${suggestions.join("; ")}.`);
+  if (!s.bodyHydrated && s.titleMatched) notes.push("No job descriptions were read, so Body evidence and Body exclusions could not apply.");
+  const status = $("progressLabel")?.textContent || "";
+
   const openSections = new Set([...$("diagnostics").querySelectorAll("details[open]")].map(d => d.dataset.k));
-  $("diagnostics").innerHTML = `
-    <div class="section-title">Run Report</div>
-    <div class="card">
-      <div class="report-grid">
-        <div class="report-pill"><b>${esc(state.stats.sourcesSucceeded || 0)}/${esc(state.stats.totalSources || 0)}</b>sources succeeded</div>
-        <div class="report-pill"><b>${esc(state.stats.fetched || 0)}</b>postings fetched</div>
-        <div class="report-pill"><b>${esc(state.stats.analyzed || 0)}</b>within age</div>
-        <div class="report-pill"><b>${esc(state.stats.stale || 0)}</b>stale skipped</div>
-        <div class="report-pill"><b>${esc(state.stats.titleMatched || 0)}</b>title signals</div>
-        <div class="report-pill"><b>${esc(state.stats.titleRouted || 0)}</b>role-lane routed</div>
-        <div class="report-pill"><b>${esc(state.stats.bodyHydrated || 0)}</b>bodies read</div>
-        <div class="report-pill"><b>${esc(state.main.length)}</b>main candidates</div>
-        <div class="report-pill"><b>${esc(state.review.length)}</b>review candidates</div>
-        <div class="report-pill"><b>${esc(state.suppressed.length)}</b>screened out</div>
-        <div class="report-pill"><b>${esc(sourceIssueCount())}</b>source issues (listed below)</div>
-        <div class="report-pill"><b>${esc(state.errors.length)}</b>run errors</div>
-      </div>
-      ${zeroContext}
-      ${sourceNote}
-      ${suggestions.length ? `<p>Suggested adjustment: ${esc(suggestions.join(", "))}</p>` : ""}
-      <div class="section-title">Top Screened-Out Reasons</div>
-      <div class="diag-grid">${dropRows || "<div class='diag-item'><b>0</b>No screened-out roles yet</div>"}</div>
-      <div class="section-title">Source Health</div>
-      <div class="diag-grid">${healthRows || "<div class='diag-item'><b>0</b>No sources checked yet</div>"}</div>
-      ${activeSources ? `<div class="section-title">Most Active Sources</div>${activeSources}` : ""}
-      ${allSourceDetails ? `<details class="report-details" data-k="sources"><summary>All attempted source details (${esc(state.sourceRuns.length)})</summary>${allSourceDetails}</details>` : ""}
-      ${nearMisses ? `<details class="report-details" data-k="near"><summary>Near misses (${esc(nearMisses.match(/source-row/g)?.length || 0)})</summary>${nearMisses}</details>` : ""}
+  $("diagnostics").innerHTML = s.sourcesAttempted ? `
+    <div class="an-head"><h2 class="an-title">Latest scan</h2><span class="an-sub">${esc(status)}</span></div>
+    <div class="an-groups">
+      <section class="an-card tone-line-blue" aria-labelledby="anChecked">
+        <h3 class="an-h" id="anChecked">Checked</h3>
+        ${row("Boards checked", fmt(s.sourcesAttempted), total ? `of ${fmt(total)}` : "")}
+        ${row("Boards that answered", fmt(s.sourcesSucceeded), pct(s.sourcesSucceeded, s.sourcesAttempted))}
+        ${row("Postings fetched", fmt(s.fetched))}
+        ${row("Descriptions read", fmt(s.bodyHydrated))}
+      </section>
+      <section class="an-card tone-line-green" aria-labelledby="anMatched">
+        <h3 class="an-h" id="anMatched">Matched</h3>
+        ${row("In your date range", fmt(s.analyzed), pct(s.analyzed, s.fetched))}
+        ${row("Title hits", fmt(s.titleMatched))}
+        ${row("Passed screens and scored", fmt(s.titleRouted))}
+        ${row("Main candidates", fmt(state.main.length), "", "is-main")}
+        ${row("Review queue", fmt(state.review.length))}
+      </section>
+      <section class="an-card tone-line-amber" aria-labelledby="anAside">
+        <h3 class="an-h" id="anAside">Set aside</h3>
+        ${row("Screened out", fmt(state.suppressed.length))}
+        ${row("Older than your date range", fmt(s.stale))}
+        ${row("Boards that could not be read", fmt(issues), "", issues ? "is-warn" : "")}
+        ${row("Run errors", fmt(state.errors.length), "", state.errors.length ? "is-bad" : "")}
+      </section>
     </div>
-    ${sourceIssuesHtml()}`;
+    ${notes.length ? `<div class="an-note">${notes.map(n => `<p>${esc(n)}</p>`).join("")}</div>` : ""}
+    <div class="an-two">
+      <section class="an-card" aria-labelledby="anWhy">
+        <h3 class="an-h" id="anWhy">Why jobs were screened out</h3>
+        ${shownDrops.length ? bars(shownDrops.map(([k, v]) => [reasonLabel(k), v]), "warn") : `<p class="an-empty">No jobs screened out.</p>`}
+      </section>
+      <section class="an-card" aria-labelledby="anHealth">
+        <h3 class="an-h" id="anHealth">Board health</h3>
+        ${healthStrip}
+        ${bars(healthList.map(([k, runs]) => [k, runs.length, healthTone(k)]), "quiet")}
+      </section>
+    </div>
+    <section class="an-card" aria-labelledby="anBest">
+      <h3 class="an-h" id="anBest">Most productive boards</h3>
+      ${productiveTable}
+    </section>
+    ${sourceIssuesHtml()}
+    ${nearMisses || allSourceDetails ? `<section class="an-card" aria-labelledby="anMore">
+      <h3 class="an-h" id="anMore">More detail</h3>
+      ${nearMisses ? `<details class="report-details" data-k="near"><summary>Near misses (${esc(nearMisses.match(/source-row/g)?.length || 0)})</summary>${nearMisses}</details>` : ""}
+      ${allSourceDetails ? `<details class="report-details" data-k="sources"><summary>Every board checked (${fmt(state.sourceRuns.length)})</summary>${allSourceDetails}</details>` : ""}
+    </section>` : ""}`
+    : `<div class="an-head"><h2 class="an-title">Latest scan</h2></div><section class="an-card"><p class="an-empty">Run a search to see what was checked, what matched and what was set aside.</p></section>`;
   for (const d of $("diagnostics").querySelectorAll("details[data-k]")) if (openSections.has(d.dataset.k)) d.open = true;
 }
 let renderTimer = 0;
@@ -7060,7 +7161,7 @@ function updateConfigSummary() {
   const sources = parseSources($("sourceList").value);
   const count = sources.length;
   parts.push(`${count.toLocaleString()} sources`);
-  $("configSummary").textContent = parts.join(" · ");
+  if ($("configSummary")) $("configSummary").textContent = parts.join(" · ");
   $("sourceCount").textContent = `(${count.toLocaleString()})`;
 }
 // ---- Configuration view: keyword chips, inline alerts, list summaries, autosave status ----
@@ -7718,8 +7819,9 @@ function toggleContinuousSearch() {
     scheduleContinuousSearch();
     return;
   }
-  // Inside scan hours the first scan starts now; outside them it waits for the start time.
-  if (!runController && inScanHours(Date.now())) {
+  // Turning it on always starts a scan now. Scan hours only keep it from repeating outside them,
+  // so it never keeps scanning overnight by accident.
+  if (!runController) {
     startSearch("start-continuous");
     return;
   }
