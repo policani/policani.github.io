@@ -5193,9 +5193,11 @@ const SORT_DEFAULT_DIR = {
   match: "desc", age: "asc", company: "asc", role: "asc",
   location: "asc", salary: "desc", signals: "desc", risks: "desc", link: "asc",
 };
+// Results open newest first (Age, youngest to oldest); click a column header to sort another way.
+const DEFAULT_TABLE_SORT = { key: "age", dir: "asc" };
 function sortRows(list, key, dir) {
   const acc = SORT_ACCESSORS[key] || SORT_ACCESSORS.match;
-  return list.slice().sort((a, b) => {
+  const compare = (a, b) => {
     const va = acc(a), vb = acc(b);
     if (typeof va === "string" || typeof vb === "string") {
       const c = String(va).localeCompare(String(vb));
@@ -5206,7 +5208,9 @@ function sortRows(list, key, dir) {
     if (aBad) return 1;
     if (bBad) return -1;
     return dir === "asc" ? va - vb : vb - va;
-  });
+  };
+  // Ties (such as jobs posted the same day) list the best match first.
+  return list.slice().sort((a, b) => compare(a, b) || (key === "match" ? 0 : SORT_ACCESSORS.match(b) - SORT_ACCESSORS.match(a)));
 }
 function sortTable(target, key) {
   state.tableSort = state.tableSort || {};
@@ -5787,25 +5791,57 @@ async function fetchRecruitee(slug, ageDays) {
     return baseJob(j.company_name || slug, j.title || j.sharing_title || "", "recruitee", j.careers_url || j.careers_apply_url || "", location, posted, body, parseComp([j.salary, body].filter(Boolean).join(" ")), remote);
   });
 }
-async function fetchSmartRecruiters(slug, ageDays) {
-  const list = await fetchJson(`https://api.smartrecruiters.com/v1/companies/${encodeURIComponent(slug)}/postings?limit=100`);
-  const jobs = [];
-  for (const j of list.content || []) {
-    let body = "";
-    const posted = String(j.releasedDate || j.updatedAt || "");
-    // Keep the list entry for the run totals and skip descriptions the age filter will discard.
-    if (!(ageDays > 0) || isFresh(posted, ageDays)) {
+// SmartRecruiters lists postings newest first, 100 at a time. Pages are read until a page ends
+// outside the Posted within window (at most SR_MAX_PAGES), so large boards are no longer cut off
+// at their 100 newest postings. Descriptions are fetched only for postings inside the window, at
+// most SR_DETAIL_LIMIT a board, postings whose titles match the title lists first. A board that
+// posts hundreds of jobs a day (store and shift openings) then costs a few extra page requests
+// instead of thousands of description requests; its other postings are still screened on title,
+// place and date.
+const SR_MAX_PAGES = 20;
+const SR_DETAIL_LIMIT = 150;
+const SR_DETAIL_CONCURRENCY = 4;
+async function fetchSmartRecruiters(slug, ageDays, criteria = null) {
+  const base = `https://api.smartrecruiters.com/v1/companies/${encodeURIComponent(slug)}/postings`;
+  const entries = [];
+  for (let page = 0, offset = 0; page < SR_MAX_PAGES; page++) {
+    const list = await fetchJson(`${base}?limit=100&offset=${offset}`);
+    const content = list.content || [];
+    entries.push(...content);
+    offset += content.length;
+    if (!content.length || offset >= Number(list.totalFound || 0)) break;
+    const last = content[content.length - 1];
+    if (ageDays > 0 && !isFresh(last.releasedDate || last.updatedAt, ageDays)) break;
+  }
+  const bodies = new Map();
+  // Keep every list entry for the run totals and skip descriptions the age filter will discard.
+  const fresh = entries.filter(j => !(ageDays > 0) || isFresh(j.releasedDate || j.updatedAt, ageDays));
+  const titled = j => Boolean(criteria) && [criteria.titleStrong, criteria.titleModerate, criteria.seniorityTerms]
+    .some(list => hasAnyTitle(j.name || "", list || []).length);
+  const wanted = fresh.length <= SR_DETAIL_LIMIT ? fresh
+    : [...fresh.filter(titled), ...fresh.filter(j => !titled(j))].slice(0, SR_DETAIL_LIMIT);
+  let next = 0;
+  const pull = async () => {
+    while (next < wanted.length) {
+      const j = wanted[next++];
       try {
-        const detail = await fetchJson(`https://api.smartrecruiters.com/v1/companies/${encodeURIComponent(slug)}/postings/${encodeURIComponent(j.id)}`, 10000);
-        body = words([detail.companyDescription?.text, detail.jobDescription?.text, detail.qualifications?.text].filter(Boolean).join(" "));
+        const detail = await fetchJson(`${base}/${encodeURIComponent(j.id)}`, 10000);
+        // Descriptions sit in jobAd.sections; older answers had them at the top level.
+        const s = detail.jobAd?.sections || detail;
+        bodies.set(j.id, words([s.companyDescription?.text, s.jobDescription?.text, s.qualifications?.text, s.additionalInformation?.text].filter(Boolean).join(" ")));
       } catch {}
     }
+  };
+  await Promise.all(Array.from({ length: Math.min(SR_DETAIL_CONCURRENCY, wanted.length) }, pull));
+  return entries.map(j => {
+    const body = bodies.get(j.id) || "";
+    const posted = String(j.releasedDate || j.updatedAt || "");
     const loc = [j.location?.city, j.location?.region, j.location?.country].filter(Boolean).join(", ");
-    let remote = remoteClass(loc, body);
-    if (j.location?.remote && remote === "unclear" && /\b(remote|united states|usa|u\.s\.|us)\b/i.test(loc)) remote = "remote";
-    jobs.push(baseJob(slug, j.name || "", "smartrecruiters", `https://jobs.smartrecruiters.com/${slug}/${j.id}`, loc, posted, body, parseComp(body), remote));
-  }
-  return jobs;
+    // The board's own remote and hybrid flags count as the declared work arrangement: a remote job
+    // also names a home city, and that city alone used to make it read as on-site.
+    const declared = j.location?.hybrid ? "hybrid" : j.location?.remote ? "remote" : "";
+    return baseJob(slug, j.name || "", "smartrecruiters", `https://jobs.smartrecruiters.com/${slug}/${j.id}`, loc, posted, body, parseComp(body), remoteClass(loc, body, declared));
+  });
 }
 function workableLocationStr(entry) {
   if (!entry) return "";
@@ -5837,7 +5873,8 @@ async function fetchWorkable(slug, ageDays) {
     const location = workableLocationStr(j.location)
       || (j.locations || []).map(workableLocationStr).filter(Boolean).join(" / ");
     const body = words([j.description, j.full_description, j.requirements, j.benefits].filter(Boolean).join(" "));
-    const telecommuting = Boolean(j.location?.telecommuting)
+    // The detailed list puts the remote flag on the job itself; older answers put it on its location.
+    const telecommuting = Boolean(j.telecommuting) || Boolean(j.location?.telecommuting)
       || String(j.location?.workplace_type || "").toLowerCase() === "remote"
       || (j.locations || []).some(l => l && (l.telecommuting || String(l.workplace_type || "").toLowerCase() === "remote"));
     const remoteTitle = /\b(?:US|USA|United States)[ ,/-]+remote\b|\bremote[ ,/-]+(?:US|USA|United States)\b/i.test(j.title);
@@ -6032,7 +6069,7 @@ async function fetchSource(src, criteria, settings = {}) {
   if (src.platform === "ashby") return fetchAshby(src.slug, settings.ageDays);
   if (src.platform === "lever") return fetchLever(src.slug, settings.ageDays);
   if (src.platform === "recruitee") return fetchRecruitee(src.slug, settings.ageDays);
-  if (src.platform === "smartrecruiters") return fetchSmartRecruiters(src.slug, settings.ageDays);
+  if (src.platform === "smartrecruiters") return fetchSmartRecruiters(src.slug, settings.ageDays, criteria);
   if (src.platform === "workable") return fetchWorkable(src.slug, settings.ageDays);
   if (src.platform === "breezy") return fetchBreezy(src.slug, settings.ageDays);
   if (src.platform === "bamboohr") return fetchBambooHR(src.slug);
@@ -7209,7 +7246,7 @@ function renderTags(items, cls = "tag") {
   return (items || []).slice(0, 5).map(x => `<span class="${cls}">${esc(x)}</span>`).join("");
 }
 function sortHeader(label, key, target) {
-  const s = (state.tableSort || {})[target] || { key: "match", dir: "desc" };
+  const s = (state.tableSort || {})[target] || DEFAULT_TABLE_SORT;
   const arrow = s.key === key ? (s.dir === "asc" ? " \u25b2" : " \u25bc") : "";
   return `<th class="sortable" data-sort="${key === s.key ? s.dir : ""}" onclick="sortTable('${target}','${key}')" title="Click to sort by ${esc(label)}">${esc(label)}${arrow}</th>`;
 }
@@ -7285,7 +7322,7 @@ function renderTable(list, title, target, emptyText) {
   state.tables = state.tables || {};
   state.tableSort = state.tableSort || {};
   state.tables[target] = { list, title, emptyText };
-  if (!state.tableSort[target]) state.tableSort[target] = { key: "match", dir: "desc" };
+  if (!state.tableSort[target]) state.tableSort[target] = { ...DEFAULT_TABLE_SORT };
   const sort = state.tableSort[target];
   const isDone = r => doneJobs.has(resultKey(r));
   const doneCount = list.filter(isDone).length;
