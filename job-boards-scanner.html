@@ -1021,7 +1021,7 @@
 
     <div class="results-tools" id="resultsTools" hidden>
       <label><input type="checkbox" id="hideDone"> Hide done jobs</label>
-      <span class="hint">Tick Done on a job you've finished with, whether you applied or passed. It moves below the others and stays marked until you close this tab.</span>
+      <span class="hint">Tick Done on a job you've finished with, whether you applied or passed. It moves below the others and stays marked in this browser on this computer, even after a restart.</span>
     </div>
     <div id="mainResults"></div>
     <div id="coachPanel"></div>
@@ -6781,27 +6781,53 @@ function sortHeader(label, key, target) {
   const arrow = s.key === key ? (s.dir === "asc" ? " \u25b2" : " \u25bc") : "";
   return `<th class="sortable" data-sort="${key === s.key ? s.dir : ""}" onclick="sortTable('${target}','${key}')" title="Click to sort by ${esc(label)}">${esc(label)}${arrow}</th>`;
 }
-// Done marks (applied or passed) last for this browser tab only (sessionStorage): they survive a reload and
-// clear when the tab closes. Done jobs sort below the others, so new matches stay on top.
-const DONE_KEY = `${STORAGE_KEY}:appliedThisSession`; // Older name kept so marks made before the rename carry over.
-const doneJobs = new Set();
+// Done marks (applied or passed) are kept in this browser's local storage on this computer, so they
+// last across tabs, browser restarts and reboots, and are never sent anywhere. Each mark keeps the
+// day it was set. Done jobs sort below the others, so new matches stay on top.
+const DONE_KEY = `${STORAGE_KEY}:doneMarks`;
+const DONE_SESSION_KEY = `${STORAGE_KEY}:appliedThisSession`; // Marks from when they lasted one tab carry over.
+const DONE_MAX = 20000;
+const doneJobs = new Map(); // job key -> when it was marked (ms)
 let hideDone = false;
-try {
-  const saved = JSON.parse(sessionStorage.getItem(DONE_KEY) || "null");
-  if (saved) {
-    for (const key of saved.keys || []) doneJobs.add(String(key));
-    hideDone = Boolean(saved.hide);
-  }
-} catch {
-  // Without session storage, marks still last until the page reloads.
-}
-function saveDone() {
+function loadDone() {
+  doneJobs.clear();
   try {
-    sessionStorage.setItem(DONE_KEY, JSON.stringify({ keys: [...doneJobs], hide: hideDone }));
+    const saved = JSON.parse(localStorage.getItem(DONE_KEY) || "null");
+    if (saved) {
+      for (const [key, at] of Object.entries(saved.marks || {})) doneJobs.set(key, Number(at) || 0);
+      hideDone = Boolean(saved.hide);
+    }
+  } catch {
+    // Without local storage, marks still last until the page reloads.
+  }
+}
+loadDone();
+try {
+  const old = JSON.parse(sessionStorage.getItem(DONE_SESSION_KEY) || "null");
+  if (old) {
+    for (const key of old.keys || []) if (!doneJobs.has(String(key))) doneJobs.set(String(key), Date.now());
+    if (old.hide) hideDone = true;
+    saveDone();
+    sessionStorage.removeItem(DONE_SESSION_KEY);
+  }
+} catch {}
+function saveDone() {
+  if (doneJobs.size > DONE_MAX) {
+    [...doneJobs].sort((a, b) => a[1] - b[1]).slice(0, doneJobs.size - DONE_MAX).forEach(([key]) => doneJobs.delete(key));
+  }
+  try {
+    localStorage.setItem(DONE_KEY, JSON.stringify({ marks: Object.fromEntries(doneJobs), hide: hideDone }));
   } catch {
     // Marks stay in memory for this page.
   }
 }
+// Another scanner tab in this browser marked or cleared a job: show the same marks here.
+window.addEventListener("storage", e => {
+  if (e.key !== DONE_KEY) return;
+  loadDone();
+  if ($("hideDone")) $("hideDone").checked = hideDone;
+  rerenderResultTables();
+});
 function rerenderResultTables() {
   for (const target of RESULT_TARGETS) {
     const table = (state.tables || {})[target];
@@ -6814,7 +6840,7 @@ function setDone(key, done, label, box) {
   const table = box?.closest("#mainResults, #reviewResults");
   const at = table ? [...table.querySelectorAll("[data-done-key]")].indexOf(box) : -1;
   const pageY = window.scrollY;
-  if (done) doneJobs.add(key);
+  if (done) doneJobs.set(key, Date.now());
   else doneJobs.delete(key);
   saveDone();
   rerenderResultTables();
