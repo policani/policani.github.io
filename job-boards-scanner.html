@@ -8842,8 +8842,44 @@ function nextScanAt() {
   if (!continuousSearch || runController) return 0;
   return nextInScanHours(Math.max(Date.now(), lastSearchEndedAt + CONTINUOUS_GAP_MS));
 }
+// Continuous Scan comes back on by itself when the scanner reopens after its tab or the browser
+// closed while it was on (a browser restart or crash). While it is on, the tab notes the time
+// every 30 seconds; a scanner opened within 15 minutes of the last note turns it back on. A note
+// still being renewed belongs to another scanner tab that is scanning, so that one keeps the job.
+const CONTINUOUS_KEY = `${STORAGE_KEY}:continuousScanOn`;
+const CONTINUOUS_BEAT_MS = 30 * 1000;
+const CONTINUOUS_RESUME_MS = 15 * 60 * 1000;
+let continuousNoted = false;
+function noteContinuousScan() {
+  try {
+    if (continuousSearch) {
+      localStorage.setItem(CONTINUOUS_KEY, String(Date.now()));
+      continuousNoted = true;
+    } else if (continuousNoted) {
+      localStorage.removeItem(CONTINUOUS_KEY);
+      continuousNoted = false;
+    }
+  } catch {
+    // Storage unavailable: Continuous Scan simply stays off after a restart.
+  }
+}
+function resumeContinuousScan(seenAt = 0) {
+  let at = 0;
+  try { at = Number(localStorage.getItem(CONTINUOUS_KEY)) || 0; } catch {}
+  if (!at || (seenAt && at !== seenAt)) return;
+  const age = Date.now() - at;
+  if (age > CONTINUOUS_RESUME_MS || continuousSearch || runController || !hasRoleTitles()) return;
+  const stale = CONTINUOUS_BEAT_MS * 2.5;
+  if (age < stale) {
+    setTimeout(() => resumeContinuousScan(at), stale - age + 1000);
+    return;
+  }
+  log("Continuous Scan was on when this scanner last closed, so it is back on.");
+  startSearch("start-continuous");
+}
 function scheduleContinuousSearch() {
   clearTimeout(continuousTimer);
+  noteContinuousScan();
   const status = $("continuousStatus");
   const say = message => { if (status.textContent !== message) status.textContent = message; };
   $("continuousBtn").setAttribute("aria-pressed", String(continuousSearch));
@@ -9563,6 +9599,8 @@ function init() {
   const restored = restoreFoundJobs();
   render();
   if (restored) log(`Restored ${restored} jobs found earlier in this tab. The next search with the same settings keeps and updates them.`);
+  setInterval(() => { if (continuousSearch) noteContinuousScan(); }, CONTINUOUS_BEAT_MS);
+  resumeContinuousScan();
 }
 init();
 </script>
