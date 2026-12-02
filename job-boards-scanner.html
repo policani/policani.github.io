@@ -5600,6 +5600,62 @@ function locHasUsStateCode(loc) {
 }
 const US_MAJOR_CITY_RX = /\b(new york|nyc|los angeles|san francisco|san jose|san diego|chicago|boston|austin|dallas|houston|denver|atlanta|miami|phoenix|philadelphia|portland|minneapolis|charlotte|nashville|pittsburgh|detroit|raleigh|columbus|salt lake city|las vegas|san antonio|sacramento|orlando|tampa|brooklyn|silicon valley|bay area)\b/;
 const NON_US_LOCATION_RX = /\b(france|french|paris|germany|berlin|munich|uk|united kingdom|london|europe|european|emea|apac|apj|latam|canada|toronto|ontario|quebec|mexico|brazil|india|bengaluru|bangalore|australia|sydney|new zealand|ireland|dublin|netherlands|amsterdam|spain|italy|poland|portugal|singapore|japan|china|philippines|south africa|nigeria|kenya|pakistan|bangladesh|indonesia|malaysia|vietnam|thailand|uae|united arab emirates|dubai|norway|oslo|sweden|switzerland|austria|south korea|georgia)\b/;
+// Boards often end a location with its country, as an ISO code ("Bengaluru, Karnataka, in" from
+// SmartRecruiters, "Remoto, Remoto, BR" from Lever) or a name ("Kyiv, Ukraine"). Country names come
+// from the browser's own region list, so every country is covered, not only the ones named above.
+const US_REGION_CODES = new Set(["us", "pr", "gu", "vi", "as", "mp", "um"]);
+const NOT_COUNTRY_CODES = new Set(["eu", "ez", "un", "qo", "zz"]);
+let countryLookup = null;
+function countryTables() {
+  if (countryLookup) return countryLookup;
+  const codes = new Set();
+  const names = new Map([["uk", "gb"], ["usa", "us"], ["united states of america", "us"]]);
+  try {
+    const regions = new Intl.DisplayNames(["en"], { type: "region", fallback: "none" });
+    for (let a = 65; a <= 90; a++) for (let b = 65; b <= 90; b++) {
+      const code = String.fromCharCode(a, b);
+      const lower = code.toLowerCase();
+      if (NOT_COUNTRY_CODES.has(lower)) continue;
+      let name = "";
+      try { name = regions.of(code) || ""; } catch {}
+      if (!name || name === code) continue;
+      codes.add(lower);
+      // Georgia is also a US state, so the name alone never decides.
+      if (norm(name) !== "georgia") names.set(norm(name), lower);
+    }
+  } catch {}
+  countryLookup = { codes, names };
+  return countryLookup;
+}
+// "us", "non-us", or "" when the location does not end with a recognizable country. A
+// two-letter code that is also a US state code ("Austin, TX", "Remote, IN") stays a state
+// unless it is written in lowercase, as SmartRecruiters writes countries, or follows a
+// place outside the US ("Toronto, ON, CA").
+function locationCountryVerdict(loc) {
+  const { codes, names } = countryTables();
+  const verdicts = String(loc || "").split(/\s+[\/|]\s+|;/).map(part => {
+    const segs = part.split(",").map(s => s.trim()).filter(Boolean);
+    if (!segs.length) return "";
+    const last = segs[segs.length - 1];
+    if (/^[A-Za-z]{2}$/.test(last)) {
+      const code = last.toLowerCase();
+      if (US_REGION_CODES.has(code)) return "us";
+      if (!codes.has(code) && code !== "uk") return "";
+      if (Object.prototype.hasOwnProperty.call(US_STATE_NAMES, code)) {
+        const writtenAsCountry = last === code || NON_US_LOCATION_RX.test(norm(segs.slice(0, -1).join(" ")));
+        if (!writtenAsCountry) return "";
+      }
+      return "non-us";
+    }
+    const code = names.get(norm(last));
+    if (!code) return "";
+    return US_REGION_CODES.has(code) ? "us" : "non-us";
+  });
+  if (verdicts.includes("us")) return "us";
+  // Several places ("New York, NY / London, UK") are outside the US only when every one names a
+  // foreign country; places without a country are left to the other location checks.
+  return verdicts.length && verdicts.every(v => v === "non-us") ? "non-us" : "";
+}
 function explicitUsLocation(loc) {
   const l = norm(loc);
   return /\b(usa|us|u s a|u s|united states|stateside)\b/.test(l);
@@ -5607,6 +5663,8 @@ function explicitUsLocation(loc) {
 function isUsLocation(loc) {
   const l = norm(loc);
   if (explicitUsLocation(loc)) return true;
+  const countryVerdict = locationCountryVerdict(loc);
+  if (countryVerdict) return countryVerdict === "us";
   // Country names beat ambiguous state abbreviations (Berlin, DE; Remote, IN).
   const countryNamed = /\b(france|germany|united kingdom|europe|emea|apac|canada|mexico|brazil|india|australia|new zealand|ireland|netherlands|spain|italy|poland|portugal|singapore|japan|china|philippines|south africa|nigeria|kenya|pakistan|bangladesh|indonesia|malaysia|vietnam|thailand|uae|united arab emirates|norway|sweden|switzerland|austria|south korea)\b/;
   if (countryNamed.test(l)) return false;
@@ -5633,7 +5691,7 @@ function usEligibilityReason(job) {
     NON_US_LOCATION_RX.test(norm(clause)) && !/\bunited states\b|\bUSA?\b|\bU\.S\./.test(clause));
   if (restrictedAbroad) return "non-US residency required";
   if (isUsLocation(loc)) return "";
-  if (NON_US_LOCATION_RX.test(norm(loc))) return "non-US job location";
+  if (NON_US_LOCATION_RX.test(norm(loc)) || locationCountryVerdict(loc) === "non-us") return "non-US job location";
   let host = "";
   try { host = new URL(job.url || job.applyUrl).hostname; } catch {}
   if (/(^|\.)arbeitnow\.(fr|co\.uk|de|nl|ch)$/i.test(host)) return "non-US regional job board without US location";
