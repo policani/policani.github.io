@@ -5702,7 +5702,11 @@ function countryTables() {
   } catch {}
   const places = new Map();
   Object.entries(FOREIGN_PLACES).forEach(([code, list]) => list.split("|").forEach(place => places.set(place, code)));
-  countryLookup = { codes, names, places };
+  // Any foreign country named anywhere in a place ("Remote (Greece-based only)"). Jersey is left
+  // out for Jersey City.
+  const foreign = [...names].filter(([name, code]) => !US_REGION_CODES.has(code) && name !== "jersey").map(([name]) => name);
+  const foreignNameRx = new RegExp(`\\b(?:${foreign.sort((a, b) => b.length - a.length).join("|")})\\b`);
+  countryLookup = { codes, names, places, foreignNameRx };
   return countryLookup;
 }
 // "us", "non-us", or "" when the location does not say which country it is in. A two-letter code
@@ -5710,7 +5714,7 @@ function countryTables() {
 // lowercase, as SmartRecruiters writes countries, or follows a place in that country
 // ("Toronto, ON, CA", "Medellin, CO", "Israel, Israel, IL").
 function locationCountryVerdict(loc) {
-  const { codes, names, places } = countryTables();
+  const { codes, names, places, foreignNameRx } = countryTables();
   const placeCountry = key => names.get(key) || places.get(key) || "";
   const verdicts = String(loc || "").split(/\s+[\/|]\s+|;/).map(part => {
     const segs = part.split(",").map(s => s.trim()).filter(Boolean);
@@ -5726,7 +5730,7 @@ function locationCountryVerdict(loc) {
       if (Object.prototype.hasOwnProperty.call(US_STATE_NAMES, code)) {
         const writtenAsCountry = last === code || keys.slice(0, -1).some(key => placeCountry(key) === code);
         // A city abroad followed by another country's code is its US namesake ("Dublin, CA").
-        if (!writtenAsCountry) return keys.slice(0, -1).some(key => places.has(key)) ? "us" : "";
+        if (!writtenAsCountry) return keys.slice(0, -1).some(key => placeCountry(key)) ? "us" : "";
       }
       return "non-us";
     }
@@ -5735,7 +5739,8 @@ function locationCountryVerdict(loc) {
     // No country given: a place abroad decides, unless a US state is also named ("Vienna, VA").
     const usState = segs.some(seg => /^[A-Z]{2}$/.test(seg) && Object.prototype.hasOwnProperty.call(US_STATE_NAMES, seg.toLowerCase())) || containsUsStateName(part);
     if (usState) return "";
-    return keys.some(key => { const c = placeCountry(key); return c && !US_REGION_CODES.has(c); }) ? "non-us" : "";
+    if (keys.some(key => { const c = placeCountry(key); return c && !US_REGION_CODES.has(c); })) return "non-us";
+    return foreignNameRx.test(placeKey(part)) ? "non-us" : "";
   });
   if (verdicts.includes("us")) return "us";
   // Several places ("New York, NY / London, UK") are outside the US only when every one names a
@@ -5775,9 +5780,11 @@ function isUsLocation(loc) {
   if (countryVerdict) return countryVerdict === "us";
   // Country names beat ambiguous state abbreviations (Berlin, DE; Remote, IN).
   const countryNamed = /\b(france|germany|united kingdom|europe|emea|apac|canada|mexico|brazil|india|australia|new zealand|ireland|netherlands|spain|italy|poland|portugal|singapore|japan|china|philippines|south africa|nigeria|kenya|pakistan|bangladesh|indonesia|malaysia|vietnam|thailand|uae|united arab emirates|norway|sweden|switzerland|austria|south korea)\b/;
-  if (countryNamed.test(l)) return false;
+  // New Mexico is a US state, not Mexico.
+  const abroad = l.replace(/\bnew mexico\b/g, "");
+  if (countryNamed.test(abroad)) return false;
   if (locHasUsStateCode(loc) && !/\b(?:berlin|munich|paris|london|toronto|dublin|sydney|bengaluru|bangalore|amsterdam|oslo)\s*,\s*(?:DE|IN|CA|CO|IL|ME|LA|MA|MD|MO|PA)\b/i.test(loc) && !/^\s*remote\s*,\s*(?:DE|IN|CA|CO|IL|ME|LA|MA|MD|MO|PA)\s*$/i.test(loc)) return true;
-  if (NON_US_LOCATION_RX.test(l)) return false;
+  if (NON_US_LOCATION_RX.test(abroad)) return false;
   if (containsUsStateName(loc)) return true;
   if (US_MAJOR_CITY_RX.test(l)) return true;
   return false;
