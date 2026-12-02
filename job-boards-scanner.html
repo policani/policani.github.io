@@ -9346,14 +9346,14 @@ function init() {
   });
   CRITERIA_FIELDS.forEach(id => $(id).addEventListener("change", updateConfigSummary));
   initConfigWidgets();
-  const firstVisit = legacyCriteriaRaw === null && !legacyFallback && !activeProfileId;
   initProfileControls();
   scanViz.init();
   scanDash.init();
-  // A first visit opens Configuration so visitors can review the starting criteria.
+  // Every visit opens Search, ready to run with the loaded profile. Configuration opens only
+  // when there are no titles to search for.
   const configured = hasRoleTitles();
   $("cfgStart").hidden = configured;
-  setView(configured && (!firstVisit || PERSONAL_PROFILE_NAME) ? "search" : "config");
+  setView(configured ? "search" : "config");
   const restored = restoreFoundJobs();
   render();
   if (restored) log(`Restored ${restored} jobs found earlier in this tab. The next search with the same settings keeps and updates them.`);
