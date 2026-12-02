@@ -474,15 +474,23 @@
   .cfg-status { min-height:1.6em; margin:8px 0 10px; font-size:.75rem; line-height:1.5; color:var(--ink); display:flex; align-items:flex-start; gap:6px; }
   .cfg-status.is-saved { color:var(--muted); }
   .cfg-status svg { color:var(--green); flex:none; margin-top:2px; }
-  .cfg-profiles { margin:12px 0 0; }
-  .cfg-profiles > summary { cursor:pointer; font-weight:600; }
-  .cfg-profile-row { display:flex; flex-wrap:wrap; align-items:end; gap:8px; margin-top:12px; }
-  .cfg-profile-field { flex:1 1 14rem; max-width:22rem; }
-  .cfg-profile-field > :last-child { width:100%; }
-  .cfg-profile-buttons { display:flex; flex-wrap:wrap; gap:8px; }
-  #profileCurrent, #profileStatus, #backupLast { overflow-wrap:anywhere; }
-  .cfg-profile-backup { margin-top:16px; padding-top:12px; border-top:1px solid var(--line); }
-  .cfg-profile-backup .cfg-label { margin:0 0 4px; }
+  .cfg-profiles { margin:12px 0 0; padding:12px 16px; }
+  .cfg-profile-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; }
+  .config-view .cfg-profile-title { margin:0; font-size:.875rem; font-weight:600; color:var(--ink); white-space:nowrap; }
+  .config-view #profileSelect { flex:1 1 16rem; width:auto; min-width:12rem; max-width:26rem; }
+  .cfg-profile-actions, .cfg-profile-name, .cfg-profile-file { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .config-view .cfg-profile-name input { width:16rem; max-width:100%; }
+  .cfg-profile-file { margin-left:auto; }
+  .cfg-profile-bar button, .cfg-menu > summary { display:block; padding:7px 11px; font-size:.8125rem; line-height:1.25; }
+  .cfg-menu { position:relative; margin:0; padding:0; border:0; }
+  .cfg-menu > summary { margin:0; list-style:none; border:1px solid var(--blue); border-radius:7px; background:white; color:var(--blue); font-weight:700; cursor:pointer; }
+  .cfg-menu > summary::-webkit-details-marker { display:none; }
+  .cfg-menu > summary::after { content:" \25BE"; }
+  .cfg-menu-list { position:absolute; z-index:20; top:calc(100% + 4px); left:0; display:flex; flex-direction:column; min-width:15rem; padding:4px; background:var(--paper); border:1px solid var(--line); border-radius:8px; box-shadow:var(--shadow); }
+  .cfg-menu-list button { border:0; background:none; color:var(--ink); font-weight:600; text-align:left; padding:8px 10px; border-radius:5px; }
+  .cfg-menu-list button:hover:not(:disabled) { background:var(--soft); }
+  #profileCurrent, #profileStatus { overflow-wrap:anywhere; max-width:none; }
+  #profileStatus:empty { display:none; }
 
   .cfg-section { background:var(--paper); border:1px solid var(--line); border-left:3px solid var(--line); border-radius:8px; box-shadow:var(--shadow); padding:20px; }
   .cfg-section.cfg-scores { border-left-color:#b9dcc9; }
@@ -638,46 +646,38 @@
       <p class="cfg-help" id="presetHelp">14 days, US remote, any metro, range not required. Keeps your salary minimum.</p>
     </div>
   </div>
-  <details class="cfg-section cfg-profiles" id="profilePanel">
-    <summary>Search profiles</summary>
-    <p class="cfg-section-line" id="profileCurrent"></p>
-    <p class="cfg-section-line" id="profilePrompt" hidden>Save your current settings as your default profile to unlock example profiles.</p>
-    <div id="profileControls">
-      <div class="cfg-profile-row" id="profileChooser" hidden>
-        <div class="cfg-profile-field">
-          <label class="cfg-label" for="profileSelect">Choose a profile</label>
-          <select id="profileSelect"></select>
-        </div>
-        <div class="cfg-profile-buttons" id="profileSavedActions" hidden>
-          <button type="button" class="secondary" id="profileLoad">Load</button>
-          <button type="button" class="secondary" id="profileDefault">Set as default</button>
-          <button type="button" class="secondary" id="profileDelete">Delete</button>
-        </div>
+  <section class="cfg-section cfg-profiles" id="profilePanel" aria-labelledby="profileTitle">
+    <div class="cfg-profile-bar">
+      <label class="cfg-profile-title" id="profileTitle" for="profileSelect">Search profile</label>
+      <select id="profileSelect" aria-describedby="profileNote"></select>
+      <div class="cfg-profile-actions" id="profileActions">
+        <button type="button" class="secondary" id="profileHome" hidden>Back to default</button>
+        <button type="button" class="secondary" id="profileSaveAs">Save as new…</button>
+        <details class="cfg-menu" id="profileMenu">
+          <summary>More</summary>
+          <div class="cfg-menu-list">
+            <button type="button" id="profileDefault">Open this profile by default</button>
+            <button type="button" id="profileRename">Rename…</button>
+            <button type="button" id="profileDelete">Delete</button>
+          </div>
+        </details>
       </div>
-      <form class="cfg-profile-row" id="profileSaveForm">
-        <div class="cfg-profile-field">
-          <label class="cfg-label" for="profileName">Profile name</label>
-          <input id="profileName" type="text" maxlength="80" autocomplete="off" required>
-        </div>
-        <div class="cfg-profile-buttons">
-          <button type="submit" class="secondary" id="profileSave">Create profile</button>
-          <button type="submit" class="secondary" id="profileCopy" hidden>Save as copy</button>
-        </div>
+      <form class="cfg-profile-name" id="profileNameForm" hidden>
+        <label class="sr-only" for="profileName" id="profileNameLabel">New profile name</label>
+        <input id="profileName" type="text" maxlength="80" autocomplete="off" required>
+        <button type="submit" class="secondary" id="profileNameOk">Save</button>
+        <button type="button" class="secondary" id="profileNameCancel">Cancel</button>
       </form>
-      <p class="cfg-section-line" id="profileChoiceHelp"></p>
-      <div class="cfg-profile-backup">
-        <p class="cfg-label" id="backupTitle">Backup file</p>
-        <p class="cfg-section-line" id="backupHelp">Profiles and Done marks are kept only in this browser. Save a backup file to a folder you choose, such as Documents, so you can bring them back if browser data is cleared or move them to another computer. Restoring adds profiles and Done marks; it never replaces or deletes any. The profile that is active or opens by default can't be deleted.</p>
-        <div class="cfg-profile-buttons" role="group" aria-labelledby="backupTitle">
-          <button type="button" class="secondary" id="backupSave" aria-describedby="backupHelp">Save backup file…</button>
-          <button type="button" class="secondary" id="backupRestore" aria-describedby="backupHelp">Restore from backup file…</button>
-          <input type="file" id="backupFile" accept=".json,application/json" hidden>
-        </div>
-        <p class="cfg-section-line" id="backupLast"></p>
+      <div class="cfg-profile-file" role="group" aria-label="Backup file">
+        <button type="button" class="secondary" id="backupSave" aria-describedby="backupHelp">Back up to file…</button>
+        <button type="button" class="secondary" id="backupRestore" aria-describedby="backupHelp">Restore from file…</button>
+        <input type="file" id="backupFile" accept=".json,application/json" hidden>
       </div>
     </div>
+    <p class="cfg-section-line" id="profileCurrent"><span id="profileNote"></span> <span id="backupLast"></span></p>
+    <p class="sr-only" id="backupHelp">A backup file holds every profile and your Done marks. Restoring only adds: it never replaces or deletes a profile.</p>
     <p class="cfg-section-line" id="profileStatus" role="status"></p>
-  </details>
+  </section>
   <div class="cfg-status" id="saveStatus" role="status"></div>
 
   <div class="cfg-group cfg-group-score">
@@ -4868,7 +4868,9 @@ const PUBLIC_PROFILE_GROUPS = [
 const STARTER_PROFILE = PERSONAL_PROFILE_NAME
   ? { name: PERSONAL_PROFILE_NAME, settings: {} }
   : PUBLIC_PROFILE_GROUPS[0][1][0];
-const PROFILE_TEMPLATE_GROUPS = PERSONAL_PROFILE_NAME ? [["Built-in profile", [STARTER_PROFILE]]] : PUBLIC_PROFILE_GROUPS;
+// Example profiles, offered in every build. Choosing one makes an editable copy the first time;
+// after that the example opens that copy, so switching back and forth keeps its edits.
+const PROFILE_TEMPLATE_GROUPS = PUBLIC_PROFILE_GROUPS;
 const PROFILE_TEMPLATES = PROFILE_TEMPLATE_GROUPS.flatMap(([, templates]) => templates);
 const BLANK_PROFILE_SETTINGS = {
   titleStrong: [], titleModerate: [], seniorityTerms: [], bodyEvidence: [], titleExclude: [], bodyExclude: [],
@@ -8738,82 +8740,91 @@ function restoreDefaultSources() {
   $("sourceList").dispatchEvent(new Event("change", { bubbles: true }));
   if (!criteriaSaveFailed) setStatus("Default source list restored.", { sticky: true });
 }
-function selectedProfile() {
-  return profileLibrary.entries.find(profile => profile.id === $("profileSelect").value);
-}
-function selectedTemplate() {
-  const value = $("profileSelect").value;
-  return value.startsWith("template:") ? PROFILE_TEMPLATES[Number(value.slice("template:".length))] : null;
-}
-function updateProfileSelection() {
-  const selected = selectedProfile();
-  const template = selectedTemplate();
-  $("profileSavedActions").hidden = !selected;
-  $("profileLoad").disabled = !selected || selected.id === activeProfileId;
-  $("profileDefault").disabled = !selected || selected.id === profileLibrary.defaultId;
-  $("profileDelete").disabled = !selected || [activeProfileId, profileLibrary.defaultId].includes(selected.id);
-  $("profileChooser").hidden = legacyNeedsProfile;
-  $("profileCopy").hidden = !selected;
-  if (legacyNeedsProfile) {
-    $("profileSave").textContent = "Save as default profile";
-    $("profileChoiceHelp").textContent = "";
-    if (!$("profileName").value) $("profileName").value = PERSONAL_PROFILE_NAME || "My search";
-  } else if (selected) {
-    $("profileName").value = selected.name;
-    $("profileSave").textContent = "Rename profile";
-    $("profileChoiceHelp").textContent = "";
-  } else if (template) {
-    $("profileName").value = availableProfileName(template.name);
-    $("profileSave").textContent = "Save and load template";
-    $("profileChoiceHelp").textContent = "Templates open as editable copies.";
-  } else {
-    $("profileName").value = "";
-    $("profileSave").textContent = "Create profile";
-    $("profileChoiceHelp").textContent = "Start with empty role lists and set your own filters.";
-  }
-}
+// Search profiles: one menu lists your profiles and the examples. Choosing one switches to it
+// right away; edits save to the active profile automatically.
+const profileById = id => profileLibrary.entries.find(profile => profile.id === id);
+// The saved copy an example opens, once it has been chosen.
+const exampleCopy = template => profileLibrary.entries.find(profile => profile.template === template.name);
+const isExampleCopy = profile => Boolean(profile?.template) && PROFILE_TEMPLATES.some(t => t.name === profile.template);
+let profileNameMode = null; // "new" or "rename" while the name field is open
 function profileStatus(message) {
   $("profileStatus").textContent = message;
 }
-function renderProfileControls(preferred = activeProfileId || "template:0") {
-  const active = profileLibrary.entries.find(profile => profile.id === activeProfileId);
-  $("profileCurrent").textContent = active
-    ? `${active.name} is active${active.id === profileLibrary.defaultId ? " and opens by default." : "."}`
-    : legacyNeedsProfile ? "Your existing settings are active."
-    : `${STARTER_PROFILE.name}${PERSONAL_PROFILE_NAME ? "" : " example"} is active.`;
-  $("profilePrompt").hidden = !legacyNeedsProfile || Boolean(settingsStorageProblem);
-  $("profilePrompt").textContent = PERSONAL_PROFILE_NAME
-    ? "Save your current settings as your default profile."
-    : "Save your current settings as your default profile to see the role templates.";
-  $("profileControls").hidden = Boolean(settingsStorageProblem);
+// An example keeps the active profile's location, salary, Posted within, scan hours and sources,
+// so trying another role does not reset where and how you search.
+function exampleSettings(template) {
+  const current = profileSnapshot();
+  const keep = Object.fromEntries(Object.keys(RUN_DEFAULTS).filter(key => key in current).map(key => [key, current[key]]));
+  const settings = { ...DEFAULTS, ...template.settings, ...keep };
+  if ("sourceList" in current) settings.sourceList = current.sourceList;
+  else delete settings.sourceList;
+  return settings;
+}
+function closeProfileName() {
+  profileNameMode = null;
+  renderProfileControls();
+}
+function openProfileName(mode) {
+  const active = profileById(activeProfileId);
+  if (!active) return;
+  $("profileMenu").open = false;
+  profileNameMode = mode;
+  $("profileNameLabel").textContent = mode === "rename" ? `New name for ${active.name}` : "Name for the new profile";
+  $("profileName").value = mode === "rename" ? active.name : availableProfileName(`${active.name} copy`);
+  $("profileNameOk").textContent = mode === "rename" ? "Rename" : "Save";
+  profileStatus("");
+  renderProfileControls();
+  $("profileName").focus();
+  $("profileName").select();
+}
+function renderProfileControls() {
+  const active = profileById(activeProfileId);
+  const ready = Boolean(active) && !settingsStorageProblem;
+  if (!ready) profileNameMode = null;
+  $("profileNameForm").hidden = !profileNameMode;
+  $("profileActions").hidden = !ready || Boolean(profileNameMode);
   const select = $("profileSelect");
   select.replaceChildren();
-  if (!legacyNeedsProfile && !settingsStorageProblem) {
-    select.add(new Option("Create new profile", "new"));
-    if (active) {
-      const saved = document.createElement("optgroup");
-      saved.label = "Saved profiles";
-      for (const profile of profileLibrary.entries) {
-        const label = profile.name + (profile.id === profileLibrary.defaultId ? " (default)" : "");
-        saved.append(new Option(label, profile.id));
-      }
-      select.append(saved);
-    }
-    for (const [label, templates] of PROFILE_TEMPLATE_GROUPS) {
-      const group = document.createElement("optgroup");
-      group.label = label;
-      for (const template of templates) {
-        group.append(new Option(template.name, "template:" + PROFILE_TEMPLATES.indexOf(template)));
-      }
-      select.append(group);
-    }
-    select.value = preferred;
+  select.disabled = !ready;
+  if (!ready) {
+    select.add(new Option(settingsStorageProblem ? "Saved settings unavailable" : "Current settings", ""));
+    $("profileNote").textContent = settingsStorageProblem ? "" : "These settings are not saved as a profile yet. Reload this page to keep them as your default profile.";
+    return;
   }
-  updateProfileSelection();
+  const isDefault = profile => profile?.id === profileLibrary.defaultId;
+  const label = (name, profile) => name + (isDefault(profile) ? " (default)" : "");
+  const own = profileLibrary.entries.filter(profile => !isExampleCopy(profile))
+    .sort((a, b) => isDefault(b) - isDefault(a));
+  if (own.length) {
+    const group = document.createElement("optgroup");
+    group.label = "Your profiles";
+    own.forEach(profile => group.append(new Option(label(profile.name, profile), profile.id)));
+    select.append(group);
+  }
+  for (const [groupLabel, templates] of PROFILE_TEMPLATE_GROUPS) {
+    const group = document.createElement("optgroup");
+    group.label = `Examples: ${groupLabel}`;
+    for (const template of templates) {
+      const copy = exampleCopy(template);
+      group.append(new Option(label(template.name, copy), copy ? copy.id : "template:" + PROFILE_TEMPLATES.indexOf(template)));
+    }
+    select.append(group);
+  }
+  select.value = active.id;
+  const onDefault = isDefault(active);
+  const example = isExampleCopy(active);
+  $("profileHome").hidden = onDefault;
+  $("profileHome").title = `Switch to ${profileById(profileLibrary.defaultId).name}`;
+  $("profileDefault").disabled = onDefault;
+  $("profileDelete").textContent = example ? "Start this example over" : "Delete this profile";
+  $("profileDelete").disabled = onDefault && !example;
+  const defaultName = profileById(profileLibrary.defaultId).name;
+  $("profileNote").textContent = (example ? `Example: your edits save to your copy of ${active.template}. ` : "Edits save to this profile automatically. ")
+    + (onDefault ? "Opens by default." : `${defaultName} opens by default.`);
 }
 function canLoadProfile() {
   if (runController || continuousSearch) {
-    profileStatus("Stop the current scan and turn off Continuous Scan before loading another profile.");
+    profileStatus("Stop the current scan and turn off Continuous Scan before switching profiles.");
     return false;
   }
   if (!flushPendingSave()) {
@@ -8822,7 +8833,7 @@ function canLoadProfile() {
   }
   return true;
 }
-function loadProfile(profile) {
+function loadProfile(profile, message = `${profile.name} loaded. Run Search to refresh results.`) {
   activeProfileId = profile.id;
   cancelPendingSave();
   criteriaSaveFailed = false;
@@ -8835,23 +8846,23 @@ function loadProfile(profile) {
   render();
   renderProfileControls();
   setStatus("");
-  profileStatus(`${profile.name} loaded. Run Search to refresh results.`);
+  profileStatus(message);
 }
 function hasProfileName(name, exceptId) {
   return profileLibrary.entries.some(profile => profile.id !== exceptId && profile.name.toLowerCase() === name.toLowerCase());
 }
 function availableProfileName(baseName) {
-  let name = baseName;
-  for (let i = 2; hasProfileName(name); i++) name = `${baseName} (${i})`;
+  let name = baseName.trim().slice(0, 74);
+  for (let i = 2; hasProfileName(name); i++) name = `${baseName.trim().slice(0, 74)} (${i})`;
   return name;
 }
-function createProfile(name, settings) {
+function createProfile(name, settings, template = null) {
   if (!name || hasProfileName(name)) {
     profileStatus(name ? "A profile already uses that name. Choose a different name." : "Enter a name for the new profile.");
     return null;
   }
   const id = crypto.getRandomValues(new Uint32Array(4)).join("-");
-  const profile = { id, name, settings };
+  const profile = template ? { id, name, template, settings } : { id, name, settings };
   try {
     if (!activeProfileId) assertLegacyCriteriaCurrent();
     writeProfileLibrary({ defaultId: profileLibrary.defaultId || id, entries: [...profileLibrary.entries, profile] });
@@ -8861,6 +8872,13 @@ function createProfile(name, settings) {
     profileStatus("Profile could not be saved. " + (e?.message || e));
     return null;
   }
+}
+// Settings from before profiles existed, or a first visit, become the default profile on load,
+// so there is always a profile to return to.
+function ensureDefaultProfile() {
+  if (activeProfileId || settingsStorageProblem) return;
+  const profile = createProfile(PERSONAL_PROFILE_NAME || "My search", profileSnapshot());
+  if (profile) activeProfileId = profile.id;
 }
 // Backup file: profiles and Done marks, saved where the person chooses. Chromium browsers open the
 // system Save dialog (File Explorer, Finder); others save through their usual download prompt.
@@ -8875,7 +8893,7 @@ function backupFileName() {
   return `job-boards-scanner-backup-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.json`;
 }
 function backupData() {
-  const current = { id: "current", name: $("profileName").value.trim() || PERSONAL_PROFILE_NAME || "My search", settings: profileSnapshot() };
+  const current = { id: "current", name: PERSONAL_PROFILE_NAME || "My search", settings: profileSnapshot() };
   const entries = activeProfileId ? profileLibrary.entries : [current];
   const defaultId = activeProfileId ? profileLibrary.defaultId : current.id;
   return {
@@ -8968,6 +8986,8 @@ async function restoreBackupFile(file) {
       continue;
     }
     const profile = { id: newProfileId(), name: uniqueName(entry.name), settings: entry.settings };
+    // An example copy stays linked to its example unless this browser already has one.
+    if (typeof entry.template === "string" && !existing.concat(added).some(p => p.template === entry.template)) profile.template = entry.template;
     added.push(profile);
     if (entry.id === backup.defaultId) restoredDefaultId = profile.id;
   }
@@ -9009,13 +9029,14 @@ async function restoreBackupFile(file) {
     loadProfile(loadAfter);
     profileStatus(`${parts.join("; ")}. ${loadAfter.name} is loaded and opens by default; your earlier settings are saved as “Settings before restore”.`);
   } else if (added.length) {
-    renderProfileControls(added[0].id);
-    profileStatus(`${parts.join("; ")}. Choose a profile and click Load to use it.`);
+    renderProfileControls();
+    profileStatus(`${parts.join("; ")}. Choose one from the Search profile menu to use it.`);
   } else {
     profileStatus(parts.length ? `${parts.join("; ")}. The profiles in this backup are already here.` : "Everything in this backup is already here. Nothing was changed.");
   }
 }
 function initProfileControls() {
+  ensureDefaultProfile();
   $("backupSave").addEventListener("click", saveBackupFile);
   $("backupRestore").addEventListener("click", () => $("backupFile").click());
   $("backupFile").addEventListener("change", async e => {
@@ -9024,85 +9045,128 @@ function initProfileControls() {
     await restoreBackupFile(file);
   });
   showLastBackup();
-  $("profilePanel").open = !activeProfileId || Boolean(settingsStorageProblem);
-  if (settingsStorageProblem) {
-    $("profileCurrent").hidden = true;
-    profileStatus(settingsStorageProblem);
-  }
-  $("profileSaveForm").addEventListener("submit", e => {
-    e.preventDefault();
-    const name = $("profileName").value.trim();
-    if (legacyNeedsProfile) {
-      const profile = createProfile(name, profileSnapshot());
-      if (!profile) return;
-      activeProfileId = profile.id;
-      cancelPendingSave();
-      criteriaSaveFailed = false;
-      setStatus("");
-      renderProfileControls();
-      profileStatus(`${profile.name} saved as your default profile.`);
+  if (settingsStorageProblem) profileStatus(settingsStorageProblem);
+  $("profileSelect").addEventListener("change", () => {
+    const value = $("profileSelect").value;
+    const revert = message => {
+      $("profileSelect").value = activeProfileId;
+      if (message) profileStatus(message);
+    };
+    if (value === activeProfileId) return;
+    if (!canLoadProfile()) return revert();
+    try {
+      assertProfileLibraryCurrent();
+    } catch (e) {
+      return revert("Profile could not be loaded. " + (e?.message || e));
+    }
+    if (value.startsWith("template:")) {
+      const template = PROFILE_TEMPLATES[Number(value.slice("template:".length))];
+      if (!template) return revert();
+      const profile = createProfile(availableProfileName(template.name), exampleSettings(template), template.name);
+      if (!profile) return revert();
+      loadProfile(profile, `${template.name} example loaded with your location, salary and sources. Run Search to refresh results.`);
       return;
     }
-    const selected = selectedProfile();
-    if (selected && e.submitter?.id !== "profileCopy") {
-      if (!name || hasProfileName(name, selected.id)) {
+    const profile = profileById(value);
+    if (profile) loadProfile(profile);
+    else revert();
+  });
+  $("profileHome").addEventListener("click", () => {
+    const profile = profileById(profileLibrary.defaultId);
+    if (!profile || profile.id === activeProfileId || !canLoadProfile()) return;
+    loadProfile(profile);
+  });
+  $("profileSaveAs").addEventListener("click", () => openProfileName("new"));
+  $("profileRename").addEventListener("click", () => openProfileName("rename"));
+  $("profileNameCancel").addEventListener("click", () => {
+    closeProfileName();
+    $("profileSaveAs").focus();
+  });
+  $("profileNameForm").addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    e.preventDefault();
+    closeProfileName();
+    $("profileSaveAs").focus();
+  });
+  $("profileNameForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const name = $("profileName").value.trim();
+    const active = profileById(activeProfileId);
+    if (!active) return;
+    if (profileNameMode === "rename") {
+      if (!name || hasProfileName(name, active.id)) {
         profileStatus(name ? "A profile already uses that name. Choose a different name." : "Enter a name for the profile.");
         return;
       }
       try {
-        const entries = profileLibrary.entries.map(profile => profile.id === selected.id ? { ...profile, name } : profile);
+        // A renamed example becomes one of your profiles; the example itself starts fresh next time.
+        const entries = profileLibrary.entries.map(profile => {
+          if (profile.id !== active.id) return profile;
+          const { template, ...rest } = profile;
+          return { ...rest, name };
+        });
         writeProfileLibrary({ ...profileLibrary, entries });
-        renderProfileControls(selected.id);
+        profileNameMode = null;
+        renderProfileControls();
         profileStatus(`Profile renamed to ${name}.`);
-      } catch (e) {
-        profileStatus("Profile could not be renamed. " + (e?.message || e));
+      } catch (err) {
+        profileStatus("Profile could not be renamed. " + (err?.message || err));
       }
       return;
     }
-    if (!canLoadProfile() || legacyNeedsProfile) return;
-    const base = selectedProfile()?.settings || selectedTemplate()?.settings || BLANK_PROFILE_SETTINGS;
-    const settings = selected ? base : { ...DEFAULTS, ...RUN_DEFAULTS, ...base };
-    if (!selected) delete settings.sourceList;
-    const profile = createProfile(name, settings);
-    if (profile) loadProfile(profile);
-  });
-  $("profileSelect").addEventListener("change", () => {
-    updateProfileSelection();
-    profileStatus("");
-  });
-  $("profileLoad").addEventListener("click", () => {
-    const profile = selectedProfile();
-    if (!profile || profile.id === activeProfileId || !canLoadProfile()) return;
-    try {
-      assertProfileLibraryCurrent();
-    } catch (e) {
-      profileStatus("Profile could not be loaded. " + (e?.message || e));
+    if (!flushPendingSave()) {
+      profileStatus("Your latest change has not been saved yet. Check the settings message below, then try again.");
       return;
     }
-    loadProfile(profile);
+    const profile = createProfile(name, profileSnapshot());
+    if (!profile) return;
+    activeProfileId = profile.id;
+    profileNameMode = null;
+    renderProfileControls();
+    profileStatus(`Saved as ${profile.name}. Edits now save to ${profile.name}.`);
   });
   $("profileDefault").addEventListener("click", () => {
-    const profile = selectedProfile();
+    const profile = profileById(activeProfileId);
+    $("profileMenu").open = false;
     if (!profile) return;
     try {
       writeProfileLibrary({ ...profileLibrary, defaultId: profile.id });
-      renderProfileControls(profile.id);
+      renderProfileControls();
       profileStatus(`${profile.name} will open by default.`);
     } catch (e) {
       profileStatus("Default profile could not be changed. " + (e?.message || e));
     }
   });
   $("profileDelete").addEventListener("click", () => {
-    const profile = selectedProfile();
-    if (!profile || [activeProfileId, profileLibrary.defaultId].includes(profile.id)) return;
-    if (!confirm(`Delete the saved profile “${profile.name}”?`)) return;
+    const profile = profileById(activeProfileId);
+    $("profileMenu").open = false;
+    if (!profile || !canLoadProfile()) return;
+    const template = isExampleCopy(profile) && PROFILE_TEMPLATES.find(t => t.name === profile.template);
     try {
+      if (template) {
+        if (!confirm(`Start the ${template.name} example over? Your changes to it are replaced with the original example.`)) return;
+        const settings = exampleSettings(template);
+        writeProfileLibrary({ ...profileLibrary, entries: profileLibrary.entries.map(p => p.id === profile.id ? { ...p, settings } : p) });
+        loadProfile(profileById(profile.id), `${template.name} example restored to the original.`);
+        return;
+      }
+      if (profile.id === profileLibrary.defaultId) return;
+      if (!confirm(`Delete the saved profile “${profile.name}”?`)) return;
       writeProfileLibrary({ ...profileLibrary, entries: profileLibrary.entries.filter(entry => entry.id !== profile.id) });
-      renderProfileControls();
-      profileStatus(`${profile.name} deleted.`);
+      const home = profileById(profileLibrary.defaultId);
+      loadProfile(home, `${profile.name} deleted. ${home.name} is loaded.`);
     } catch (e) {
-      profileStatus("Profile could not be deleted. " + (e?.message || e));
+      profileStatus("Profile could not be changed. " + (e?.message || e));
     }
+  });
+  // The More menu closes on Escape or a click elsewhere.
+  document.addEventListener("click", e => {
+    if (!$("profileMenu").contains(e.target)) $("profileMenu").open = false;
+  });
+  $("profileMenu").addEventListener("keydown", e => {
+    if (e.key !== "Escape" || !$("profileMenu").open) return;
+    $("profileMenu").open = false;
+    $("profileMenu").querySelector("summary").focus();
   });
   renderProfileControls();
 }
@@ -9282,13 +9346,13 @@ function init() {
   });
   CRITERIA_FIELDS.forEach(id => $(id).addEventListener("change", updateConfigSummary));
   initConfigWidgets();
+  const firstVisit = legacyCriteriaRaw === null && !legacyFallback && !activeProfileId;
   initProfileControls();
   scanViz.init();
   scanDash.init();
   // A first visit opens Configuration so visitors can review the starting criteria.
   const configured = hasRoleTitles();
   $("cfgStart").hidden = configured;
-  const firstVisit = legacyCriteriaRaw === null && !legacyFallback && !activeProfileId;
   setView(configured && (!firstVisit || PERSONAL_PROFILE_NAME) ? "search" : "config");
   const restored = restoreFoundJobs();
   render();
