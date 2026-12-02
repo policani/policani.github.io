@@ -5283,7 +5283,7 @@ function loadSearchSettings() {
     if (profileLibraryRaw !== null) {
       profileLibrary = readProfileLibrary(profileLibraryRaw);
       activeProfileId = profileLibrary.defaultId;
-      return profileLibrary.entries.find(profile => profile.id === activeProfileId).settings;
+      return profileWithNewDefaults(profileLibrary.entries.find(profile => profile.id === activeProfileId).settings);
     }
   } catch {
     settingsStorageProblem = "Saved profiles could not be read. The browser's stored data was kept.";
@@ -5310,27 +5310,43 @@ function migrateLegacyCriteria(stored) {
   if (stored.sourceList == null) {
     stored.sourceList = DEFAULT_SOURCE_LIST;
   } else {
-    const lines = Array.isArray(stored.sourceList) ? stored.sourceList : String(stored.sourceList).split(/\r?\n/);
-    const hasBoard = lines.some(line => {
-      const text = String(line || "").trim();
-      return text && !text.startsWith("#");
-    });
-    if (!hasBoard) return stored;
-    // Merge in any newly-added default sources (e.g. aggregators, new companies)
-    // so a saved list still picks up sources added in newer versions of the app.
-    const retired = new Set(RETIRED_DEFAULT_SOURCES.map(sourceKey));
-    const merged = lines.map(x => String(x || "").trim()).filter(x => x && !retired.has(sourceKey(x))
-      && !RETIRED_PLATFORMS.includes(x.split("|")[0].trim().toLowerCase()));
-    // Defaults the user deleted are recorded at save time and are not merged back.
-    const removed = new Set((Array.isArray(stored.sourceDefaultsRemoved) ? stored.sourceDefaultsRemoved : []).map(sourceKey));
-    const seen = new Set(merged.map(sourceKey));
-    for (const line of DEFAULT_SOURCE_LIST) {
-      const key = sourceKey(line);
-      if (!seen.has(key) && !removed.has(key)) { seen.add(key); merged.push(line); }
-    }
-    stored.sourceList = merged;
+    mergeNewDefaultSources(stored);
   }
   return stored;
+}
+// Merge in any newly-added default sources (e.g. aggregators, new companies)
+// so a saved list still picks up sources added in newer versions of the app.
+function mergeNewDefaultSources(stored) {
+  const lines = Array.isArray(stored.sourceList) ? stored.sourceList : String(stored.sourceList).split(/\r?\n/);
+  const hasBoard = lines.some(line => {
+    const text = String(line || "").trim();
+    return text && !text.startsWith("#");
+  });
+  if (!hasBoard) return stored;
+  const retired = new Set(RETIRED_DEFAULT_SOURCES.map(sourceKey));
+  const merged = lines.map(x => String(x || "").trim()).filter(x => x && !retired.has(sourceKey(x))
+    && !RETIRED_PLATFORMS.includes(x.split("|")[0].trim().toLowerCase()));
+  // Defaults the user deleted are recorded at save time and are not merged back.
+  const removed = new Set((Array.isArray(stored.sourceDefaultsRemoved) ? stored.sourceDefaultsRemoved : []).map(sourceKey));
+  const seen = new Set(merged.map(sourceKey));
+  for (const line of DEFAULT_SOURCE_LIST) {
+    const key = sourceKey(line);
+    if (!seen.has(key) && !removed.has(key)) { seen.add(key); merged.push(line); }
+  }
+  stored.sourceList = merged;
+  return stored;
+}
+// Saved profiles pick up boards added to the default list after they were saved; before, only the
+// older single-settings format did, so new catalog boards never reached a saved profile. Only a
+// list built from the defaults (at least half the default boards) gets them, so a short list of
+// your own stays as you made it.
+function profileWithNewDefaults(settings) {
+  if (!settings || settings.sourceList == null) return settings;
+  const lines = Array.isArray(settings.sourceList) ? settings.sourceList : String(settings.sourceList).split(/\r?\n/);
+  const keys = new Set(lines.map(sourceKey));
+  const fromDefaults = DEFAULT_SOURCE_LIST.reduce((n, line) => n + (keys.has(sourceKey(line)) ? 1 : 0), 0);
+  if (fromDefaults < DEFAULT_SOURCE_LIST.length / 2) return settings;
+  return mergeNewDefaultSources({ ...settings });
 }
 function applyCriteria(stored) {
   for (const [key, val] of Object.entries(DEFAULTS)) {
@@ -9029,7 +9045,7 @@ function loadProfile(profile, message = `${profile.name} loaded. Run Search to r
   criteriaSaveFailed = false;
   metroEditorOpen = false;
   setSourceEditor(false);
-  applyCriteria(profile.settings);
+  applyCriteria(profileWithNewDefaults(profile.settings));
   $("cfgStart").hidden = hasRoleTitles();
   updateConfigSummary();
   scanViz.setLanes(currentConnections());
