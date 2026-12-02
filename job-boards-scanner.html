@@ -744,39 +744,6 @@
         </div>
       </div>
     </section>
-    <section class="cfg-section cfg-scores" aria-labelledby="secScoring">
-      <div class="cfg-section-head">
-        <h3 class="cfg-section-title" id="secScoring">Scoring<span class="sr-only">, </span><span class="effect-tag tag-scores"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 11h2.4V7.4H1zM4.8 11h2.4V4.2H4.8zM8.6 11H11V1H8.6z" fill="currentColor"/></svg>Scores jobs</span></h3>
-      </div>
-      <!-- BEGIN scoring section -->
-      <p class="cfg-section-line">A job's score is the share of the available points it earns from your Role match lists and salary minimum. Only lists you fill in count, so a primary title match can score 100% when titles are all you entered.</p>
-      <details class="cfg-how">
-        <summary>How this works<span class="sr-only">, Scoring</span></summary>
-        <div class="cfg-how-body">
-          <p><b>Points.</b> Each Role match list has its own point value, set under the list. A title earns the larger of its Primary or Related points, Seniority words earn their points once, and Body evidence earns its points for each matching phrase, up to three. The salary minimum earns its points when a job posts a range that meets it.</p>
-          <p><b>Score.</b> The points a job earns, divided by the points it could earn from the lists you filled in, as a percentage. An empty list adds nothing, so it never counts against a job.</p>
-          <p><b>Routing.</b> Jobs at or above the Main candidate score go to Main Candidates, jobs at or above the Review queue score go to the Review Queue, and the rest are screened out. A job whose location is unclear goes to Review even with a Main score. Hard stops, Where &amp; when, and Salary screen jobs out before any scoring.</p>
-        </div>
-      </details>
-      <div class="cfg-alert cfg-alert-warning" id="scoreOrderWarning" hidden></div>
-      <div class="cfg-cols cfg-cols-2 cfg-thresholds">
-        <div class="cfg-field">
-          <label class="cfg-label" for="scoreMain">Main candidate score</label>
-          <p class="cfg-lead" id="scoreMain-help">Jobs at or above this percentage go to Main Candidates. Raise it to make Main stricter.</p>
-          <div class="cfg-pct"><input type="number" id="scoreMain" min="0" max="100" step="1" inputmode="numeric" aria-describedby="scoreMain-help"><span aria-hidden="true">%</span></div>
-        </div>
-        <div class="cfg-field">
-          <label class="cfg-label" for="scoreReview">Review queue score</label>
-          <p class="cfg-lead" id="scoreReview-help">Jobs at or above this percentage that miss Main go to the Review Queue. The rest are screened out.</p>
-          <div class="cfg-pct"><input type="number" id="scoreReview" min="0" max="100" step="1" inputmode="numeric" aria-describedby="scoreReview-help"><span aria-hidden="true">%</span></div>
-        </div>
-      </div>
-      <div class="cfg-weights-foot">
-        <p class="cfg-help" id="weightTotal" aria-live="polite"></p>
-        <button type="button" class="secondary" id="resetScoringBtn">Reset scoring to defaults</button>
-      </div>
-      <!-- END scoring section -->
-    </section>
   </div>
 
   <div class="cfg-group cfg-group-screen">
@@ -784,6 +751,40 @@
       <h3 class="cfg-group-title">What to rule out</h3>
       <p class="cfg-group-line">A job that fails any of these is screened out before scoring.</p>
     </div>
+    <section class="cfg-section cfg-screens" aria-labelledby="secStops">
+      <div class="cfg-section-head">
+        <h3 class="cfg-section-title" id="secStops">Hard stops<span class="sr-only">, </span><span class="effect-tag tag-screens"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 1.5h10L7.2 6.4V10L4.8 11.2V6.4Z" fill="currentColor"/></svg>Screens out jobs</span></h3>
+      </div>
+      <p class="cfg-section-line">Any single match removes the job, so every entry you add can only remove more jobs. Matching ignores capitalization and punctuation.</p>
+      <details class="cfg-how">
+        <summary>How this works<span class="sr-only">, Hard stops</span></summary>
+        <div class="cfg-how-body">
+          <p><b>Excluded titles.</b> Use one title keyword or phrase per entry. Matching titles are removed before body-text evidence is considered.</p>
+          <p><b>Body exclusions.</b> Use one keyword or phrase per entry. If a phrase appears in the title, location, or job description, the role is removed as a hard stop.</p>
+        </div>
+      </details>
+      <div class="cfg-cols cfg-cols-2">
+        <div class="cfg-field">
+          <label class="cfg-label" for="titleExclude-entry" id="titleExclude-lbl">Excluded titles</label>
+          <p class="cfg-lead" id="titleExclude-help">Removes any job whose title contains one of these. It also matches inside longer words, so Engineer removes Engineering Manager.</p>
+          <div class="chip-box" data-field="titleExclude" data-label="Excluded titles">
+            <ul class="chip-list" role="list" aria-labelledby="titleExclude-lbl" hidden></ul>
+            <input class="chip-input" id="titleExclude-entry" type="text" autocomplete="off" placeholder="e.g. Account Executive" aria-describedby="titleExclude-help">
+            <textarea id="titleExclude" hidden></textarea>
+          </div>
+        </div>
+        <div class="cfg-field">
+          <label class="cfg-label" for="bodyExclude-entry" id="bodyExclude-lbl">Body exclusions</label>
+          <p class="cfg-lead" id="bodyExclude-help">Removes any job that mentions one of these in its title, location, or description, even inside a phrase like &ldquo;no security clearance required.&rdquo; Use specific phrases; a common word can remove good jobs.</p>
+          <div class="chip-box" data-field="bodyExclude" data-label="Body exclusions">
+            <ul class="chip-list" role="list" aria-labelledby="bodyExclude-lbl" hidden></ul>
+            <input class="chip-input" id="bodyExclude-entry" type="text" autocomplete="off" placeholder="e.g. Security clearance" aria-describedby="bodyExclude-help">
+            <textarea id="bodyExclude" hidden></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="cfg-section cfg-screens" aria-labelledby="secWhere">
       <div class="cfg-section-head">
         <h3 class="cfg-section-title" id="secWhere">Where &amp; when<span class="sr-only">, </span><span class="effect-tag tag-screens"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 1.5h10L7.2 6.4V10L4.8 11.2V6.4Z" fill="currentColor"/></svg>Screens out jobs</span></h3>
@@ -907,38 +908,45 @@
         </div>
       </div>
     </section>
-    <section class="cfg-section cfg-screens" aria-labelledby="secStops">
+  </div>
+
+  <div class="cfg-group cfg-group-rank">
+    <div class="cfg-group-head">
+      <h3 class="cfg-group-title">How jobs are sorted</h3>
+      <p class="cfg-group-line">Points from Role match and Salary add up to a score that sends each job to Main Candidates or the Review Queue.</p>
+    </div>
+    <section class="cfg-section cfg-scores" aria-labelledby="secScoring">
       <div class="cfg-section-head">
-        <h3 class="cfg-section-title" id="secStops">Hard stops<span class="sr-only">, </span><span class="effect-tag tag-screens"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 1.5h10L7.2 6.4V10L4.8 11.2V6.4Z" fill="currentColor"/></svg>Screens out jobs</span></h3>
+        <h3 class="cfg-section-title" id="secScoring">Scoring<span class="sr-only">, </span><span class="effect-tag tag-scores"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 11h2.4V7.4H1zM4.8 11h2.4V4.2H4.8zM8.6 11H11V1H8.6z" fill="currentColor"/></svg>Scores jobs</span></h3>
       </div>
-      <p class="cfg-section-line">Any single match removes the job, so every entry you add can only remove more jobs. Matching ignores capitalization and punctuation.</p>
+      <!-- BEGIN scoring section -->
+      <p class="cfg-section-line">A job's score is the share of the available points it earns from your Role match lists and salary minimum. Only lists you fill in count, so a primary title match can score 100% when titles are all you entered.</p>
       <details class="cfg-how">
-        <summary>How this works<span class="sr-only">, Hard stops</span></summary>
+        <summary>How this works<span class="sr-only">, Scoring</span></summary>
         <div class="cfg-how-body">
-          <p><b>Excluded titles.</b> Use one title keyword or phrase per entry. Matching titles are removed before body-text evidence is considered.</p>
-          <p><b>Body exclusions.</b> Use one keyword or phrase per entry. If a phrase appears in the title, location, or job description, the role is removed as a hard stop.</p>
+          <p><b>Points.</b> Each Role match list has its own point value, set under the list. A title earns the larger of its Primary or Related points, Seniority words earn their points once, and Body evidence earns its points for each matching phrase, up to three. The salary minimum earns its points when a job posts a range that meets it.</p>
+          <p><b>Score.</b> The points a job earns, divided by the points it could earn from the lists you filled in, as a percentage. An empty list adds nothing, so it never counts against a job.</p>
+          <p><b>Routing.</b> Jobs at or above the Main candidate score go to Main Candidates, jobs at or above the Review queue score go to the Review Queue, and the rest are screened out. A job whose location is unclear goes to Review even with a Main score. Hard stops, Where &amp; when, and Salary screen jobs out before any scoring.</p>
         </div>
       </details>
-      <div class="cfg-cols cfg-cols-2">
+      <div class="cfg-alert cfg-alert-warning" id="scoreOrderWarning" hidden></div>
+      <div class="cfg-cols cfg-cols-2 cfg-thresholds">
         <div class="cfg-field">
-          <label class="cfg-label" for="titleExclude-entry" id="titleExclude-lbl">Excluded titles</label>
-          <p class="cfg-lead" id="titleExclude-help">Removes any job whose title contains one of these. It also matches inside longer words, so Engineer removes Engineering Manager.</p>
-          <div class="chip-box" data-field="titleExclude" data-label="Excluded titles">
-            <ul class="chip-list" role="list" aria-labelledby="titleExclude-lbl" hidden></ul>
-            <input class="chip-input" id="titleExclude-entry" type="text" autocomplete="off" placeholder="e.g. Account Executive" aria-describedby="titleExclude-help">
-            <textarea id="titleExclude" hidden></textarea>
-          </div>
+          <label class="cfg-label" for="scoreMain">Main candidate score</label>
+          <p class="cfg-lead" id="scoreMain-help">Jobs at or above this percentage go to Main Candidates. Raise it to make Main stricter.</p>
+          <div class="cfg-pct"><input type="number" id="scoreMain" min="0" max="100" step="1" inputmode="numeric" aria-describedby="scoreMain-help"><span aria-hidden="true">%</span></div>
         </div>
         <div class="cfg-field">
-          <label class="cfg-label" for="bodyExclude-entry" id="bodyExclude-lbl">Body exclusions</label>
-          <p class="cfg-lead" id="bodyExclude-help">Removes any job that mentions one of these in its title, location, or description, even inside a phrase like &ldquo;no security clearance required.&rdquo; Use specific phrases; a common word can remove good jobs.</p>
-          <div class="chip-box" data-field="bodyExclude" data-label="Body exclusions">
-            <ul class="chip-list" role="list" aria-labelledby="bodyExclude-lbl" hidden></ul>
-            <input class="chip-input" id="bodyExclude-entry" type="text" autocomplete="off" placeholder="e.g. Security clearance" aria-describedby="bodyExclude-help">
-            <textarea id="bodyExclude" hidden></textarea>
-          </div>
+          <label class="cfg-label" for="scoreReview">Review queue score</label>
+          <p class="cfg-lead" id="scoreReview-help">Jobs at or above this percentage that miss Main go to the Review Queue. The rest are screened out.</p>
+          <div class="cfg-pct"><input type="number" id="scoreReview" min="0" max="100" step="1" inputmode="numeric" aria-describedby="scoreReview-help"><span aria-hidden="true">%</span></div>
         </div>
       </div>
+      <div class="cfg-weights-foot">
+        <p class="cfg-help" id="weightTotal" aria-live="polite"></p>
+        <button type="button" class="secondary" id="resetScoringBtn">Reset scoring to defaults</button>
+      </div>
+      <!-- END scoring section -->
     </section>
   </div>
 
