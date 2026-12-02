@@ -5605,11 +5605,86 @@ const NON_US_LOCATION_RX = /\b(france|french|paris|germany|berlin|munich|uk|unit
 // from the browser's own region list, so every country is covered, not only the ones named above.
 const US_REGION_CODES = new Set(["us", "pr", "gu", "vi", "as", "mp", "um"]);
 const NOT_COUNTRY_CODES = new Set(["eu", "ez", "un", "qo", "zz"]);
+// Provinces and states abroad that boards write as codes ("Brisbane, QLD", "Toronto, ON").
+const FOREIGN_REGION_CODES = { on: "ca", bc: "ca", qc: "ca", ab: "ca", mb: "ca", sk: "ca", ns: "ca", nb: "ca", nl: "ca", pe: "ca", yt: "ca", nt: "ca", nu: "ca", nsw: "au", qld: "au", vic: "au", tas: "au", act: "au", uae: "ae", ksa: "sa", prc: "cn" };
+// Cities and regions abroad, by country. A two-letter code shared with a US state ("Medellin, CO",
+// "Baku, AZ") is read as that country only after one of its own places, so "Dublin, CA" and
+// "Berlin, MD" stay in the US. Without any US state, any of these places marks a job abroad.
+const FOREIGN_PLACES = {
+  ca: "toronto|vancouver|montreal|ottawa|calgary|edmonton|winnipeg|mississauga|brampton|markham|burnaby|kitchener|halifax|saskatoon|regina|quebec city|laval|gatineau|oakville|ontario|british columbia|quebec|alberta|manitoba|saskatchewan|nova scotia|new brunswick|newfoundland",
+  co: "bogota|medellin|cali|barranquilla|cartagena|bucaramanga|pereira|manizales|santa marta|antioquia|cundinamarca",
+  de: "berlin|munich|munchen|hamburg|frankfurt|frankfurt am main|cologne|koln|dusseldorf|stuttgart|leipzig|dresden|hannover|nuremberg|nurnberg|bremen|essen|dortmund|bonn|karlsruhe|mannheim|heidelberg|bavaria|bayern|hesse|hessen|nordrhein westfalen|north rhine westphalia|baden wurttemberg",
+  il: "tel aviv|tel aviv yafo|jerusalem|haifa|herzliya|petah tikva|raanana|ramat gan|beer sheva|netanya|rehovot|yokneam",
+  in: "bengaluru|bangalore|mumbai|delhi|new delhi|gurgaon|gurugram|noida|hyderabad|chennai|pune|kolkata|ahmedabad|jaipur|kochi|coimbatore|chandigarh|indore|thiruvananthapuram|trivandrum|mysore|nagpur|vadodara|lucknow|bhubaneswar|visakhapatnam|mohali|karnataka|maharashtra|telangana|tamil nadu|haryana|uttar pradesh|kerala|gujarat|west bengal",
+  ar: "buenos aires|rosario|mendoza|la plata|mar del plata",
+  id: "jakarta|surabaya|bandung|bali|denpasar|yogyakarta",
+  ma: "casablanca|rabat|marrakech|tangier",
+  az: "baku",
+  mt: "valletta|sliema|st julians|birkirkara|msida",
+  al: "tirana|durres",
+  md: "chisinau",
+  mn: "ulaanbaatar",
+  me: "podgorica",
+  tn: "tunis|sfax",
+  pa: "panama",
+  hk: "hong kong|kowloon",
+  mo: "macau|macao",
+  gb: "london|manchester|edinburgh|glasgow|bristol|leeds|england|scotland|wales|northern ireland",
+  ie: "dublin|cork|galway|limerick",
+  fr: "paris|lyon|marseille|toulouse|lille|bordeaux|nantes",
+  nl: "amsterdam|rotterdam|utrecht|eindhoven|the hague",
+  es: "madrid|barcelona|seville|malaga",
+  pt: "lisbon|lisboa|porto",
+  it: "milan|milano|roma|turin|torino",
+  ch: "zurich|geneva|basel|lausanne|zug",
+  at: "vienna|wien|graz",
+  be: "brussels|antwerp|ghent",
+  pl: "warsaw|krakow|wroclaw|gdansk|poznan|lodz",
+  cz: "prague|praha|brno",
+  ro: "bucharest|cluj napoca|iasi",
+  ua: "kyiv|kiev|lviv|kharkiv|odesa|odessa|dnipro",
+  se: "stockholm|gothenburg|malmo",
+  dk: "copenhagen|aarhus",
+  no: "oslo|bergen",
+  fi: "helsinki|espoo",
+  tr: "istanbul|ankara|izmir",
+  ae: "dubai|abu dhabi",
+  sa: "riyadh|jeddah",
+  qa: "doha",
+  ng: "lagos|abuja",
+  ke: "nairobi",
+  za: "johannesburg|cape town|pretoria|durban",
+  pk: "karachi|lahore|islamabad",
+  bd: "dhaka",
+  lk: "colombo",
+  th: "bangkok",
+  vn: "hanoi|ho chi minh city|da nang",
+  ph: "manila|metro manila|makati|cebu|taguig|quezon city|pasig",
+  my: "kuala lumpur|penang",
+  sg: "singapore",
+  jp: "tokyo|osaka",
+  kr: "seoul|busan",
+  cn: "beijing|shanghai|shenzhen|guangzhou|hangzhou|chengdu|wuhan|suzhou|nanjing",
+  tw: "taipei|hsinchu|taichung|kaohsiung",
+  au: "sydney|melbourne|brisbane|perth|adelaide|canberra|queensland|new south wales",
+  nz: "auckland|wellington|christchurch",
+  mx: "mexico city|ciudad de mexico|cdmx|guadalajara|monterrey|jalisco|nuevo leon",
+  br: "sao paulo|rio de janeiro|belo horizonte|curitiba|porto alegre|brasilia|florianopolis",
+  cl: "santiago de chile",
+  ec: "quito|guayaquil",
+  uy: "montevideo",
+  gt: "guatemala city"
+};
+function placeKey(s) {
+  return norm(String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, ""));
+}
 let countryLookup = null;
 function countryTables() {
   if (countryLookup) return countryLookup;
   const codes = new Set();
-  const names = new Map([["uk", "gb"], ["usa", "us"], ["united states of america", "us"]]);
+  const names = new Map([["uk", "gb"], ["great britain", "gb"], ["usa", "us"], ["united states of america", "us"],
+    ["hong kong", "hk"], ["macau", "mo"], ["macao", "mo"], ["korea", "kr"], ["czech republic", "cz"], ["turkey", "tr"],
+    ["russia", "ru"], ["ivory coast", "ci"], ["holland", "nl"], ["the netherlands", "nl"], ["mainland china", "cn"]]);
   try {
     const regions = new Intl.DisplayNames(["en"], { type: "region", fallback: "none" });
     for (let a = 65; a <= 90; a++) for (let b = 65; b <= 90; b++) {
@@ -5621,40 +5696,73 @@ function countryTables() {
       if (!name || name === code) continue;
       codes.add(lower);
       // Georgia is also a US state, so the name alone never decides.
-      if (norm(name) !== "georgia") names.set(norm(name), lower);
+      const key = placeKey(name.replace(/\s+SAR China$/i, ""));
+      if (key !== "georgia") names.set(key, lower);
     }
   } catch {}
-  countryLookup = { codes, names };
+  const places = new Map();
+  Object.entries(FOREIGN_PLACES).forEach(([code, list]) => list.split("|").forEach(place => places.set(place, code)));
+  countryLookup = { codes, names, places };
   return countryLookup;
 }
-// "us", "non-us", or "" when the location does not end with a recognizable country. A
-// two-letter code that is also a US state code ("Austin, TX", "Remote, IN") stays a state
-// unless it is written in lowercase, as SmartRecruiters writes countries, or follows a
-// place outside the US ("Toronto, ON, CA").
+// "us", "non-us", or "" when the location does not say which country it is in. A two-letter code
+// that is also a US state code ("Austin, TX", "Remote, IN") stays a state unless it is written in
+// lowercase, as SmartRecruiters writes countries, or follows a place in that country
+// ("Toronto, ON, CA", "Medellin, CO", "Israel, Israel, IL").
 function locationCountryVerdict(loc) {
-  const { codes, names } = countryTables();
+  const { codes, names, places } = countryTables();
+  const placeCountry = key => names.get(key) || places.get(key) || "";
   const verdicts = String(loc || "").split(/\s+[\/|]\s+|;/).map(part => {
     const segs = part.split(",").map(s => s.trim()).filter(Boolean);
     if (!segs.length) return "";
+    const keys = segs.map(placeKey);
     const last = segs[segs.length - 1];
-    if (/^[A-Za-z]{2}$/.test(last)) {
-      const code = last.toLowerCase();
-      if (US_REGION_CODES.has(code)) return "us";
+    const lastKey = keys[keys.length - 1];
+    if (/^[A-Za-z]{2,3}$/.test(last)) {
+      const code = lastKey;
+      if (US_REGION_CODES.has(code) || code === "usa") return "us";
+      if (FOREIGN_REGION_CODES[code]) return "non-us";
       if (!codes.has(code) && code !== "uk") return "";
       if (Object.prototype.hasOwnProperty.call(US_STATE_NAMES, code)) {
-        const writtenAsCountry = last === code || NON_US_LOCATION_RX.test(norm(segs.slice(0, -1).join(" ")));
-        if (!writtenAsCountry) return "";
+        const writtenAsCountry = last === code || keys.slice(0, -1).some(key => placeCountry(key) === code);
+        // A city abroad followed by another country's code is its US namesake ("Dublin, CA").
+        if (!writtenAsCountry) return keys.slice(0, -1).some(key => places.has(key)) ? "us" : "";
       }
       return "non-us";
     }
-    const code = names.get(norm(last));
-    if (!code) return "";
-    return US_REGION_CODES.has(code) ? "us" : "non-us";
+    const named = names.get(lastKey);
+    if (named) return US_REGION_CODES.has(named) ? "us" : "non-us";
+    // No country given: a place abroad decides, unless a US state is also named ("Vienna, VA").
+    const usState = segs.some(seg => /^[A-Z]{2}$/.test(seg) && Object.prototype.hasOwnProperty.call(US_STATE_NAMES, seg.toLowerCase())) || containsUsStateName(part);
+    if (usState) return "";
+    return keys.some(key => { const c = placeCountry(key); return c && !US_REGION_CODES.has(c); }) ? "non-us" : "";
   });
   if (verdicts.includes("us")) return "us";
   // Several places ("New York, NY / London, UK") are outside the US only when every one names a
   // foreign country; places without a country are left to the other location checks.
   return verdicts.length && verdicts.every(v => v === "non-us") ? "non-us" : "";
+}
+// US searches set aside postings written for another market: a description mostly in another
+// language (German, Spanish, French, Portuguese, Dutch, Italian, Chinese, Japanese, Korean) or a
+// German-style gender marker in the title ("(m/w/d)", "(m/f/d)", "(H/F)").
+const ENGLISH_WORDS = new Set("the and to of a in for with you we our is are will on as be your this that or by at from an have".split(" "));
+const FOREIGN_WORDS = new Set(("und der die das mit für wir sie ist zu von den ein eine auf bei als oder sowie ihre unser unsere dich du " +
+  "el los las del para con por una que nos tu sus como más y " +
+  "le les des et pour avec nous vous est une dans sur au aux " +
+  "de da do dos em com uma você não " +
+  "het een van en voor met zijn wij jij ook " +
+  "il di della per che sono").split(" "));
+function nonEnglishPostingReason(job) {
+  if (/\b[mwfh]\s*\/\s*[mwfhd]\s*\/\s*[dxmwfi]\b|\(\s*(?:h\s*\/\s*f|f\s*\/\s*h)\s*\)/i.test(String(job.title || ""))) return "posting for a market outside the US (m/w/d title)";
+  const body = String(job.body || "").slice(0, 6000);
+  const cjk = (body.match(/[぀-ヿ㐀-鿿가-힯]/g) || []).length;
+  if (cjk >= 40 && cjk > (body.match(/[A-Za-z]/g) || []).length * 0.3) return "posting not in English";
+  let english = 0, foreign = 0;
+  body.toLowerCase().split(/[^\p{L}]+/u).slice(0, 600).forEach(w => {
+    if (ENGLISH_WORDS.has(w)) english++;
+    else if (FOREIGN_WORDS.has(w)) foreign++;
+  });
+  return foreign >= 15 && foreign > english * 1.5 ? "posting not in English" : "";
 }
 function explicitUsLocation(loc) {
   const l = norm(loc);
@@ -5692,6 +5800,8 @@ function usEligibilityReason(job) {
   if (restrictedAbroad) return "non-US residency required";
   if (isUsLocation(loc)) return "";
   if (NON_US_LOCATION_RX.test(norm(loc)) || locationCountryVerdict(loc) === "non-us") return "non-US job location";
+  const language = nonEnglishPostingReason(job);
+  if (language) return language;
   let host = "";
   try { host = new URL(job.url || job.applyUrl).hostname; } catch {}
   if (/(^|\.)arbeitnow\.(fr|co\.uk|de|nl|ch)$/i.test(host)) return "non-US regional job board without US location";
@@ -7477,10 +7587,17 @@ function restoreFoundJobs() {
   try {
     const saved = JSON.parse(sessionStorage.getItem(FOUND_JOBS_KEY) || "null");
     if (!saved || !Array.isArray(saved.main) || !Array.isArray(saved.review)) return 0;
-    state.main = saved.main;
-    state.review = saved.review;
+    // Restored jobs pass the current location screens again, so a scanner update that screens out
+    // more jobs (abroad, not in English) also clears them from results found before it.
+    let keep = () => true;
+    try {
+      const settings = currentLocationSettings();
+      keep = job => !locationScreenReason(job, settings);
+    } catch {}
+    state.main = saved.main.filter(keep);
+    state.review = saved.review.filter(keep);
     state.searchScope = saved.scope || "";
-    return saved.main.length + saved.review.length;
+    return state.main.length + state.review.length;
   } catch {
     return 0;
   }
