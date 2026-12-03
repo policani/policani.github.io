@@ -161,8 +161,8 @@
   .dash-head p { flex:1 1 100%; margin:0; font-size:13px; }
   .dash-count { font-size:13px; color:var(--ink); font-variant-numeric:tabular-nums; }
   .dash-flow { display:block; width:100%; height:270px; }
-  /* What's left and Platforms sit under Main Candidates, so new Main jobs show without scrolling. */
-  .dash-pair { display:grid; grid-template-columns:minmax(0, 1fr); gap:14px; margin-top:14px; }
+  /* What's left and Platforms: the live scan's status, at the top of the Analytics tab. */
+  .dash-pair { display:grid; grid-template-columns:minmax(0, 1fr); gap:14px; }
   @media (min-width:800px) { .dash-pair { grid-template-columns:minmax(0, 1fr) minmax(0, 1.5fr); } }
   .dash-big { display:block; margin:0 0 8px; font-size:20px; font-weight:800; color:var(--blue2); font-variant-numeric:tabular-nums; }
   .dash-left { display:grid; grid-template-columns:8.5em minmax(0, 1fr); gap:6px 10px; margin:0; font-size:13px; }
@@ -1104,33 +1104,33 @@
       <span class="hint">Tick Done on a job you've finished with, whether you applied or passed. It moves below the others and stays marked in this browser on this computer, even after a restart.</span>
     </div>
     <div id="mainResults" class="card result-card"></div>
-    <div class="dash-pair">
-      <div class="dash-card">
-        <div class="dash-head">
-          <h2>What's left</h2>
-          <p>Boards this scan hasn't checked yet, and what they're likely to add.</p>
-        </div>
-        <b class="dash-big" id="dLeftBig">No scan yet</b>
-        <dl class="dash-left" id="dLeftList"></dl>
-        <div class="dash-dots" id="dDots" aria-hidden="true"></div>
-        <p class="dash-key" id="dDotsKey" hidden><span>Each dot is 1% of this scan's boards:</span><span><i class="c"></i>Checked</span><span><i class="h"></i>Held for the next scan</span><span><i></i>Not checked yet</span></p>
-      </div>
-      <div class="dash-card">
-        <div class="dash-head">
-          <h2>Platforms</h2>
-          <p>Each job-board platform's progress. Finished platforms share the last line, with their Main candidates.</p>
-        </div>
-        <table class="dash-plat">
-          <thead><tr><th scope="col">Platform</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Note</span></th><th scope="col" class="n">Left</th><th scope="col" class="n">Main</th></tr></thead>
-          <tbody id="dPlat"></tbody>
-        </table>
-      </div>
-    </div>
     <div id="coachPanel"></div>
     <div id="reviewResults" class="card result-card"></div>
 </main>
 
 <section class="analytics-view" id="analyticsView" role="tabpanel" aria-labelledby="tabAnalytics" hidden>
+  <div class="dash-pair">
+    <div class="dash-card">
+      <div class="dash-head">
+        <h2>What's left</h2>
+        <p>Boards this scan hasn't checked yet, and what they're likely to add.</p>
+      </div>
+      <b class="dash-big" id="dLeftBig">No scan yet</b>
+      <dl class="dash-left" id="dLeftList"></dl>
+      <div class="dash-dots" id="dDots" aria-hidden="true"></div>
+      <p class="dash-key" id="dDotsKey" hidden><span>Each dot is 1% of this scan's boards:</span><span><i class="c"></i>Checked</span><span><i class="h"></i>Held for the next scan</span><span><i></i>Not checked yet</span></p>
+    </div>
+    <div class="dash-card">
+      <div class="dash-head">
+        <h2>Platforms</h2>
+        <p>Each job-board platform's progress. Finished platforms share the last line, with their Main candidates.</p>
+      </div>
+      <table class="dash-plat">
+        <thead><tr><th scope="col">Platform</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Note</span></th><th scope="col" class="n">Left</th><th scope="col" class="n">Main</th></tr></thead>
+        <tbody id="dPlat"></tbody>
+      </table>
+    </div>
+  </div>
   <div id="diagnostics"></div>
   <section class="an-card" aria-labelledby="anLog">
     <h3 class="an-h" id="anLog">Run log</h3>
