@@ -838,6 +838,7 @@
   .toolbar button[aria-pressed="true"] { background:var(--enabled); border-color:var(--enabled-line); color:var(--button-ink); }
   .toolbar button[aria-pressed="true"]:hover:not(:disabled) { background:var(--enabled-hover); }
   .toolbar button[aria-pressed="true"]::before { background:currentColor; border-color:currentColor; }
+  .toolbar #soundBtn.sound-blocked { background:var(--amber-soft); border-color:var(--amber-line); color:var(--amber); }
   .toolbar button.is-running, .toolbar button.is-running:disabled { opacity:1; background:var(--running); border-color:var(--running-line); color:var(--button-ink); cursor:progress; }
   .toolbar button.is-running::before { background:var(--running-dot); border-color:var(--running-dot); animation:run-pulse 1.2s ease-in-out infinite; }
   .toolbar #stopBtn:disabled:not(.is-busy) { opacity:var(--stop-idle-opacity); border-color:var(--stop-idle-line); background:var(--stop-idle-bg); color:var(--stop-idle-ink); }
@@ -870,8 +871,6 @@
   .tabs button { background:transparent; border:0; border-bottom:3px solid transparent; border-radius:0; color:var(--muted); padding:13px 11px 10px; font-size:13px; }
   .tabs button:hover { color:var(--accent-strong); background:var(--tab-hover); }
   .tabs button.tab-icon { display:inline-flex; align-items:center; padding-left:12px; padding-right:12px; }
-  .toolbar .icon-btn { display:inline-flex; align-items:center; justify-content:center; padding:5px 8px; }
-  .toolbar .icon-btn[aria-current="true"] { background:var(--accent-soft); border-color:var(--accent); color:var(--accent-strong); }
   .tabs button[aria-selected="true"] { background:var(--tab-selected); color:var(--accent-strong); border-bottom-color:var(--accent-strong); }
   .tabs button:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
   .config-view[hidden], .results-view[hidden], .analytics-view[hidden] { display:none; }
@@ -1062,12 +1061,12 @@
   <nav class="tabs" role="tablist" aria-label="View">
     <button type="button" role="tab" id="tabSearch" aria-selected="true" aria-controls="resultsView">Search</button>
     <button type="button" role="tab" id="tabAnalytics" aria-selected="false" aria-controls="analyticsView" tabindex="-1">Analytics</button>
+    <button type="button" role="tab" id="tabConfig" class="tab-icon" aria-selected="false" aria-controls="configView" tabindex="-1" title="Configuration"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6A.5.5 0 0 0 14 2h-4a.5.5 0 0 0-.5.4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.7c0 .2.2.4.5.4h4c.2 0 .4-.2.5-.4l.4-2.7a7.4 7.4 0 0 0 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6L19.4 13zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg><span class="sr-only">Configuration</span></button>
     <button type="button" role="tab" id="tabFeedback" class="tab-icon" aria-selected="false" aria-controls="feedbackView" tabindex="-1" title="Feedback"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.5 6h17v12h-17z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.8 6.3 12 13l8.2-6.7"/></svg><span class="sr-only">Feedback</span></button>
   </nav>
   <div class="toolbar">
     <label class="toolbar-age" for="ageDaysTop">Posted within</label>
     <select id="ageDaysTop" class="toolbar-age-select" title="Same setting as Posted within in Configuration"></select>
-    <button type="button" class="secondary icon-btn" id="tabConfig" aria-controls="configView" aria-current="false" title="Configuration"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6A.5.5 0 0 0 14 2h-4a.5.5 0 0 0-.5.4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.7c0 .2.2.4.5.4h4c.2 0 .4-.2.5-.4l.4-2.7a7.4 7.4 0 0 0 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6L19.4 13zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg><span class="sr-only">Configuration</span></button>
     <button id="runBtn">Run Search</button>
     <button type="button" class="secondary" id="continuousBtn" aria-pressed="false" aria-describedby="continuousHelp">Continuous Scan<span id="continuousState" aria-hidden="true">: Off</span></button>
     <button type="button" class="secondary" id="soundBtn" aria-pressed="false" aria-describedby="soundHelp">Sound Alerts<span id="soundState" aria-hidden="true">: Off</span></button>
@@ -1493,7 +1492,7 @@
           </div>
         </div>
         <div class="dash-beat">
-          <div class="dash-tile" title="Every board checked since this tab opened. A refresh keeps the count; closing the tab starts it again."><svg class="dash-spark" id="dSessionSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards checked, this tab</span><b id="dSession">&ndash;</b><small id="dSessionSub">Run Search to start</small></div>
+          <div class="dash-tile" title="Every board checked in this browser since midnight, kept through refreshes and restarts. Yesterday's count is shown below for comparison."><svg class="dash-spark" id="dSessionSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards checked today</span><b id="dSession">&ndash;</b><small id="dSessionSub">Run Search to start</small></div>
           <div class="dash-tile" title="Every board checked in this browser, kept through refreshes, closing the browser and restarts. Clearing this site's data in the browser resets it."><svg class="dash-spark" id="dTotalSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards checked, all time</span><b id="dTotal">&ndash;</b><small id="dTotalSub"></small></div>
           <div class="dash-tile"><svg class="dash-spark" id="dRateSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards per minute</span><b id="dRate">&ndash;</b><small id="dRateSub"></small></div>
           <div class="dash-tile"><svg class="dash-spark" id="dHourSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards per hour</span><b id="dHour">&ndash;</b><small id="dHourSub"></small></div>
@@ -1675,6 +1674,9 @@ let lastSearchStartedAt = 0;
 let lastSearchDurationMs = 0;
 let alertAudio = null;
 let lastChimeAt = -Infinity;
+// Set by a build that can play the chime without a click on the page (the browser extension):
+// an async function that resolves true once the chime played.
+let outsideChime = null;
 // Set while a run is in progress; Stop aborts it so in-flight requests end at once.
 let runController = null;
 // The running scan's connection scheduler, so the Greenhouse pacing can report refusals to it.
@@ -5675,8 +5677,16 @@ function readCriteriaFields() {
   return data;
 }
 function profileSnapshot(data = readCriteriaFields()) {
-  // Keep default catalogs compact. A customized list is stored exactly, including an empty list.
+  // Keep default catalogs compact: the default list is not stored, and a list built from it is
+  // stored as its changes. A list of mostly your own boards is stored exactly, including an empty list.
   if (data.sourceList === DEFAULTS.sourceList.join("\n")) delete data.sourceList;
+  else {
+    const changes = compactSourceList(data.sourceList);
+    if (changes) {
+      delete data.sourceList;
+      data.sourceChanges = changes;
+    }
+  }
   return data;
 }
 function assertLegacyCriteriaCurrent() {
@@ -5706,6 +5716,7 @@ function assertProfileLibraryCurrent() {
 function writeProfileLibrary(next) {
   if (settingsStorageProblem) throw new Error(settingsStorageProblem);
   assertProfileLibraryCurrent();
+  next = { ...next, entries: next.entries.map(compactProfile) };
   const raw = JSON.stringify(next);
   if (raw !== profileLibraryRaw) localStorage.setItem(PROFILES_KEY, raw);
   profileLibraryRaw = raw;
@@ -5758,6 +5769,10 @@ function loadSearchSettings() {
     if (profileLibraryRaw !== null) {
       profileLibrary = readProfileLibrary(profileLibraryRaw);
       activeProfileId = profileLibrary.defaultId;
+      // Profiles saved with every board written out are stored again as their changes, once.
+      if (profileLibrary.entries.some(profile => profile.settings.sourceList != null)) {
+        try { writeProfileLibrary(profileLibrary); } catch { /* kept as saved; tried again next visit */ }
+      }
       return profileWithNewDefaults(profileLibrary.entries.find(profile => profile.id === activeProfileId).settings);
     }
   } catch {
@@ -5816,12 +5831,59 @@ function mergeNewDefaultSources(stored) {
 // list built from the defaults (at least half the default boards) gets them, so a short list of
 // your own stays as you made it.
 function profileWithNewDefaults(settings) {
+  if (settings && settings.sourceList == null && settings.sourceChanges) return { ...settings, sourceList: expandSourceList(settings.sourceChanges) };
   if (!settings || settings.sourceList == null) return settings;
   const lines = Array.isArray(settings.sourceList) ? settings.sourceList : String(settings.sourceList).split(/\r?\n/);
   const keys = new Set(lines.map(sourceKey));
   const fromDefaults = DEFAULT_SOURCE_LIST.reduce((n, line) => n + (keys.has(sourceKey(line)) ? 1 : 0), 0);
   if (fromDefaults < DEFAULT_SOURCE_LIST.length / 2) return settings;
   return mergeNewDefaultSources({ ...settings });
+}
+// A board list built from the defaults (at least half the default boards) is saved as its changes:
+// the default boards it leaves out, by key, and its own lines, each after the default board it
+// followed ("" for the top). The default boards keep the default order and pick up boards added to
+// the defaults later, so a 36,000-board list takes a few lines of the browser's storage.
+function compactSourceList(list) {
+  const lines = (Array.isArray(list) ? list : String(list ?? "").split(/\r?\n/)).map(x => String(x || "").trim()).filter(Boolean);
+  const defaults = new Set(DEFAULTS.sourceList.map(sourceKey));
+  const present = new Set(), added = [];
+  let after = "";
+  for (const line of lines) {
+    const key = sourceKey(line);
+    if (!defaults.has(key)) added.push([after, line]);
+    else if (!present.has(key)) { present.add(key); after = key; }
+  }
+  if (present.size < defaults.size / 2) return null;
+  return { removed: [...defaults].filter(key => !present.has(key)), added };
+}
+function expandSourceList(changes) {
+  const removed = new Set(Array.isArray(changes.removed) ? changes.removed : []);
+  const retiredKeys = new Set(RETIRED_DEFAULT_SOURCES.map(sourceKey));
+  const placed = new Map();
+  for (const item of Array.isArray(changes.added) ? changes.added : []) {
+    if (!Array.isArray(item) || typeof item[1] !== "string") continue;
+    const line = item[1].trim(), platform = line.split("|")[0].trim().toLowerCase();
+    if (!line || retiredKeys.has(sourceKey(line)) || RETIRED_PLATFORMS.includes(platform)) continue;
+    const at = String(item[0] || "");
+    if (!placed.has(at)) placed.set(at, []);
+    placed.get(at).push(line);
+  }
+  const out = placed.get("") || [];
+  placed.delete("");
+  for (const line of DEFAULTS.sourceList) {
+    const key = sourceKey(line);
+    if (!removed.has(key)) out.push(line);
+    if (placed.has(key)) { out.push(...placed.get(key)); placed.delete(key); }
+  }
+  for (const lines of placed.values()) out.push(...lines); // boards that followed a board since dropped from the defaults
+  return out;
+}
+function compactProfile(profile) {
+  if (!profile.settings || profile.settings.sourceList == null) return profile;
+  const changes = compactSourceList(profileWithNewDefaults(profile.settings).sourceList);
+  if (!changes) return profile;
+  const { sourceList, sourceDefaultsRemoved, ...settings } = profile.settings;
+  return { ...profile, settings: { ...settings, sourceChanges: changes } };
 }
 function applyCriteria(stored) {
   for (const [key, val] of Object.entries(DEFAULTS)) {
@@ -7291,7 +7353,7 @@ const scanDash = (() => {
   const SESSION_KEY = `${STORAGE_KEY}:checkedThisSession`, TOTAL_KEY = `${STORAGE_KEY}:checkedTotal`;
   let session = { since:0, n:0, scans:0 }, total = { since:0, n:0, days:{} }, countsSavedAt = 0;
   const perMinute = new Map(); // minute number -> boards checked in it
-  const sessionLine = []; // [time, session count], every 30 s, thinned like the tile lines
+  const sessionLine = []; // [time, today's count], every 30 s while open, thinned like the tile lines
   const dayKey = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   function loadCounts() {
     try { session = { ...session, ...JSON.parse(sessionStorage.getItem(SESSION_KEY) || "{}") }; } catch {}
@@ -7570,8 +7632,11 @@ const scanDash = (() => {
   function totals(now, r, eta) {
     const live = Boolean(run && !run.endedAt);
     saveCounts(false);
-    set(els.dSession, session.n ? fmt(session.n) : "–");
-    set(els.dSessionSub, session.since ? `${fmt(session.scans || 0)} scan${session.scans === 1 ? "" : "s"} since ${timeOfDay(session.since)}` : "Run Search to start");
+    // Today and all time come from the same per-day counts, so both survive restarts; on the first
+    // day they match, and from the second day on, today starts again at midnight.
+    const today = total.days[dayKey(now)] || 0, yesterday = total.days[dayKey(now - DAY_MS)] || 0;
+    set(els.dSession, today ? fmt(today) : "–");
+    set(els.dSessionSub, yesterday ? `${fmt(yesterday)} yesterday` : total.since ? "since midnight" : "Run Search to start");
     set(els.dTotal, total.n ? fmt(total.n) : "–");
     set(els.dTotalSub, total.since ? `since ${new Date(total.since).toLocaleDateString([], { month:"short", day:"numeric" })}, kept after restarts` : "");
     if (!run) {
@@ -7602,9 +7667,11 @@ const scanDash = (() => {
     } else sub = continuousSearch ? "" : "Continuous Scan is off";
     set(els.dNext, Number.isFinite(wait) ? clock(wait) : live && continuousSearch ? "estimating" : "–");
     set(els.dNextSub, sub);
-    if (now - (sessionLine.at || 0) >= 30000 && session.n) {
+    const todayCount = total.days[dayKey(now)] || 0;
+    if (sessionLine.length && dayKey(sessionLine[sessionLine.length - 1][0]) !== dayKey(now)) sessionLine.length = 0;
+    if (now - (sessionLine.at || 0) >= 30000 && todayCount) {
       sessionLine.at = now;
-      sessionLine.push([now, session.n]);
+      sessionLine.push([now, todayCount]);
       if (sessionLine.length > 240) sessionLine.splice(0, sessionLine.length, ...sessionLine.filter((_, i, all) => i % 2 === 0 || i === all.length - 1));
     }
     if (live) sampleSparks(now, { rate:r, hour:hour.n, main:state.main.length, next:Number.isFinite(wait) ? wait : null });
@@ -7826,9 +7893,17 @@ try {
 } catch {
   // Without storage, alerts start on each visit.
 }
+// The button says On only when a chime can actually play. Until the page is clicked the browser
+// keeps it silent, so the button says so instead.
+function soundBlocked() {
+  return soundWanted && !outsideChime && alertAudio?.state !== "running";
+}
 function updateSoundButton() {
-  $("soundBtn").setAttribute("aria-pressed", String(soundWanted));
-  $("soundState").textContent = soundWanted ? ": On" : ": Off";
+  const blocked = soundBlocked();
+  $("soundBtn").setAttribute("aria-pressed", String(soundWanted && !blocked));
+  $("soundBtn").classList.toggle("sound-blocked", blocked);
+  $("soundBtn").title = blocked ? "The browser keeps this tab silent until you click the page. Click anywhere to let Sound Alerts play." : "";
+  $("soundState").textContent = !soundWanted ? ": Off" : blocked ? ": Click page" : ": On";
 }
 function closeAudio() {
   const context = alertAudio;
@@ -7838,9 +7913,13 @@ function closeAudio() {
 function unlockAudio() {
   if (!soundWanted) return;
   try {
-    if (!alertAudio) alertAudio = new AudioContext();
+    if (!alertAudio) {
+      alertAudio = new AudioContext();
+      alertAudio.onstatechange = updateSoundButton;
+    }
     const context = alertAudio;
     if (context.state === "running") {
+      updateSoundButton();
       if ($("soundStatus").textContent === SOUND_NEEDS_CLICK) $("soundStatus").textContent = "";
       return;
     }
@@ -7858,20 +7937,34 @@ function toggleSoundAlerts() {
   } catch {
     // The choice still applies until the page reloads.
   }
-  updateSoundButton();
   $("soundStatus").textContent = "";
   if (!soundWanted) {
     closeAudio();
+    updateSoundButton();
     return;
   }
   unlockAudio();
+  updateSoundButton();
   playSoundAlert(true);
+}
+function noteChime(preview) {
+  if (preview) return;
+  $("soundStatus").textContent = `Chimed at ${new Date().toLocaleTimeString([], { hour:"numeric", minute:"2-digit" })} for a new Main Candidate.`;
 }
 async function playSoundAlert(preview = false) {
   if (!soundWanted) return;
+  const now = performance.now();
+  if (!preview && now - lastChimeAt < CHIME_COOLDOWN_MS) return;
+  // The test chime does not start the 10-second gap, so a match found right away still chimes.
+  if (!preview) lastChimeAt = now;
+  if (outsideChime && await outsideChime().catch(() => false)) {
+    noteChime(preview);
+    return;
+  }
   const context = alertAudio;
   if (!context) {
     $("soundStatus").textContent = SOUND_NEEDS_CLICK;
+    updateSoundButton();
     return;
   }
   try {
@@ -7880,19 +7973,15 @@ async function playSoundAlert(preview = false) {
     if (context !== alertAudio) return;
     if (context.state !== "running") {
       $("soundStatus").textContent = SOUND_NEEDS_CLICK;
+      updateSoundButton();
       return;
     }
-    const now = performance.now();
-    if (!preview && now - lastChimeAt < CHIME_COOLDOWN_MS) return;
     playAlertChime(context);
-    // The test chime does not start the 10-second gap, so a match found right away still chimes.
-    if (!preview) {
-      lastChimeAt = now;
-      $("soundStatus").textContent = `Chimed at ${new Date().toLocaleTimeString([], { hour:"numeric", minute:"2-digit" })} for a new Main Candidate.`;
-    }
+    noteChime(preview);
   } catch {
     if (context === alertAudio) {
       closeAudio();
+      updateSoundButton();
       $("soundStatus").textContent = "Could not play the chime in this tab. Click the page to try again.";
     }
   }
@@ -8699,12 +8788,9 @@ function setView(view) {
   for (const [name, tab, panel] of VIEWS) {
     const on = name === view;
     $(panel).hidden = !on;
-    if ($(tab).getAttribute("role") !== "tab") { $(tab).setAttribute("aria-current", String(on)); continue; }
     $(tab).setAttribute("aria-selected", String(on));
     $(tab).tabIndex = on ? 0 : -1;
   }
-  // With Configuration open no tab is selected; Search stays reachable with the Tab key.
-  if (![...document.querySelectorAll('.tabs [role="tab"]')].some(t => t.tabIndex === 0)) $("tabSearch").tabIndex = 0;
   updateConfigSummary();
   window.scrollTo(0, 0);
   if (view === "analytics") {
@@ -9583,8 +9669,9 @@ function exampleSettings(template) {
   const current = profileSnapshot();
   const keep = Object.fromEntries(Object.keys(RUN_DEFAULTS).filter(key => key in current).map(key => [key, current[key]]));
   const settings = { ...DEFAULTS, ...template.settings, ...keep };
+  delete settings.sourceList;
   if ("sourceList" in current) settings.sourceList = current.sourceList;
-  else delete settings.sourceList;
+  if ("sourceChanges" in current) settings.sourceChanges = current.sourceChanges;
   return settings;
 }
 function closeProfileName() {
@@ -10147,7 +10234,7 @@ function init() {
   $("soundBtn").addEventListener("click", toggleSoundAlerts);
   updateSoundButton();
   // Opened without a click (a shortcut, a restored tab): say so now, not when the first match arrives.
-  if (soundWanted && !navigator.userActivation?.hasBeenActive) $("soundStatus").textContent = SOUND_NEEDS_CLICK;
+  if (soundBlocked() && !navigator.userActivation?.hasBeenActive) $("soundStatus").textContent = SOUND_NEEDS_CLICK;
   // Clearing the sound prompt can move the tabs on small screens. Wait for the click target.
   document.addEventListener("click", unlockAudio, true);
   document.addEventListener("keydown", unlockAudio, true);
@@ -10167,8 +10254,8 @@ function init() {
   document.querySelector(".tabs").addEventListener("keydown", e => {
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
     e.preventDefault();
-    // Arrow keys move between the tabs; Configuration is the gear button in the toolbar.
-    const tabs = VIEWS.filter(([, tab]) => $(tab).getAttribute("role") === "tab");
+    // Arrow keys move between the tabs.
+    const tabs = VIEWS;
     const at = Math.max(0, tabs.findIndex(([name]) => name === currentView()));
     const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
     const index = e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : (at + step + tabs.length) % tabs.length;
