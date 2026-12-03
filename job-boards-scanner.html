@@ -196,7 +196,14 @@
   @media (max-width:640px) { .dash-plat th:nth-child(3), .dash-plat td.dash-plat-note { display:none; } }
   /* The four totals: one strip at the foot of the flow card. */
   .dash-beat { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); border:1px solid var(--line); border-radius:8px; }
-  .dash-tile { padding:8px 12px; min-width:0; }
+  .dash-tile { display:grid; grid-template-columns:minmax(0, 1fr) minmax(44px, 40%); column-gap:10px; align-items:center; padding:8px 12px; min-width:0; }
+  .dash-tile > :not(svg) { grid-column:1; min-width:0; }
+  .dash-tile > small { grid-column:1 / -1; }
+  /* Mini line for the whole scan so far, at the tile's inside right. */
+  .dash-spark { grid-column:2; grid-row:1 / span 2; align-self:end; width:100%; height:36px; margin-bottom:3px; overflow:visible; color:var(--blue); }
+  .dash-tile.main .dash-spark { color:var(--green); }
+  .dash-spark .line { fill:none; stroke:currentColor; stroke-width:1.75; stroke-linejoin:round; stroke-linecap:round; vector-effect:non-scaling-stroke; }
+  .dash-spark .fill { fill:currentColor; opacity:.14; stroke:none; }
   .dash-tile + .dash-tile { border-left:1px solid var(--line); }
   .dash-tile > span { display:block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
   .dash-tile b { display:block; margin:2px 0 1px; font-size:22px; font-weight:800; color:var(--blue2); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -405,8 +412,25 @@
   .toolbar button.is-running, .toolbar button.is-running:disabled { opacity:1; background:var(--fill-navy); border-color:var(--fill-navy); color:white; cursor:progress; }
   .toolbar button.is-running::before { background:#7dd3fc; border-color:#7dd3fc; animation:run-pulse 1.2s ease-in-out infinite; }
   .toolbar #stopBtn:not(:disabled) { background:#b45309; border-color:#b45309; color:white; }
+  /* Each label state fits the same width, so the toolbar never shifts as a scan starts or stops. */
+  .toolbar #runBtn { min-width:8.9em; text-align:center; }
+  .toolbar #stopBtn { min-width:7.3em; text-align:center; }
   @keyframes run-pulse { 50% { opacity:.2; } }
-  @media (prefers-reduced-motion: reduce) { .toolbar button.is-running::before { animation:none; } }
+  /* Busy (Starting, Stopping): a sweep along the button's bottom edge. It animates transform only, so
+     the browser keeps it moving even while the page is busy starting or wrapping up a scan. */
+  .toolbar button.is-busy { position:relative; overflow:hidden; cursor:progress; }
+  .toolbar button.is-busy:disabled { opacity:1; }
+  .toolbar button.is-busy::after { content:""; position:absolute; left:0; bottom:0; width:45%; height:3px; border-radius:2px; background:currentColor; opacity:.9; animation:busy-sweep 1.1s cubic-bezier(.45,0,.25,1) infinite; will-change:transform; }
+  .toolbar #stopBtn.is-busy { background:#b45309; border-color:#b45309; color:white; }
+  @keyframes busy-sweep { from { transform:translateX(-105%); } to { transform:translateX(230%); } }
+  /* Ready: when Run Search can be pressed again, a green ring pulses out from it twice. */
+  .toolbar button.is-ready { position:relative; }
+  .toolbar button.is-ready::after { content:""; position:absolute; inset:-3px; border:2px solid var(--green); border-radius:inherit; opacity:0; pointer-events:none; animation:ready-ring .8s ease-out 2; }
+  @keyframes ready-ring { from { opacity:1; transform:scale(.97); } to { opacity:0; transform:scale(1.14); } }
+  @media (prefers-reduced-motion: reduce) {
+    .toolbar button.is-running::before, .toolbar button.is-ready::after { animation:none; }
+    .toolbar button.is-busy::after { animation:none; width:100%; opacity:.45; }
+  }
   .scan-status { flex:1 1 100%; margin:0 0 7px; color:var(--muted); font-size:12px; }
   .scan-status:empty { display:none; }
   /* Routine status (next scan, last chime) is for screen readers only; the dashboard shows it.
@@ -1091,10 +1115,10 @@
           </div>
         </div>
         <div class="dash-beat">
-          <div class="dash-tile"><span>Checked</span><b id="dChecked">&ndash;</b><small id="dCheckedSub">Run Search to start</small></div>
-          <div class="dash-tile"><span>Boards per minute</span><b id="dRate">&ndash;</b><small id="dRateSub"></small></div>
-          <div class="dash-tile main"><span>Main candidates</span><b id="dMain">0</b><small id="dMainSub"></small></div>
-          <div class="dash-tile"><span>Time left</span><b id="dEta">&ndash;</b><small id="dEtaSub"></small></div>
+          <div class="dash-tile"><svg class="dash-spark" id="dCheckedSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Checked</span><b id="dChecked">&ndash;</b><small id="dCheckedSub">Run Search to start</small></div>
+          <div class="dash-tile"><svg class="dash-spark" id="dRateSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards per minute</span><b id="dRate">&ndash;</b><small id="dRateSub"></small></div>
+          <div class="dash-tile main"><svg class="dash-spark" id="dMainSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Main candidates</span><b id="dMain">0</b><small id="dMainSub"></small></div>
+          <div class="dash-tile"><svg class="dash-spark" id="dEtaSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Time left</span><b id="dEta">&ndash;</b><small id="dEtaSub"></small></div>
         </div>
       </div>
     </section>
@@ -1273,25 +1297,48 @@ function requestSignal(timeout) {
   const timer = AbortSignal.timeout(timeout);
   return runController ? AbortSignal.any([timer, runController.signal]) : timer;
 }
-// Run Search reads "Searching..." while a scan runs; Stop is solid while it can stop one.
-function setRunButtons(running) {
-  const run = $("runBtn");
+// Run Search reads "Starting..." until the first board answers, then "Searching..."; Stop is solid
+// while it can stop a scan and reads "Stopping..." until the scan has wrapped up. When the scan ends,
+// Run Search pulses to show it can be pressed again.
+let runStarting = false, readyTimer = 0;
+function setRunButtons(running, phase = "") {
+  const run = $("runBtn"), stop = $("stopBtn");
   run.disabled = running;
   run.classList.toggle("is-running", running);
-  run.textContent = running ? "Searching\u2026" : "Run Search";
-  $("stopBtn").disabled = !running;
-  $("stopBtn").textContent = "Stop";
+  run.classList.toggle("is-busy", phase === "starting");
+  run.classList.remove("is-ready");
+  run.textContent = phase === "starting" ? "Starting\u2026" : running ? "Searching\u2026" : "Run Search";
+  run.setAttribute("aria-busy", String(phase === "starting"));
+  stop.disabled = !running || phase === "stopping" || (phase === "starting" && !runController);
+  stop.classList.toggle("is-busy", phase === "stopping");
+  stop.setAttribute("aria-busy", String(phase === "stopping"));
+  stop.textContent = phase === "stopping" ? "Stopping\u2026" : "Stop";
+  clearTimeout(readyTimer);
+  if (phase === "ready") {
+    void run.offsetWidth;
+    run.classList.add("is-ready");
+    readyTimer = setTimeout(() => run.classList.remove("is-ready"), 1800);
+  }
   fitTopbar();
 }
+// Lets the browser paint a button change before work that holds the page. A hidden tab paints no
+// frames, so it goes ahead after 100 ms regardless.
+const nextPaint = () => new Promise(resolve => {
+  const go = () => { clearTimeout(fallback); setTimeout(resolve, 0); };
+  const fallback = setTimeout(go, 100);
+  requestAnimationFrame(go);
+});
 function stopScout() {
-  if (!runController || runController.signal.aborted) return;
+  if (!runController || runController.signal.aborted || runController.stopRequested) return;
   continuousSearch = false;
   $("continuousStatus").textContent = "";
   scheduleContinuousSearch();
-  runController.abort();
-  $("stopBtn").disabled = true;
-  $("stopBtn").textContent = "Stopping\u2026";
+  const controller = runController;
+  controller.stopRequested = true;
+  setRunButtons(true, "stopping");
+  announce("Stopping the scan.");
   log("Stop requested: finishing up and keeping results collected so far.");
+  nextPaint().then(() => controller.abort());
 }
 const DEFAULT_COMP_FLOOR = 0;
 function splitSourceText(text) {
@@ -6836,7 +6883,7 @@ const scanDash = (() => {
   })();
 
   function init() {
-    ["dFlowText", "dLeftBig", "dLeftList", "dDots", "dDotsKey", "dPlat", "dChecked", "dCheckedSub", "dRate", "dRateSub", "dMain", "dMainSub", "dEta", "dEtaSub"]
+    ["dFlowText", "dLeftBig", "dLeftList", "dDots", "dDotsKey", "dPlat", "dChecked", "dCheckedSub", "dRate", "dRateSub", "dMain", "dMainSub", "dEta", "dEtaSub", "dCheckedSpark", "dRateSpark", "dMainSpark", "dEtaSpark"]
       .forEach(id => { els[id] = $(id); });
     if (!els.dPlat) return;
     try { scans = JSON.parse(sessionStorage.getItem(TODAY_KEY) || "[]").filter(s => s && s.start >= dayStart()); } catch { scans = []; }
@@ -6854,8 +6901,10 @@ const scanDash = (() => {
     }
     const prev = state.previousCandidates;
     run = { startedAt:Date.now(), endedAt:0, total:sources.length, maxConnections, done:0, lastAnswerAt:0, recent:[], platforms,
-      prevKeys:new Set(prev ? [...prev.main, ...prev.review].map(resultKey) : []), stopped:false, newMain:0, newReview:0, main:0, review:0 };
+      prevKeys:new Set(prev ? [...prev.main, ...prev.review].map(resultKey) : []), stopped:false, newMain:0, newReview:0, main:0, review:0,
+      spark:{ every:5000, at:0, checked:[], rate:[], main:[], eta:[] } };
     peakRate = 0;
+    drawSparks(Date.now());
     flow.reset();
     tick();
   }
@@ -6993,6 +7042,7 @@ const scanDash = (() => {
     const rows = platformRows(now), active = rows.filter(x => x.left && x.cls !== "done" && x.st !== "Next scan");
     set(els.dEtaSub, live ? (active.length === 1 && run.done / run.total > 0.5 ? `${name(active[0].key)} is the last platform` : "at each platform's pace")
       : next ? `next scan at ${whenLabel(next)}` : `finished at ${timeOfDay(run.endedAt)}`);
+    if (live) sampleSparks(now, { checked:run.done, rate:r, main:state.main.length, eta:Number.isFinite(eta) ? eta : null });
     // Filter flow
     const drops = { hard:s.dropHard || 0, place:s.dropPlace || 0, score:s.dropScore || 0 };
     flow.update({ read:s.fetched || 0, old:s.stale || 0, inRange:s.analyzed || 0, ...drops, main:run.main, review:run.review });
@@ -7036,6 +7086,37 @@ const scanDash = (() => {
     if (done.length) lines.push(`<tr class="dash-plat-done"><td colspan="5"><span class="st-done">✓ Done</span> ${done.map(x => `${esc(name(x.key))} <b>${fmt(x.p.main)}</b>`).join(" · ")}</td></tr>`);
     html(els.dPlat, lines.join(""));
   }
+  // Tile sparklines: one point every 5 s for the whole scan. Past 240 points every other point is
+  // dropped and the spacing doubles, so a long scan keeps its full shape at the same cost.
+  const SPARKS = { checked:"dCheckedSpark", rate:"dRateSpark", main:"dMainSpark", eta:"dEtaSpark" };
+  function sampleSparks(now, values) {
+    const sp = run.spark;
+    if (now - sp.at < sp.every) return;
+    sp.at = now;
+    for (const key in SPARKS) if (values[key] !== null) sp[key].push([now, values[key]]);
+    if (sp.checked.length > 240) {
+      for (const key in SPARKS) sp[key] = sp[key].filter((_, i, all) => i % 2 === 0 || i === all.length - 1);
+      sp.every *= 2;
+    }
+    drawSparks(now);
+  }
+  function drawSparks(now) {
+    for (const key in SPARKS) {
+      const svg = els[SPARKS[key]];
+      if (!svg) continue;
+      const pts = run?.spark?.[key] || [];
+      const [fill, line] = svg.children;
+      if (pts.length < 2) { fill.setAttribute("d", ""); line.setAttribute("d", ""); continue; }
+      const t0 = run.startedAt, span = Math.max(1, (run.endedAt || now) - t0);
+      const top = Math.max(1, ...pts.map(p => p[1]));
+      const X = t => ((t - t0) / span * 100).toFixed(2), Y = v => (38 - v / top * 36).toFixed(2);
+      // Main candidates change in steps; the others are continuous.
+      let d = `M${X(pts[0][0])} ${Y(pts[0][1])}`;
+      for (let i = 1; i < pts.length; i++) d += key === "main" ? ` H${X(pts[i][0])} V${Y(pts[i][1])}` : ` L${X(pts[i][0])} ${Y(pts[i][1])}`;
+      line.setAttribute("d", d);
+      fill.setAttribute("d", `${d} V40 H${X(pts[0][0])} Z`);
+    }
+  }
   function rolled(platform, count) {
     const p = run?.platforms.get(platform);
     if (p) p.carried = count;
@@ -7049,6 +7130,7 @@ function resetState() {
   state.newMain = new Set();
   state.review = [];
   state.suppressed = [];
+  state.suppressedAt = new Map();
   state.errors = [];
   state.sourceRuns = [];
   state.stats = {
@@ -7132,7 +7214,13 @@ function mergeSourceResult(result) {
     state.stats.bodyHydrated += run.bodyHydrated;
     state.main.push(...result.main);
     state.review.push(...result.review);
-    state.suppressed.push(...result.suppressed);
+    // Screened-out jobs are deduplicated as they arrive, keeping the best-scored copy, so the
+    // per-second redraw never walks the whole list.
+    for (const q of result.suppressed) {
+      const key = resultKey(q), at = state.suppressedAt.get(key);
+      if (at === undefined) { state.suppressedAt.set(key, state.suppressed.length); state.suppressed.push(q); }
+      else if ((Number(q.score) || 0) > (Number(state.suppressed[at].score) || 0)) state.suppressed[at] = q;
+    }
     // Which check stopped each screened-out posting, for the dashboard's filter flow.
     for (const q of result.suppressed) state.stats[q.stop === "score" ? "dropScore" : q.stop === "place" ? "dropPlace" : "dropHard"]++;
     log(`${run.source}: fetched ${run.fetched}, analyzed ${run.analyzed}, title hits ${run.titleMatched}, role-lane routed ${run.titleRouted}, main ${run.main}, review ${run.review}`);
@@ -7147,8 +7235,16 @@ function mergeSourceResult(result) {
     log(result.error || `${run.source}: ${run.error || "unknown error"}`);
   }
 }
+// Keys are cached per job: a long scan holds tens of thousands of screened-out jobs, and the page
+// redraws every second during a scan.
+const resultKeys = new WeakMap();
 function resultKey(job) {
-  return norm(job.company) + "|" + norm(job.title) + "|" + norm(job.location);
+  let key = resultKeys.get(job);
+  if (key === undefined) {
+    key = norm(job.company) + "|" + norm(job.title) + "|" + norm(job.location);
+    resultKeys.set(job, key);
+  }
+  return key;
 }
 function loadMainMatchHistory() {
   const oldestDay = Math.floor(Date.now() / DAY_MS) - MAIN_HISTORY_DAYS;
@@ -7344,7 +7440,7 @@ async function runScout(criteria, interactive, followUp = null) {
 
   runController = new AbortController();
   const stopSignal = runController.signal;
-  setRunButtons(true);
+  setRunButtons(true, "starting");
   if (interactive && (document.activeElement === document.body || document.activeElement === $("runBtn"))) $("stopBtn").focus();
   let completed = 0;
   const workerCount = Math.min(currentConnections(), sources.length);
@@ -7413,6 +7509,7 @@ async function runScout(criteria, interactive, followUp = null) {
       scanDash.board(src, result.sourceRun);
       const foundNew = trackMainMatches(result.main);
       completed++;
+      if (completed === 1 && !runController?.stopRequested) setRunButtons(true);
       updateProgress(completed, sources.length, `Completed ${label}`);
       scheduleRender();
       if (foundNew) playSoundAlert();
@@ -7706,6 +7803,7 @@ function setDone(key, done, label, box) {
   window.scrollTo(window.scrollX, pageY);
   announce(`${label} ${done ? "marked done" : "no longer marked done"}.`);
 }
+const tableHtml = new Map();
 function renderTable(list, title, target, emptyText) {
   state.tables = state.tables || {};
   state.tableSort = state.tableSort || {};
@@ -7750,9 +7848,13 @@ function renderTable(list, title, target, emptyText) {
   if (target === "mainResults" && state.newMain.size) extra.push(`${state.newMain.size} new this scan`);
   if (doneCount) extra.push(`${doneCount} done${hideDone ? ", hidden" : ""}`);
   const heading = `<div class="dash-head"><h2>${esc(title)}</h2><b class="dash-count">${list.length.toLocaleString()}</b><p>${esc(extra.filter(Boolean).join(" \u00b7 "))}</p></div>`;
-  $(target).innerHTML = shown.length
+  const html = shown.length
     ? `${heading}<div class="table-scroll"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`
     : `${heading}<div class="empty">${esc(emptyText)}</div>`;
+  // During a scan this runs every second; rebuilding an unchanged table only costs time and focus.
+  if (tableHtml.get(target) === html && $(target).firstChild) return;
+  tableHtml.set(target, html);
+  $(target).innerHTML = html;
   const scroller = $(target).querySelector(".table-scroll");
   if (scroller && sideways) scroller.scrollLeft = sideways;
 }
@@ -7947,7 +8049,6 @@ function scheduleRender() {
 function render(full = true) {
   state.main = uniqueResults(state.main).sort((a, b) => b.score - a.score);
   state.review = uniqueResults(state.review).sort((a, b) => b.score - a.score);
-  state.suppressed = uniqueResults(state.suppressed);
   state.stats.main = state.main.length;
   state.stats.review = state.review.length;
   state.stats.suppressed = state.suppressed.length;
@@ -8825,13 +8926,18 @@ function toggleContinuousSearch() {
 }
 async function startSearch(mode = "manual") {
   const scheduled = mode === "scheduled";
-  if (runController || (scheduled && !continuousSearch)) return;
+  if (runController || runStarting || (scheduled && !continuousSearch)) return;
   if (scheduled && nextScanAt() > Date.now() + 1000) {
     scheduleContinuousSearch();
     return;
   }
-  const criteria = validateRunInputs(!scheduled);
+  runStarting = true;
+  setRunButtons(true, "starting");
+  await nextPaint();
+  let criteria;
+  try { criteria = validateRunInputs(!scheduled); } finally { runStarting = false; }
   if (!criteria) {
+    setRunButtons(false);
     if (scheduled) {
       continuousSearch = false;
       scheduleContinuousSearch();
@@ -8860,7 +8966,8 @@ async function startSearch(mode = "manual") {
     lastSearchDurationMs = lastSearchEndedAt - lastSearchStartedAt;
     scanDash.finish(true);
     runController = null;
-    setRunButtons(false);
+    setRunButtons(false, "ready");
+    if (!scheduled) announce("Scan ended. Run Search is ready.");
     if (!scheduled && (document.activeElement === document.body || document.activeElement === $("stopBtn"))) $("runBtn").focus();
     scheduleContinuousSearch();
   }
