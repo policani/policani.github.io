@@ -1492,8 +1492,8 @@
           </div>
         </div>
         <div class="dash-beat">
-          <div class="dash-tile" title="Every board checked in this browser since midnight, kept through refreshes and restarts. Yesterday's count is shown below for comparison."><svg class="dash-spark" id="dSessionSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards checked today</span><b id="dSession">&ndash;</b><small id="dSessionSub">Run Search to start</small></div>
-          <div class="dash-tile" title="Every board checked in this browser, kept through refreshes, closing the browser and restarts. Clearing this site's data in the browser resets it."><svg class="dash-spark" id="dTotalSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards checked, all time</span><b id="dTotal">&ndash;</b><small id="dTotalSub"></small></div>
+          <div class="dash-tile" title="Every job board the scanner has checked in this browser, kept through refreshes, closing the browser and restarts. Clearing this site's data in the browser resets it."><svg class="dash-spark" id="dBoardsSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards checked, all time</span><b id="dBoards">&ndash;</b><small id="dBoardsSub">Run Search to start</small></div>
+          <div class="dash-tile" title="Every job posting the scanner has read from those boards in this browser, including postings older than Posted within, kept through refreshes and restarts."><svg class="dash-spark" id="dJobsSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Jobs checked, all time</span><b id="dJobs">&ndash;</b><small id="dJobsSub"></small></div>
           <div class="dash-tile"><svg class="dash-spark" id="dRateSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards per minute</span><b id="dRate">&ndash;</b><small id="dRateSub"></small></div>
           <div class="dash-tile"><svg class="dash-spark" id="dHourSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards per hour</span><b id="dHour">&ndash;</b><small id="dHourSub"></small></div>
           <div class="dash-tile main"><svg class="dash-spark" id="dMainSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Main candidates total</span><b id="dMain">0</b><small id="dMainSub"></small></div>
@@ -7347,35 +7347,40 @@ const scanDash = (() => {
     return { init, update, reset, found, kick, retheme };
   })();
 
-  // Board checks, counted three ways: this tab's session (sessionStorage, so a reload keeps it),
-  // this browser's total (localStorage, with a count per day for the last 30 days), and per
-  // minute for Boards per hour. Every check counts, including boards a platform turned away.
+  // Board checks, counted three ways: this tab's session (sessionStorage, so a reload keeps it; it
+  // sets the start of Boards per hour), this browser's total (localStorage, with a count per day
+  // for the last 30 days), and per minute for Boards per hour. Every check counts, including boards
+  // a platform turned away. The total also counts the job postings read (jobs, jobsSince, jobDays).
   const SESSION_KEY = `${STORAGE_KEY}:checkedThisSession`, TOTAL_KEY = `${STORAGE_KEY}:checkedTotal`;
-  let session = { since:0, n:0, scans:0 }, total = { since:0, n:0, days:{} }, countsSavedAt = 0;
+  let session = { since:0, n:0, scans:0 }, total = { since:0, n:0, days:{}, jobs:0, jobsSince:0, jobDays:{} }, countsSavedAt = 0;
   const perMinute = new Map(); // minute number -> boards checked in it
-  const sessionLine = []; // [time, today's count], every 30 s while open, thinned like the tile lines
   const dayKey = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   function loadCounts() {
     try { session = { ...session, ...JSON.parse(sessionStorage.getItem(SESSION_KEY) || "{}") }; } catch {}
     try { total = { ...total, ...JSON.parse(localStorage.getItem(TOTAL_KEY) || "{}") }; } catch {}
     if (!total.days || typeof total.days !== "object") total.days = {};
+    if (!total.jobDays || typeof total.jobDays !== "object") total.jobDays = {};
+    total.jobs = Number(total.jobs) || 0;
   }
   function saveCounts(force) {
     const now = Date.now();
     if (!force && now - countsSavedAt < 10000) return;
     countsSavedAt = now;
     const keep = dayKey(now - 30 * DAY_MS);
-    for (const day of Object.keys(total.days)) if (day < keep) delete total.days[day];
+    for (const days of [total.days, total.jobDays]) for (const day of Object.keys(days)) if (day < keep) delete days[day];
     try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch {}
     try { localStorage.setItem(TOTAL_KEY, JSON.stringify(total)); } catch {}
   }
-  function countCheck(now) {
+  function countCheck(now, jobs) {
     if (!session.since) session.since = now;
     if (!total.since) total.since = now;
+    if (!total.jobsSince) total.jobsSince = now;
     session.n++;
     total.n++;
+    total.jobs += jobs;
     const day = dayKey(now);
     total.days[day] = (total.days[day] || 0) + 1;
+    total.jobDays[day] = (total.jobDays[day] || 0) + jobs;
     const minute = Math.floor(now / 60000);
     perMinute.set(minute, (perMinute.get(minute) || 0) + 1);
   }
@@ -7392,7 +7397,7 @@ const scanDash = (() => {
   function init() {
     loadCounts();
     window.addEventListener("pagehide", () => saveCounts(true));
-    ["dFlowText", "dLeftBig", "dLeftList", "dDots", "dDotsKey", "dPlat", "dSession", "dSessionSub", "dTotal", "dTotalSub", "dRate", "dRateSub", "dHour", "dHourSub", "dMain", "dMainSub", "dNext", "dNextSub", ...Object.values(SPARKS), "dSessionSpark", "dTotalSpark"]
+    ["dFlowText", "dLeftBig", "dLeftList", "dDots", "dDotsKey", "dPlat", "dBoards", "dBoardsSub", "dJobs", "dJobsSub", "dRate", "dRateSub", "dHour", "dHourSub", "dMain", "dMainSub", "dNext", "dNextSub", ...Object.values(SPARKS), "dBoardsSpark", "dJobsSpark"]
       .forEach(id => { els[id] = $(id); });
     if (!els.dPlat) return;
     try { scans = JSON.parse(sessionStorage.getItem(TODAY_KEY) || "[]").filter(s => s && s.start >= dayStart()); } catch { scans = []; }
@@ -7440,7 +7445,7 @@ const scanDash = (() => {
     const ok = sourceRun?.status === "ok";
     const now = Date.now();
     run.done++;
-    countCheck(now);
+    countCheck(now, ok ? sourceRun.fetched || 0 : 0);
     run.lastAnswerAt = now;
     run.recent.push(now);
     const main = ok ? sourceRun.main || 0 : 0;
@@ -7632,13 +7637,17 @@ const scanDash = (() => {
   function totals(now, r, eta) {
     const live = Boolean(run && !run.endedAt);
     saveCounts(false);
-    // Today and all time come from the same per-day counts, so both survive restarts; on the first
-    // day they match, and from the second day on, today starts again at midnight.
-    const today = total.days[dayKey(now)] || 0, yesterday = total.days[dayKey(now - DAY_MS)] || 0;
-    set(els.dSession, today ? fmt(today) : "–");
-    set(els.dSessionSub, yesterday ? `${fmt(yesterday)} yesterday` : total.since ? "since midnight" : "Run Search to start");
-    set(els.dTotal, total.n ? fmt(total.n) : "–");
-    set(els.dTotalSub, total.since ? `since ${new Date(total.since).toLocaleDateString([], { month:"short", day:"numeric" })}, kept after restarts` : "");
+    // Boards and the job postings read from them, both all time in this browser. Jobs began counting
+    // later than boards (2026-12-03), so each says its own start.
+    const since = t => `since ${new Date(t).toLocaleDateString([], { month:"short", day:"numeric" })}, kept after restarts`;
+    // Millions read as 12.3M so the number fits beside its trend line; hovering shows the exact count.
+    const big = n => n >= 1e6 ? `${(n / 1e6).toFixed(1).replace(/\.0$/, "")}M` : fmt(n);
+    els.dBoards.title = total.n >= 1e6 ? fmt(total.n) : "";
+    els.dJobs.title = total.jobs >= 1e6 ? fmt(total.jobs) : "";
+    set(els.dBoards, total.n ? big(total.n) : "–");
+    set(els.dBoardsSub, total.since ? since(total.since) : "Run Search to start");
+    set(els.dJobs, total.jobsSince ? big(total.jobs) : "–");
+    set(els.dJobsSub, total.jobsSince ? since(total.jobsSince) : "");
     if (!run) {
       set(els.dRate, "–"); set(els.dRateSub, "");
     } else {
@@ -7667,23 +7676,20 @@ const scanDash = (() => {
     } else sub = continuousSearch ? "" : "Continuous Scan is off";
     set(els.dNext, Number.isFinite(wait) ? clock(wait) : live && continuousSearch ? "estimating" : "–");
     set(els.dNextSub, sub);
-    const todayCount = total.days[dayKey(now)] || 0;
-    if (sessionLine.length && dayKey(sessionLine[sessionLine.length - 1][0]) !== dayKey(now)) sessionLine.length = 0;
-    if (now - (sessionLine.at || 0) >= 30000 && todayCount) {
-      sessionLine.at = now;
-      sessionLine.push([now, todayCount]);
-      if (sessionLine.length > 240) sessionLine.splice(0, sessionLine.length, ...sessionLine.filter((_, i, all) => i % 2 === 0 || i === all.length - 1));
-    }
     if (live) sampleSparks(now, { rate:r, hour:hour.n, main:state.main.length, next:Number.isFinite(wait) ? wait : null });
-    drawLine(els.dSessionSpark, sessionLine, sessionLine[0]?.[0] || now, now, false);
-    // Boards checked, all time: one point per day for the last 30 days.
-    const days = [];
-    for (let i = 29; i >= 0; i--) {
-      const t = now - i * DAY_MS;
-      const n = total.days[dayKey(t)];
-      if (n !== undefined || days.length) days.push([t, n || 0]);
-    }
-    drawLine(els.dTotalSpark, days, days[0]?.[0] || now, now, false);
+    // Both all-time tiles: one point per day for the last 30 days.
+    const perDay = counts => {
+      const days = [];
+      for (let i = 29; i >= 0; i--) {
+        const t = now - i * DAY_MS;
+        const n = counts[dayKey(t)];
+        if (n !== undefined || days.length) days.push([t, n || 0]);
+      }
+      return days;
+    };
+    const boardDays = perDay(total.days), jobDays = perDay(total.jobDays);
+    drawLine(els.dBoardsSpark, boardDays, boardDays[0]?.[0] || now, now, false);
+    drawLine(els.dJobsSpark, jobDays, jobDays[0]?.[0] || now, now, false);
   }
   // Tile sparklines: one point every 5 s for the whole scan. Past 240 points every other point is
   // dropped and the spacing doubles, so a long scan keeps its full shape at the same cost.
