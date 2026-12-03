@@ -8,22 +8,49 @@
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://policani.net/job-boards-scanner.html">
 <style>
+  /* Theme palettes share component rules. Override a component token where a classic color differs. */
   :root {
+    color-scheme:light;
     --ink:#172033;
     --muted:#607086;
-    --line:#d7e0ea;
-    --paper:#ffffff;
     --bg:#eef4f8;
+    --paper:#ffffff;
     --soft:#f6f9fb;
-    --blue:#1e6091;
-    --blue2:#0f4c75;
-    --green:#1b7a57;
-    --red:#a33a2f;
-    --amber:#9a650f;
+    --header:var(--paper);
+    --line:#d7e0ea;
+    --divider:#edf1f5;
+    --control-line:#7f8fa3;
+    --raised:#f0f6fa;
     --shadow:0 1px 2px rgba(15, 35, 55, .06);
-    --fill-blue:#1e6091;
-    --fill-green:#1b7a57;
-    --fill-navy:#0f4c75;
+    --accent:#1e6091;
+    --accent-strong:#0f4c75;
+    --accent-soft:#e3eef7;
+    --accent-line:#b8d8ef;
+    --green:#1b7a57;
+    --green-soft:#eaf5ef;
+    --green-line:#b9dcc9;
+    --amber:#9a650f;
+    --amber-soft:#fff6e6;
+    --amber-line:#efc98d;
+    --red:#a33a2f;
+    --red-soft:#fbefed;
+    --red-line:#e6c3be;
+    --button-ink:#ffffff;
+    --primary:#1e6091;
+    --primary-hover:var(--primary);
+    --primary-line:var(--primary);
+    --enabled:#1b7a57;
+    --enabled-hover:var(--enabled);
+    --enabled-line:var(--enabled);
+    --stop:#b45309;
+    --stop-hover:var(--stop);
+    --stop-line:var(--stop);
+    --chart-good:#5fb38c;
+    --chart-quiet:#b9c6d4;
+    --chart-warn:#e3a94c;
+    --chart-bad:#d0695c;
+    --progress-fill:#1e6091;
+    --progress-tick:#2f7da6;
     --flow-band:rgba(30,96,145,.06);
     --flow-gate:#9db4c8;
     --flow-pile-top:#c9d5e1;
@@ -32,6 +59,397 @@
     --flow-fall:rgba(96,112,134,.55);
     --flow-trail:rgba(27,122,87,.3);
     --flow-bucket:rgba(27,122,87,.08);
+    --field-line:var(--line);
+    --placeholder:#8b9bad;
+    --secondary-line:var(--primary);
+    --secondary-ink:var(--accent);
+    --secondary-hover:var(--paper);
+    --menu-line:var(--accent);
+    --warning-ink:#7f5209;
+    --stop-idle-ink:var(--warning-ink);
+    --stop-idle-line:#c9902d;
+    --stop-idle-bg:#fff7e8;
+    --stop-idle-opacity:.55;
+    --running:#0f4c75;
+    --running-line:var(--running);
+    --running-dot:#7dd3fc;
+    --tab-hover:transparent;
+    --tab-selected:transparent;
+    --log-bg:#101827;
+    --log-ink:#c8d8ea;
+    --dot-line:#b8c6d4;
+    --dot-held:#d9a23a;
+    --progress-track:#e7f0f7;
+    --progress-edge:rgba(255,255,255,.65);
+    --count-bg:#fff3dc;
+    --summary-accent:#7fb1d6;
+    --summary-green:#7cc4a2;
+    --summary-amber:#e8b867;
+    --analytics-track:#eef2f6;
+    --note-bg:#f3f8fc;
+    --sort-hover:#e1edf6;
+    --sort-active:#dcebf7;
+    --tag-bg:#eef7ff;
+    --tag-line:#c6d9e9;
+    --done-bg:#f3f5f7;
+    --done-ink:var(--ink);
+    --done-opacity:.5;
+    --diagnostic-bg:#fbfdff;
+    --diagnostic-line:var(--divider);
+  }
+  html[data-theme="dark"] {
+    color-scheme:dark;
+    --ink:#f2f6fb;
+    --muted:#aebdd1;
+    --bg:#070d18;
+    --paper:#111a2b;
+    --soft:#18233a;
+    --line:#33445f;
+    --divider:#26364f;
+    --control-line:#6f84a3;
+    --raised:#1a2a42;
+    --shadow:0 1px 2px rgba(0, 0, 0, .5);
+    --accent:#6cb4ff;
+    --accent-strong:#a8d4ff;
+    --accent-soft:#1d2f4b;
+    --accent-line:#33587c;
+    --green:#4ade80;
+    --green-soft:#0f2a1f;
+    --green-line:#2f6b4f;
+    --amber:#fbbf24;
+    --amber-soft:#2c2310;
+    --amber-line:#8a6a1f;
+    --red:#ff8a80;
+    --red-soft:#3a1715;
+    --red-line:#7a3a33;
+    --primary:#1f6fc4;
+    --enabled:#15803d;
+    --chart-quiet:#3d4f6c;
+    --flow-band:rgba(108,180,255,.09);
+    --flow-gate:#5f7da3;
+    --flow-pile-top:#4a5c78;
+    --flow-pile-bottom:#2b3950;
+    --flow-dot:rgba(108,180,255,.9);
+    --flow-fall:rgba(174,189,209,.6);
+    --flow-trail:rgba(74,222,128,.4);
+    --flow-bucket:rgba(74,222,128,.1);
+    --placeholder:#8297b2;
+    --warning-ink:#fcd34d;
+    --stop-idle-line:#d9a23a;
+    --stop-idle-bg:var(--amber-soft);
+    --running:var(--primary);
+    --log-bg:#05090f;
+    --dot-line:#5f7493;
+    --progress-track:#1a2a42;
+    --count-bg:var(--amber-soft);
+    --summary-amber:#d9a23a;
+    --analytics-track:#1a2335;
+    --note-bg:#131d30;
+    --sort-hover:#223756;
+    --sort-active:#26406a;
+    --tag-bg:#15294a;
+    --tag-line:#33587c;
+    --done-bg:#1a2335;
+    --diagnostic-bg:#131d30;
+    --note-accent:var(--accent-line);
+    --error-accent:var(--red-line);
+    --warning-accent:var(--amber-line);
+  }
+  html[data-theme="warm-gray"] {
+    color-scheme:light;
+    --ink:#292e2b;
+    --muted:#535b55;
+    --bg:#e8e7e2;
+    --paper:#f7f6f2;
+    --soft:#eeeee8;
+    --header:#f1f0eb;
+    --line:#c9cdc4;
+    --divider:#d8dbd2;
+    --control-line:#7d877d;
+    --raised:#e5e8e0;
+    --shadow:0 1px 3px rgba(41, 46, 43, .08);
+    --accent:#30665d;
+    --accent-strong:#244e47;
+    --accent-soft:#e0ebe5;
+    --accent-line:#a5bdb2;
+    --green:#386344;
+    --green-soft:#e7eee2;
+    --green-line:#a6bca2;
+    --amber:#78501e;
+    --amber-soft:#f2e9d9;
+    --amber-line:#c3a574;
+    --red:#903d35;
+    --red-soft:#f3e4df;
+    --red-line:#d2a49c;
+    --button-ink:#f6f5ef;
+    --primary:#346b61;
+    --primary-hover:#28594f;
+    --primary-line:var(--primary);
+    --enabled:#487053;
+    --enabled-hover:#3a5e44;
+    --enabled-line:var(--enabled);
+    --stop:#88552e;
+    --stop-hover:#714426;
+    --stop-line:var(--stop);
+    --chart-good:#66896b;
+    --chart-quiet:#78847b;
+    --chart-warn:#a27842;
+    --chart-bad:#b1655c;
+    --progress-fill:var(--primary);
+    --progress-tick:var(--accent-line);
+    --flow-band:rgba(48, 102, 93, .09);
+    --flow-gate:#7e9187;
+    --flow-pile-top:#b5c2b8;
+    --flow-pile-bottom:#96a699;
+    --flow-dot:rgba(48, 102, 93, .85);
+    --flow-fall:rgba(83, 91, 85, .65);
+    --flow-trail:rgba(56, 99, 68, .35);
+    --flow-bucket:rgba(56, 99, 68, .10);
+  }
+  html[data-theme="charcoal"] {
+    color-scheme:dark;
+    --ink:#e0e4df;
+    --muted:#b3bcb4;
+    --bg:#292c2b;
+    --paper:#343836;
+    --soft:#2e3230;
+    --header:#303432;
+    --line:#525b55;
+    --divider:#454d48;
+    --control-line:#828f86;
+    --raised:#3e4641;
+    --shadow:0 1px 3px rgba(14, 17, 15, .18);
+    --accent:#96c9bc;
+    --accent-strong:#b5d9cf;
+    --accent-soft:#3c514a;
+    --accent-line:#5f7b70;
+    --green:#b5c9ae;
+    --green-soft:#39473c;
+    --green-line:#5e765f;
+    --amber:#e1be8c;
+    --amber-soft:#494036;
+    --amber-line:#826d50;
+    --red:#e6aba3;
+    --red-soft:#4a3836;
+    --red-line:#88615c;
+    --button-ink:#f6f5ef;
+    --primary:#35685e;
+    --primary-hover:#3c7469;
+    --primary-line:#709b8e;
+    --enabled:#4b7052;
+    --enabled-hover:#52775a;
+    --enabled-line:#84967b;
+    --stop:#895d3b;
+    --stop-hover:#946441;
+    --stop-line:#b68e66;
+    --chart-good:#8fab87;
+    --chart-quiet:#89968d;
+    --chart-warn:#c59c68;
+    --chart-bad:#cb8c82;
+    --progress-fill:#80ad9e;
+    --progress-tick:#709b8e;
+    --flow-band:rgba(150, 201, 188, .10);
+    --flow-gate:#879c90;
+    --flow-pile-top:#65766c;
+    --flow-pile-bottom:#4a5750;
+    --flow-dot:rgba(150, 201, 188, .88);
+    --flow-fall:rgba(179, 188, 180, .65);
+    --flow-trail:rgba(181, 201, 174, .35);
+    --flow-bucket:rgba(181, 201, 174, .12);
+  }
+  /* Charcoal with the page and the panels swapped: a lighter page around darker cards, so the
+     filter-flow animation and the tables sit on the darkest surface. */
+  html[data-theme="charcoal-inverse"] {
+    color-scheme:dark;
+    --ink:#e3e7e2;
+    --muted:#b4bdb5;
+    --bg:#404643;
+    --paper:#222624;
+    --soft:#2a2f2c;
+    --header:#383e3b;
+    --line:#58615b;
+    --divider:#353b37;
+    --control-line:#868f88;
+    --raised:#313733;
+    --shadow:0 1px 3px rgba(10, 12, 11, .30);
+    --accent:#96c9bc;
+    --accent-strong:#b5d9cf;
+    --accent-soft:#2f433d;
+    --accent-line:#5f7b70;
+    --green:#b5c9ae;
+    --green-soft:#2e3a31;
+    --green-line:#5e765f;
+    --amber:#e1be8c;
+    --amber-soft:#3d352b;
+    --amber-line:#826d50;
+    --red:#e6aba3;
+    --red-soft:#3e2f2d;
+    --red-line:#88615c;
+    --button-ink:#f6f5ef;
+    --primary:#35685e;
+    --primary-hover:#3c7469;
+    --primary-line:#709b8e;
+    --enabled:#4b7052;
+    --enabled-hover:#52775a;
+    --enabled-line:#84967b;
+    --stop:#895d3b;
+    --stop-hover:#946441;
+    --stop-line:#b68e66;
+    --chart-good:#8fab87;
+    --chart-quiet:#89968d;
+    --chart-warn:#c59c68;
+    --chart-bad:#cb8c82;
+    --progress-fill:#80ad9e;
+    --progress-tick:#709b8e;
+    --flow-band:rgba(150, 201, 188, .10);
+    --flow-gate:#879c90;
+    --flow-pile-top:#65766c;
+    --flow-pile-bottom:#4a5750;
+    --flow-dot:rgba(150, 201, 188, .88);
+    --flow-fall:rgba(179, 188, 180, .65);
+    --flow-trail:rgba(181, 201, 174, .35);
+    --flow-bucket:rgba(181, 201, 174, .12);
+  }
+  html[data-theme="ice-blue"] {
+    color-scheme:light;
+    --ink:#18344b;
+    --muted:#3c5669;
+    --bg:#cce6ee;
+    --paper:#e7f3f7;
+    --soft:#d9edf3;
+    --header:#d6eaf2;
+    --line:#a9cbd9;
+    --divider:#bfdce5;
+    --control-line:#66879c;
+    --raised:#cde4ef;
+    --shadow:0 1px 3px rgba(24, 52, 75, .10);
+    --accent:#205d88;
+    --accent-strong:#214c78;
+    --accent-soft:#c5e6f2;
+    --accent-line:#84b2c9;
+    --green:#235b47;
+    --green-soft:#d0eae3;
+    --green-line:#8cbbaa;
+    --amber:#77471f;
+    --amber-soft:#f2e6d3;
+    --amber-line:#ba9361;
+    --red:#883632;
+    --red-soft:#f2e2e0;
+    --red-line:#c3948e;
+    --button-ink:#f4fbff;
+    --primary:#265d91;
+    --primary-hover:#1d4e7e;
+    --primary-line:var(--primary);
+    --enabled:#296956;
+    --enabled-hover:#225849;
+    --enabled-line:var(--enabled);
+    --stop:#89562f;
+    --stop-hover:#754625;
+    --stop-line:var(--stop);
+    --chart-good:#4c836e;
+    --chart-quiet:#668593;
+    --chart-warn:#9a693b;
+    --chart-bad:#a65854;
+    --progress-fill:#2876a5;
+    --progress-tick:#72b6d1;
+    --flow-band:rgba(33, 113, 157, .13);
+    --flow-gate:#698da4;
+    --flow-pile-top:#88aab9;
+    --flow-pile-bottom:#6c91a4;
+    --flow-dot:rgba(34, 100, 155, .86);
+    --flow-fall:rgba(66, 92, 111, .64);
+    --flow-trail:rgba(35, 91, 71, .40);
+    --flow-bucket:rgba(35, 91, 71, .11);
+  }
+  html[data-theme="electric-cyan"] {
+    color-scheme:light;
+    --ink:#102c4b;
+    --muted:#294c67;
+    --bg:#8fdce8;
+    --paper:#c5edf4;
+    --soft:#b4e6f0;
+    --header:#a1dfea;
+    --line:#78bfd4;
+    --divider:#9ad5e3;
+    --control-line:#4d7a9a;
+    --raised:#a6deed;
+    --shadow:0 1px 3px rgba(16, 44, 75, .12);
+    --accent:#17578c;
+    --accent-strong:#1a427f;
+    --accent-soft:#9bdfef;
+    --accent-line:#64aacb;
+    --green:#125c49;
+    --green-soft:#aee4dd;
+    --green-line:#70ad9f;
+    --amber:#723f18;
+    --amber-soft:#f0dfbb;
+    --amber-line:#b58f54;
+    --red:#842e37;
+    --red-soft:#f3dadd;
+    --red-line:#bb8491;
+    --button-ink:#f1fcff;
+    --primary:#23488b;
+    --primary-hover:#1a3974;
+    --primary-line:var(--primary);
+    --enabled:#196653;
+    --enabled-hover:#125644;
+    --enabled-line:var(--enabled);
+    --stop:#875025;
+    --stop-hover:#713f1b;
+    --stop-line:var(--stop);
+    --chart-good:#327863;
+    --chart-quiet:#527889;
+    --chart-warn:#916238;
+    --chart-bad:#a04750;
+    --progress-fill:#225e9d;
+    --progress-tick:#60b9d6;
+    --flow-band:rgba(26, 108, 174, .18);
+    --flow-gate:#5c84a6;
+    --flow-pile-top:#719eb8;
+    --flow-pile-bottom:#56849f;
+    --flow-dot:rgba(33, 76, 148, .88);
+    --flow-fall:rgba(53, 86, 117, .65);
+    --flow-trail:rgba(18, 92, 73, .42);
+    --flow-bucket:rgba(18, 92, 73, .13);
+  }
+  html:is([data-theme="warm-gray"], [data-theme="charcoal"], [data-theme="charcoal-inverse"], [data-theme="ice-blue"], [data-theme="electric-cyan"]) {
+    --field-line:var(--control-line);
+    --placeholder:var(--muted);
+    --secondary-line:var(--control-line);
+    --secondary-ink:var(--accent-strong);
+    --secondary-hover:var(--accent-soft);
+    --secondary-hover-line:var(--accent);
+    --menu-line:var(--control-line);
+    --warning-ink:var(--amber);
+    --stop-idle-ink:var(--muted);
+    --stop-idle-line:var(--line);
+    --stop-idle-bg:var(--soft);
+    --stop-idle-opacity:1;
+    --running:var(--primary);
+    --running-line:var(--primary-line);
+    --running-dot:var(--button-ink);
+    --tab-hover:var(--raised);
+    --tab-selected:var(--accent-soft);
+    --log-bg:var(--soft);
+    --log-ink:var(--ink);
+    --dot-line:var(--control-line);
+    --dot-held:var(--chart-warn);
+    --progress-track:var(--accent-soft);
+    --progress-edge:var(--accent-line);
+    --count-bg:var(--amber-soft);
+    --summary-accent:var(--accent-line);
+    --summary-green:var(--green-line);
+    --summary-amber:var(--amber-line);
+    --analytics-track:var(--raised);
+    --note-bg:var(--accent-soft);
+    --sort-hover:var(--accent-soft);
+    --sort-active:var(--accent-soft);
+    --tag-bg:var(--accent-soft);
+    --tag-line:var(--line);
+    --done-bg:var(--soft);
+    --done-ink:var(--muted);
+    --done-opacity:1;
+    --diagnostic-bg:var(--soft);
   }
   * { box-sizing:border-box; }
   body {
@@ -47,7 +465,7 @@
     margin:0 0 10px;
     text-transform:uppercase;
     letter-spacing:.06em;
-    color:var(--blue2);
+    color:var(--accent-strong);
   }
   h3 {
     font-size:13px;
@@ -55,11 +473,11 @@
     color:var(--ink);
   }
   p { margin:0 0 10px; color:var(--muted); }
-  a { color:var(--blue2); font-weight:700; }
-  label { display:block; font-size:12px; font-weight:700; color:var(--blue2); margin:10px 0 4px; }
+  a { color:var(--accent-strong); font-weight:700; }
+  label { display:block; font-size:12px; font-weight:700; color:var(--accent-strong); margin:10px 0 4px; }
   select, input, textarea {
     width:100%;
-    border:1px solid var(--line);
+    border:1px solid var(--field-line);
     border-radius:7px;
     padding:8px 9px;
     font:13px system-ui,-apple-system,Segoe UI,sans-serif;
@@ -72,19 +490,23 @@
     font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
     line-height:1.45;
   }
-  textarea::placeholder { color:#8b9bad; opacity:1; }
+  textarea::placeholder { color:var(--placeholder); opacity:1; }
   button {
-    border:1px solid var(--fill-blue);
-    background:var(--fill-blue);
-    color:white;
+    border:1px solid var(--primary-line);
+    background:var(--primary);
+    color:var(--button-ink);
     border-radius:7px;
     padding:9px 12px;
     font-weight:700;
     cursor:pointer;
   }
-  button.secondary { background:white; color:var(--blue); }
-  button.warn { border-color:#c9902d; background:#fff7e8; color:#7f5209; }
+  button:where(:hover:not(:disabled)) { background:var(--primary-hover); }
+  button.secondary { border-color:var(--secondary-line); background:var(--paper); color:var(--secondary-ink); }
+  button.secondary:hover:not(:disabled) { border-color:var(--secondary-hover-line, var(--secondary-line)); background:var(--secondary-hover); }
+  .cfg-menu > summary:hover { border-color:var(--secondary-hover-line, var(--menu-line)); background:var(--secondary-hover); }
+  button.warn { border-color:var(--amber-line); background:var(--amber-soft); color:var(--amber); }
   button:disabled { opacity:.55; cursor:default; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
   .top {
     display:flex;
     gap:10px;
@@ -116,7 +538,7 @@
   .feedback-grid { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 2fr); gap:0 12px; }
   .feedback-card .fb-optional { font-weight:400; color:var(--muted); }
   .feedback-card .fb-check { display:flex; gap:8px; align-items:flex-start; font-weight:400; font-size:12px; color:var(--muted); }
-  .feedback-card .fb-check input { width:auto; margin:2px 0 0; padding:0; flex:none; accent-color:var(--blue); }
+  .feedback-card .fb-check input { width:auto; margin:2px 0 0; padding:0; flex:none; accent-color:var(--accent); }
   .feedback-card textarea { min-height:110px; font-family:system-ui,-apple-system,Segoe UI,sans-serif; }
   .fb-actions { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin-top:12px; }
   .fb-actions p { margin:0; font-size:13px; }
@@ -127,7 +549,7 @@
   .row > * { flex:1; }
   .hint { font-size:12px; color:var(--muted); margin-top:4px; }
   details {
-    border-top:1px solid #edf1f5;
+    border-top:1px solid var(--divider);
     padding-top:10px;
     margin-top:10px;
   }
@@ -135,7 +557,7 @@
     cursor:pointer;
     font-size:13px;
     font-weight:800;
-    color:var(--blue2);
+    color:var(--accent-strong);
     list-style:none;
   }
   summary::-webkit-details-marker { display:none; }
@@ -143,8 +565,8 @@
     height:190px;
     overflow:auto;
     white-space:pre-wrap;
-    background:#101827;
-    color:#c8d8ea;
+    background:var(--log-bg);
+    color:var(--log-ink);
     border-radius:7px;
     padding:10px;
     font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;
@@ -152,7 +574,7 @@
   .analytics-log { height:auto; min-height:120px; max-height:min(60vh, 560px); }
   .progress-wrap { margin:4px 0 10px; }
   .progress-meta #progressLabel { flex:1 1 auto; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-  /* Scan dashboard: cards in the page's own palette and type. Blue = postings being checked,
+  /* Scan dashboard: cards in the page's own palette and type. Teal = postings being checked,
      green = Main candidates, amber = held or waiting, slate = screened out. */
   .dash { display:grid; gap:14px; }
   .dash-card { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:14px; box-shadow:var(--shadow); min-width:0; }
@@ -164,22 +586,22 @@
   /* What's left and Platforms: the live scan's status, at the top of the Analytics tab. */
   .dash-pair { display:grid; grid-template-columns:minmax(0, 1fr); gap:14px; }
   @media (min-width:800px) { .dash-pair { grid-template-columns:minmax(0, 1fr) minmax(0, 1.5fr); } }
-  .dash-big { display:block; margin:0 0 8px; font-size:20px; font-weight:800; color:var(--blue2); font-variant-numeric:tabular-nums; }
+  .dash-big { display:block; margin:0 0 8px; font-size:20px; font-weight:800; color:var(--accent-strong); font-variant-numeric:tabular-nums; }
   .dash-left { display:grid; grid-template-columns:8.5em minmax(0, 1fr); gap:6px 10px; margin:0; font-size:13px; }
-  .dash-left dt { font-size:12px; font-weight:700; color:var(--blue2); }
+  .dash-left dt { font-size:12px; font-weight:700; color:var(--accent-strong); }
   .dash-left dd { margin:0; color:var(--ink); }
   .dash .g, .dash-pair .g { color:var(--green); font-weight:800; }
   .dash-dots { display:grid; grid-template-columns:repeat(20, 10px); gap:4px; margin:14px 0 0; }
   .dash-dots:empty { display:none; }
-  .dash-dots i { width:10px; height:10px; border-radius:50%; border:1.5px solid #b8c6d4; }
+  .dash-dots i { width:10px; height:10px; border-radius:50%; border:1.5px solid var(--dot-line); }
   .dash-dots i.c { background:var(--green); border-color:var(--green); }
-  .dash-dots i.h { background:#d9a23a; border-color:#d9a23a; }
+  .dash-dots i.h { background:var(--dot-held); border-color:var(--dot-held); }
   .dash-key { display:flex; flex-wrap:wrap; gap:4px 14px; margin:8px 0 0; font-size:12px; }
   .dash-key[hidden] { display:none; }
   .dash-key span { display:inline-flex; align-items:center; gap:6px; }
-  .dash-key i { width:9px; height:9px; border-radius:50%; border:1.5px solid #b8c6d4; }
+  .dash-key i { width:9px; height:9px; border-radius:50%; border:1.5px solid var(--dot-line); }
   .dash-key i.c { background:var(--green); border-color:var(--green); }
-  .dash-key i.h { background:#d9a23a; border-color:#d9a23a; }
+  .dash-key i.h { background:var(--dot-held); border-color:var(--dot-held); }
   .dash-plat { table-layout:fixed; font-size:13px; }
   .dash-plat th, .dash-plat td { padding:6px 8px; vertical-align:middle; }
   .dash-plat .n { width:5.4em; text-align:right; font-variant-numeric:tabular-nums; }
@@ -187,7 +609,7 @@
   .dash-plat th:nth-child(2) { width:8.4em; }
   .dash-plat td { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .dash-plat-note { color:var(--muted); }
-  .dash-plat .st-run { color:var(--blue); font-weight:700; }
+  .dash-plat .st-run { color:var(--accent); font-weight:700; }
   .dash-plat .st-wait { color:var(--amber); font-weight:700; }
   .dash-plat .st-done { color:var(--green); font-weight:700; }
   .dash-plat-done td { white-space:normal; color:var(--muted); }
@@ -195,21 +617,25 @@
   .dash-plat-empty { color:var(--muted); white-space:normal !important; }
   @media (max-width:640px) { .dash-plat th:nth-child(3), .dash-plat td.dash-plat-note { display:none; } }
   /* The four totals: one strip at the foot of the flow card. */
-  .dash-beat { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); border:1px solid var(--line); border-radius:8px; }
+  .dash-beat { display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); border:1px solid var(--line); border-radius:8px; }
   .dash-tile { display:grid; grid-template-columns:minmax(0, 1fr) minmax(44px, 40%); column-gap:10px; align-items:center; padding:8px 12px; min-width:0; }
   .dash-tile > :not(svg) { grid-column:1; min-width:0; }
-  .dash-tile > small { grid-column:1 / -1; }
+  .dash-tile > span, .dash-tile > small { grid-column:1 / -1; }
   /* Mini line for the whole scan so far, at the tile's inside right. */
-  .dash-spark { grid-column:2; grid-row:1 / span 2; align-self:end; width:100%; height:36px; margin-bottom:3px; overflow:visible; color:var(--blue); }
+  .dash-spark { grid-column:2; grid-row:2; align-self:end; width:100%; height:30px; margin-bottom:3px; overflow:visible; color:var(--accent); }
   .dash-tile.main .dash-spark { color:var(--green); }
   .dash-spark .line { fill:none; stroke:currentColor; stroke-width:1.75; stroke-linejoin:round; stroke-linecap:round; vector-effect:non-scaling-stroke; }
   .dash-spark .fill { fill:currentColor; opacity:.14; stroke:none; }
   .dash-tile + .dash-tile { border-left:1px solid var(--line); }
   .dash-tile > span { display:block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
-  .dash-tile b { display:block; margin:2px 0 1px; font-size:22px; font-weight:800; color:var(--blue2); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .dash-tile b { display:block; margin:2px 0 1px; font-size:21px; font-weight:800; color:var(--accent-strong); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .dash-tile.main b { color:var(--green); }
   .dash-tile small { display:block; font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  @media (max-width:640px) { .dash-beat { grid-template-columns:repeat(2, minmax(0, 1fr)); } .dash-tile:nth-child(3) { border-left:0; } .dash-tile:nth-child(n+3) { border-top:1px solid var(--line); } }
+  /* Six totals: one row on any full-screen window (tighter type below 1240 px, as on a scaled
+     laptop or 1920 px screen at 150%), two rows of three on a narrow window, three rows of two on a phone. */
+  @media (max-width:1240px) { .dash-tile { padding:7px 9px; column-gap:6px; } .dash-tile > span { font-size:10px; letter-spacing:.03em; } .dash-tile b { font-size:19px; } .dash-tile small { font-size:11px; } }
+  @media (max-width:900px) { .dash-beat { grid-template-columns:repeat(3, minmax(0, 1fr)); } .dash-tile:nth-child(4) { border-left:0; } .dash-tile:nth-child(n+4) { border-top:1px solid var(--line); } }
+  @media (max-width:640px) { .dash-beat { grid-template-columns:repeat(2, minmax(0, 1fr)); } .dash-tile:nth-child(4) { border-left:1px solid var(--line); } .dash-tile:nth-child(odd) { border-left:0; } .dash-tile:nth-child(n+3) { border-top:1px solid var(--line); } }
   .progress-meta {
     display:flex;
     justify-content:space-between;
@@ -219,101 +645,101 @@
     font-size:12px;
     color:var(--muted);
   }
-  .progress-meta b { color:var(--blue2); }
+  .progress-meta b { color:var(--accent-strong); }
   .progress-track {
     height:8px;
-    border:1px solid #b8d8ef;
+    border:1px solid var(--accent-line);
     border-radius:5px;
-    background:#e7f0f7;
+    background:var(--progress-track);
     overflow:hidden;
   }
   .progress-fill {
     width:0%;
     height:100%;
-    background:repeating-linear-gradient(90deg, #1e6091 0 22px, #2f7da6 22px 24px);
-    border-right:1px solid rgba(255,255,255,.65);
+    background:repeating-linear-gradient(90deg, var(--progress-fill) 0 22px, var(--progress-tick) 22px 24px);
+    border-right:1px solid var(--progress-edge);
     transition:width .22s ease;
   }
-  /* Analytics. Blue = what was checked, green = matches, amber = set aside, red = errors. */
+  /* Analytics. Teal = what was checked, green = matches, amber = set aside, red = errors. */
   .analytics-view { display:flex; flex-direction:column; gap:14px; }
   .an-head { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 14px; }
   .an-title { margin:0; font-size:18px; color:var(--ink); }
   .an-sub { color:var(--muted); font-size:13px; }
   .an-card { background:var(--paper); border:1px solid var(--line); border-radius:10px; box-shadow:var(--shadow); padding:16px 18px; min-width:0; }
   #diagnostics { display:flex; flex-direction:column; gap:14px; }
-  .an-h { margin:0 0 10px; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--blue2); }
-  .an-count { display:inline-block; margin-left:6px; padding:0 7px; border-radius:999px; background:#fff3dc; color:var(--amber); letter-spacing:0; }
+  .an-h { margin:0 0 10px; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--accent-strong); }
+  .an-count { display:inline-block; margin-left:6px; padding:0 7px; border-radius:999px; background:var(--count-bg); color:var(--amber); letter-spacing:0; }
   .an-groups { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:14px; }
   .an-two { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; }
-  .tone-line-blue { border-top:3px solid #7fb1d6; }
-  .tone-line-green { border-top:3px solid #7cc4a2; }
-  .tone-line-amber { border-top:3px solid #e8b867; }
-  .an-row { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:7px 0; border-top:1px solid #edf1f5; }
+  .tone-line-accent { border-top:3px solid var(--summary-accent); }
+  .tone-line-green { border-top:3px solid var(--summary-green); }
+  .tone-line-amber { border-top:3px solid var(--summary-amber); }
+  .an-row { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:7px 0; border-top:1px solid var(--divider); }
   .an-row:first-of-type { border-top:0; }
   .an-k { color:var(--ink); min-width:0; overflow-wrap:anywhere; }
-  .an-v { font-weight:700; font-variant-numeric:tabular-nums; color:var(--blue2); white-space:nowrap; text-align:right; }
+  .an-v { font-weight:700; font-variant-numeric:tabular-nums; color:var(--accent-strong); white-space:nowrap; text-align:right; }
   .an-v small { margin-left:6px; font-weight:400; color:var(--muted); font-size:12px; }
   .an-row.is-main .an-v { color:var(--green); }
   .an-row.is-warn .an-v { color:var(--amber); }
   .an-row.is-bad .an-v { color:var(--red); }
   .an-bar { display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:3px 12px; padding:6px 0; }
   .an-bar .an-k { font-size:13px; }
-  .an-track { grid-column:1 / -1; height:6px; border-radius:3px; background:#eef2f6; overflow:hidden; }
+  .an-track { grid-column:1 / -1; height:6px; border-radius:3px; background:var(--analytics-track); overflow:hidden; }
   .an-track i { display:block; height:100%; border-radius:3px; }
   .an-strip { display:flex; height:10px; gap:2px; margin:0 0 10px; border-radius:5px; overflow:hidden; }
   .an-strip i { display:block; min-width:3px; }
-  .tone-good { background:#5fb38c; }
-  .tone-quiet { background:#b9c6d4; }
-  .tone-warn { background:#e3a94c; }
-  .tone-bad { background:#d0695c; }
-  .an-note { padding:10px 14px; border:1px solid #b8d8ef; border-left:3px solid var(--blue); border-radius:8px; background:#f3f8fc; }
+  .tone-good { background:var(--chart-good); }
+  .tone-quiet { background:var(--chart-quiet); }
+  .tone-warn { background:var(--chart-warn); }
+  .tone-bad { background:var(--chart-bad); }
+  .an-note { padding:10px 14px; border:1px solid var(--accent-line); border-left:3px solid var(--note-accent, var(--accent)); border-radius:8px; background:var(--note-bg); }
   .an-note p { margin:2px 0; }
   .an-empty { margin:0; color:var(--muted); }
   .an-table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
   .an-table th { text-align:right; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); padding:0 0 6px 12px; border-bottom:1px solid var(--line); }
   .an-table th:first-child, .an-table td:first-child { text-align:left; padding-left:0; }
-  .an-table td { text-align:right; padding:6px 0 6px 12px; border-top:1px solid #edf1f5; }
+  .an-table td { text-align:right; padding:6px 0 6px 12px; border-top:1px solid var(--divider); }
   .an-table td:first-child { overflow-wrap:anywhere; }
   .an-table td.is-main { color:var(--green); font-weight:700; }
   .an-card .report-details { margin-top:6px; }
   .an-card .log { margin-top:8px; }
   @media (max-width:900px) { .an-groups, .an-two { grid-template-columns:minmax(0, 1fr); } }
   @media (max-width:600px) { .an-card { padding:14px; } .an-table { font-size:12px; } .an-table th, .an-table td { padding-left:8px; } }
-  .issue-group { border-top:1px solid #edf1f5; padding:8px 0; }
+  .issue-group { border-top:1px solid var(--divider); padding:8px 0; }
   .issue-group:first-of-type { border-top:0; }
   .issue-group summary { cursor:pointer; font-size:13px; list-style:none; }
   .issue-group summary::-webkit-details-marker { display:none; }
   .issue-group summary::before { content:"\25B8"; display:inline-block; width:14px; color:var(--muted); }
   .issue-group[open] summary::before { content:"\25BE"; }
-  .issue-group summary b { color:var(--blue2); margin-right:6px; }
+  .issue-group summary b { color:var(--accent-strong); margin-right:6px; }
   .issue-group summary .quiet { color:var(--muted); font-size:12px; }
   .issue-group .hint { display:block; margin:2px 0 6px 18px; }
   .issue-group .source-row { margin-left:18px; }
   table {
     width:100%;
     border-collapse:collapse;
-    background:white;
+    background:var(--paper);
     border:1px solid var(--line);
     border-radius:8px;
     overflow:hidden;
   }
   th, td {
     padding:9px 10px;
-    border-bottom:1px solid #edf1f5;
+    border-bottom:1px solid var(--divider);
     text-align:left;
     vertical-align:top;
   }
-  th { background:#f0f6fa; color:var(--blue2); font-size:11px; text-transform:uppercase; letter-spacing:.05em; }
+  th { background:var(--raised); color:var(--accent-strong); font-size:11px; text-transform:uppercase; letter-spacing:.05em; }
   th.sortable { cursor:pointer; user-select:none; white-space:nowrap; }
-  th.sortable:hover { background:#e1edf6; }
-  th.sortable[data-sort="asc"], th.sortable[data-sort="desc"] { background:#dcebf7; color:var(--blue2); }
+  th.sortable:hover { background:var(--sort-hover); }
+  th.sortable[data-sort="asc"], th.sortable[data-sort="desc"] { background:var(--sort-active); color:var(--accent-strong); }
   tr:last-child td { border-bottom:0; }
   .score { color:var(--green); font-weight:900; }
   .confidence { font-size:12px; color:var(--muted); }
   .match-note { display:block; min-width:180px; max-width:240px; margin-top:6px; font-size:11.5px; line-height:1.35; color:var(--muted); }
   .coach-panel > .hint { max-width:900px; }
   .coach-list { list-style:none; margin:8px 0 10px; padding:0; display:grid; gap:6px; grid-template-columns:repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
-  .coach-item { display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; padding:6px 10px; background:white; border:1px solid var(--line); border-radius:8px; }
+  .coach-item { display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; padding:6px 10px; background:var(--paper); border:1px solid var(--line); border-radius:8px; }
   .coach-phrase { font-weight:700; color:var(--ink); margin-right:auto; }
   .coach-btn { padding:4px 9px; font-size:12px; }
   .coach-done { opacity:.7; }
@@ -323,16 +749,16 @@
     padding:2px 6px;
     border-radius:6px;
     line-height:1.35;
-    border:1px solid #c6d9e9;
-    background:#eef7ff;
-    color:var(--blue2);
+    border:1px solid var(--tag-line);
+    background:var(--tag-bg);
+    color:var(--accent-strong);
     font-size:11px;
     font-weight:700;
   }
-  .risk { border-color:#efc98d; background:#fff6e6; color:var(--amber); }
-  .new-match { margin:0 0 0 6px; border-color:#b9dcc9; background:#eaf5ef; color:var(--green); }
+  .risk { border-color:var(--amber-line); background:var(--amber-soft); color:var(--amber); }
+  .new-match { margin:0 0 0 6px; border-color:var(--green-line); background:var(--green-soft); color:var(--green); }
   .bad { color:var(--red); }
-  .section-title { margin:16px 0 8px; font-weight:900; color:var(--blue2); }
+  .section-title { margin:16px 0 8px; font-weight:900; color:var(--accent-strong); }
   /* Main Candidates and the Review Queue: cards with the same header as the scan dashboard. */
   .result-card { margin-top:14px; }
   .result-card:empty { display:none; }
@@ -344,22 +770,22 @@
   .results-tools { display:flex; flex-wrap:wrap; gap:4px 14px; align-items:center; margin:14px 0 0; font-size:13px; }
   .results-tools label { display:inline-flex; gap:6px; align-items:center; margin:0; font-size:13px; color:var(--ink); }
   .results-tools input, .done-cell input { width:auto; margin:0; }
-  .done-cell label { display:inline-flex; gap:5px; align-items:center; margin:0; font-size:12px; color:var(--blue2); white-space:nowrap; cursor:pointer; }
-  tr.is-done > td { background:#f3f5f7; }
-  tr.is-done > td:not(.done-cell) { opacity:.5; }
-  .empty { padding:22px; text-align:center; color:var(--muted); background:white; border:1px solid var(--line); border-radius:8px; }
+  .done-cell label { display:inline-flex; gap:5px; align-items:center; margin:0; font-size:12px; color:var(--accent-strong); white-space:nowrap; cursor:pointer; }
+  tr.is-done > td { background:var(--done-bg); }
+  tr.is-done > td:not(.done-cell) { color:var(--done-ink); opacity:var(--done-opacity); }
+  .empty { padding:22px; text-align:center; color:var(--muted); background:var(--paper); border:1px solid var(--line); border-radius:8px; }
   .diag-grid { display:grid; grid-template-columns:repeat(3,minmax(120px,1fr)); gap:8px; }
-  .diag-item { border:1px solid #edf1f5; border-radius:8px; padding:8px; background:#fbfdff; }
-  .diag-item b { display:block; color:var(--blue2); }
+  .diag-item { border:1px solid var(--diagnostic-line); border-radius:8px; padding:8px; background:var(--diagnostic-bg); }
+  .diag-item b { display:block; color:var(--accent-strong); }
   .report-grid { display:grid; grid-template-columns:repeat(4,minmax(120px,1fr)); gap:8px; margin-bottom:10px; }
-  .report-pill { border:1px solid #edf1f5; border-radius:8px; padding:9px; background:#fbfdff; }
-  .report-pill b { display:block; color:var(--blue2); font-size:18px; }
+  .report-pill { border:1px solid var(--diagnostic-line); border-radius:8px; padding:9px; background:var(--diagnostic-bg); }
+  .report-pill b { display:block; color:var(--accent-strong); font-size:18px; }
   .source-row {
     display:flex;
     gap:8px;
     align-items:flex-start;
     justify-content:space-between;
-    border-top:1px solid #edf1f5;
+    border-top:1px solid var(--divider);
     padding:7px 0;
     font-size:12px;
   }
@@ -367,7 +793,7 @@
   .source-row span:last-child { color:var(--muted); text-align:right; }
   .source-row span.bad { color:var(--red); }
   details.report-details {
-    border-top:1px solid #edf1f5;
+    border-top:1px solid var(--divider);
     margin-top:10px;
     padding-top:10px;
   }
@@ -385,7 +811,7 @@
     padding:0 22px;
     column-gap:20px;
     align-items:stretch;
-    background:var(--paper);
+    background:var(--header);
     border-bottom:1px solid var(--line);
     box-shadow:var(--shadow);
   }
@@ -394,9 +820,9 @@
   .summary { margin:2px 0 0; font-size:12px; overflow-wrap:anywhere; }
   .toolbar { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-left:auto; padding:7px 0; }
   .toolbar button { padding:6px 11px; font-size:13px; }
-  .toolbar .theme-btn { display:inline-flex; align-items:center; justify-content:center; padding:6px 8px; }
-  .toolbar .theme-btn::before { content:none !important; }
-  .toolbar .theme-btn svg { display:block; }
+  .toolbar .toolbar-theme { display:flex; align-items:center; gap:6px; }
+  .toolbar .toolbar-theme label { margin:0; color:var(--muted); }
+  .toolbar .toolbar-theme select { width:auto; padding:5px 8px; }
   .toolbar .toolbar-age { margin:0; color:var(--muted); font-size:12px; white-space:nowrap; }
   .toolbar .toolbar-age-select { width:auto; padding:5px 8px; margin-right:4px; }
   /* The header stays one thin row (see fitTopbar): when the toolbar would wrap, the title goes first,
@@ -407,11 +833,14 @@
     content:""; display:inline-block; width:8px; height:8px; margin-right:7px; border-radius:50%;
     border:2px solid currentColor; vertical-align:0; box-sizing:border-box;
   }
-  .toolbar button[aria-pressed="true"]:not(.theme-btn) { background:var(--fill-green); border-color:var(--fill-green); color:white; }
-  .toolbar button[aria-pressed="true"]::before { background:white; border-color:white; }
-  .toolbar button.is-running, .toolbar button.is-running:disabled { opacity:1; background:var(--fill-navy); border-color:var(--fill-navy); color:white; cursor:progress; }
-  .toolbar button.is-running::before { background:#7dd3fc; border-color:#7dd3fc; animation:run-pulse 1.2s ease-in-out infinite; }
-  .toolbar #stopBtn:not(:disabled) { background:#b45309; border-color:#b45309; color:white; }
+  .toolbar button[aria-pressed="true"] { background:var(--enabled); border-color:var(--enabled-line); color:var(--button-ink); }
+  .toolbar button[aria-pressed="true"]:hover:not(:disabled) { background:var(--enabled-hover); }
+  .toolbar button[aria-pressed="true"]::before { background:currentColor; border-color:currentColor; }
+  .toolbar button.is-running, .toolbar button.is-running:disabled { opacity:1; background:var(--running); border-color:var(--running-line); color:var(--button-ink); cursor:progress; }
+  .toolbar button.is-running::before { background:var(--running-dot); border-color:var(--running-dot); animation:run-pulse 1.2s ease-in-out infinite; }
+  .toolbar #stopBtn:disabled:not(.is-busy) { opacity:var(--stop-idle-opacity); border-color:var(--stop-idle-line); background:var(--stop-idle-bg); color:var(--stop-idle-ink); }
+  .toolbar #stopBtn:not(:disabled), .toolbar #stopBtn.is-busy { background:var(--stop); border-color:var(--stop-line); color:var(--button-ink); }
+  .toolbar #stopBtn:hover:not(:disabled) { background:var(--stop-hover); }
   /* Each label state fits the same width, so the toolbar never shifts as a scan starts or stops. */
   .toolbar #runBtn { min-width:8.9em; text-align:center; }
   .toolbar #stopBtn { min-width:7.3em; text-align:center; }
@@ -421,7 +850,6 @@
   .toolbar button.is-busy { position:relative; overflow:hidden; cursor:progress; }
   .toolbar button.is-busy:disabled { opacity:1; }
   .toolbar button.is-busy::after { content:""; position:absolute; left:0; bottom:0; width:45%; height:3px; border-radius:2px; background:currentColor; opacity:.9; animation:busy-sweep 1.1s cubic-bezier(.45,0,.25,1) infinite; will-change:transform; }
-  .toolbar #stopBtn.is-busy { background:#b45309; border-color:#b45309; color:white; }
   @keyframes busy-sweep { from { transform:translateX(-105%); } to { transform:translateX(230%); } }
   /* Ready: when Run Search can be pressed again, a green ring pulses out from it twice. */
   .toolbar button.is-ready { position:relative; }
@@ -438,9 +866,9 @@
   .scan-status:not(.needs-action) { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
   .tabs { display:flex; gap:2px; flex:0 1 auto; align-items:stretch; }
   .tabs button { background:transparent; border:0; border-bottom:3px solid transparent; border-radius:0; color:var(--muted); padding:13px 11px 10px; font-size:13px; }
-  .tabs button:hover { color:var(--blue2); }
-  .tabs button[aria-selected="true"] { color:var(--blue2); border-bottom-color:var(--blue2); }
-  .tabs button:focus-visible { outline:2px solid var(--blue); outline-offset:-2px; }
+  .tabs button:hover { color:var(--accent-strong); background:var(--tab-hover); }
+  .tabs button[aria-selected="true"] { background:var(--tab-selected); color:var(--accent-strong); border-bottom-color:var(--accent-strong); }
+  .tabs button:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
   .config-view[hidden], .results-view[hidden], .analytics-view[hidden] { display:none; }
   .results-view .card + .card, .results-view > .card { margin-top:0; margin-bottom:14px; }
   .count { font-weight:600; color:var(--muted); }
@@ -465,11 +893,10 @@
   .config-view p { margin:0; }
   .config-view fieldset { min-inline-size:0; border:0; margin:0; padding:0; }
   .config-view fieldset.cfg-field { margin-top:16px; }
-  .config-view :focus-visible { outline:2px solid var(--blue); outline-offset:2px; }
   .config-view select,
   .config-view input[type="text"],
-  .config-view textarea { border-color:#7f8fa3; font-size:.8125rem; line-height:1.4; }
-  .config-view input[type="checkbox"] { width:auto; margin:0; padding:0; accent-color:var(--blue); flex:none; }
+  .config-view textarea { border-color:var(--control-line); font-size:.8125rem; line-height:1.4; }
+  .config-view input[type="checkbox"] { width:auto; margin:0; padding:0; accent-color:var(--accent); flex:none; }
   .config-view ::placeholder { color:var(--muted); opacity:1; }
 
   .cfg-top { display:flex; gap:12px 20px; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; }
@@ -490,7 +917,7 @@
   .cfg-profile-file { margin-left:auto; }
   .cfg-profile-bar button, .cfg-menu > summary { display:block; padding:7px 11px; font-size:.8125rem; line-height:1.25; }
   .cfg-menu { position:relative; margin:0; padding:0; border:0; }
-  .cfg-menu > summary { margin:0; list-style:none; border:1px solid var(--blue); border-radius:7px; background:white; color:var(--blue); font-weight:700; cursor:pointer; }
+  .cfg-menu > summary { margin:0; list-style:none; border:1px solid var(--menu-line); border-radius:7px; background:var(--paper); color:var(--secondary-ink); font-weight:700; cursor:pointer; }
   .cfg-menu > summary::-webkit-details-marker { display:none; }
   .cfg-menu > summary::after { content:" \25BE"; }
   .cfg-menu-list { position:absolute; z-index:20; top:calc(100% + 4px); left:0; display:flex; flex-direction:column; min-width:15rem; padding:4px; background:var(--paper); border:1px solid var(--line); border-radius:8px; box-shadow:var(--shadow); }
@@ -500,24 +927,29 @@
   #profileStatus:empty { display:none; }
 
   .cfg-section { background:var(--paper); border:1px solid var(--line); border-left:3px solid var(--line); border-radius:8px; box-shadow:var(--shadow); padding:20px; }
-  .cfg-section.cfg-scores { border-left-color:#b9dcc9; }
-  .cfg-section.cfg-screens { border-left-color:#efc98d; }
+  .cfg-section.cfg-scores { border-left-color:var(--green-line); }
+  .cfg-section.cfg-screens { border-left-color:var(--amber-line); }
   .cfg-group { display:flex; flex-direction:column; gap:12px; margin:0 0 30px; }
   .cfg-group-head { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 12px; padding:0 2px 6px; border-bottom:1px solid var(--line); }
-  .config-view .cfg-group-title { margin:0; font-size:.75rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--blue2); }
+  .config-view .cfg-group-title { margin:0; font-size:.75rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--accent-strong); }
   .cfg-group-line { font-size:.8125rem; color:var(--muted); }
-  .cfg-section.cfg-sources { border-left-color:#b8d8ef; }
+  .cfg-section.cfg-sources { border-left-color:var(--accent-line); }
+  .config-view .cfg-platforms { border:0; margin:12px 0 0; padding:0; min-width:0; }
+  .config-view .cfg-platforms legend { padding:0; }
+  .config-view .cfg-platform-list { display:flex; flex-wrap:wrap; gap:6px 20px; margin:6px 0 0; }
+  .config-view .cfg-platform { display:inline-flex; align-items:center; gap:7px; min-height:24px; font-size:.8125rem; color:var(--ink); cursor:pointer; }
+  .config-view .cfg-platform span { color:var(--muted); font-variant-numeric:tabular-nums; }
   .cfg-section-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
   .config-view .cfg-section-title { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:0; font-size:1rem; font-weight:600; line-height:1.3; color:var(--ink); }
   .cfg-section-line { margin-top:4px !important; font-size:.8125rem; line-height:1.45; color:var(--muted); max-width:80ch; }
 
   .effect-tag { display:inline-flex; align-items:center; gap:5px; padding:2px 8px 2px 6px; border:1px solid; border-radius:4px; font-size:.75rem; font-weight:600; line-height:1.33; }
-  .tag-screens { color:var(--amber); background:#fff6e6; border-color:#efc98d; }
-  .tag-scores { color:var(--green); background:#eaf5ef; border-color:#b9dcc9; }
+  .tag-screens { color:var(--amber); background:var(--amber-soft); border-color:var(--amber-line); }
+  .tag-scores { color:var(--green); background:var(--green-soft); border-color:var(--green-line); }
   .tag-sources { color:var(--muted); background:var(--soft); border-color:var(--line); }
 
   .config-view details.cfg-how { border-top:0; padding:0; margin:10px 0 0; }
-  .config-view details.cfg-how summary { display:inline-flex; align-items:center; gap:6px; min-height:24px; font-size:.8125rem; font-weight:400; line-height:1.35; color:var(--blue2); border-radius:4px; }
+  .config-view details.cfg-how summary { display:inline-flex; align-items:center; gap:6px; min-height:24px; font-size:.8125rem; font-weight:400; line-height:1.35; color:var(--accent-strong); border-radius:4px; }
   .config-view details.cfg-how summary:hover { text-decoration:underline; }
   .config-view details.cfg-how summary::before { content:""; width:0; height:0; border-left:5px solid currentColor; border-top:4px solid transparent; border-bottom:4px solid transparent; transition:transform .15s; }
   .config-view details.cfg-how[open] summary::before { transform:rotate(90deg); }
@@ -547,9 +979,9 @@
     .cfg-cols-4 { grid-template-columns:repeat(4, minmax(0, 1fr)); }
   }
 
-  .cfg-start { margin-top:8px !important; padding:8px 10px; border:1px solid var(--line); border-left:3px solid var(--blue); border-radius:6px; background:var(--soft); font-size:.8125rem; line-height:1.45; color:var(--ink); max-width:80ch; }
-  .config-view input[type="number"] { width:6em; border-color:#7f8fa3; font-size:.8125rem; line-height:1.4; font-variant-numeric:tabular-nums; }
-  .cfg-points-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:8px; padding:6px 10px; border-radius:6px; background:#eaf5ef; }
+  .cfg-start { margin-top:8px !important; padding:8px 10px; border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:6px; background:var(--soft); font-size:.8125rem; line-height:1.45; color:var(--ink); max-width:80ch; }
+  .config-view input[type="number"] { width:6em; border-color:var(--control-line); font-size:.8125rem; line-height:1.4; font-variant-numeric:tabular-nums; }
+  .cfg-points-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:8px; padding:6px 10px; border-radius:6px; background:var(--green-soft); }
   .config-view .cfg-points-row label { font-size:.75rem; font-weight:600; color:var(--green); }
   .cfg-points-row input[type="number"] { width:5em; }
   .cfg-pct { display:flex; align-items:center; gap:6px; font-size:.8125rem; color:var(--muted); }
@@ -557,18 +989,18 @@
   .cfg-weights-foot { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; margin-top:12px; }
   .cfg-toggles { display:flex; flex-wrap:wrap; gap:8px; }
   .config-view .cfg-toggle { display:inline-flex; align-items:center; gap:7px; min-height:36px; min-width:104px; margin:0; padding:6px 12px 6px 10px; border:1px solid var(--line); border-radius:8px; background:var(--paper); font-size:.8125rem; font-weight:400; line-height:1.3; color:var(--ink); cursor:pointer; }
-  .config-view .cfg-toggle:hover { border-color:#b8d8ef; }
-  .config-view .cfg-toggle:has(input:checked) { background:#e3eef7; border-color:var(--blue); color:var(--blue2); }
-  .config-view .cfg-toggle:has(input:focus-visible) { outline:2px solid var(--blue); outline-offset:2px; }
+  .config-view .cfg-toggle:hover { border-color:var(--accent-line); }
+  .config-view .cfg-toggle:has(input:checked) { background:var(--accent-soft); border-color:var(--accent); color:var(--accent-strong); }
+  .config-view .cfg-toggle:has(input:focus-visible) { outline:2px solid var(--accent); outline-offset:2px; }
   .config-view .cfg-check { display:flex; align-items:center; gap:8px; min-height:24px; margin:12px 0 0; font-size:.8125rem; font-weight:400; line-height:1.4; color:var(--ink); cursor:pointer; }
 
-  .chip-box { display:flex; flex-wrap:wrap; align-items:center; align-content:flex-start; justify-content:flex-start; gap:6px; min-height:42px; padding:6px; border:1px solid #7f8fa3; border-radius:7px; background:var(--soft); cursor:text; }
-  .chip-box:has(.chip-input:focus-visible) { outline:2px solid var(--blue); outline-offset:2px; }
+  .chip-box { display:flex; flex-wrap:wrap; align-items:center; align-content:flex-start; justify-content:flex-start; gap:6px; min-height:42px; padding:6px; border:1px solid var(--control-line); border-radius:7px; background:var(--soft); cursor:text; }
+  .chip-box:has(.chip-input:focus-visible) { outline:2px solid var(--accent); outline-offset:2px; }
   .chip-list { display:flex; flex-wrap:wrap; gap:6px; max-width:100%; list-style:none; margin:0; padding:0; }
-  .chip { display:inline-flex; align-items:center; gap:2px; max-width:100%; padding:3px 4px 3px 10px; border:1px solid #c6d9e9; border-radius:999px; background:var(--paper); color:var(--ink); font-size:.8125rem; line-height:1.4; cursor:default; }
+  .chip { display:inline-flex; align-items:center; gap:2px; max-width:100%; padding:3px 4px 3px 10px; border:1px solid var(--tag-line); border-radius:999px; background:var(--paper); color:var(--ink); font-size:.8125rem; line-height:1.4; cursor:default; }
   .chip-text { overflow-wrap:anywhere; }
   .config-view .chip-x { display:inline-flex; align-items:center; justify-content:center; min-width:24px; min-height:24px; padding:0; border:0; border-radius:999px; background:transparent; color:var(--muted); font-weight:400; }
-  .config-view .chip-x:hover { background:#f0f6fa; color:var(--ink); }
+  .config-view .chip-x:hover { background:var(--raised); color:var(--ink); }
   .config-view .chip-x:focus-visible { outline-offset:1px; }
   .config-view .chip-input { flex:1 1 12ch; min-width:12ch; width:auto; border:0; padding:4px; background:transparent; }
   .config-view .chip-input:focus-visible { outline:none; }
@@ -576,18 +1008,18 @@
   .cfg-alert { display:flex; align-items:flex-start; gap:8px; margin-top:12px; padding:8px 10px; border:1px solid; border-left-width:3px; border-radius:6px; font-size:.8125rem; line-height:1.4; }
   .cfg-alert svg { flex:none; margin-top:1px; }
   .cfg-alert b { font-weight:600; }
-  .cfg-alert-error { background:#fbefed; border-color:#e6c3be; border-left-color:var(--red); color:var(--red); }
-  .cfg-alert-warning { background:#fff6e6; border-color:#efc98d; border-left-color:var(--amber); color:#7f5209; }
+  .cfg-alert-error { background:var(--red-soft); border-color:var(--red-line); border-left-color:var(--error-accent, var(--red)); color:var(--red); }
+  .cfg-alert-warning { background:var(--amber-soft); border-color:var(--amber-line); border-left-color:var(--warning-accent, var(--amber)); color:var(--warning-ink); }
   .cfg-alert-warning svg { color:var(--amber); }
-  .cfg-alert-note { background:var(--soft); border-color:var(--line); border-left-color:var(--blue); color:var(--ink); }
-  .cfg-alert-note svg { color:var(--blue); }
+  .cfg-alert-note { background:var(--soft); border-color:var(--line); border-left-color:var(--accent); color:var(--ink); }
+  .cfg-alert-note svg { color:var(--accent); }
 
   .cfg-summary-row { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px 12px; margin-top:14px; padding:10px 12px; background:var(--soft); border:1px solid var(--line); border-radius:7px; font-size:.8125rem; line-height:1.4; color:var(--ink); }
   #metroCitiesWrap .cfg-summary-row { margin-top:0; }
   .cfg-source-summary { flex:1 1 280px; display:flex; align-items:center; flex-wrap:wrap; gap:4px 10px; min-width:0; }
   .cfg-count { font-weight:600; font-variant-numeric:tabular-nums; }
   .cfg-pill { display:inline-flex; padding:1px 8px; border:1px solid var(--line); border-radius:999px; background:var(--paper); font-size:.75rem; color:var(--ink); }
-  .cfg-pill.is-custom { background:#e3eef7; border-color:#b8d8ef; color:var(--blue2); }
+  .cfg-pill.is-custom { background:var(--accent-soft); border-color:var(--accent-line); color:var(--accent-strong); }
   .cfg-breakdown { flex-basis:100%; font-size:.75rem; color:var(--muted); font-variant-numeric:tabular-nums; }
   .config-view .cfg-small-btn { display:inline-flex; align-items:center; min-height:24px; padding:6px 10px; font-size:.8125rem; }
   .cfg-editor { margin-top:12px; }
@@ -614,83 +1046,6 @@
     .config-view details.cfg-how summary::before { transition:none; }
   }
 
-  /* Dark mode, the default (the moon/sun button in the top bar switches): a high-contrast palette.
-     The rules after the variables give each fixed light color in this sheet its dark match. */
-  html[data-theme="dark"] {
-    color-scheme:dark;
-    --ink:#f2f6fb;
-    --muted:#aebdd1;
-    --line:#33445f;
-    --paper:#111a2b;
-    --bg:#070d18;
-    --soft:#18233a;
-    --blue:#6cb4ff;
-    --blue2:#a8d4ff;
-    --green:#4ade80;
-    --red:#ff8a80;
-    --amber:#fbbf24;
-    --shadow:0 1px 2px rgba(0, 0, 0, .5);
-    --flow-band:rgba(108,180,255,.09);
-    --flow-gate:#5f7da3;
-    --flow-pile-top:#4a5c78;
-    --flow-pile-bottom:#2b3950;
-    --flow-dot:rgba(108,180,255,.9);
-    --flow-fall:rgba(174,189,209,.6);
-    --flow-trail:rgba(74,222,128,.4);
-    --flow-bucket:rgba(74,222,128,.1);
-    --fill-blue:#1f6fc4;
-    --fill-green:#15803d;
-    --fill-navy:#1f6fc4;
-  }
-  html[data-theme="dark"] textarea::placeholder { color:#8297b2; }
-  html[data-theme="dark"] button.secondary { background:var(--paper); }
-  html[data-theme="dark"] .toolbar button[aria-pressed="true"]:not(.theme-btn) { background:var(--fill-green); }
-  html[data-theme="dark"] button.warn { border-color:#d9a23a; background:#2c2310; color:#fcd34d; }
-  html[data-theme="dark"] details { border-top:1px solid #26364f; }
-  html[data-theme="dark"] .log { background:#05090f; }
-  html[data-theme="dark"] .dash-dots i { border:1.5px solid #5f7493; }
-  html[data-theme="dark"] .dash-key i { border:1.5px solid #5f7493; }
-  html[data-theme="dark"] .progress-track { border:1px solid #33587c; background:#1a2a42; }
-  html[data-theme="dark"] .an-count { background:#2c2310; }
-  html[data-theme="dark"] .tone-line-amber { border-top:3px solid #d9a23a; }
-  html[data-theme="dark"] .an-row { border-top:1px solid #26364f; }
-  html[data-theme="dark"] .an-track { background:#1a2335; }
-  html[data-theme="dark"] .tone-quiet { background:#3d4f6c; }
-  html[data-theme="dark"] .an-note { border:1px solid #33587c; background:#131d30; }
-  html[data-theme="dark"] .an-table td { border-top:1px solid #26364f; }
-  html[data-theme="dark"] .issue-group { border-top:1px solid #26364f; }
-  html[data-theme="dark"] table { background:var(--paper); }
-  html[data-theme="dark"] th, html[data-theme="dark"] td { border-bottom:1px solid #26364f; }
-  html[data-theme="dark"] th { background:#1a2a42; }
-  html[data-theme="dark"] th.sortable:hover { background:#223756; }
-  html[data-theme="dark"] th.sortable[data-sort="asc"], html[data-theme="dark"] th.sortable[data-sort="desc"] { background:#26406a; }
-  html[data-theme="dark"] .coach-item { background:var(--paper); }
-  html[data-theme="dark"] .tag { border:1px solid #33587c; background:#15294a; }
-  html[data-theme="dark"] .risk { border-color:#8a6a1f; background:#2c2310; }
-  html[data-theme="dark"] .new-match { border-color:#2f6b4f; background:#0f2a1f; }
-  html[data-theme="dark"] tr.is-done > td { background:#1a2335; }
-  html[data-theme="dark"] .empty { background:var(--paper); }
-  html[data-theme="dark"] .diag-item { border:1px solid #26364f; background:#131d30; }
-  html[data-theme="dark"] .report-pill { border:1px solid #26364f; background:#131d30; }
-  html[data-theme="dark"] .source-row { border-top:1px solid #26364f; }
-  html[data-theme="dark"] details.report-details { border-top:1px solid #26364f; }
-  html[data-theme="dark"] .config-view select, html[data-theme="dark"] .config-view input[type="text"], html[data-theme="dark"] .config-view textarea { border-color:#6f84a3; }
-  html[data-theme="dark"] .cfg-menu > summary { background:var(--paper); }
-  html[data-theme="dark"] .cfg-section.cfg-scores { border-left-color:#2f6b4f; }
-  html[data-theme="dark"] .cfg-section.cfg-screens { border-left-color:#8a6a1f; }
-  html[data-theme="dark"] .cfg-section.cfg-sources { border-left-color:#33587c; }
-  html[data-theme="dark"] .tag-screens { background:#2c2310; border-color:#8a6a1f; }
-  html[data-theme="dark"] .tag-scores { background:#0f2a1f; border-color:#2f6b4f; }
-  html[data-theme="dark"] .config-view input[type="number"] { border-color:#6f84a3; }
-  html[data-theme="dark"] .cfg-points-row { background:#0f2a1f; }
-  html[data-theme="dark"] .config-view .cfg-toggle:hover { border-color:#33587c; }
-  html[data-theme="dark"] .config-view .cfg-toggle:has(input:checked) { background:#1d2f4b; }
-  html[data-theme="dark"] .chip-box { border:1px solid #6f84a3; }
-  html[data-theme="dark"] .chip { border:1px solid #33587c; }
-  html[data-theme="dark"] .config-view .chip-x:hover { background:#1a2a42; }
-  html[data-theme="dark"] .cfg-alert-error { background:#3a1715; border-color:#7a3a33; }
-  html[data-theme="dark"] .cfg-alert-warning { background:#2c2310; border-color:#8a6a1f; color:#fcd34d; }
-  html[data-theme="dark"] .cfg-pill.is-custom { background:#1d2f4b; border-color:#33587c; }
 </style>
 </head>
 <body>
@@ -711,10 +1066,21 @@
     <button type="button" class="secondary" id="continuousBtn" aria-pressed="false" aria-describedby="continuousHelp">Continuous Scan<span id="continuousState" aria-hidden="true">: Off</span></button>
     <button type="button" class="secondary" id="soundBtn" aria-pressed="false" aria-describedby="soundHelp">Sound Alerts<span id="soundState" aria-hidden="true">: Off</span></button>
     <button class="warn" id="stopBtn" disabled>Stop</button>
-    <button class="secondary" id="csvBtn">Export CSV</button>
-    <button type="button" class="secondary theme-btn" id="themeBtn" aria-pressed="false" aria-label="Dark mode" title="Dark mode"></button>
+    <button class="secondary" id="csvBtn" title="Download Main Candidates and the Review Queue as a CSV file. Jobs marked Done are left out.">Export</button>
+    <div class="toolbar-theme">
+      <label for="themeSelect">Theme</label>
+      <select id="themeSelect">
+        <option value="light" data-flow-color="Blue">Classic Day</option>
+        <option value="dark" data-flow-color="Blue" selected>Classic Night</option>
+        <option value="warm-gray" data-flow-color="Teal">Warm Gray</option>
+        <option value="charcoal" data-flow-color="Teal">Charcoal</option>
+        <option value="charcoal-inverse" data-flow-color="Teal">Charcoal Inverse</option>
+        <option value="ice-blue" data-flow-color="Blue">Ice Blue</option>
+        <option value="electric-cyan" data-flow-color="Blue">Electric Cyan</option>
+      </select>
+    </div>
   </div>
-  <p class="sr-only" id="continuousHelp">Turning Continuous Scan on starts a search now using your Posted within window, then starts the next scan 30 seconds after each one finishes, repeating only during your Continuous Scan hours (set in Configuration), while this tab is open and awake. Each repeat checks jobs posted since the previous scan started. Turning it off lets a scan already in progress finish.</p>
+  <p class="sr-only" id="continuousHelp">Turning Continuous Scan on starts a search now using your Posted within window, then starts the next scan 30 seconds after each one finishes (and at least 15 minutes after it started), repeating only during your Continuous Scan hours (set in Configuration), while this tab is open and awake. Each repeat checks jobs posted since the previous scan started. Turning it off lets a scan already in progress finish.</p>
   <p class="sr-only" id="soundHelp">On by default. New Main Candidates chime in any search mode; the Review Queue does not. Turning alerts on plays a test chime.</p>
   <p class="scan-status" id="soundStatus" role="status"></p>
   <p class="scan-status" id="continuousStatus" role="status"></p>
@@ -1053,6 +1419,12 @@
         </div>
         <button type="button" class="secondary cfg-small-btn" id="sourceEditBtn" aria-expanded="false" aria-controls="sourceEditor">Edit list<span class="sr-only">, sources</span></button>
       </div>
+      <fieldset class="cfg-platforms">
+        <legend class="cfg-label">Platforms to check</legend>
+        <p class="cfg-help" id="sourcePlatforms-help">Switch a platform off to skip its boards without removing them from the list.</p>
+        <div class="cfg-platform-list" id="sourcePlatforms" aria-describedby="sourcePlatforms-help"></div>
+        <input type="hidden" id="sourcesOff">
+      </fieldset>
       <div class="cfg-alert cfg-alert-error" id="sourcesRequired" hidden></div>
       <div class="cfg-editor" id="sourceEditor" hidden>
         <label class="cfg-label" for="sourceList">Source list <span class="count" id="sourceCount"></span></label>
@@ -1101,7 +1473,7 @@
       <div class="dash-card">
         <div class="dash-head">
           <h2>Every posting the scan reads, and where it stops</h2>
-          <p>Blue dots are postings moving through your filters. Each pile is what one check removed. Green dots are Main candidates.</p>
+          <p><span id="flowDotColor">Blue</span> dots are postings moving through your filters. Each pile is what one check removed. Green dots are Main candidates.</p>
         </div>
         <canvas class="dash-flow" id="dFlow" aria-hidden="true"></canvas>
         <p class="sr-only" id="dFlowText"></p>
@@ -1115,10 +1487,12 @@
           </div>
         </div>
         <div class="dash-beat">
-          <div class="dash-tile"><svg class="dash-spark" id="dCheckedSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Checked</span><b id="dChecked">&ndash;</b><small id="dCheckedSub">Run Search to start</small></div>
+          <div class="dash-tile"><svg class="dash-spark" id="dSessionSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Checked this session</span><b id="dSession">&ndash;</b><small id="dSessionSub">Run Search to start</small></div>
+          <div class="dash-tile"><svg class="dash-spark" id="dTotalSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Checked total</span><b id="dTotal">&ndash;</b><small id="dTotalSub"></small></div>
           <div class="dash-tile"><svg class="dash-spark" id="dRateSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards per minute</span><b id="dRate">&ndash;</b><small id="dRateSub"></small></div>
-          <div class="dash-tile main"><svg class="dash-spark" id="dMainSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Main candidates</span><b id="dMain">0</b><small id="dMainSub"></small></div>
-          <div class="dash-tile"><svg class="dash-spark" id="dEtaSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Time left</span><b id="dEta">&ndash;</b><small id="dEtaSub"></small></div>
+          <div class="dash-tile"><svg class="dash-spark" id="dHourSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards per hour</span><b id="dHour">&ndash;</b><small id="dHourSub"></small></div>
+          <div class="dash-tile main"><svg class="dash-spark" id="dMainSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Main candidates total</span><b id="dMain">0</b><small id="dMainSub"></small></div>
+          <div class="dash-tile"><svg class="dash-spark" id="dNextSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Time to next scan</span><b id="dNext">&ndash;</b><small id="dNextSub"></small></div>
         </div>
       </div>
     </section>
@@ -1227,6 +1601,9 @@ const HOUR_MS = 60 * 60 * 1000;
 // the daily scan hours (Configuration > Sources, this computer's clock). A scan still running when
 // the hours end finishes; the next one waits for the next start time.
 const CONTINUOUS_GAP_MS = 30 * 1000;
+// A scan never starts sooner than 15 minutes after the previous one started, so a short source
+// list does not ask the same boards for their jobs every minute.
+const CONTINUOUS_MIN_CYCLE_MS = 15 * 60 * 1000;
 const CHIME_COOLDOWN_MS = 10 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 const MAIN_HISTORY_KEY = `${STORAGE_KEY}:mainMatchHistory`;
@@ -1234,11 +1611,13 @@ const MAIN_HISTORY_DAYS = 31;
 const seenMainMatches = new Map();
 let continuousSearch = false;
 let continuousTimer;
-// Rolling boards (Continuous Scan). A platform that turns requests away (Workable allows about one
-// a second) can take twice as long as all the others together. While Continuous Scan is on, a scan
-// ends once only such boards are left; the next scan starts that platform where it stopped, and
-// every board still gets checked once per pass through its platform. Each board's look-back reaches
-// to its own last check, so a board carried over misses nothing.
+// Rolling boards (Continuous Scan). A platform checked slowly on purpose (Workable allows about one
+// request a second, Rippling opens job pages) or one that turns requests away can take twice as
+// long as all the others together. While Continuous Scan is on, a scan ends once only such boards
+// are left; the next scan starts that platform where it stopped, so the slow platform keeps working
+// across scans while the fast ones start over, and every board still gets checked once per pass
+// through its platform. Each board's look-back reaches to its own last check, so a board carried
+// over misses nothing.
 const ROLL_MIN_BOARDS = 30;
 // Job feeds that cover many companies ask for few checks (their API terms, November 2026):
 // Remotive at most 4 a day, with jobs shown 24 hours after posting; Himalayas refreshes its data
@@ -4699,6 +5078,9 @@ const RUN_DEFAULTS = {
   connections: String(SOURCE_CONCURRENCY),
   scanFrom: "7",
   scanUntil: "17",
+  // Platforms switched off in Configuration > Sources, comma-separated. Their lines stay in the
+  // source list and are skipped at scan time.
+  sourcesOff: "",
 };
 const FALLBACK_METRO_PRESETS = {
   seattle: [
@@ -5484,8 +5866,19 @@ function currentCriteria() {
     titleExclude: lines("titleExclude"),
     bodyEvidence: lines("bodyEvidence"),
     bodyExclude: lines("bodyExclude"),
-    sources: parseSources($("sourceList").value)
+    sources: parseSources($("sourceList").value).filter(src => !platformsOff().has(src.platform))
   };
+}
+function platformsOff() {
+  return new Set(String($("sourcesOff")?.value || "").split(",").map(x => x.trim().toLowerCase()).filter(Boolean));
+}
+function setPlatformOn(platform, on) {
+  const off = platformsOff();
+  if (on) off.delete(platform); else off.add(platform);
+  const el = $("sourcesOff");
+  el.value = [...off].sort().join(",");
+  el.dispatchEvent(new Event("change"));
+  refreshSourceSummary();
 }
 function parseSources(text) {
   const rawLines = Array.isArray(text) ? text : String(text || "").split(/\n+/);
@@ -6711,11 +7104,12 @@ const scanDash = (() => {
     }
     // Colors follow the page theme (light or dark).
     function palette() {
-      const css = getComputedStyle(document.documentElement), v = (k, d) => css.getPropertyValue(k).trim() || d;
-      C = { ink:v("--ink", "#172033"), muted:v("--muted", "#607086"), line:v("--line", "#d7e0ea"), blue2:v("--blue2", "#0f4c75"),
-        green:v("--green", "#1b7a57"), band:v("--flow-band", "rgba(30,96,145,.06)"), gate:v("--flow-gate", "#9db4c8"),
-        pileTop:v("--flow-pile-top", "#c9d5e1"), pileBottom:v("--flow-pile-bottom", "#a9b9c9"), dot:v("--flow-dot", "rgba(30,96,145,.8)"),
-        fall:v("--flow-fall", "rgba(96,112,134,.55)"), trail:v("--flow-trail", "rgba(27,122,87,.3)"), bucket:v("--flow-bucket", "rgba(27,122,87,.08)") };
+      const css = getComputedStyle(document.documentElement);
+      const color = token => css.getPropertyValue(token).trim();
+      C = { ink:color("--ink"), muted:color("--muted"), line:color("--line"), accent:color("--accent-strong"),
+        green:color("--green"), band:color("--flow-band"), gate:color("--flow-gate"),
+        pileTop:color("--flow-pile-top"), pileBottom:color("--flow-pile-bottom"), dot:color("--flow-dot"),
+        fall:color("--flow-fall"), trail:color("--flow-trail"), bucket:color("--flow-bucket") };
     }
     function layout() {
       const W = cv.clientWidth;
@@ -6802,7 +7196,7 @@ const scanDash = (() => {
       stages.forEach(([x, label, v], i) => {
         const room = (i === 0 ? g[0] : i < 4 ? g[i] : xEnd + 4) - x - 6;
         cx.font = "12px system-ui,-apple-system,Segoe UI,sans-serif"; cx.fillStyle = C.muted; cx.fillText(fit(label, room), x, y0 - hs[0] - 22);
-        cx.font = `700 ${narrow ? 12 : 14}px system-ui,-apple-system,Segoe UI,sans-serif`; cx.fillStyle = C.blue2; cx.fillText(fmt(Math.max(0, v)), x, y0 - hs[0] - 7);
+        cx.font = `700 ${narrow ? 12 : 14}px system-ui,-apple-system,Segoe UI,sans-serif`; cx.fillStyle = C.accent; cx.fillText(fmt(Math.max(0, v)), x, y0 - hs[0] - 7);
       });
       // What each check removed.
       const pileNames = narrow ? ["Too old", "Hard stops", "Location, salary", "Low score"]
@@ -6882,8 +7276,52 @@ const scanDash = (() => {
     return { init, update, reset, found, kick, retheme };
   })();
 
+  // Board checks, counted three ways: this tab's session (sessionStorage, so a reload keeps it),
+  // this browser's total (localStorage, with a count per day for the last 30 days), and per
+  // minute for Boards per hour. Every check counts, including boards a platform turned away.
+  const SESSION_KEY = `${STORAGE_KEY}:checkedThisSession`, TOTAL_KEY = `${STORAGE_KEY}:checkedTotal`;
+  let session = { since:0, n:0, scans:0 }, total = { since:0, n:0, days:{} }, countsSavedAt = 0;
+  const perMinute = new Map(); // minute number -> boards checked in it
+  const sessionLine = []; // [time, session count], every 30 s, thinned like the tile lines
+  const dayKey = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  function loadCounts() {
+    try { session = { ...session, ...JSON.parse(sessionStorage.getItem(SESSION_KEY) || "{}") }; } catch {}
+    try { total = { ...total, ...JSON.parse(localStorage.getItem(TOTAL_KEY) || "{}") }; } catch {}
+    if (!total.days || typeof total.days !== "object") total.days = {};
+  }
+  function saveCounts(force) {
+    const now = Date.now();
+    if (!force && now - countsSavedAt < 10000) return;
+    countsSavedAt = now;
+    const keep = dayKey(now - 30 * DAY_MS);
+    for (const day of Object.keys(total.days)) if (day < keep) delete total.days[day];
+    try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch {}
+    try { localStorage.setItem(TOTAL_KEY, JSON.stringify(total)); } catch {}
+  }
+  function countCheck(now) {
+    if (!session.since) session.since = now;
+    if (!total.since) total.since = now;
+    session.n++;
+    total.n++;
+    const day = dayKey(now);
+    total.days[day] = (total.days[day] || 0) + 1;
+    const minute = Math.floor(now / 60000);
+    perMinute.set(minute, (perMinute.get(minute) || 0) + 1);
+  }
+  // Boards checked in the last 60 minutes. Before the session is an hour old, the pace so far
+  // stands in for the hour, marked as a projection.
+  function perHour(now) {
+    const minute = Math.floor(now / 60000);
+    let n = 0;
+    for (const [m, count] of perMinute) { if (minute - m >= 60) perMinute.delete(m); else n += count; }
+    const span = session.since ? now - session.since : 0;
+    if (span >= HOUR_MS || !session.since) return { n, projected:false };
+    return { n: span > 60000 ? n / (span / HOUR_MS) : 0, projected:true };
+  }
   function init() {
-    ["dFlowText", "dLeftBig", "dLeftList", "dDots", "dDotsKey", "dPlat", "dChecked", "dCheckedSub", "dRate", "dRateSub", "dMain", "dMainSub", "dEta", "dEtaSub", "dCheckedSpark", "dRateSpark", "dMainSpark", "dEtaSpark"]
+    loadCounts();
+    window.addEventListener("pagehide", () => saveCounts(true));
+    ["dFlowText", "dLeftBig", "dLeftList", "dDots", "dDotsKey", "dPlat", "dSession", "dSessionSub", "dTotal", "dTotalSub", "dRate", "dRateSub", "dHour", "dHourSub", "dMain", "dMainSub", "dNext", "dNextSub", ...Object.values(SPARKS), "dSessionSpark", "dTotalSpark"]
       .forEach(id => { els[id] = $(id); });
     if (!els.dPlat) return;
     try { scans = JSON.parse(sessionStorage.getItem(TODAY_KEY) || "[]").filter(s => s && s.start >= dayStart()); } catch { scans = []; }
@@ -6902,8 +7340,11 @@ const scanDash = (() => {
     const prev = state.previousCandidates;
     run = { startedAt:Date.now(), endedAt:0, total:sources.length, maxConnections, done:0, lastAnswerAt:0, recent:[], platforms,
       prevKeys:new Set(prev ? [...prev.main, ...prev.review].map(resultKey) : []), stopped:false, newMain:0, newReview:0, main:0, review:0,
-      spark:{ every:5000, at:0, checked:[], rate:[], main:[], eta:[] } };
+      spark:{ every:5000, at:0, rate:[], hour:[], main:[], next:[] } };
     peakRate = 0;
+    session.scans = (session.scans || 0) + 1;
+    if (!session.since) session.since = run.startedAt;
+    saveCounts(true);
     drawSparks(Date.now());
     flow.reset();
     tick();
@@ -6915,6 +7356,7 @@ const scanDash = (() => {
     const ok = sourceRun?.status === "ok";
     const now = Date.now();
     run.done++;
+    countCheck(now);
     run.lastAnswerAt = now;
     run.recent.push(now);
     const main = ok ? sourceRun.main || 0 : 0;
@@ -6944,6 +7386,7 @@ const scanDash = (() => {
     scans = scans.filter(s => s.start >= dayStart());
     scans.push({ start:run.startedAt, end:run.endedAt, boards:run.done, newMain:run.newMain, newReview:run.newReview, stopped });
     try { sessionStorage.setItem(TODAY_KEY, JSON.stringify(scans)); } catch { /* the panel still shows this tab's scans */ }
+    saveCounts(true);
     tick();
   }
   function rate(now) {
@@ -6963,7 +7406,7 @@ const scanDash = (() => {
   // Under Continuous Scan, a platform that has turned requests away will roll its last boards into
   // the next scan, so it does not set the end of this one.
   function timeLeft(now, overallRate) {
-    const rolls = name => continuousSearch && activeQueue?.refusedOnce(name);
+    const rolls = name => continuousSearch && activeQueue?.mayRoll(name);
     let rollLeft = 0;
     for (const [name, p] of run.platforms) if (rolls(name)) rollLeft += p.total - p.done;
     let worst = overallRate > 0 ? Math.max(0, run.total - run.done - rollLeft) / overallRate * 60000 : Infinity;
@@ -7008,7 +7451,7 @@ const scanDash = (() => {
     const next = nextScanAt();
     const nextText = runController
       ? (!continuousSearch ? "None planned: Continuous Scan is off."
-        : inScanHours(now + CONTINUOUS_GAP_MS) ? "Starts 30 seconds after this one ends (Continuous Scan)."
+        : inScanHours(now + CONTINUOUS_GAP_MS) ? "Starts 30 seconds after this one ends, and at least 15 minutes after it started (Continuous Scan)."
         : `Scan hours end at ${timeOfDay(scanHoursEnd(now))}, so the next one starts at ${whenLabel(nextInScanHours(now + CONTINUOUS_GAP_MS))}.`)
       : next ? `In ${clock(Math.max(0, next - now))}, at ${whenLabel(next)}. Repeats check only postings added since the previous scan began.`
       : `None planned. Turn on Continuous Scan to scan back to back, ${scanHoursLabel()}.`;
@@ -7020,29 +7463,16 @@ const scanDash = (() => {
       html(els.dDots, "");
       if (els.dDotsKey) els.dDotsKey.hidden = true;
       html(els.dPlat, `<tr><td colspan="5" class="dash-plat-empty">Each platform's progress shows here during a search.</td></tr>`);
-      set(els.dChecked, "–"); set(els.dCheckedSub, "Run Search to start");
-      set(els.dRate, "–"); set(els.dRateSub, "");
-      set(els.dMain, fmt(state.main.length)); set(els.dMainSub, "");
-      set(els.dEta, "–"); set(els.dEtaSub, "");
+      totals(now, null, NaN);
       return;
     }
     const live = !run.endedAt, r = rate(now), s = state.stats;
     if (live && run.done) peakRate = Math.max(peakRate, r);
     // Totals
-    set(els.dChecked, fmt(run.done));
-    set(els.dCheckedSub, `of ${fmt(run.total)} · ${Math.floor(run.done / Math.max(1, run.total) * 100)}% · started ${timeOfDay(run.startedAt)}`);
-    set(els.dRate, r ? fmt(r) : "–");
-    set(els.dRateSub, live ? (peakRate ? `peak ${fmt(peakRate)}` : "warming up") : "average this scan");
-    const fresh = live ? newCounts().newMain : run.newMain;
-    set(els.dMain, fmt(state.main.length));
-    set(els.dMainSub, `${fmt(fresh)} new this scan`);
     const elapsed = (run.endedAt || now) - run.startedAt;
     const eta = live && elapsed > 15000 ? timeLeft(now, r) : NaN;
-    set(els.dEta, live ? (Number.isFinite(eta) ? clock(eta) : elapsed > 15000 && eta === Infinity ? "waiting" : "estimating") : run.stopped ? "stopped" : "done");
-    const rows = platformRows(now), active = rows.filter(x => x.left && x.cls !== "done" && x.st !== "Next scan");
-    set(els.dEtaSub, live ? (active.length === 1 && run.done / run.total > 0.5 ? `${name(active[0].key)} is the last platform` : "at each platform's pace")
-      : next ? `next scan at ${whenLabel(next)}` : `finished at ${timeOfDay(run.endedAt)}`);
-    if (live) sampleSparks(now, { checked:run.done, rate:r, main:state.main.length, eta:Number.isFinite(eta) ? eta : null });
+    totals(now, r, eta);
+    const rows = platformRows(now);
     // Filter flow
     const drops = { hard:s.dropHard || 0, place:s.dropPlace || 0, score:s.dropScore || 0 };
     flow.update({ read:s.fetched || 0, old:s.stale || 0, inRange:s.analyzed || 0, ...drops, main:run.main, review:run.review });
@@ -7068,7 +7498,7 @@ const scanDash = (() => {
     } else {
       set(els.dLeftBig, run.stopped ? "Scan stopped" : "Scan finished");
       list += row("This scan", `${fmt(run.done)} boards · <span class="g">${fmt(run.main)}</span> Main candidates, ${fmt(run.newMain)} new`);
-      if (carried.length) list += row("Held for next scan", `${esc(names(carried.map(x => x.key)))} · ${fmt(carriedN)} boards. The site kept asking the scanner to slow down, so these go first next time.`);
+      if (carried.length) list += row("Held for next scan", `${esc(names(carried.map(x => x.key)))} · ${fmt(carriedN)} boards. These platforms are checked slowly, so they carry on in the next scan while the faster ones start over.`);
       list += row("Next scan", esc(nextText));
       list += row("Today", todayText);
     }
@@ -7086,36 +7516,87 @@ const scanDash = (() => {
     if (done.length) lines.push(`<tr class="dash-plat-done"><td colspan="5"><span class="st-done">✓ Done</span> ${done.map(x => `${esc(name(x.key))} <b>${fmt(x.p.main)}</b>`).join(" · ")}</td></tr>`);
     html(els.dPlat, lines.join(""));
   }
+  // The six totals. eta: this scan's time left (NaN while unknown or between scans).
+  function totals(now, r, eta) {
+    const live = Boolean(run && !run.endedAt);
+    saveCounts(false);
+    set(els.dSession, session.n ? fmt(session.n) : "–");
+    set(els.dSessionSub, session.since ? `${fmt(session.scans || 0)} scan${session.scans === 1 ? "" : "s"} since ${timeOfDay(session.since)}` : "Run Search to start");
+    set(els.dTotal, total.n ? fmt(total.n) : "–");
+    set(els.dTotalSub, total.since ? `in this browser since ${new Date(total.since).toLocaleDateString([], { month:"short", day:"numeric" })}` : "");
+    if (!run) {
+      set(els.dRate, "–"); set(els.dRateSub, "");
+    } else {
+      set(els.dRate, r ? fmt(r) : "–");
+      set(els.dRateSub, live ? (peakRate ? `peak ${fmt(peakRate)}` : "warming up") : "average last scan");
+    }
+    const hour = perHour(now);
+    set(els.dHour, hour.n ? fmt(hour.n) : "–");
+    set(els.dHourSub, !hour.n ? "" : hour.projected ? "at the pace so far" : "last 60 minutes");
+    set(els.dMain, fmt(state.main.length));
+    set(els.dMainSub, run ? `${fmt(live ? newCounts().newMain : run.newMain)} new this scan` : "");
+    // Time to next scan: under Continuous Scan the next one follows this one (never sooner than
+    // CONTINUOUS_MIN_CYCLE_MS after this one started) inside scan hours.
+    const next = nextScanAt();
+    let wait = NaN, sub = "";
+    if (live) {
+      if (!continuousSearch) sub = "Continuous Scan is off";
+      else if (Number.isFinite(eta)) {
+        const at = nextInScanHours(Math.max(now + eta + CONTINUOUS_GAP_MS, run.startedAt + CONTINUOUS_MIN_CYCLE_MS));
+        wait = at - now;
+        sub = `this scan ends in about ${clock(eta)}`;
+      } else sub = "after this scan";
+    } else if (next) {
+      wait = Math.max(0, next - now);
+      sub = `at ${whenLabel(next)}`;
+    } else sub = continuousSearch ? "" : "Continuous Scan is off";
+    set(els.dNext, Number.isFinite(wait) ? clock(wait) : live && continuousSearch ? "estimating" : "–");
+    set(els.dNextSub, sub);
+    if (now - (sessionLine.at || 0) >= 30000 && session.n) {
+      sessionLine.at = now;
+      sessionLine.push([now, session.n]);
+      if (sessionLine.length > 240) sessionLine.splice(0, sessionLine.length, ...sessionLine.filter((_, i, all) => i % 2 === 0 || i === all.length - 1));
+    }
+    if (live) sampleSparks(now, { rate:r, hour:hour.n, main:state.main.length, next:Number.isFinite(wait) ? wait : null });
+    drawLine(els.dSessionSpark, sessionLine, sessionLine[0]?.[0] || now, now, false);
+    // Checked total: one point per day for the last 30 days.
+    const days = [];
+    for (let i = 29; i >= 0; i--) {
+      const t = now - i * DAY_MS;
+      const n = total.days[dayKey(t)];
+      if (n !== undefined || days.length) days.push([t, n || 0]);
+    }
+    drawLine(els.dTotalSpark, days, days[0]?.[0] || now, now, false);
+  }
   // Tile sparklines: one point every 5 s for the whole scan. Past 240 points every other point is
   // dropped and the spacing doubles, so a long scan keeps its full shape at the same cost.
-  const SPARKS = { checked:"dCheckedSpark", rate:"dRateSpark", main:"dMainSpark", eta:"dEtaSpark" };
+  const SPARKS = { rate:"dRateSpark", hour:"dHourSpark", main:"dMainSpark", next:"dNextSpark" };
   function sampleSparks(now, values) {
     const sp = run.spark;
     if (now - sp.at < sp.every) return;
     sp.at = now;
     for (const key in SPARKS) if (values[key] !== null) sp[key].push([now, values[key]]);
-    if (sp.checked.length > 240) {
+    if (sp.rate.length > 240) {
       for (const key in SPARKS) sp[key] = sp[key].filter((_, i, all) => i % 2 === 0 || i === all.length - 1);
       sp.every *= 2;
     }
     drawSparks(now);
   }
+  function drawLine(svg, pts, t0, t1, steps) {
+    if (!svg) return;
+    const [fill, line] = svg.children;
+    if (pts.length < 2) { fill.setAttribute("d", ""); line.setAttribute("d", ""); return; }
+    const span = Math.max(1, t1 - t0);
+    const top = Math.max(1, ...pts.map(p => p[1]));
+    const X = t => ((t - t0) / span * 100).toFixed(2), Y = v => (38 - v / top * 36).toFixed(2);
+    let d = `M${X(pts[0][0])} ${Y(pts[0][1])}`;
+    for (let i = 1; i < pts.length; i++) d += steps ? ` H${X(pts[i][0])} V${Y(pts[i][1])}` : ` L${X(pts[i][0])} ${Y(pts[i][1])}`;
+    line.setAttribute("d", d);
+    fill.setAttribute("d", `${d} V40 H${X(pts[0][0])} Z`);
+  }
   function drawSparks(now) {
-    for (const key in SPARKS) {
-      const svg = els[SPARKS[key]];
-      if (!svg) continue;
-      const pts = run?.spark?.[key] || [];
-      const [fill, line] = svg.children;
-      if (pts.length < 2) { fill.setAttribute("d", ""); line.setAttribute("d", ""); continue; }
-      const t0 = run.startedAt, span = Math.max(1, (run.endedAt || now) - t0);
-      const top = Math.max(1, ...pts.map(p => p[1]));
-      const X = t => ((t - t0) / span * 100).toFixed(2), Y = v => (38 - v / top * 36).toFixed(2);
-      // Main candidates change in steps; the others are continuous.
-      let d = `M${X(pts[0][0])} ${Y(pts[0][1])}`;
-      for (let i = 1; i < pts.length; i++) d += key === "main" ? ` H${X(pts[i][0])} V${Y(pts[i][1])}` : ` L${X(pts[i][0])} ${Y(pts[i][1])}`;
-      line.setAttribute("d", d);
-      fill.setAttribute("d", `${d} V40 H${X(pts[0][0])} Z`);
-    }
+    // Main candidates change in steps; the others are continuous.
+    for (const key in SPARKS) drawLine(els[SPARKS[key]], run?.spark?.[key] || [], run?.startedAt || now, (run?.endedAt || now), key === "main");
   }
   function rolled(platform, count) {
     const p = run?.platforms.get(platform);
@@ -7534,7 +8015,7 @@ async function runScout(criteria, interactive, followUp = null) {
     for (const r of rolled) {
       rollFrom.set(r.platform, boardKey(r.from));
       scanDash.rolled(r.platform, r.count);
-      log(`${PLATFORM_NAMES[r.platform] || r.platform} turns requests away, so its other ${r.count.toLocaleString()} boards continue in the next scan, starting at ${r.from.slug}. Each looks back to its own last check.`);
+      log(`${PLATFORM_NAMES[r.platform] || r.platform} was among the slowest platforms left, so its other ${r.count.toLocaleString()} boards continue in the next scan, starting at ${r.from.slug}, while the faster platforms start over. Each looks back to its own last check.`);
     }
   }
   scanDash.finish(stopSignal.aborted);
@@ -7741,6 +8222,16 @@ function sortHeader(label, key, target) {
 const DONE_KEY = `${STORAGE_KEY}:doneMarks`;
 const DONE_SESSION_KEY = `${STORAGE_KEY}:appliedThisSession`; // Marks from when they lasted one tab carry over.
 const DONE_MAX = 20000;
+// A mark is kept 60 days. Posted within reaches back at most 30 days, so an older mark can only
+// match a job reposted under the same company, title and place; 60 days covers a repost after the
+// first posting ages out. At 100 marks a day that is about 6,000 marks, roughly half a megabyte.
+const DONE_KEEP_DAYS = 60;
+function pruneDone(now = Date.now()) {
+  const oldest = now - DONE_KEEP_DAYS * DAY_MS;
+  let removed = 0;
+  for (const [key, at] of doneJobs) if (at && at < oldest) { doneJobs.delete(key); removed++; }
+  return removed;
+}
 const doneJobs = new Map(); // job key -> when it was marked (ms)
 let hideDone = false;
 function loadDone() {
@@ -7750,6 +8241,7 @@ function loadDone() {
     if (saved) {
       for (const [key, at] of Object.entries(saved.marks || {})) doneJobs.set(key, Number(at) || 0);
       hideDone = Boolean(saved.hide);
+      if (pruneDone()) saveDone();
     }
   } catch {
     // Without local storage, marks still last until the page reloads.
@@ -7766,6 +8258,7 @@ try {
   }
 } catch {}
 function saveDone() {
+  pruneDone();
   if (doneJobs.size > DONE_MAX) {
     [...doneJobs].sort((a, b) => a[1] - b[1]).slice(0, doneJobs.size - DONE_MAX).forEach(([key]) => doneJobs.delete(key));
   }
@@ -7992,7 +8485,7 @@ function renderDiagnostics() {
   $("diagnostics").innerHTML = s.sourcesAttempted ? `
     <div class="an-head"><h2 class="an-title">Latest scan</h2><span class="an-sub">${esc(status)}</span></div>
     <div class="an-groups">
-      <section class="an-card tone-line-blue" aria-labelledby="anChecked">
+      <section class="an-card tone-line-accent" aria-labelledby="anChecked">
         <h3 class="an-h" id="anChecked">Checked</h3>
         ${row("Boards checked", fmt(s.sourcesAttempted), total ? `of ${fmt(total)}` : "")}
         ${row("Boards that answered", fmt(s.sourcesSucceeded), pct(s.sourcesSucceeded, s.sourcesAttempted))}
@@ -8128,30 +8621,22 @@ function applyRemoteUsPreset() {
   refreshConfigDerived(false);
   if (saved) setStatus("Preset applied: age 14 days, US remote, metro cleared, posted-salary not required. Now click Run Search.", { sticky: true });
 }
-// Dark (high contrast) is the default, set on <html>; a Light choice saved in this browser wins.
 const THEME_KEY = "jobBoardsScannerTheme";
-function initThemeToggle() {
-  try { if (localStorage.getItem(THEME_KEY) === "light") delete document.documentElement.dataset.theme; } catch { /* stays dark */ }
-  const btn = $("themeBtn");
-  if (!btn) return;
-  const show = () => {
-    const dark = document.documentElement.dataset.theme === "dark";
-    btn.setAttribute("aria-pressed", String(dark));
-    btn.title = dark ? "Light mode" : "Dark mode";
-    // Shows what a click switches to: a moon in light mode, a sun in dark mode.
-    btn.innerHTML = dark
-      ? '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
-      : '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M13.5 10.2A6 6 0 0 1 5.8 2.5a6 6 0 1 0 7.7 7.7z" fill="currentColor"/></svg>';
-  };
-  btn.addEventListener("click", () => {
-    const dark = document.documentElement.dataset.theme !== "dark";
-    if (dark) document.documentElement.dataset.theme = "dark";
-    else delete document.documentElement.dataset.theme;
-    try { localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); } catch { /* applies for this visit */ }
-    show();
+function initThemePicker() {
+  const picker = $("themeSelect");
+  const apply = () => {
+    document.documentElement.dataset.theme = picker.value;
+    $("flowDotColor").textContent = picker.selectedOptions[0].dataset.flowColor;
     scanDash.retheme();
+  };
+  const defaultTheme = picker.value;
+  try { picker.value = localStorage.getItem(THEME_KEY) || defaultTheme; } catch { /* use the default */ }
+  if (!picker.value) picker.value = defaultTheme;
+  apply();
+  picker.addEventListener("change", () => {
+    apply();
+    try { localStorage.setItem(THEME_KEY, picker.value); } catch { /* applies for this visit */ }
   });
-  show();
 }
 // Views: Search (results, the default once a title is set), Analytics (Run Report and Run Log),
 // Configuration and Feedback.
@@ -8354,10 +8839,13 @@ function refreshSourceSummary() {
   pill.textContent = custom ? `Custom list (+${added.toLocaleString()}, −${removed.toLocaleString()}) · ${defaults.size.toLocaleString()} defaults` : "Default list";
   const byPlatform = new Map();
   sources.forEach(src => byPlatform.set(src.platform, (byPlatform.get(src.platform) || 0) + 1));
-  $("sourceSummaryBreakdown").textContent = [...byPlatform.entries()]
-    .sort((a, b) => b[1] - a[1])
-    .map(([platform, n]) => `${PLATFORM_NAMES[platform] || platform} ${n.toLocaleString()}`)
-    .join(" · ");
+  const off = platformsOff();
+  const offCount = [...byPlatform.keys()].filter(p => off.has(p)).length;
+  $("sourceSummaryBreakdown").textContent = offCount ? `${offCount} platform${offCount === 1 ? "" : "s"} off: ${[...byPlatform.keys()].filter(p => off.has(p)).map(p => PLATFORM_NAMES[p] || p).join(", ")}` : "";
+  const box = $("sourcePlatforms");
+  const list = [...byPlatform.entries()].sort((a, b) => b[1] - a[1]);
+  const html = list.map(([platform, n]) => `<label class="cfg-platform"><input type="checkbox" data-platform="${esc(platform)}"${off.has(platform) ? "" : " checked"}> ${esc(PLATFORM_NAMES[platform] || platform)} <span>${n.toLocaleString()}</span></label>`).join("");
+  if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; }
 }
 function refreshMetroUi() {
   const isCustom = normalizeMetroValue($("metroPreset").value) === "custom";
@@ -8507,6 +8995,7 @@ function platformQueue(sources, connections, signal, canRoll = () => false) {
     lists.get(src.platform).items.push(index);
   });
   let total = 0, globalLimit = connections, globalCutAt = -Infinity, peak = 0;
+  const queueStartedAt = Date.now();
   let waiting = [], gapTimer = 0;
   const wake = () => { const w = waiting; waiting = []; w.forEach(resolve => resolve()); };
   signal?.addEventListener("abort", wake, { once: true });
@@ -8531,7 +9020,7 @@ function platformQueue(sources, connections, signal, canRoll = () => false) {
   function maybeRoll() {
     if (!canRoll()) return;
     const open = [...lists].filter(([, l]) => l.next < l.items.length);
-    if (!open.length || !open.every(([p]) => tune.get(p).cutAt > -Infinity && !tune.get(p).gaveUp)) return;
+    if (!open.length || !open.every(([p]) => mayRoll(p) && !tune.get(p).gaveUp)) return;
     if (open.reduce((n, [, l]) => n + l.items.length - l.next, 0) < ROLL_MIN_BOARDS) return;
     for (const [platform] of open) rollPlatform(platform);
     wake();
@@ -8665,8 +9154,15 @@ function platformQueue(sources, connections, signal, canRoll = () => false) {
   // there is most likely a refusal sent without the headers a browser needs to read it.
   const trusted = platform => (tune.get(platform)?.answered || 0) > 0;
   const gaveUp = platform => Boolean(tune.get(platform)?.gaveUp);
-  // Turned requests away at least once this scan (its boards may roll to the next scan).
+  // Turned requests away at least once this scan, or checked slowly on purpose: its boards may
+  // roll to the next scan.
   const refusedOnce = platform => (tune.get(platform)?.cutAt ?? -Infinity) > -Infinity;
+  // A slow-by-design platform rolls only after the scan has run CONTINUOUS_MIN_CYCLE_MS (the next scan
+  // could not start sooner anyway) and only when the scan also has faster platforms that finished.
+  const slowByDesign = platform => platform in PLATFORM_MIN_GAP_MS || platform in PLATFORM_CONNECTION_CAP;
+  const hasFast = [...lists.keys()].some(p => !slowByDesign(p));
+  const mayRoll = platform => refusedOnce(platform)
+    || (hasFast && slowByDesign(platform) && Date.now() - queueStartedAt >= CONTINUOUS_MIN_CYCLE_MS);
   // Page responsiveness: lag is how late a 250 ms timer fired. Only real stutter (over 250 ms on
   // average) eases the total off a quarter, at most every two seconds and never below half the
   // maximum (or 8); under 100 ms it climbs back about two connections a second.
@@ -8717,7 +9213,7 @@ function platformQueue(sources, connections, signal, canRoll = () => false) {
     }
     return out;
   }
-  return { cap, take, release, success, retry, pushback, pageLag, snapshot, status, trusted, gaveUp, refusedOnce, rolled: () => rolled };
+  return { cap, take, release, success, retry, pushback, pageLag, snapshot, status, trusted, gaveUp, refusedOnce, mayRoll, rolled: () => rolled };
 }
 function currentConnections() {
   const n = Math.round(scoreInput("connections", SOURCE_CONCURRENCY));
@@ -8785,13 +9281,16 @@ function validateRunInputs(interactive) {
   const criteria = currentCriteria();
   const problems = [];
   if (!criteria.titleStrong.length && !criteria.titleModerate.length) problems.push({ focus: "titleStrong-entry", message: "Add at least one title to Primary or Related titles to run a search." });
-  if (!criteria.sources.length) problems.push({ focus: "sourceList", message: "Add at least one source to run a search." });
+  if (!criteria.sources.length) problems.push(parseSources($("sourceList").value).length
+    ? { focus: "sourcePlatforms", message: "Switch on at least one platform in Sources to run a search." }
+    : { focus: "sourceList", message: "Add at least one source to run a search." });
   if (!problems.length) return criteria;
   if (!interactive) return null;
   setView("config");
   refreshAlerts(false);
-  if (!criteria.sources.length) setSourceEditor(true);
-  $(problems[0].focus).focus();
+  if (!parseSources($("sourceList").value).length) setSourceEditor(true);
+  const focusEl = $(problems[0].focus);
+  (focusEl.querySelector?.("input") || focusEl).focus();
   announce(problems.map(p => p.message).join(" "));
   return null;
 }
@@ -8850,7 +9349,7 @@ function whenLabel(ms) {
 // When the next Continuous Scan starts, or 0 when none is planned (off, or a scan is running).
 function nextScanAt() {
   if (!continuousSearch || runController) return 0;
-  return nextInScanHours(Math.max(Date.now(), lastSearchEndedAt + CONTINUOUS_GAP_MS));
+  return nextInScanHours(Math.max(Date.now(), lastSearchEndedAt + CONTINUOUS_GAP_MS, lastSearchStartedAt + CONTINUOUS_MIN_CYCLE_MS));
 }
 // Continuous Scan comes back on by itself when the scanner reopens after its tab or the browser
 // closed while it was on (a browser restart or crash). While it is on, the tab notes the time
@@ -9458,6 +9957,10 @@ function initConfigWidgets() {
     setSourceEditor(!sourceEditorOpen);
   });
   $("restoreSourcesBtn").addEventListener("click", restoreDefaultSources);
+  $("sourcePlatforms").addEventListener("change", e => {
+    const box = e.target.closest("input[data-platform]");
+    if (box) setPlatformOn(box.dataset.platform, box.checked);
+  });
   $("resetScoringBtn").addEventListener("click", resetScoring);
   $("configView").addEventListener("input", e => { if (e.target.type === "number") refreshScoringNotes(); });
   refreshConfigWidgets();
@@ -9603,7 +10106,7 @@ function init() {
   CRITERIA_FIELDS.forEach(id => $(id).addEventListener("change", updateConfigSummary));
   initConfigWidgets();
   initProfileControls();
-  initThemeToggle();
+  initThemePicker();
   scanDash.init();
   // Every visit opens Search, ready to run with the loaded profile. Configuration opens only
   // when there are no titles to search for.
