@@ -1052,6 +1052,7 @@
   }
 
 </style>
+<script id="themeEarly">try { const t = localStorage.getItem("jobBoardsScannerTheme"); if (t) document.documentElement.dataset.theme = t; } catch (e) { /* the default theme */ }</script>
 </head>
 <body>
 <header class="topbar">
@@ -1492,8 +1493,8 @@
           </div>
         </div>
         <div class="dash-beat">
-          <div class="dash-tile"><svg class="dash-spark" id="dSessionSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Checked this session</span><b id="dSession">&ndash;</b><small id="dSessionSub">Run Search to start</small></div>
-          <div class="dash-tile"><svg class="dash-spark" id="dTotalSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Checked total</span><b id="dTotal">&ndash;</b><small id="dTotalSub"></small></div>
+          <div class="dash-tile" title="Every board checked since this tab opened. A refresh keeps the count; closing the tab starts it again."><svg class="dash-spark" id="dSessionSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards checked, this tab</span><b id="dSession">&ndash;</b><small id="dSessionSub">Run Search to start</small></div>
+          <div class="dash-tile" title="Every board checked in this browser, kept through refreshes, closing the browser and restarts. Clearing this site's data in the browser resets it."><svg class="dash-spark" id="dTotalSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards checked, all time</span><b id="dTotal">&ndash;</b><small id="dTotalSub"></small></div>
           <div class="dash-tile"><svg class="dash-spark" id="dRateSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards per minute</span><b id="dRate">&ndash;</b><small id="dRateSub"></small></div>
           <div class="dash-tile"><svg class="dash-spark" id="dHourSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards per hour</span><b id="dHour">&ndash;</b><small id="dHourSub"></small></div>
           <div class="dash-tile main"><svg class="dash-spark" id="dMainSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Main candidates total</span><b id="dMain">0</b><small id="dMainSub"></small></div>
@@ -7572,7 +7573,7 @@ const scanDash = (() => {
     set(els.dSession, session.n ? fmt(session.n) : "–");
     set(els.dSessionSub, session.since ? `${fmt(session.scans || 0)} scan${session.scans === 1 ? "" : "s"} since ${timeOfDay(session.since)}` : "Run Search to start");
     set(els.dTotal, total.n ? fmt(total.n) : "–");
-    set(els.dTotalSub, total.since ? `in this browser since ${new Date(total.since).toLocaleDateString([], { month:"short", day:"numeric" })}` : "");
+    set(els.dTotalSub, total.since ? `since ${new Date(total.since).toLocaleDateString([], { month:"short", day:"numeric" })}, kept after restarts` : "");
     if (!run) {
       set(els.dRate, "–"); set(els.dRateSub, "");
     } else {
@@ -7608,7 +7609,7 @@ const scanDash = (() => {
     }
     if (live) sampleSparks(now, { rate:r, hour:hour.n, main:state.main.length, next:Number.isFinite(wait) ? wait : null });
     drawLine(els.dSessionSpark, sessionLine, sessionLine[0]?.[0] || now, now, false);
-    // Checked total: one point per day for the last 30 days.
+    // Boards checked, all time: one point per day for the last 30 days.
     const days = [];
     for (let i = 29; i >= 0; i--) {
       const t = now - i * DAY_MS;
@@ -8670,6 +8671,7 @@ function applyRemoteUsPreset() {
   refreshConfigDerived(false);
   if (saved) setStatus("Preset applied: age 14 days, US remote, metro cleared, posted-salary not required. Now click Run Search.", { sticky: true });
 }
+// The head script applies the saved theme before the page first paints; this keeps the picker in step.
 const THEME_KEY = "jobBoardsScannerTheme";
 function initThemePicker() {
   const picker = $("themeSelect");
