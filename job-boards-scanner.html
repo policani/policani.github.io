@@ -598,6 +598,8 @@
   .dash-dots i.h { background:var(--dot-held); border-color:var(--dot-held); }
   .dash-key { display:flex; flex-wrap:wrap; gap:4px 14px; margin:8px 0 0; font-size:12px; }
   .dash-key[hidden] { display:none; }
+  .dash-key .cover-only, .dash-key.is-cover .scan-only { display:none; }
+  .dash-key.is-cover .cover-only { display:inline; }
   .dash-key span { display:inline-flex; align-items:center; gap:6px; }
   .dash-key i { width:9px; height:9px; border-radius:50%; border:1.5px solid var(--dot-line); }
   .dash-key i.c { background:var(--green); border-color:var(--green); }
@@ -1516,7 +1518,7 @@
       <b class="dash-big" id="dLeftBig">No scan yet</b>
       <dl class="dash-left" id="dLeftList"></dl>
       <div class="dash-dots" id="dDots" aria-hidden="true"></div>
-      <p class="dash-key" id="dDotsKey" hidden><span>Each dot is 1% of this scan's boards:</span><span><i class="c"></i>Checked</span><span><i class="h"></i>Held for the next scan</span><span><i></i>Not checked yet</span></p>
+      <p class="dash-key" id="dDotsKey" hidden><span>Each dot is 1% of this scan's boards:</span><span><i class="c"></i>Checked<span class="cover-only"> in the last hour</span></span><span class="scan-only"><i class="h"></i>Held for the next scan</span><span><i></i>Not checked yet</span></p>
     </div>
     <div class="dash-card">
       <div class="dash-head">
@@ -1611,13 +1613,14 @@ const MAIN_HISTORY_DAYS = 31;
 const seenMainMatches = new Map();
 let continuousSearch = false;
 let continuousTimer;
-// Rolling boards (Continuous Scan). A platform checked slowly on purpose (Workable allows about one
-// request a second, Rippling opens job pages) or one that turns requests away can take twice as
-// long as all the others together. While Continuous Scan is on, a scan ends once only such boards
-// are left; the next scan starts that platform where it stopped, so the slow platform keeps working
-// across scans while the fast ones start over, and every board still gets checked once per pass
-// through its platform. Each board's look-back reaches to its own last check, so a board carried
-// over misses nothing.
+// Rolling boards (Continuous Scan). A straggler (Workable allows about one request a second,
+// Rippling opens job pages, a large platform takes longer) never holds back the platforms that
+// finished. Once one platform has finished its pass and the scan has run 15 minutes, every platform
+// with ROLL_MIN_BOARDS or more left continues in the next scan where it stopped, so each platform
+// works through its own boards at its own pace across scans, and every board is still checked once
+// per pass through its platform, never sooner than 15 minutes apart. A platform that turns requests
+// away rolls once only such platforms are left. Each board's look-back reaches to its own last
+// check, so a board carried over misses nothing.
 const ROLL_MIN_BOARDS = 30;
 // Job feeds that cover many companies ask for few checks (their API terms, November 2026):
 // Remotive at most 4 a day, with jobs shown 24 hours after posting; Himalayas refreshes its data
@@ -5481,6 +5484,8 @@ function clearLog() {
   $("log").textContent = "";
 }
 function updateProgress(done, total, label) {
+  // Under Continuous Scan the dashboard shows coverage (boards checked in the last hour) instead.
+  if (scanDash.coverageMode()) return;
   const pct = total ? Math.round((done / total) * 100) : 0;
   $("progressFill").style.width = Math.max(0, Math.min(100, pct)) + "%";
   $("progressPct").textContent = `${pct}% (${done}/${total || 0})`;
@@ -7330,7 +7335,20 @@ const scanDash = (() => {
     tick();
     setInterval(tick, 1000);
   }
+  // Under Continuous Scan a straggler's boards carry over, so no single scan reaches 100%. The
+  // measure that stays true is coverage: how many of the boards were checked in the last hour.
+  // The job feeds are left out (their terms allow a check every 1 to 6 hours).
+  let coverKeys = [];
+  const COVER_MS = HOUR_MS;
+  function coverage(now) {
+    const since = now - COVER_MS;
+    let n = 0;
+    for (const key of coverKeys) { const at = boardCheckedAt.get(key); if (at !== undefined && at >= since) n++; }
+    return { n, total: coverKeys.length };
+  }
+  const coverageMode = () => continuousSearch && coverKeys.length > 0;
   function start(sources, maxConnections) {
+    coverKeys = sources.filter(src => !FEED_RULES[src.platform]).map(boardKey);
     const platforms = new Map();
     for (const src of sources) {
       const p = platforms.get(src.platform) || { total:0, done:0, issues:0, refused:0, recent:[], main:0, carried:0 };
@@ -7403,8 +7421,8 @@ const scanDash = (() => {
   }
   // Time left: the overall pace, and near the end (85% checked) the slowest platform's own pace
   // over the last two minutes when that is longer, since the last boards often sit on one platform.
-  // Under Continuous Scan, a platform that has turned requests away will roll its last boards into
-  // the next scan, so it does not set the end of this one.
+  // Under Continuous Scan the scan ends once one platform has finished its pass and the minimum cycle
+  // has passed (the rest continue in the next scan), so the estimate stops there.
   function timeLeft(now, overallRate) {
     const rolls = name => continuousSearch && activeQueue?.mayRoll(name);
     let rollLeft = 0;
@@ -7415,6 +7433,20 @@ const scanDash = (() => {
       if (rolls(name)) continue;
       const left = p.total - p.done;
       if (left && speed && run.done / run.total >= 0.85) worst = Math.max(worst, left / speed);
+    }
+    if (continuousSearch && activeQueue) {
+      const finish = [], short = [];
+      for (const [, p] of run.platforms) {
+        if (p.carried) continue;
+        const left = p.total - p.done, speed = pace(p, now);
+        const ms = !left ? 0 : speed ? left / speed : Infinity;
+        finish.push(ms);
+        if (left && left < ROLL_MIN_BOARDS) short.push(ms);
+      }
+      if (finish.length) {
+        const end = Math.max(activeQueue.cycleEndsIn(now), Math.min(...finish), ...short);
+        if (Number.isFinite(end)) worst = Math.min(worst, end);
+      }
     }
     return worst;
   }
@@ -7468,6 +7500,13 @@ const scanDash = (() => {
     }
     const live = !run.endedAt, r = rate(now), s = state.stats;
     if (live && run.done) peakRate = Math.max(peakRate, r);
+    const cov = coverageMode() ? coverage(now) : null;
+    if (cov) {
+      const p = Math.floor(cov.n / Math.max(1, cov.total) * 100);
+      $("progressFill").style.width = `${p}%`;
+      set($("progressPct"), `${p}% (${fmt(cov.n)}/${fmt(cov.total)})`);
+      set($("progressLabel"), "Checked in the last hour");
+    }
     // Totals
     const elapsed = (run.endedAt || now) - run.startedAt;
     const eta = live && elapsed > 15000 ? timeLeft(now, r) : NaN;
@@ -7485,7 +7524,7 @@ const scanDash = (() => {
     const sum = list => list.reduce((n, x) => n + x.left, 0);
     let list = "";
     if (live) {
-      set(els.dLeftBig, run.done ? `${fmt(run.total - run.done)} boards left` : "Starting up");
+      set(els.dLeftBig, cov ? `${fmt(cov.total - cov.n)} boards not checked in the last hour` : run.done ? `${fmt(run.total - run.done)} boards left` : "Starting up");
       list += row("Still checking", checking.length ? `${esc(names(checking.map(x => x.key)))} · ${fmt(sum(checking))} boards` : "Nothing else");
       if (slowed.length) list += row("Waiting on sites", `${esc(names(slowed.map(x => x.key)))} · ${fmt(sum(slowed))} boards. ${continuousSearch ? "Any not checked by the end go first in the next scan." : "The scanner keeps retrying them."}`);
       if (carried.length) list += row("Held for next scan", `${esc(names(carried.map(x => x.key)))} · ${fmt(carriedN)} boards`);
@@ -7498,15 +7537,22 @@ const scanDash = (() => {
     } else {
       set(els.dLeftBig, run.stopped ? "Scan stopped" : "Scan finished");
       list += row("This scan", `${fmt(run.done)} boards · <span class="g">${fmt(run.main)}</span> Main candidates, ${fmt(run.newMain)} new`);
-      if (carried.length) list += row("Held for next scan", `${esc(names(carried.map(x => x.key)))} · ${fmt(carriedN)} boards. These platforms are checked slowly, so they carry on in the next scan while the faster ones start over.`);
+      if (carried.length) list += row("Held for next scan", `${esc(names(carried.map(x => x.key)))} · ${fmt(carriedN)} boards. These platforms carry on in the next scan, where they stopped, so the platforms that finished start over without waiting.`);
       list += row("Next scan", esc(nextText));
       list += row("Today", todayText);
     }
     html(els.dLeftList, list);
     // Each dot is 1% of this scan's boards.
     const pct = n => Math.round(n / Math.max(1, run.total) * 100);
-    const checkedDots = Math.min(100, pct(run.done)), heldDots = Math.min(100 - checkedDots, pct(carriedN));
-    if (els.dDotsKey) els.dDotsKey.hidden = false;
+    const checkedDots = cov ? Math.min(100, Math.floor(cov.n / Math.max(1, cov.total) * 100)) : Math.min(100, pct(run.done));
+    const heldDots = cov ? 0 : Math.min(100 - checkedDots, pct(carriedN));
+    if (els.dDotsKey) {
+      els.dDotsKey.hidden = false;
+      els.dDotsKey.classList.toggle("is-cover", Boolean(cov));
+      const first = els.dDotsKey.firstElementChild;
+      const text = cov ? "Each dot is 1% of your boards:" : "Each dot is 1% of this scan's boards:";
+      if (first.textContent !== text) first.textContent = text;
+    }
     html(els.dDots, '<i class="c"></i>'.repeat(checkedDots) + '<i class="h"></i>'.repeat(heldDots) + "<i></i>".repeat(100 - checkedDots - heldDots));
     // Platforms: one line each while working; finished platforms share one line.
     const working = rows.filter(x => x.cls !== "done").sort((a, b) => b.left - a.left);
@@ -7603,7 +7649,7 @@ const scanDash = (() => {
     if (p) p.carried = count;
     tick();
   }
-  return { init, start, answered, board, finish, rolled, retheme: flow.retheme };
+  return { init, start, answered, board, finish, rolled, coverageMode, retheme: flow.retheme };
 })();
 function resetState() {
   Object.assign(ghPace, { gap: 0, next: 0, pausedUntil: 0, failStreak: 0 });
@@ -8015,7 +8061,7 @@ async function runScout(criteria, interactive, followUp = null) {
     for (const r of rolled) {
       rollFrom.set(r.platform, boardKey(r.from));
       scanDash.rolled(r.platform, r.count);
-      log(`${PLATFORM_NAMES[r.platform] || r.platform} was among the slowest platforms left, so its other ${r.count.toLocaleString()} boards continue in the next scan, starting at ${r.from.slug}, while the faster platforms start over. Each looks back to its own last check.`);
+      log(`${PLATFORM_NAMES[r.platform] || r.platform} was still working when other platforms had finished, so its other ${r.count.toLocaleString()} boards continue in the next scan, starting at ${r.from.slug}, and the finished platforms start over without waiting. Each looks back to its own last check.`);
     }
   }
   scanDash.finish(stopSignal.aborted);
@@ -8996,6 +9042,8 @@ function platformQueue(sources, connections, signal, canRoll = () => false) {
   });
   let total = 0, globalLimit = connections, globalCutAt = -Infinity, peak = 0;
   const queueStartedAt = Date.now();
+  // Wake waiting connections when the minimum cycle is reached, so a scan can end then.
+  setTimeout(() => wake(), CONTINUOUS_MIN_CYCLE_MS + 50);
   let waiting = [], gapTimer = 0;
   const wake = () => { const w = waiting; waiting = []; w.forEach(resolve => resolve()); };
   signal?.addEventListener("abort", wake, { once: true });
@@ -9019,10 +9067,22 @@ function platformQueue(sources, connections, signal, canRoll = () => false) {
   }
   function maybeRoll() {
     if (!canRoll()) return;
-    const open = [...lists].filter(([, l]) => l.next < l.items.length);
-    if (!open.length || !open.every(([p]) => mayRoll(p) && !tune.get(p).gaveUp)) return;
-    if (open.reduce((n, [, l]) => n + l.items.length - l.next, 0) < ROLL_MIN_BOARDS) return;
-    for (const [platform] of open) rollPlatform(platform);
+    const open = [...lists].filter(([p, l]) => l.next < l.items.length && !tune.get(p).gaveUp);
+    if (!open.length) return;
+    const left = ([, l]) => l.items.length - l.next;
+    // Only platforms that turned requests away are left: they all continue in the next scan.
+    if (open.every(([p]) => refusedOnce(p)) && open.reduce((n, x) => n + left(x), 0) >= ROLL_MIN_BOARDS) {
+      for (const [platform] of open) rollPlatform(platform);
+      wake();
+      return;
+    }
+    // A straggler never holds back the platforms that finished: once one platform has finished its
+    // pass and the scan has run CONTINUOUS_MIN_CYCLE_MS, every platform with ROLL_MIN_BOARDS or more
+    // left continues in the next scan, where it stopped. A platform with fewer left finishes here.
+    if (!cycleDue()) return;
+    const rolling = open.filter(x => left(x) >= ROLL_MIN_BOARDS);
+    if (!rolling.length) return;
+    for (const [platform] of rolling) rollPlatform(platform);
     wake();
   }
   async function take() {
@@ -9157,12 +9217,14 @@ function platformQueue(sources, connections, signal, canRoll = () => false) {
   // Turned requests away at least once this scan, or checked slowly on purpose: its boards may
   // roll to the next scan.
   const refusedOnce = platform => (tune.get(platform)?.cutAt ?? -Infinity) > -Infinity;
-  // A slow-by-design platform rolls only after the scan has run CONTINUOUS_MIN_CYCLE_MS (the next scan
-  // could not start sooner anyway) and only when the scan also has faster platforms that finished.
-  const slowByDesign = platform => platform in PLATFORM_MIN_GAP_MS || platform in PLATFORM_CONNECTION_CAP;
-  const hasFast = [...lists.keys()].some(p => !slowByDesign(p));
-  const mayRoll = platform => refusedOnce(platform)
-    || (hasFast && slowByDesign(platform) && Date.now() - queueStartedAt >= CONTINUOUS_MIN_CYCLE_MS);
+  // The scan may end early once some platform has finished its pass (all its boards answered) and the
+  // scan has run CONTINUOUS_MIN_CYCLE_MS: the next scan could not start sooner anyway, and each board
+  // is still asked at most once per pass through its platform.
+  const finishedPass = () => [...lists].some(([p, l]) => l.next >= l.items.length && !tune.get(p).busy && !isRolled(p));
+  const cycleDue = () => Date.now() - queueStartedAt >= CONTINUOUS_MIN_CYCLE_MS && finishedPass();
+  const mayRoll = platform => refusedOnce(platform) || cycleDue();
+  // When the scan may end early: the minimum cycle, or the first platform's finish if that is later.
+  const cycleEndsIn = (now = Date.now()) => Math.max(0, queueStartedAt + CONTINUOUS_MIN_CYCLE_MS - now);
   // Page responsiveness: lag is how late a 250 ms timer fired. Only real stutter (over 250 ms on
   // average) eases the total off a quarter, at most every two seconds and never below half the
   // maximum (or 8); under 100 ms it climbs back about two connections a second.
@@ -9213,7 +9275,7 @@ function platformQueue(sources, connections, signal, canRoll = () => false) {
     }
     return out;
   }
-  return { cap, take, release, success, retry, pushback, pageLag, snapshot, status, trusted, gaveUp, refusedOnce, mayRoll, rolled: () => rolled };
+  return { cap, take, release, success, retry, pushback, pageLag, snapshot, status, trusted, gaveUp, refusedOnce, mayRoll, cycleEndsIn, rolled: () => rolled };
 }
 function currentConnections() {
   const n = Math.round(scoreInput("connections", SOURCE_CONCURRENCY));
