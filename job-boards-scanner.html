@@ -150,35 +150,35 @@
     font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;
   }
   .analytics-log { height:auto; min-height:120px; max-height:min(60vh, 560px); }
-  .progress-wrap { margin-bottom:0; }
-  .progress-meta h2 { margin:0; flex:none; }
+  .progress-wrap { margin:4px 0 10px; }
   .progress-meta #progressLabel { flex:1 1 auto; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
   /* Scan dashboard: cards in the page's own palette and type. Blue = postings being checked,
      green = Main candidates, amber = held or waiting, slate = screened out. */
-  .dash { display:grid; gap:14px; margin-top:14px; }
+  .dash { display:grid; gap:14px; }
   .dash-card { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:14px; box-shadow:var(--shadow); min-width:0; }
   .dash-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; margin-bottom:10px; }
   .dash-head h2 { margin:0; }
   .dash-head p { flex:1 1 100%; margin:0; font-size:13px; }
   .dash-count { font-size:13px; color:var(--ink); font-variant-numeric:tabular-nums; }
-  .dash-flow { display:block; width:100%; height:330px; }
-  .dash-pair { display:grid; grid-template-columns:minmax(0, 1fr); gap:14px; }
+  .dash-flow { display:block; width:100%; height:270px; }
+  /* What's left and Platforms sit under Main Candidates, so new Main jobs show without scrolling. */
+  .dash-pair { display:grid; grid-template-columns:minmax(0, 1fr); gap:14px; margin-top:14px; }
   @media (min-width:800px) { .dash-pair { grid-template-columns:minmax(0, 1fr) minmax(0, 1.5fr); } }
   .dash-big { display:block; margin:0 0 8px; font-size:20px; font-weight:800; color:var(--blue2); font-variant-numeric:tabular-nums; }
   .dash-left { display:grid; grid-template-columns:8.5em minmax(0, 1fr); gap:6px 10px; margin:0; font-size:13px; }
   .dash-left dt { font-size:12px; font-weight:700; color:var(--blue2); }
   .dash-left dd { margin:0; color:var(--ink); }
-  .dash .g { color:var(--green); font-weight:800; }
+  .dash .g, .dash-pair .g { color:var(--green); font-weight:800; }
   .dash-dots { display:grid; grid-template-columns:repeat(20, 10px); gap:4px; margin:14px 0 0; }
   .dash-dots:empty { display:none; }
   .dash-dots i { width:10px; height:10px; border-radius:50%; border:1.5px solid #b8c6d4; }
-  .dash-dots i.c { background:var(--blue); border-color:var(--blue); }
+  .dash-dots i.c { background:var(--green); border-color:var(--green); }
   .dash-dots i.h { background:#d9a23a; border-color:#d9a23a; }
   .dash-key { display:flex; flex-wrap:wrap; gap:4px 14px; margin:8px 0 0; font-size:12px; }
   .dash-key[hidden] { display:none; }
   .dash-key span { display:inline-flex; align-items:center; gap:6px; }
   .dash-key i { width:9px; height:9px; border-radius:50%; border:1.5px solid #b8c6d4; }
-  .dash-key i.c { background:var(--blue); border-color:var(--blue); }
+  .dash-key i.c { background:var(--green); border-color:var(--green); }
   .dash-key i.h { background:#d9a23a; border-color:#d9a23a; }
   .dash-plat { table-layout:fixed; font-size:13px; }
   .dash-plat th, .dash-plat td { padding:6px 8px; vertical-align:middle; }
@@ -194,13 +194,15 @@
   .dash-plat-done b { color:var(--ink); font-variant-numeric:tabular-nums; }
   .dash-plat-empty { color:var(--muted); white-space:normal !important; }
   @media (max-width:640px) { .dash-plat th:nth-child(3), .dash-plat td.dash-plat-note { display:none; } }
-  .dash-beat { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px; }
-  .dash-tile { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:10px 12px; box-shadow:var(--shadow); min-width:0; }
+  /* The four totals: one strip at the foot of the flow card. */
+  .dash-beat { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); border:1px solid var(--line); border-radius:8px; }
+  .dash-tile { padding:8px 12px; min-width:0; }
+  .dash-tile + .dash-tile { border-left:1px solid var(--line); }
   .dash-tile > span { display:block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
   .dash-tile b { display:block; margin:2px 0 1px; font-size:22px; font-weight:800; color:var(--blue2); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .dash-tile.main b { color:var(--green); }
   .dash-tile small { display:block; font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  @media (max-width:640px) { .dash-beat { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+  @media (max-width:640px) { .dash-beat { grid-template-columns:repeat(2, minmax(0, 1fr)); } .dash-tile:nth-child(3) { border-left:0; } .dash-tile:nth-child(n+3) { border-top:1px solid var(--line); } }
   .progress-meta {
     display:flex;
     justify-content:space-between;
@@ -212,9 +214,9 @@
   }
   .progress-meta b { color:var(--blue2); }
   .progress-track {
-    height:12px;
+    height:8px;
     border:1px solid #b8d8ef;
-    border-radius:7px;
+    border-radius:5px;
     background:#e7f0f7;
     overflow:hidden;
   }
@@ -312,7 +314,8 @@
     display:inline-block;
     margin:0 4px 4px 0;
     padding:2px 6px;
-    border-radius:999px;
+    border-radius:6px;
+    line-height:1.35;
     border:1px solid #c6d9e9;
     background:#eef7ff;
     color:var(--blue2);
@@ -1070,19 +1073,6 @@
 <div class="sr-only" id="cfgAnnounce" aria-live="polite" aria-atomic="true"></div>
 
 <main class="results-view" id="resultsView" role="tabpanel" aria-labelledby="tabSearch">
-    <div class="card">
-      <div class="progress-wrap">
-        <div class="progress-meta">
-          <h2>Scan Progress</h2>
-          <b id="progressLabel">Idle</b>
-          <span id="progressPct">0%</span>
-        </div>
-        <div class="progress-track" aria-label="Run progress">
-          <div class="progress-fill" id="progressFill"></div>
-        </div>
-      </div>
-    </div>
-
     <section class="dash" id="scanDash" aria-label="Scan dashboard">
       <div class="dash-card">
         <div class="dash-head">
@@ -1091,34 +1081,21 @@
         </div>
         <canvas class="dash-flow" id="dFlow" aria-hidden="true"></canvas>
         <p class="sr-only" id="dFlowText"></p>
-      </div>
-      <div class="dash-pair">
-        <div class="dash-card">
-          <div class="dash-head">
-            <h2>What's left</h2>
-            <p>Boards this scan hasn't checked yet, and what they're likely to add.</p>
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <b id="progressLabel">Idle</b>
+            <span id="progressPct">0%</span>
           </div>
-          <b class="dash-big" id="dLeftBig">No scan yet</b>
-          <dl class="dash-left" id="dLeftList"></dl>
-          <div class="dash-dots" id="dDots" aria-hidden="true"></div>
-          <p class="dash-key" id="dDotsKey" hidden><span>Each dot is 1% of this scan's boards:</span><span><i class="c"></i>Checked</span><span><i class="h"></i>Held for the next scan</span><span><i></i>Not checked yet</span></p>
-        </div>
-        <div class="dash-card">
-          <div class="dash-head">
-            <h2>Platforms</h2>
-            <p>Each job-board platform's progress. Finished platforms share the last line, with their Main candidates.</p>
+          <div class="progress-track" aria-label="Run progress">
+            <div class="progress-fill" id="progressFill"></div>
           </div>
-          <table class="dash-plat">
-            <thead><tr><th scope="col">Platform</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Note</span></th><th scope="col" class="n">Left</th><th scope="col" class="n">Main</th></tr></thead>
-            <tbody id="dPlat"></tbody>
-          </table>
         </div>
-      </div>
-      <div class="dash-beat">
-        <div class="dash-tile"><span>Checked</span><b id="dChecked">&ndash;</b><small id="dCheckedSub">Run Search to start</small></div>
-        <div class="dash-tile"><span>Boards per minute</span><b id="dRate">&ndash;</b><small id="dRateSub"></small></div>
-        <div class="dash-tile main"><span>Main candidates</span><b id="dMain">0</b><small id="dMainSub"></small></div>
-        <div class="dash-tile"><span>Time left</span><b id="dEta">&ndash;</b><small id="dEtaSub"></small></div>
+        <div class="dash-beat">
+          <div class="dash-tile"><span>Checked</span><b id="dChecked">&ndash;</b><small id="dCheckedSub">Run Search to start</small></div>
+          <div class="dash-tile"><span>Boards per minute</span><b id="dRate">&ndash;</b><small id="dRateSub"></small></div>
+          <div class="dash-tile main"><span>Main candidates</span><b id="dMain">0</b><small id="dMainSub"></small></div>
+          <div class="dash-tile"><span>Time left</span><b id="dEta">&ndash;</b><small id="dEtaSub"></small></div>
+        </div>
       </div>
     </section>
 
@@ -1127,6 +1104,28 @@
       <span class="hint">Tick Done on a job you've finished with, whether you applied or passed. It moves below the others and stays marked in this browser on this computer, even after a restart.</span>
     </div>
     <div id="mainResults" class="card result-card"></div>
+    <div class="dash-pair">
+      <div class="dash-card">
+        <div class="dash-head">
+          <h2>What's left</h2>
+          <p>Boards this scan hasn't checked yet, and what they're likely to add.</p>
+        </div>
+        <b class="dash-big" id="dLeftBig">No scan yet</b>
+        <dl class="dash-left" id="dLeftList"></dl>
+        <div class="dash-dots" id="dDots" aria-hidden="true"></div>
+        <p class="dash-key" id="dDotsKey" hidden><span>Each dot is 1% of this scan's boards:</span><span><i class="c"></i>Checked</span><span><i class="h"></i>Held for the next scan</span><span><i></i>Not checked yet</span></p>
+      </div>
+      <div class="dash-card">
+        <div class="dash-head">
+          <h2>Platforms</h2>
+          <p>Each job-board platform's progress. Finished platforms share the last line, with their Main candidates.</p>
+        </div>
+        <table class="dash-plat">
+          <thead><tr><th scope="col">Platform</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Note</span></th><th scope="col" class="n">Left</th><th scope="col" class="n">Main</th></tr></thead>
+          <tbody id="dPlat"></tbody>
+        </table>
+      </div>
+    </div>
     <div id="coachPanel"></div>
     <div id="reviewResults" class="card result-card"></div>
 </main>
@@ -6674,13 +6673,13 @@ const scanDash = (() => {
     function layout() {
       const W = cv.clientWidth;
       if (!W) return null;
-      const narrow = W < 640, H = narrow ? 400 : 330, dpr = window.devicePixelRatio || 1;
+      const narrow = W < 640, H = narrow ? 400 : 270, dpr = window.devicePixelRatio || 1;
       if (cv.style.height !== H + "px") cv.style.height = H + "px";
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       cx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const x0 = 8, xEnd = W - (narrow ? 84 : 150);
       const g = [0.19, 0.41, 0.62, 0.83].map(f => x0 + (xEnd - x0) * f);
-      return { W, H, narrow, x0, xEnd, g, y0: narrow ? 86 : 84, hs: [44, 28, 19, 13, 8], pTop: narrow ? 170 : 150, pBot: H - (narrow ? 82 : 56) };
+      return { W, H, narrow, x0, xEnd, g, y0: narrow ? 86 : 84, hs: [44, 28, 19, 13, 8], pTop: narrow ? 170 : 134, pBot: H - (narrow ? 82 : 52) };
     }
     function half(x) {
       let h = L.hs[0];
