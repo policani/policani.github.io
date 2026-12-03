@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -21,6 +21,17 @@
     --red:#a33a2f;
     --amber:#9a650f;
     --shadow:0 1px 2px rgba(15, 35, 55, .06);
+    --fill-blue:#1e6091;
+    --fill-green:#1b7a57;
+    --fill-navy:#0f4c75;
+    --flow-band:rgba(30,96,145,.06);
+    --flow-gate:#9db4c8;
+    --flow-pile-top:#c9d5e1;
+    --flow-pile-bottom:#a9b9c9;
+    --flow-dot:rgba(30,96,145,.8);
+    --flow-fall:rgba(96,112,134,.55);
+    --flow-trail:rgba(27,122,87,.3);
+    --flow-bucket:rgba(27,122,87,.08);
   }
   * { box-sizing:border-box; }
   body {
@@ -63,8 +74,8 @@
   }
   textarea::placeholder { color:#8b9bad; opacity:1; }
   button {
-    border:1px solid var(--blue);
-    background:var(--blue);
+    border:1px solid var(--fill-blue);
+    background:var(--fill-blue);
     color:white;
     border-radius:7px;
     padding:9px 12px;
@@ -111,7 +122,7 @@
   .fb-actions p { margin:0; font-size:13px; }
   .fb-actions p.ok { color:var(--green); }
   .fb-actions p.err { color:var(--red); }
-  @media (max-width:640px) { .feedback-grid { grid-template-columns:1fr; } .stats { grid-template-columns:repeat(3,minmax(0,1fr)) !important; } }
+  @media (max-width:640px) { .feedback-grid { grid-template-columns:1fr; } }
   .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
   .row > * { flex:1; }
   .hint { font-size:12px; color:var(--muted); margin-top:4px; }
@@ -138,82 +149,58 @@
     padding:10px;
     font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;
   }
-  .scan-viz-wrap { border-radius:7px; background:#101827; overflow:hidden; }
-  .scan-viz { display:block; width:100%; height:132px; }
-  .scan-viz-caption { margin:0; padding:7px 10px 0; border-top:1px solid #1d2a3f; font-size:12px; line-height:1.45; color:#a9bbd0; }
-  .scan-viz-legend { display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; padding:5px 10px 8px; font-size:12px; color:#a9bbd0; }
-  .scan-viz-legend .viz-key { display:inline-flex; align-items:center; gap:6px; }
-  .scan-viz-legend .viz-mark { font-weight:800; width:12px; text-align:center; }
-  .scan-viz-legend .viz-totals { flex-basis:100%; color:#dbe6f2; font-variant-numeric:tabular-nums; }
   .analytics-log { height:auto; min-height:120px; max-height:min(60vh, 560px); }
-  .progress-wrap { margin-bottom:10px; }
+  .progress-wrap { margin-bottom:0; }
   .progress-meta h2 { margin:0; flex:none; }
   .progress-meta #progressLabel { flex:1 1 auto; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-  /* Scan dashboard: same dark palette as the live view. */
-  .dash { background:#101827; color:#c8d8ea; border-radius:7px; padding:10px; margin-bottom:10px; }
-  .dash-beat { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:8px; margin-bottom:8px; }
-  .dash-tile, .dash-card { background:#141f32; border:1px solid #22314a; border-radius:7px; min-width:0; }
-  .dash-tile { padding:8px 10px; }
-  .dash-card { display:flex; flex-direction:column; padding:9px 10px 10px; }
-  .dash-k, .dash-h { display:block; margin:0; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:#8ea2bb; }
-  .dash-h { margin-bottom:8px; color:#a9bbd0; }
-  .dash-tile b { display:flex; align-items:center; gap:7px; margin:2px 0 1px; font:700 20px/1.25 ui-monospace,SFMono-Regular,Consolas,monospace; color:#eef5fc; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; }
-  .dash-next b { display:block; font:700 16px/1.3 system-ui,-apple-system,Segoe UI,sans-serif; color:#eef5fc; font-variant-numeric:tabular-nums; }
-  .dash-sub { display:block; font-size:11.5px; color:#8ea2bb; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .dash-pulse { flex:none; width:9px; height:9px; border-radius:50%; background:#4b5d77; }
-  .dash-pulse.live { background:#4ade80; animation:dash-beat 1.4s ease-out infinite; }
-  .dash-pulse.slow { background:#fbbf24; }
-  @keyframes dash-beat { from { box-shadow:0 0 0 0 rgba(74,222,128,.6); } to { box-shadow:0 0 0 9px rgba(74,222,128,0); } }
-  /* Top row: the 10-minute chart beside the live view (it stretches to the live view's height).
-     Below: boards to matches, platforms and today, sharing the full width. */
-  .dash-top { display:grid; grid-template-columns:minmax(0, 1fr); gap:8px; margin-bottom:8px; }
-  @media (min-width:1000px) { .dash-top { grid-template-columns:minmax(0, 1fr) minmax(0, 2fr); } }
-  .dash .scan-viz-wrap { background:#141f32; border:1px solid #22314a; }
-  .dash-grid { display:grid; grid-template-columns:minmax(0, 1fr); gap:8px; }
-  @media (min-width:800px) { .dash-grid { grid-template-columns:repeat(3, minmax(0, 1fr)); } }
-  .dash-spark-box { position:relative; flex:1 1 auto; min-height:92px; }
-  .dash-spark { position:absolute; inset:0; display:block; width:100%; height:100%; }
-  .dash-funnel { flex:1 1 auto; display:flex; flex-direction:column; justify-content:space-around; }
-  .dash-legend { display:flex; flex-wrap:wrap; align-items:center; gap:4px 14px; margin:7px 0 0; font-size:11.5px; color:#a9bbd0; }
-  .dash-legend > span { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
-  .dash-swatch { flex:none; width:12px; height:3px; border-radius:2px; background:#7cc4ff; }
-  .dash-swatch.conns { height:9px; background:rgba(74,222,128,.45); border-top:2px solid #4ade80; }
-  .dash-row { display:grid; grid-template-columns:minmax(0, 8.5em) minmax(0, 1fr) auto; align-items:center; gap:8px; margin:4px 0; font-size:12px; }
-  .dash-row > span { color:#a9bbd0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .dash-row > b { font:600 12px ui-monospace,SFMono-Regular,Consolas,monospace; color:#eef5fc; text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .dash-bar { display:flex; height:7px; background:#1d2a3f; border-radius:4px; overflow:hidden; }
-  .dash-bar i { display:block; height:100%; width:0; background:#7cc4ff; transition:width .6s ease; }
-  .dash-bar i.err { background:#f87171; }
-  .dash-bar i.main { background:#4ade80; }
-  .dash-bar i.review { background:#fbbf24; }
-  .dash-row > b small { font:inherit; color:#f87171; }
-  .dash-row > b small.quiet { color:#8ea2bb; }
-  .dash-note { margin:6px 0 0; font-size:11.5px; color:#8ea2bb; }
-  .dash-today { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; margin:9px 0 10px; }
-  .dash-today div { display:flex; flex-direction:column; justify-content:space-between; font-size:10px; text-transform:uppercase; letter-spacing:.04em; color:#8ea2bb; min-width:0; }
-  .dash-today b { display:block; font:700 14px/1.3 ui-monospace,SFMono-Regular,Consolas,monospace; color:#eef5fc; text-transform:none; letter-spacing:0; font-variant-numeric:tabular-nums; }
-  .dash-line { position:relative; height:18px; background:#1d2a3f; border-radius:4px; }
-  .dash-line .run { position:absolute; top:3px; bottom:3px; min-width:3px; border-radius:2px; background:#7cc4ff; }
-  .dash-line .run.found { background:#4ade80; }
-  .dash-line .now { position:absolute; top:-3px; bottom:-3px; width:2px; margin-left:-1px; background:#eef5fc; }
-  .dash-line .next { position:absolute; top:-3px; bottom:-3px; border-left:2px dashed #fbbf24; }
-  .dash-hours { display:flex; justify-content:space-between; margin-top:4px; font-size:10px; color:#71849e; }
-  .dash-cap { margin:0 0 5px; font-size:11.5px; color:#a9bbd0; }
-  .dash-keys { display:flex; flex-wrap:wrap; gap:3px 12px; margin:6px 0 0; font-size:11px; color:#8ea2bb; }
-  .dash-keys span { display:inline-flex; align-items:center; gap:5px; white-space:nowrap; }
-  .dash-keys i { display:inline-block; width:10px; height:8px; border-radius:2px; background:#7cc4ff; }
-  .dash-keys i.found { background:#4ade80; }
-  .dash-keys i.now { width:2px; height:11px; border-radius:0; background:#eef5fc; }
-  .dash-keys i.next { width:0; height:11px; border-radius:0; background:none; border-left:2px dashed #fbbf24; }
-  /* Newest first; the list takes the card's leftover height and older scans clip at the bottom. */
-  .dash-scans { flex:1 1 0; min-height:4.6em; overflow:hidden; list-style:none; margin:10px 0 0; padding:0; font-size:12px; }
-  .dash-scans li { display:grid; grid-template-columns:4.6em 4.4em minmax(0, 1fr); gap:6px; padding:4px 0; border-top:1px solid #1d2a3f; color:#a9bbd0; font-variant-numeric:tabular-nums; }
-  .dash-scans li b { font-weight:600; color:#eef5fc; }
-  .dash-scans li .live { color:#4ade80; }
-  .dash-scans li .stopped { color:#fbbf24; }
-  .dash-scans li span:last-child { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  @media (max-width:640px) { .dash-beat { grid-template-columns:repeat(2, minmax(0, 1fr)); } .dash-today { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
-  @media (prefers-reduced-motion:reduce) { .dash-pulse.live { animation:none; } .dash-bar i { transition:none; } }
+  /* Scan dashboard: cards in the page's own palette and type. Blue = postings being checked,
+     green = Main candidates, amber = held or waiting, slate = screened out. */
+  .dash { display:grid; gap:14px; margin-top:14px; }
+  .dash-card { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:14px; box-shadow:var(--shadow); min-width:0; }
+  .dash-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; margin-bottom:10px; }
+  .dash-head h2 { margin:0; }
+  .dash-head p { flex:1 1 100%; margin:0; font-size:13px; }
+  .dash-count { font-size:13px; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .dash-flow { display:block; width:100%; height:330px; }
+  .dash-pair { display:grid; grid-template-columns:minmax(0, 1fr); gap:14px; }
+  @media (min-width:800px) { .dash-pair { grid-template-columns:minmax(0, 1fr) minmax(0, 1.5fr); } }
+  .dash-big { display:block; margin:0 0 8px; font-size:20px; font-weight:800; color:var(--blue2); font-variant-numeric:tabular-nums; }
+  .dash-left { display:grid; grid-template-columns:8.5em minmax(0, 1fr); gap:6px 10px; margin:0; font-size:13px; }
+  .dash-left dt { font-size:12px; font-weight:700; color:var(--blue2); }
+  .dash-left dd { margin:0; color:var(--ink); }
+  .dash .g { color:var(--green); font-weight:800; }
+  .dash-dots { display:grid; grid-template-columns:repeat(20, 10px); gap:4px; margin:14px 0 0; }
+  .dash-dots:empty { display:none; }
+  .dash-dots i { width:10px; height:10px; border-radius:50%; border:1.5px solid #b8c6d4; }
+  .dash-dots i.c { background:var(--blue); border-color:var(--blue); }
+  .dash-dots i.h { background:#d9a23a; border-color:#d9a23a; }
+  .dash-key { display:flex; flex-wrap:wrap; gap:4px 14px; margin:8px 0 0; font-size:12px; }
+  .dash-key[hidden] { display:none; }
+  .dash-key span { display:inline-flex; align-items:center; gap:6px; }
+  .dash-key i { width:9px; height:9px; border-radius:50%; border:1.5px solid #b8c6d4; }
+  .dash-key i.c { background:var(--blue); border-color:var(--blue); }
+  .dash-key i.h { background:#d9a23a; border-color:#d9a23a; }
+  .dash-plat { table-layout:fixed; font-size:13px; }
+  .dash-plat th, .dash-plat td { padding:6px 8px; vertical-align:middle; }
+  .dash-plat .n { width:5.4em; text-align:right; font-variant-numeric:tabular-nums; }
+  .dash-plat th:first-child { width:9.8em; }
+  .dash-plat th:nth-child(2) { width:8.4em; }
+  .dash-plat td { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .dash-plat-note { color:var(--muted); }
+  .dash-plat .st-run { color:var(--blue); font-weight:700; }
+  .dash-plat .st-wait { color:var(--amber); font-weight:700; }
+  .dash-plat .st-done { color:var(--green); font-weight:700; }
+  .dash-plat-done td { white-space:normal; color:var(--muted); }
+  .dash-plat-done b { color:var(--ink); font-variant-numeric:tabular-nums; }
+  .dash-plat-empty { color:var(--muted); white-space:normal !important; }
+  @media (max-width:640px) { .dash-plat th:nth-child(3), .dash-plat td.dash-plat-note { display:none; } }
+  .dash-beat { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px; }
+  .dash-tile { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:10px 12px; box-shadow:var(--shadow); min-width:0; }
+  .dash-tile > span { display:block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .dash-tile b { display:block; margin:2px 0 1px; font-size:22px; font-weight:800; color:var(--blue2); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .dash-tile.main b { color:var(--green); }
+  .dash-tile small { display:block; font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  @media (max-width:640px) { .dash-beat { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
   .progress-meta {
     display:flex;
     justify-content:space-between;
@@ -238,21 +225,6 @@
     border-right:1px solid rgba(255,255,255,.65);
     transition:width .22s ease;
   }
-  .stats {
-    display:grid;
-    grid-template-columns:repeat(5,minmax(84px,1fr));
-    gap:8px;
-    margin-bottom:12px;
-  }
-  .stat {
-    background:white;
-    border:1px solid var(--line);
-    border-radius:8px;
-    padding:9px;
-    text-align:center;
-  }
-  .stat b { display:block; font-size:20px; color:var(--blue2); }
-  .stat span { display:block; font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
   /* Analytics. Blue = what was checked, green = matches, amber = set aside, red = errors. */
   .analytics-view { display:flex; flex-direction:column; gap:14px; }
   .an-head { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 14px; }
@@ -330,8 +302,6 @@
   .score { color:var(--green); font-weight:900; }
   .confidence { font-size:12px; color:var(--muted); }
   .match-note { display:block; min-width:180px; max-width:240px; margin-top:6px; font-size:11.5px; line-height:1.35; color:var(--muted); }
-  .coach-panel { margin-top:16px; }
-  .coach-panel .section-title { margin-top:0; }
   .coach-panel > .hint { max-width:900px; }
   .coach-list { list-style:none; margin:8px 0 10px; padding:0; display:grid; gap:6px; grid-template-columns:repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
   .coach-item { display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; padding:6px 10px; background:white; border:1px solid var(--line); border-radius:8px; }
@@ -353,6 +323,14 @@
   .new-match { margin:0 0 0 6px; border-color:#b9dcc9; background:#eaf5ef; color:var(--green); }
   .bad { color:var(--red); }
   .section-title { margin:16px 0 8px; font-weight:900; color:var(--blue2); }
+  /* Main Candidates and the Review Queue: cards with the same header as the scan dashboard. */
+  .result-card { margin-top:14px; }
+  .result-card:empty { display:none; }
+  .result-card .table-scroll { border:1px solid var(--line); border-radius:8px; }
+  .result-card table { border:0; border-radius:0; }
+  .result-card .empty { border:0; padding:14px 4px 4px; text-align:left; background:none; }
+  .coach-panel { margin-top:14px; background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:14px; box-shadow:var(--shadow); }
+  .coach-panel .section-title { margin:0 0 6px; font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
   .results-tools { display:flex; flex-wrap:wrap; gap:4px 14px; align-items:center; margin:14px 0 0; font-size:13px; }
   .results-tools label { display:inline-flex; gap:6px; align-items:center; margin:0; font-size:13px; color:var(--ink); }
   .results-tools input, .done-cell input { width:auto; margin:0; }
@@ -406,6 +384,9 @@
   .summary { margin:2px 0 0; font-size:12px; overflow-wrap:anywhere; }
   .toolbar { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-left:auto; padding:7px 0; }
   .toolbar button { padding:6px 11px; font-size:13px; }
+  .toolbar .theme-btn { display:inline-flex; align-items:center; justify-content:center; padding:6px 8px; }
+  .toolbar .theme-btn::before { content:none !important; }
+  .toolbar .theme-btn svg { display:block; }
   .toolbar .toolbar-age { margin:0; color:var(--muted); font-size:12px; white-space:nowrap; }
   .toolbar .toolbar-age-select { width:auto; padding:5px 8px; margin-right:4px; }
   /* The header stays one thin row (see fitTopbar): when the toolbar would wrap, the title goes first,
@@ -416,9 +397,9 @@
     content:""; display:inline-block; width:8px; height:8px; margin-right:7px; border-radius:50%;
     border:2px solid currentColor; vertical-align:0; box-sizing:border-box;
   }
-  .toolbar button[aria-pressed="true"] { background:var(--green); border-color:var(--green); color:white; }
+  .toolbar button[aria-pressed="true"]:not(.theme-btn) { background:var(--fill-green); border-color:var(--fill-green); color:white; }
   .toolbar button[aria-pressed="true"]::before { background:white; border-color:white; }
-  .toolbar button.is-running, .toolbar button.is-running:disabled { opacity:1; background:var(--blue2); border-color:var(--blue2); color:white; cursor:progress; }
+  .toolbar button.is-running, .toolbar button.is-running:disabled { opacity:1; background:var(--fill-navy); border-color:var(--fill-navy); color:white; cursor:progress; }
   .toolbar button.is-running::before { background:#7dd3fc; border-color:#7dd3fc; animation:run-pulse 1.2s ease-in-out infinite; }
   .toolbar #stopBtn:not(:disabled) { background:#b45309; border-color:#b45309; color:white; }
   @keyframes run-pulse { 50% { opacity:.2; } }
@@ -444,7 +425,6 @@
   }
   @media (max-width:1100px) {
     .grid { grid-template-columns:minmax(0,1fr); }
-    .stats { grid-template-columns:repeat(5,minmax(0,1fr)); }
     .report-grid { grid-template-columns:repeat(2,1fr); }
     .diag-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
     .source-row { flex-wrap:wrap; overflow-wrap:anywhere; }
@@ -606,6 +586,84 @@
   @media (prefers-reduced-motion:reduce) {
     .config-view details.cfg-how summary::before { transition:none; }
   }
+
+  /* Dark mode, the default (the moon/sun button in the top bar switches): a high-contrast palette.
+     The rules after the variables give each fixed light color in this sheet its dark match. */
+  html[data-theme="dark"] {
+    color-scheme:dark;
+    --ink:#f2f6fb;
+    --muted:#aebdd1;
+    --line:#33445f;
+    --paper:#111a2b;
+    --bg:#070d18;
+    --soft:#18233a;
+    --blue:#6cb4ff;
+    --blue2:#a8d4ff;
+    --green:#4ade80;
+    --red:#ff8a80;
+    --amber:#fbbf24;
+    --shadow:0 1px 2px rgba(0, 0, 0, .5);
+    --flow-band:rgba(108,180,255,.09);
+    --flow-gate:#5f7da3;
+    --flow-pile-top:#4a5c78;
+    --flow-pile-bottom:#2b3950;
+    --flow-dot:rgba(108,180,255,.9);
+    --flow-fall:rgba(174,189,209,.6);
+    --flow-trail:rgba(74,222,128,.4);
+    --flow-bucket:rgba(74,222,128,.1);
+    --fill-blue:#1f6fc4;
+    --fill-green:#15803d;
+    --fill-navy:#1f6fc4;
+  }
+  html[data-theme="dark"] textarea::placeholder { color:#8297b2; }
+  html[data-theme="dark"] button.secondary { background:var(--paper); }
+  html[data-theme="dark"] .toolbar button[aria-pressed="true"]:not(.theme-btn) { background:var(--fill-green); }
+  html[data-theme="dark"] button.warn { border-color:#d9a23a; background:#2c2310; color:#fcd34d; }
+  html[data-theme="dark"] details { border-top:1px solid #26364f; }
+  html[data-theme="dark"] .log { background:#05090f; }
+  html[data-theme="dark"] .dash-dots i { border:1.5px solid #5f7493; }
+  html[data-theme="dark"] .dash-key i { border:1.5px solid #5f7493; }
+  html[data-theme="dark"] .progress-track { border:1px solid #33587c; background:#1a2a42; }
+  html[data-theme="dark"] .an-count { background:#2c2310; }
+  html[data-theme="dark"] .tone-line-amber { border-top:3px solid #d9a23a; }
+  html[data-theme="dark"] .an-row { border-top:1px solid #26364f; }
+  html[data-theme="dark"] .an-track { background:#1a2335; }
+  html[data-theme="dark"] .tone-quiet { background:#3d4f6c; }
+  html[data-theme="dark"] .an-note { border:1px solid #33587c; background:#131d30; }
+  html[data-theme="dark"] .an-table td { border-top:1px solid #26364f; }
+  html[data-theme="dark"] .issue-group { border-top:1px solid #26364f; }
+  html[data-theme="dark"] table { background:var(--paper); }
+  html[data-theme="dark"] th, html[data-theme="dark"] td { border-bottom:1px solid #26364f; }
+  html[data-theme="dark"] th { background:#1a2a42; }
+  html[data-theme="dark"] th.sortable:hover { background:#223756; }
+  html[data-theme="dark"] th.sortable[data-sort="asc"], html[data-theme="dark"] th.sortable[data-sort="desc"] { background:#26406a; }
+  html[data-theme="dark"] .coach-item { background:var(--paper); }
+  html[data-theme="dark"] .tag { border:1px solid #33587c; background:#15294a; }
+  html[data-theme="dark"] .risk { border-color:#8a6a1f; background:#2c2310; }
+  html[data-theme="dark"] .new-match { border-color:#2f6b4f; background:#0f2a1f; }
+  html[data-theme="dark"] tr.is-done > td { background:#1a2335; }
+  html[data-theme="dark"] .empty { background:var(--paper); }
+  html[data-theme="dark"] .diag-item { border:1px solid #26364f; background:#131d30; }
+  html[data-theme="dark"] .report-pill { border:1px solid #26364f; background:#131d30; }
+  html[data-theme="dark"] .source-row { border-top:1px solid #26364f; }
+  html[data-theme="dark"] details.report-details { border-top:1px solid #26364f; }
+  html[data-theme="dark"] .config-view select, html[data-theme="dark"] .config-view input[type="text"], html[data-theme="dark"] .config-view textarea { border-color:#6f84a3; }
+  html[data-theme="dark"] .cfg-menu > summary { background:var(--paper); }
+  html[data-theme="dark"] .cfg-section.cfg-scores { border-left-color:#2f6b4f; }
+  html[data-theme="dark"] .cfg-section.cfg-screens { border-left-color:#8a6a1f; }
+  html[data-theme="dark"] .cfg-section.cfg-sources { border-left-color:#33587c; }
+  html[data-theme="dark"] .tag-screens { background:#2c2310; border-color:#8a6a1f; }
+  html[data-theme="dark"] .tag-scores { background:#0f2a1f; border-color:#2f6b4f; }
+  html[data-theme="dark"] .config-view input[type="number"] { border-color:#6f84a3; }
+  html[data-theme="dark"] .cfg-points-row { background:#0f2a1f; }
+  html[data-theme="dark"] .config-view .cfg-toggle:hover { border-color:#33587c; }
+  html[data-theme="dark"] .config-view .cfg-toggle:has(input:checked) { background:#1d2f4b; }
+  html[data-theme="dark"] .chip-box { border:1px solid #6f84a3; }
+  html[data-theme="dark"] .chip { border:1px solid #33587c; }
+  html[data-theme="dark"] .config-view .chip-x:hover { background:#1a2a42; }
+  html[data-theme="dark"] .cfg-alert-error { background:#3a1715; border-color:#7a3a33; }
+  html[data-theme="dark"] .cfg-alert-warning { background:#2c2310; border-color:#8a6a1f; color:#fcd34d; }
+  html[data-theme="dark"] .cfg-pill.is-custom { background:#1d2f4b; border-color:#33587c; }
 </style>
 </head>
 <body>
@@ -627,6 +685,7 @@
     <button type="button" class="secondary" id="soundBtn" aria-pressed="false" aria-describedby="soundHelp">Sound Alerts<span id="soundState" aria-hidden="true">: Off</span></button>
     <button class="warn" id="stopBtn" disabled>Stop</button>
     <button class="secondary" id="csvBtn">Export CSV</button>
+    <button type="button" class="secondary theme-btn" id="themeBtn" aria-pressed="false" aria-label="Dark mode" title="Dark mode"></button>
   </div>
   <p class="sr-only" id="continuousHelp">Turning Continuous Scan on starts a search now using your Posted within window, then starts the next scan 30 seconds after each one finishes, repeating only during your Continuous Scan hours (set in Configuration), while this tab is open and awake. Each repeat checks jobs posted since the previous scan started. Turning it off lets a scan already in progress finish.</p>
   <p class="sr-only" id="soundHelp">On by default. New Main Candidates chime in any search mode; the Review Queue does not. Turning alerts on plays a test chime.</p>
@@ -1022,75 +1081,54 @@
           <div class="progress-fill" id="progressFill"></div>
         </div>
       </div>
-      <section class="dash" id="scanDash" aria-label="Scan dashboard">
-        <div class="dash-beat">
-          <div class="dash-tile"><span class="dash-k">Elapsed</span><b id="dElapsed">&ndash;</b><span class="dash-sub" id="dElapsedSub">Run Search to start</span></div>
-          <div class="dash-tile"><span class="dash-k">Time left</span><b id="dEta">&ndash;</b><span class="dash-sub" id="dEtaSub"></span></div>
-          <div class="dash-tile"><span class="dash-k">Boards per minute</span><b id="dRate">&ndash;</b><span class="dash-sub" id="dRateSub"></span></div>
-          <div class="dash-tile"><span class="dash-k">Last answer</span><b><span class="dash-pulse" id="dPulse"></span><span id="dLast">&ndash;</span></b><span class="dash-sub" id="dLastSub"></span></div>
-        </div>
-        <div class="dash-top">
-          <div class="dash-card">
-            <h3 class="dash-h">Last 10 minutes</h3>
-            <div class="dash-spark-box"><canvas class="dash-spark" id="dSpark" aria-hidden="true"></canvas></div>
-            <p class="dash-legend"><span><span class="dash-swatch"></span><span id="dSparkRate">Boards per minute</span></span><span><span class="dash-swatch conns"></span><span id="dSparkConns">Connections in use</span></span></p>
-          </div>
-          <div class="scan-viz-wrap">
-            <canvas class="scan-viz" id="scanViz" aria-hidden="true"></canvas>
-            <p class="scan-viz-caption">Each row is one connection checking one board at a time. Left to right is response time: the dot moves right while the board answers, then stops at the time it took and shows the result.</p>
-            <div class="scan-viz-legend">
-              <span class="viz-key"><span class="viz-mark" style="color:#4ade80">&#10003;</span>Jobs found</span>
-              <span class="viz-key"><span class="viz-mark" style="color:#8ea2bb">&#9675;</span>Empty board</span>
-              <span class="viz-key"><span class="viz-mark" style="color:#fbbf24">!</span>Unavailable</span>
-              <span class="viz-key"><span class="viz-mark" style="color:#f87171">&#10005;</span>Error</span>
-              <span class="viz-totals" id="scanVizTotals"></span>
-            </div>
-          </div>
-        </div>
-        <div class="dash-grid">
-          <div class="dash-card">
-            <h3 class="dash-h">From boards to matches</h3>
-            <div class="dash-funnel" id="dFunnel"></div>
-            <p class="dash-note" id="dScreened"></p>
-          </div>
-          <div class="dash-card">
-            <h3 class="dash-h">Platforms</h3>
-            <div id="dPlatforms"><p class="dash-note">Each job-board platform's progress shows here during a search.</p></div>
-          </div>
-          <div class="dash-card">
-            <h3 class="dash-h">Today</h3>
-            <div class="dash-next"><b id="dNext">&ndash;</b><span class="dash-sub" id="dNextSub"></span></div>
-            <div class="dash-today">
-              <div>Scans<b id="dScans">0</b></div>
-              <div>Boards checked<b id="dBoards">0</b></div>
-              <div>New Main jobs<b id="dNewMain">0</b></div>
-              <div>New Review jobs<b id="dNewReview">0</b></div>
-            </div>
-            <p class="dash-cap">Today's scans, midnight to midnight</p>
-            <div class="dash-line" id="dLine" aria-hidden="true"></div>
-            <div class="dash-hours" aria-hidden="true"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span></div>
-            <p class="dash-keys" aria-hidden="true"><span><i></i>Scan</span><span><i class="found"></i>Found a new Main job</span><span><i class="now"></i>Now</span><span><i class="next"></i>Next scan</span></p>
-            <ol class="dash-scans" id="dScanList"></ol>
-          </div>
-        </div>
-      </section>
     </div>
 
-    <div class="stats">
-      <div class="stat"><b id="sSources">0</b><span>boards checked</span></div>
-      <div class="stat"><b id="sFetched">0</b><span>in date range / fetched</span></div>
-      <div class="stat"><b id="sRouted">0</b><span>title hits</span></div>
-      <div class="stat"><b id="sMain">0</b><span>Main candidates</span></div>
-      <div class="stat"><b id="sReview">0</b><span>Review queue</span></div>
-    </div>
+    <section class="dash" id="scanDash" aria-label="Scan dashboard">
+      <div class="dash-card">
+        <div class="dash-head">
+          <h2>Every posting the scan reads, and where it stops</h2>
+          <p>Blue dots are postings moving through your filters. Each pile is what one check removed. Green dots are Main candidates.</p>
+        </div>
+        <canvas class="dash-flow" id="dFlow" aria-hidden="true"></canvas>
+        <p class="sr-only" id="dFlowText"></p>
+      </div>
+      <div class="dash-pair">
+        <div class="dash-card">
+          <div class="dash-head">
+            <h2>What's left</h2>
+            <p>Boards this scan hasn't checked yet, and what they're likely to add.</p>
+          </div>
+          <b class="dash-big" id="dLeftBig">No scan yet</b>
+          <dl class="dash-left" id="dLeftList"></dl>
+          <div class="dash-dots" id="dDots" aria-hidden="true"></div>
+          <p class="dash-key" id="dDotsKey" hidden><span>Each dot is 1% of this scan's boards:</span><span><i class="c"></i>Checked</span><span><i class="h"></i>Held for the next scan</span><span><i></i>Not checked yet</span></p>
+        </div>
+        <div class="dash-card">
+          <div class="dash-head">
+            <h2>Platforms</h2>
+            <p>Each job-board platform's progress. Finished platforms share the last line, with their Main candidates.</p>
+          </div>
+          <table class="dash-plat">
+            <thead><tr><th scope="col">Platform</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Note</span></th><th scope="col" class="n">Left</th><th scope="col" class="n">Main</th></tr></thead>
+            <tbody id="dPlat"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="dash-beat">
+        <div class="dash-tile"><span>Checked</span><b id="dChecked">&ndash;</b><small id="dCheckedSub">Run Search to start</small></div>
+        <div class="dash-tile"><span>Boards per minute</span><b id="dRate">&ndash;</b><small id="dRateSub"></small></div>
+        <div class="dash-tile main"><span>Main candidates</span><b id="dMain">0</b><small id="dMainSub"></small></div>
+        <div class="dash-tile"><span>Time left</span><b id="dEta">&ndash;</b><small id="dEtaSub"></small></div>
+      </div>
+    </section>
 
     <div class="results-tools" id="resultsTools" hidden>
       <label><input type="checkbox" id="hideDone"> Hide done jobs</label>
       <span class="hint">Tick Done on a job you've finished with, whether you applied or passed. It moves below the others and stays marked in this browser on this computer, even after a restart.</span>
     </div>
-    <div id="mainResults"></div>
+    <div id="mainResults" class="card result-card"></div>
     <div id="coachPanel"></div>
-    <div id="reviewResults"></div>
+    <div id="reviewResults" class="card result-card"></div>
 </main>
 
 <section class="analytics-view" id="analyticsView" role="tabpanel" aria-labelledby="tabAnalytics" hidden>
@@ -5979,7 +6017,9 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
   if (strongTitle.length || moderateTitle.length || seniorTitle.length) stats.titleMatched++;
 
   const titleMatch = strongTitle.length ? "primary" : moderateTitle.length ? "related" : "";
-  const finish = (bucket, why) => ({ ...job, bucket, reason: why || reason, titleMatch, risks, signals, gates, score: Math.max(0, Math.min(100, Math.round(score))), confidence: confidenceLabel(job, gates, risks) });
+  // stop: which check screened the job out (hard stops, then location and salary, then score).
+  let stop = "hard";
+  const finish = (bucket, why) => ({ ...job, bucket, ...(bucket === "suppressed" ? { stop } : {}), reason: why || reason, titleMatch, risks, signals, gates, score: Math.max(0, Math.min(100, Math.round(score))), confidence: confidenceLabel(job, gates, risks) });
 
   const excludeHits = hasAny(title, criteria.titleExclude);
   const hardTitleExclude = hardTitleExcludeReason(title, excludeHits);
@@ -5989,6 +6029,7 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
   const bodyExcludeHits = hasAny(combined, criteria.bodyExclude);
   if (bodyExcludeHits.length) return finish("suppressed", "body exclude: " + bodyExcludeHits[0]);
 
+  stop = "place";
   const locationReason = locationScreenReason(job, settings);
   if (locationReason) return finish("suppressed", locationReason);
   if (!locationMatches(job, settings)) return finish("suppressed", "work arrangement or metro mismatch");
@@ -6022,6 +6063,7 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
   score = available > 0 ? (100 * earned) / available : 0;
   const rounded = Math.round(score);
 
+  stop = "score";
   if (rounded < reviewScore && rounded < mainScore) return finish("suppressed", "below the Review queue score");
   const locationGate = screenCandidateLocation(job, body);
   if (locationGate.decision === "REVIEW") {
@@ -6582,323 +6624,16 @@ async function fetchSource(src, criteria, settings = {}) {
   if (src.platform === "jobicy") return fetchJobicy(criteria);
   throw new Error("unsupported source");
 }
-// Live scan view. Each row is one parallel connection, checking one board at a time.
-// Left to right is response time: a dot moves right while the board answers, stops at
-// the time it took, and becomes the outcome mark (jobs found, empty, unavailable,
-// error). Drawing only; it never changes what the scan does.
-const scanViz = (() => {
-  const C = { lane:"#22314a", grid:"#1a2638", text:"#c8d8ea", muted:"#71849e", req:"#7cc4ff",
-    jobs:"#4ade80", empty:"#8ea2bb", unavailable:"#fbbf24", error:"#f87171", stopped:"#71849e" };
-  const HOLD = 700;
-  const MAX_SECONDS = 8;
-  const TICKS = [[0, "0"], [1, "1s"], [2, "2s"], [4, "4s"], [8, "8s+"]];
-  const ABBR = { greenhouse:"GH", ashby:"AS", lever:"LV", smartrecruiters:"SR", workable:"WK", breezy:"BZ", bamboohr:"BH",
-    personio:"PE", rippling:"RP", recruitee:"RC", himalayas:"HM", remotive:"RM", arbeitnow:"AN", jobicy:"JB" };
-  const reduced = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches:false };
-  let canvas = null, ctx = null, w = 0, h = 0, lanes = [], raf = 0, lastTick = 0, phase = "idle";
-  let totals = { jobs:0, empty:0, unavailable:0, error:0 };
-  const laneHeight = n => n > 20 ? 14 : n > 10 ? 20 : n > 6 ? 24 : 30;
-  // The automatic connection count right now (it can sit below the number of rows).
-  let target = 0;
-  let idleWhy = "";
-  function setTarget(n, why = "") {
-    target = n;
-    idleWhy = why;
-    // Called four times a second during a scan, so idle rows fade even when nothing else moves.
-    if (!raf && phase === "running") safeDraw(performance.now());
-  }
-  // A drawing error must never stop the view: it skips one frame and the next frame tries again.
-  function safeDraw(now) {
-    try { draw(now); } catch (error) { console.warn("Connections view skipped a frame:", error); }
-  }
-  const IDLE_AFTER = 1500;
-  const HEADER = 26;
-  // Finished rows dim, but failures stay bright enough to spot at a glance.
-  const settled = outcome => outcome === "error" || outcome === "unavailable" ? 0.85 : 0.5;
-  // Response-time scale: log-like so quick answers (most of them) stay readable.
-  const timeFrac = seconds => Math.min(1, Math.log2(1 + Math.max(0, seconds)) / Math.log2(1 + MAX_SECONDS));
-  function makeLanes(n) {
-    lanes = Array.from({ length:Math.max(1, n) }, () => ({ queue:[], last:null }));
-    if (canvas) canvas.style.height = Math.max(132, HEADER + lanes.length * laneHeight(lanes.length) + 10) + "px";
-  }
-  function resize() {
-    if (!canvas) return;
-    const dpr = window.devicePixelRatio || 1;
-    w = canvas.clientWidth; h = canvas.clientHeight;
-    canvas.width = Math.max(1, Math.round(w * dpr));
-    canvas.height = Math.max(1, Math.round(h * dpr));
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    safeDraw(performance.now());
-  }
-  function init() {
-    canvas = $("scanViz");
-    ctx = canvas && canvas.getContext ? canvas.getContext("2d") : null;
-    if (!ctx) { canvas = null; return; }
-    makeLanes(currentConnections());
-    if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
-    else window.addEventListener("resize", resize);
-    resize();
-    renderTotals();
-  }
-  function reset(n) {
-    totals = { jobs:0, empty:0, unavailable:0, error:0 };
-    phase = "running";
-    makeLanes(n);
-    renderTotals();
-    kick();
-  }
-  function start(slot, src) {
-    const lane = lanes[slot];
-    if (!lane) return;
-    lane.queue.push({ platform:String(src.platform || ""), slug:String(src.slug || src.platform || ""), startedAt:performance.now(), finishedAt:0, clock:0, outcome:null, run:null });
-    kick();
-  }
-  function finish(slot, result) {
-    const item = lanes[slot]?.queue.find(it => !it.outcome);
-    if (!item) return;
-    const run = result?.sourceRun || {};
-    item.run = run;
-    item.finishedAt = performance.now();
-    item.outcome = run.status === "ok" ? (run.fetched ? "jobs" : "empty") : run.status === "unavailable" ? "unavailable" : "error";
-    totals[item.outcome]++;
-    renderTotals();
-    kick();
-  }
-  function cancel(slot) {
-    (lanes[slot]?.queue || []).forEach(it => { if (!it.outcome) { it.outcome = "stopped"; it.finishedAt = performance.now(); } });
-    kick();
-  }
-  function done(stopped) {
-    phase = stopped ? "stopped" : "done";
-    kick();
-  }
-  function renderTotals() {
-    const el = $("scanVizTotals");
-    if (!el) return;
-    const n = v => v.toLocaleString();
-    el.textContent = phase === "idle" ? "" :
-      `${n(totals.jobs)} with jobs · ${n(totals.empty)} empty · ${n(totals.unavailable)} unavailable · ${n(totals.error)} errors`;
-  }
-  function kick() {
-    if (!canvas || raf) return;
-    lastTick = performance.now();
-    raf = requestAnimationFrame(tick);
-  }
-  // A finished board holds its mark briefly. A backlog plays faster, so the view never lags the scan.
-  function advance(lane, dt) {
-    const item = lane.queue[0];
-    if (!item) return false;
-    if (!item.outcome) return true;
-    item.clock += dt * (1 + (lane.queue.length - 1) * 3);
-    if (item.clock >= HOLD) {
-      lane.last = item;
-      lane.queue.shift();
-    }
-    return true;
-  }
-  // The frame's own clock (performance.now), not the frame timestamp: after the tab was hidden or
-  // busy, that timestamp can be older than a board's start time, and negative times drew circles
-  // with a negative size, which stopped the animation.
-  function tick() {
-    const now = performance.now();
-    const dt = Math.max(0, Math.min(80, now - lastTick));
-    lastTick = now;
-    let active = false;
-    lanes.forEach(lane => { if (advance(lane, dt)) active = true; });
-    safeDraw(now);
-    raf = active ? requestAnimationFrame(tick) : 0;
-  }
-  function fit(text, max) {
-    if (max <= 8) return "";
-    if (ctx.measureText(text).width <= max) return text;
-    let s = text;
-    while (s.length > 1 && ctx.measureText(s + "…").width > max) s = s.slice(0, -1);
-    return s + "…";
-  }
-  function dot(x, y, r, color, alpha = 1) {
-    ctx.globalAlpha = alpha;
-    ctx.fillStyle = color;
-    ctx.beginPath(); ctx.arc(x, y, Math.max(0, r), 0, Math.PI * 2); ctx.fill();
-    ctx.globalAlpha = 1;
-  }
-  function ring(x, y, r, color, alpha = 1, width = 1.5) {
-    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-    ctx.strokeStyle = color; ctx.lineWidth = width;
-    ctx.beginPath(); ctx.arc(x, y, Math.max(0, r), 0, Math.PI * 2); ctx.stroke();
-    ctx.globalAlpha = 1;
-  }
-  function line(x1, y1, x2, y2, color, width = 1, alpha = 1) {
-    ctx.globalAlpha = alpha;
-    ctx.strokeStyle = color; ctx.lineWidth = width;
-    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
-    ctx.globalAlpha = 1;
-  }
-  // The outcome mark: check, hollow circle, exclamation, or cross.
-  function mark(outcome, x, y, r, alpha) {
-    const color = C[outcome];
-    if (outcome === "empty" || outcome === "stopped") { ring(x, y, r, color, alpha, 1.6); return; }
-    dot(x, y, r + 1.5, color, alpha);
-    ctx.globalAlpha = alpha;
-    ctx.strokeStyle = "#101827"; ctx.fillStyle = "#101827"; ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    if (outcome === "jobs") {
-      ctx.moveTo(x - r * 0.55, y); ctx.lineTo(x - r * 0.1, y + r * 0.5); ctx.lineTo(x + r * 0.65, y - r * 0.5); ctx.stroke();
-    } else if (outcome === "unavailable") {
-      ctx.fillRect(x - 0.9, y - r * 0.7, 1.8, r * 0.85);
-      ctx.fillRect(x - 0.9, y + r * 0.35, 1.8, 1.8);
-    } else {
-      const k = r * 0.5;
-      ctx.moveTo(x - k, y - k); ctx.lineTo(x + k, y + k); ctx.moveTo(x + k, y - k); ctx.lineTo(x - k, y + k); ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
-  }
-  function resultText(item) {
-    const run = item.run || {};
-    if (item.outcome === "jobs") {
-      const count = run.fetched || 0;
-      let text = `${count.toLocaleString()} job${count === 1 ? "" : "s"}`;
-      if (run.main) text += ` · ${run.main} main`;
-      else if (run.review) text += ` · ${run.review} review`;
-      return text;
-    }
-    return { empty:"no jobs", unavailable:"unavailable", error:"error", stopped:"stopped" }[item.outcome] || "";
-  }
-  function label(item, y, x, right, status, statusColor, alpha) {
-    ctx.globalAlpha = alpha;
-    ctx.textBaseline = "middle";
-    ctx.font = "700 12px ui-monospace,SFMono-Regular,Consolas,monospace";
-    ctx.textAlign = "right";
-    ctx.fillStyle = statusColor;
-    ctx.fillText(status, right, y);
-    const statusW = status ? ctx.measureText(status).width + 10 : 0;
-    ctx.textAlign = "left";
-    ctx.font = "600 10px ui-monospace,SFMono-Regular,Consolas,monospace";
-    const abbr = ABBR[item.platform] || item.platform.slice(0, 2).toUpperCase();
-    ctx.fillStyle = C.muted;
-    ctx.fillText(abbr, x, y);
-    const abbrW = ctx.measureText(abbr).width + 6;
-    ctx.font = "12px ui-monospace,SFMono-Regular,Consolas,monospace";
-    ctx.fillStyle = C.text;
-    ctx.fillText(fit(item.slug, right - statusW - x - abbrW), x + abbrW, y);
-    ctx.globalAlpha = 1;
-  }
-  function draw(now) {
-    if (!ctx || !w || !h) return;
-    ctx.clearRect(0, 0, w, h);
-    const n = lanes.length, lh = laneHeight(n), top = HEADER;
-    const numW = 26, x0 = numW + 12, labelW = Math.max(150, Math.min(300, w * 0.48));
-    const x1 = Math.max(x0 + 60, w - labelW - 18), labelX = x1 + 16, right = w - 10, r = lh > 24 ? 6 : 5;
-    const xAt = seconds => x0 + (x1 - x0) * timeFrac(seconds);
-    const bottom = top + n * lh;
-    // Axes: response-time ticks across the top, connection numbers down the left.
-    ctx.textBaseline = "middle";
-    ctx.font = "600 10px ui-monospace,SFMono-Regular,Consolas,monospace";
-    ctx.fillStyle = C.muted;
-    ctx.textAlign = "right";
-    ctx.fillText("#", numW, 12);
-    TICKS.forEach(([s, text], i) => {
-      const x = xAt(s);
-      line(x, top - 2, x, bottom, C.grid);
-      ctx.textAlign = i === 0 ? "left" : i === TICKS.length - 1 ? "right" : "center";
-      ctx.fillText(text, x, 12);
-    });
-    ctx.textAlign = "left";
-    ctx.fillText("Board", labelX, 12);
-    ctx.textAlign = "right";
-    const busy = lanes.filter(l => l.queue.length).length;
-    ctx.fillText(phase === "running" ? `${busy} busy · auto ${Math.max(target, busy)} of ${n}` : phase === "done" ? "Run complete" : phase === "stopped" ? "Stopped" : "", right, 12);
-    let reasonShown = false;
-    // Eight or more idle rows during a scan fold into one line under the busy rows.
-    const idleLane = lane => !lane.queue[0] && (!lane.last || now - lane.last.finishedAt - HOLD > IDLE_AFTER);
-    const idleCount = phase === "running" ? lanes.filter(idleLane).length : 0;
-    const fold = idleCount >= 8;
-    const rows = lanes.map((lane, slot) => [lane, slot]).filter(([lane]) => !fold || !idleLane(lane));
-    if (fold) {
-      const y = top + rows.length * lh + Math.min(lh * 1.5, (n - rows.length) * lh / 2);
-      ctx.textBaseline = "middle"; ctx.textAlign = "center";
-      ctx.font = "12px system-ui,-apple-system,Segoe UI,sans-serif";
-      ctx.fillStyle = C.muted;
-      ctx.fillText(`${idleCount} connection${idleCount === 1 ? "" : "s"} free${idleWhy ? `: ${idleWhy}` : ""}`, (x0 + right) / 2, y, right - x0);
-    }
-    rows.forEach(([lane, slot], i) => {
-      const y = top + i * lh + lh / 2;
-      ctx.font = "600 10px ui-monospace,SFMono-Regular,Consolas,monospace";
-      ctx.fillStyle = C.muted; ctx.textAlign = "right";
-      ctx.fillText(String(slot + 1), numW, y);
-      line(x0, y, x1, y, C.lane);
-      const item = lane.queue[0] || lane.last;
-      if (!item) return;
-      const live = item === lane.queue[0];
-      if (!live && phase === "running" && now - item.finishedAt - HOLD > IDLE_AFTER) {
-        // Idle: the automatic connection count is below this row, or the queue is waiting.
-        ctx.globalAlpha = 0.5;
-        ctx.textBaseline = "middle"; ctx.textAlign = "left";
-        ctx.font = "12px ui-monospace,SFMono-Regular,Consolas,monospace";
-        ctx.fillStyle = C.muted;
-        ctx.fillText(fit(idleWhy && !reasonShown ? `idle: ${idleWhy}` : "idle", right - labelX), labelX, y);
-        reasonShown = true;
-        ctx.globalAlpha = 1;
-        return;
-      }
-      if (!item.outcome) {
-        // Waiting: the dot sits at how long this board has taken so far.
-        const secs = Math.max(0, now - item.startedAt) / 1000;
-        const x = xAt(secs);
-        line(x0, y, x, y, C.req, 2, 0.45);
-        if (!reduced.matches) {
-          const k = (Math.max(0, now - item.startedAt) % 1000) / 1000;
-          ring(x, y, 4 + k * 7, C.req, 1 - k);
-        }
-        dot(x, y, 3.5, C.req);
-        label(item, y, labelX, right, secs >= 2 ? `checking ${Math.floor(secs)}s` : "checking", C.muted, 1);
-        return;
-      }
-      const color = C[item.outcome];
-      const floor = settled(item.outcome);
-      const alpha = live ? Math.max(floor, 1 - Math.max(0, item.clock - HOLD * 0.6) / (HOLD * 0.4) * (1 - floor)) : floor;
-      const x = xAt((item.finishedAt - item.startedAt) / 1000);
-      line(x0, y, x, y, color, 2, alpha * 0.45);
-      if (live && (item.outcome === "error" || item.outcome === "unavailable") && item.clock < HOLD * 0.5) {
-        // Failures flash the whole row.
-        const q = item.clock / (HOLD * 0.5);
-        line(x0, y, x1, y, color, 2, 0.6 * (1 - q));
-        if (!reduced.matches) ring(x, y, r + q * 10, color, 1 - q, 2);
-      }
-      mark(item.outcome, x, y, r, alpha);
-      label(item, y, labelX, right, resultText(item), color, alpha);
-    });
-    if (phase === "idle") {
-      ctx.globalAlpha = 0.92;
-      ctx.fillStyle = "#101827";
-      ctx.fillRect(0, top - 6, w, n * lh + 12);
-      ctx.globalAlpha = 1;
-      ctx.textAlign = "center";
-      ctx.font = "13px system-ui,-apple-system,Segoe UI,sans-serif";
-      ctx.fillStyle = C.text;
-      ctx.fillText(`Run Search to watch boards being checked, up to ${n} at a time.`, w / 2, top + (n * lh) / 2, w - 24);
-    }
-  }
-  // A changed connection count redraws the idle view; a finished run keeps its results on screen.
-  function setLanes(n) {
-    if (phase !== "idle" || !canvas) return;
-    makeLanes(n);
-    resize();
-  }
-  return { init, reset, start, finish, cancel, done, setLanes, setTarget };
-})();
-// Scan dashboard: what the scan is doing, refreshed once a second from counters the scan already
-// keeps. Text, bar widths and one small chart drawn every five seconds, so it adds no real load.
-// Today's scans are kept for this browser tab (sessionStorage), like found jobs.
+// Scan dashboard: the filter flow (every posting the scan reads and the check that stopped it),
+// what's left, each platform's status, and four totals. Text refreshes once a second from counters
+// the scan already keeps. The flow animates only while a scan runs and the tab is visible, at
+// about 30 frames a second, with at most 600 dots on screen, so it adds no real load.
+// Colors come from the page's own palette. Today's scans are kept for this browser tab
+// (sessionStorage), like found jobs.
 const scanDash = (() => {
   const TODAY_KEY = `${STORAGE_KEY}:scansToday`;
-  const NAMES = { greenhouse:"Greenhouse", ashby:"Ashby", lever:"Lever", smartrecruiters:"SmartRecruiters", workable:"Workable",
-    breezy:"Breezy HR", bamboohr:"BambooHR", personio:"Personio", rippling:"Rippling", recruitee:"Recruitee", himalayas:"Himalayas",
-    remotive:"Remotive", arbeitnow:"Arbeitnow", jobicy:"Jobicy" };
-  const SAMPLE_MS = 5000, SAMPLES = 120;
-  const FUNNEL = [["boards", "Boards checked"], ["fetched", "Postings fetched"], ["analyzed", "Within date range"],
-    ["titles", "Title matches"], ["main", "Main candidates"], ["review", "Review"]];
-  let run = null, samples = [], sampledAt = 0, peakRate = 0, scans = [], markNext = false;
-  const els = {}, funnelRows = {}, platformRows = new Map();
+  let run = null, peakRate = 0, scans = [];
+  const els = {};
   const fmt = n => Math.round(n).toLocaleString();
   const clock = ms => {
     const s = Math.max(0, Math.round(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, sec = s % 60;
@@ -6906,57 +6641,224 @@ const scanDash = (() => {
   };
   const timeOfDay = ms => new Date(ms).toLocaleTimeString([], { hour:"numeric", minute:"2-digit" });
   const set = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
-  const width = (el, frac) => { const v = (Math.max(0, Math.min(1, frac)) * 100).toFixed(1) + "%"; if (el.style.width !== v) el.style.width = v; };
+  const html = (el, markup) => { if (el && el.innerHTML !== markup) el.innerHTML = markup; };
   const dayStart = (ms = Date.now()) => new Date(ms).setHours(0, 0, 0, 0);
-  function row(label, parts) {
-    const div = document.createElement("div");
-    div.className = "dash-row";
-    const name = document.createElement("span");
-    name.textContent = label;
-    const bar = document.createElement("div");
-    bar.className = "dash-bar";
-    const fills = parts.map(cls => { const i = document.createElement("i"); if (cls) i.className = cls; bar.append(i); return i; });
-    const value = document.createElement("b");
-    div.append(name, bar, value);
-    return { div, fills, value };
-  }
+  const name = p => PLATFORM_NAMES[p] || p.charAt(0).toUpperCase() + p.slice(1);
+  const names = list => list.length > 3 ? `${list.length} platforms` : list.map(name).join(" and ");
+  const reduced = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches:false };
+
+  // Filter flow. Postings enter on the left; each check sends the ones it removes down into its
+  // pile. Pile heights use a log scale so a pile of 50 stays visible beside one of 500,000.
+  const flow = (() => {
+    let cv = null, cx = null, L = null, raf = 0, lastFrame = 0, lastRead = 0, carry = 0, inflight = 0, C = null;
+    const parts = [], pops = [];
+    let counts = { read:0, old:0, inRange:0, hard:0, place:0, score:0, main:0, review:0 };
+    const PMAX = Math.log10(2e6);
+    function init() {
+      cv = $("dFlow");
+      cx = cv && cv.getContext ? cv.getContext("2d") : null;
+      if (!cx) { cv = null; return; }
+      palette();
+      if (window.ResizeObserver) new ResizeObserver(() => { L = null; parts.length = 0; draw(); }).observe(cv);
+      else window.addEventListener("resize", () => { L = null; draw(); });
+      draw();
+    }
+    // Colors follow the page theme (light or dark).
+    function palette() {
+      const css = getComputedStyle(document.documentElement), v = (k, d) => css.getPropertyValue(k).trim() || d;
+      C = { ink:v("--ink", "#172033"), muted:v("--muted", "#607086"), line:v("--line", "#d7e0ea"), blue2:v("--blue2", "#0f4c75"),
+        green:v("--green", "#1b7a57"), band:v("--flow-band", "rgba(30,96,145,.06)"), gate:v("--flow-gate", "#9db4c8"),
+        pileTop:v("--flow-pile-top", "#c9d5e1"), pileBottom:v("--flow-pile-bottom", "#a9b9c9"), dot:v("--flow-dot", "rgba(30,96,145,.8)"),
+        fall:v("--flow-fall", "rgba(96,112,134,.55)"), trail:v("--flow-trail", "rgba(27,122,87,.3)"), bucket:v("--flow-bucket", "rgba(27,122,87,.08)") };
+    }
+    function layout() {
+      const W = cv.clientWidth;
+      if (!W) return null;
+      const narrow = W < 640, H = narrow ? 400 : 330, dpr = window.devicePixelRatio || 1;
+      if (cv.style.height !== H + "px") cv.style.height = H + "px";
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const x0 = 8, xEnd = W - (narrow ? 84 : 150);
+      const g = [0.19, 0.41, 0.62, 0.83].map(f => x0 + (xEnd - x0) * f);
+      return { W, H, narrow, x0, xEnd, g, y0: narrow ? 86 : 84, hs: [44, 28, 19, 13, 8], pTop: narrow ? 170 : 150, pBot: H - (narrow ? 82 : 56) };
+    }
+    function half(x) {
+      let h = L.hs[0];
+      for (let i = 0; i < L.g.length; i++) {
+        const d = x - L.g[i];
+        if (d >= 16) h = L.hs[i + 1];
+        else if (d > 0) h = L.hs[i] + (L.hs[i + 1] - L.hs[i]) * d / 16;
+      }
+      return h;
+    }
+    const pileH = n => (L.pBot - L.pTop) * Math.max(0.02, Math.log10(n + 1) / PMAX);
+    const piles = () => [counts.old, counts.hard, counts.place, counts.score];
+    // Where a posting stops, in the same shares as the scan so far.
+    function fate() {
+      const c = counts, pass1 = c.inRange - c.hard, pass2 = pass1 - c.place;
+      const odds = [c.read ? c.old / c.read : 0.97, c.inRange ? c.hard / c.inRange : 0.3, pass1 > 0 ? c.place / pass1 : 0.6];
+      for (let i = 0; i < 3; i++) if (Math.random() < odds[i]) return i;
+      return pass2 >= 0 ? 3 : 3;
+    }
+    function spawn(main) {
+      parts.push({ x: L.x0, off: (Math.random() * 2 - 1) * 0.85, main, fate: main ? 4 : fate(), stage: 0, fall: false, vx: main ? 420 : 110 + Math.random() * 70, vy: 0, y: L.y0 });
+      if (main) inflight++;
+    }
+    function step(dt) {
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i];
+        if (!p.fall) {
+          p.x += p.vx * dt;
+          p.y = L.y0 + p.off * half(p.x);
+          if (p.stage < 4 && p.x >= L.g[p.stage]) { if (p.stage === p.fate) { p.fall = true; p.vx = 10 + Math.random() * 30; p.vy = -20 * Math.random(); } else p.stage++; }
+          if (p.main && p.x >= L.xEnd) { parts.splice(i, 1); inflight--; pops.push({ a: 0 }); }
+        } else {
+          p.vy += 520 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+          if (p.y >= L.pBot - pileH(piles()[p.fate] || 0)) parts.splice(i, 1);
+        }
+      }
+      for (let i = pops.length - 1; i >= 0; i--) { pops[i].a += dt; if (pops[i].a > 0.9) pops.splice(i, 1); }
+    }
+    function fit(text, max) {
+      if (cx.measureText(text).width <= max) return text;
+      let s = text;
+      while (s.length > 1 && cx.measureText(s + "…").width > max) s = s.slice(0, -1);
+      return s + "…";
+    }
+    function wrap(text, x, y, max) {
+      let line = "", yy = y;
+      for (const word of text.split(" ")) {
+        const trial = line ? line + " " + word : word;
+        if (cx.measureText(trial).width > max && line) { cx.fillText(line, x, yy); line = word; yy += 14; } else line = trial;
+      }
+      cx.fillText(line, x, yy);
+    }
+    function draw() {
+      if (!cx) return;
+      if (!L) L = layout();
+      if (!L) return;
+      const { W, H, narrow, x0, xEnd, g, y0, hs, pBot } = L, c = counts;
+      cx.clearRect(0, 0, W, H);
+      cx.beginPath();
+      for (let x = x0; x <= xEnd; x += 3) cx.lineTo(x, y0 - half(x));
+      for (let x = xEnd; x >= x0; x -= 3) cx.lineTo(x, y0 + half(x));
+      cx.closePath();
+      cx.fillStyle = C.band; cx.fill();
+      cx.setLineDash([3, 3]); cx.strokeStyle = C.gate; cx.lineWidth = 1.5;
+      g.forEach((gx, i) => { cx.beginPath(); cx.moveTo(gx, y0 - hs[i] - 4); cx.lineTo(gx, y0 + hs[i] + 4); cx.stroke(); });
+      cx.setLineDash([]);
+      // What is still flowing after each check.
+      const pass1 = c.inRange - c.hard, pass2 = pass1 - c.place;
+      const stages = [[x0, narrow ? "Read" : "Postings read", c.read], [g[0] + 6, narrow ? "In date range" : "Posted in your date range", c.inRange],
+        [g[1] + 6, narrow ? "Past hard stops" : "Past your hard stops", pass1], [g[2] + 6, narrow ? "Location, salary" : "Fit your location and salary", pass2],
+        [g[3] + 6, narrow ? "Scored" : "Scored Main or Review", c.main + c.review]];
+      cx.textBaseline = "alphabetic"; cx.textAlign = "left";
+      stages.forEach(([x, label, v], i) => {
+        const room = (i === 0 ? g[0] : i < 4 ? g[i] : xEnd + 4) - x - 6;
+        cx.font = "12px system-ui,-apple-system,Segoe UI,sans-serif"; cx.fillStyle = C.muted; cx.fillText(fit(label, room), x, y0 - hs[0] - 22);
+        cx.font = `700 ${narrow ? 12 : 14}px system-ui,-apple-system,Segoe UI,sans-serif`; cx.fillStyle = C.blue2; cx.fillText(fmt(Math.max(0, v)), x, y0 - hs[0] - 7);
+      });
+      // What each check removed.
+      const pileNames = narrow ? ["Too old", "Hard stops", "Location, salary", "Low score"]
+        : ["Posted before your date range", "Your hard stops", "Location or salary", "Score below Review"];
+      const pw = Math.min(104, (g[1] - g[0]) * 0.7);
+      piles().forEach((v, i) => {
+        const h = pileH(v), x = g[i] - pw / 2, y = pBot - h, r = Math.min(6, h, pw / 2);
+        const grad = cx.createLinearGradient(0, y, 0, pBot);
+        grad.addColorStop(0, C.pileTop); grad.addColorStop(1, C.pileBottom);
+        cx.fillStyle = grad;
+        cx.beginPath(); cx.moveTo(x, pBot); cx.lineTo(x, y + r); cx.quadraticCurveTo(x, y, x + r, y); cx.lineTo(x + pw - r, y); cx.quadraticCurveTo(x + pw, y, x + pw, y + r); cx.lineTo(x + pw, pBot); cx.closePath(); cx.fill();
+        cx.textAlign = "center";
+        cx.font = "700 14px system-ui,-apple-system,Segoe UI,sans-serif"; cx.fillStyle = C.ink; cx.fillText(fmt(v), g[i], pBot + 18);
+        cx.font = "12px system-ui,-apple-system,Segoe UI,sans-serif"; cx.fillStyle = C.muted; wrap(pileNames[i], g[i], pBot + 34, (g[1] - g[0]) * 0.92);
+      });
+      cx.textAlign = "left";
+      cx.strokeStyle = C.line; cx.lineWidth = 1;
+      cx.beginPath(); cx.moveTo(x0, pBot + 0.5); cx.lineTo(xEnd + 8, pBot + 0.5); cx.stroke();
+      for (const p of parts) {
+        if (p.main) {
+          cx.strokeStyle = C.trail; cx.lineWidth = 3;
+          cx.beginPath(); cx.moveTo(p.x - 22, p.y); cx.lineTo(p.x, p.y); cx.stroke();
+          cx.fillStyle = C.green; cx.beginPath(); cx.arc(p.x, p.y, 4.5, 0, 7); cx.fill();
+        } else {
+          cx.fillStyle = p.fall ? C.fall : C.dot;
+          cx.fillRect(p.x - 1.2, p.y - 1.2, 2.4, 2.4);
+        }
+      }
+      // Main candidates: the end of the flow.
+      const bx = xEnd + (W - xEnd) / 2, r = narrow ? 28 : 34;
+      pops.forEach(p => { cx.globalAlpha = 1 - p.a / 0.9; cx.strokeStyle = C.green; cx.lineWidth = 2; cx.beginPath(); cx.arc(bx, y0, r + p.a * 36, 0, 7); cx.stroke(); cx.globalAlpha = 1; });
+      cx.fillStyle = C.bucket; cx.strokeStyle = C.green; cx.lineWidth = 1.5;
+      cx.beginPath(); cx.arc(bx, y0, r, 0, 7); cx.fill(); cx.stroke();
+      cx.textAlign = "center";
+      cx.fillStyle = C.green; cx.font = `800 ${narrow ? 20 : 24}px system-ui,-apple-system,Segoe UI,sans-serif`;
+      cx.fillText(fit(fmt(Math.max(0, c.main - inflight)), r * 1.8), bx, y0 + (narrow ? 7 : 8));
+      cx.font = "12px system-ui,-apple-system,Segoe UI,sans-serif"; cx.fillStyle = C.ink;
+      cx.fillText("Main", bx, y0 + r + 16); cx.fillText("candidates", bx, y0 + r + 30);
+      cx.fillStyle = C.muted; cx.fillText(`Review ${fmt(c.review)}`, bx, y0 + r + 52);
+      cx.textAlign = "left";
+    }
+    function frame(now) {
+      raf = 0;
+      if (!cx || document.hidden) return;
+      if (now - lastFrame >= 32) {
+        const dt = Math.min(0.1, (now - (lastFrame || now)) / 1000);
+        lastFrame = now;
+        if (!L) L = layout();
+        if (L) {
+          if (counts.read > lastRead) {
+            carry += (counts.read - lastRead) * 0.08;
+            let n = Math.min(30, Math.floor(carry));
+            carry -= Math.floor(carry);
+            while (n-- > 0 && parts.length < 600) spawn(false);
+          }
+          lastRead = counts.read;
+          step(dt);
+          draw();
+        }
+      }
+      if ((run && !run.endedAt) || parts.length || pops.length) raf = requestAnimationFrame(frame);
+    }
+    function kick() { if (cx && !raf && !reduced.matches && !document.hidden) { lastFrame = 0; raf = requestAnimationFrame(frame); } }
+    function update(next) {
+      counts = next;
+      if (reduced.matches || !raf) draw();
+      kick();
+    }
+    function reset() { parts.length = 0; pops.length = 0; inflight = 0; lastRead = 0; carry = 0; }
+    function found(n) {
+      if (!cx || reduced.matches || document.hidden) return;
+      if (!L) L = layout();
+      if (L) for (let i = 0; i < Math.min(n, 6); i++) spawn(true);
+      kick();
+    }
+    function retheme() { if (cx) { palette(); draw(); } }
+    return { init, update, reset, found, kick, retheme };
+  })();
+
   function init() {
-    ["dElapsed", "dElapsedSub", "dEta", "dEtaSub", "dRate", "dRateSub", "dPulse", "dLast", "dLastSub", "dSpark", "dSparkRate", "dSparkConns",
-      "dFunnel", "dScreened", "dPlatforms", "dNext", "dNextSub", "dScans", "dBoards", "dNewMain", "dNewReview", "dLine", "dScanList"].forEach(id => { els[id] = $(id); });
-    if (!els.dFunnel) return;
-    FUNNEL.forEach(([key, label]) => {
-      funnelRows[key] = row(label, [key === "main" ? "main" : key === "review" ? "review" : ""]);
-      els.dFunnel.append(funnelRows[key].div);
-    });
+    ["dFlowText", "dLeftBig", "dLeftList", "dDots", "dDotsKey", "dPlat", "dChecked", "dCheckedSub", "dRate", "dRateSub", "dMain", "dMainSub", "dEta", "dEtaSub"]
+      .forEach(id => { els[id] = $(id); });
+    if (!els.dPlat) return;
     try { scans = JSON.parse(sessionStorage.getItem(TODAY_KEY) || "[]").filter(s => s && s.start >= dayStart()); } catch { scans = []; }
-    if (window.ResizeObserver) new ResizeObserver(drawSpark).observe(els.dSpark);
+    flow.init();
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) flow.kick(); });
     tick();
     setInterval(tick, 1000);
   }
   function start(sources, maxConnections) {
     const platforms = new Map();
     for (const src of sources) {
-      const p = platforms.get(src.platform) || { total:0, done:0, issues:0, refused:0, recent:[] };
+      const p = platforms.get(src.platform) || { total:0, done:0, issues:0, refused:0, recent:[], main:0, carried:0 };
       p.total++;
       platforms.set(src.platform, p);
     }
     const prev = state.previousCandidates;
     run = { startedAt:Date.now(), endedAt:0, total:sources.length, maxConnections, done:0, lastAnswerAt:0, recent:[], platforms,
-      prevKeys:new Set(prev ? [...prev.main, ...prev.review].map(resultKey) : []), stopped:false, newMain:0, newReview:0 };
-    // The chart keeps the last ten minutes across scans: a new scan draws a line where it began,
-    // and the chart starts empty only when the previous samples have aged out of the window.
-    if (!samples.length || Date.now() - sampledAt > SAMPLES * SAMPLE_MS) samples = [];
-    else markNext = true;
-    sampledAt = 0; peakRate = 0;
-    platformRows.clear();
-    els.dPlatforms.textContent = "";
-    [...platforms.entries()].sort((a, b) => b[1].total - a[1].total).forEach(([name]) => {
-      const r = row(NAMES[name] || name.charAt(0).toUpperCase() + name.slice(1), ["", "err"]);
-      platformRows.set(name, r);
-      els.dPlatforms.append(r.div);
-    });
+      prevKeys:new Set(prev ? [...prev.main, ...prev.review].map(resultKey) : []), stopped:false, newMain:0, newReview:0, main:0, review:0 };
+    peakRate = 0;
+    flow.reset();
     tick();
-    drawSpark();
   }
   function answered() { if (run) run.lastAnswerAt = Date.now(); }
   // sourceRun: the board's result.
@@ -6967,15 +6869,20 @@ const scanDash = (() => {
     run.done++;
     run.lastAnswerAt = now;
     run.recent.push(now);
+    const main = ok ? sourceRun.main || 0 : 0;
+    run.main += main;
+    run.review += ok ? sourceRun.review || 0 : 0;
     const p = run.platforms.get(src.platform);
     if (p) {
       p.done++;
+      p.main += main;
       p.recent.push(now);
       if (!ok) {
         p.issues++;
         if (/^(?:Rate limited|Timed out|Other source error|Blocked or unavailable source)$/.test(classifySourceRun(sourceRun || {}))) p.refused++;
       }
     }
+    if (main) flow.found(main);
   }
   function newCounts() {
     const review = new Set(state.review.map(resultKey).filter(key => !run.prevKeys.has(key)));
@@ -6990,13 +6897,18 @@ const scanDash = (() => {
     scans.push({ start:run.startedAt, end:run.endedAt, boards:run.done, newMain:run.newMain, newReview:run.newReview, stopped });
     try { sessionStorage.setItem(TODAY_KEY, JSON.stringify(scans)); } catch { /* the panel still shows this tab's scans */ }
     tick();
-    drawSpark();
   }
   function rate(now) {
     while (run.recent.length && now - run.recent[0] > 60000) run.recent.shift();
     const elapsed = (run.endedAt || now) - run.startedAt;
     if (run.endedAt) return elapsed ? run.done / (elapsed / 60000) : 0;
     return elapsed < 60000 ? (elapsed > 5000 ? run.done / (elapsed / 60000) : 0) : run.recent.length;
+  }
+  // A platform's own pace over the last two minutes, in boards per millisecond.
+  function pace(p, now) {
+    while (p.recent.length && now - p.recent[0] > 120000) p.recent.shift();
+    const span = Math.min(120000, now - run.startedAt);
+    return p.recent.length && span > 0 ? p.recent.length / span : 0;
   }
   // Time left: the overall pace, and near the end (85% checked) the slowest platform's own pace
   // over the last two minutes when that is longer, since the last boards often sit on one platform.
@@ -7007,164 +6919,130 @@ const scanDash = (() => {
     let rollLeft = 0;
     for (const [name, p] of run.platforms) if (rolls(name)) rollLeft += p.total - p.done;
     let worst = overallRate > 0 ? Math.max(0, run.total - run.done - rollLeft) / overallRate * 60000 : Infinity;
-    const span = Math.min(120000, now - run.startedAt);
     for (const [name, p] of run.platforms) {
-      while (p.recent.length && now - p.recent[0] > 120000) p.recent.shift();
+      const speed = pace(p, now);
       if (rolls(name)) continue;
       const left = p.total - p.done;
-      if (left && p.recent.length && run.done / run.total >= 0.85) worst = Math.max(worst, left / (p.recent.length / span));
+      if (left && speed && run.done / run.total >= 0.85) worst = Math.max(worst, left / speed);
     }
     return worst;
   }
-  function drawSpark() {
-    const canvas = els.dSpark;
-    const ctx = canvas && canvas.getContext ? canvas.getContext("2d") : null;
-    if (!ctx) return;
-    const dpr = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
-    if (!w || !h) return;
-    if (canvas.width !== Math.round(w * dpr)) canvas.width = Math.round(w * dpr);
-    if (canvas.height !== Math.round(h * dpr)) canvas.height = Math.round(h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-    ctx.strokeStyle = "#1a2638"; ctx.lineWidth = 1;
-    [0.25, 0.5, 0.75].forEach(f => { ctx.beginPath(); ctx.moveTo(0, Math.round(h * f) + 0.5); ctx.lineTo(w, Math.round(h * f) + 0.5); ctx.stroke(); });
-    if (samples.length < 2) {
-      ctx.fillStyle = "#71849e"; ctx.font = "12px system-ui,-apple-system,Segoe UI,sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(run && !run.endedAt ? "Charting starts in a few seconds" : "Speed and connections chart during a search", w / 2, h / 2, w - 12);
-      return;
-    }
-    const top = 4, bottom = h - 2, x = i => w - (samples.length - 1 - i) * (w / Math.min(SAMPLES - 1, Math.max(12, samples.length - 1)));
-    const maxConns = Math.max(1, run?.maxConnections || 1), maxRate = Math.max(1, ...samples.map(s => s.rate)) * 1.15;
-    const y = (v, max) => bottom - (bottom - top) * Math.min(1, v / max);
-    ctx.beginPath();
-    samples.forEach((s, i) => { const px = x(i), py = y(s.conns, maxConns); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
-    ctx.lineTo(x(samples.length - 1), bottom); ctx.lineTo(x(0), bottom); ctx.closePath();
-    ctx.fillStyle = "rgba(74,222,128,.16)"; ctx.fill();
-    ctx.beginPath();
-    samples.forEach((s, i) => { const px = x(i), py = y(s.conns, maxConns); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
-    ctx.strokeStyle = "rgba(74,222,128,.7)"; ctx.lineWidth = 1.5; ctx.stroke();
-    ctx.beginPath();
-    samples.forEach((s, i) => { const px = x(i), py = y(s.rate, maxRate); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); });
-    ctx.strokeStyle = "#7cc4ff"; ctx.lineWidth = 2; ctx.lineJoin = "round"; ctx.stroke();
-    // Where each new scan began: a dashed vertical line, labeled when there is room.
-    ctx.font = "10px system-ui,-apple-system,Segoe UI,sans-serif"; ctx.textBaseline = "top"; ctx.textAlign = "left";
-    samples.forEach((s, i) => {
-      if (!s.scanStart || i === 0) return;
-      const px = Math.round(x(i)) + 0.5;
-      ctx.save();
-      ctx.setLineDash([3, 3]); ctx.strokeStyle = "rgba(200,216,234,.55)"; ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke();
-      ctx.restore();
-      if (w - px > 64) { ctx.fillStyle = "#8ea2bb"; ctx.fillText("new scan", px + 4, 2); }
+  // Each platform's state in words: checking, waiting on the site, carried to the next scan, done.
+  function platformRows(now) {
+    const live = !run.endedAt, q = live && activeQueue ? activeQueue.status() : new Map();
+    return [...run.platforms].map(([key, p]) => {
+      const left = Math.max(0, p.total - p.done), s = q.get(key) || {};
+      let st = "Done", cls = "done", note = "";
+      if (p.carried && (left || !live)) { st = "Next scan"; cls = "wait"; note = `${fmt(p.carried)} boards go first next scan`; }
+      else if (!left) { st = "Done"; cls = "done"; }
+      else if (!live) { st = run.stopped ? "Stopped" : "Skipped"; cls = "wait"; note = run.stopped ? "" : "The site kept refusing; the next scan tries again"; }
+      else if (s.gaveUp) { st = "Skipped"; cls = "wait"; note = "The site kept refusing; the next scan tries again"; }
+      else if (s.pausedMs) { st = "Waiting"; cls = "wait"; note = `The site asked the scanner to wait ${Math.ceil(s.pausedMs / 1000)}s`; }
+      else if (s.paced) { st = "Slowed"; cls = "wait"; note = "Spacing requests after the site refused some"; }
+      else if (!p.done && !s.busy) { st = "Queued"; cls = "run"; }
+      else {
+        st = "Checking"; cls = "run";
+        const speed = pace(p, now), parts = [];
+        if (speed) parts.push(`about ${clock(left / speed)} left`);
+        if (s.cap) parts.push(`the site allows ${s.cap} at a time`);
+        else if (s.busy) parts.push(`${s.busy} at a time`);
+        note = parts.join(" · ");
+      }
+      return { key, p, left, st, cls, note };
     });
   }
   function tick() {
-    if (!els.dFunnel) return;
+    if (!els.dPlat) return;
     const now = Date.now();
-    if (run) {
-      const live = !run.endedAt;
-      const r = rate(now);
-      const snap = live && activeQueue ? activeQueue.snapshot() : null;
-      if (live && now - sampledAt >= SAMPLE_MS) {
-        sampledAt = now;
-        samples.push({ rate:r, conns:snap ? snap.running : 0, scanStart:markNext });
-        markNext = false;
-        if (samples.length > SAMPLES) samples.shift();
-        drawSpark();
-      }
-      if (live && run.done) peakRate = Math.max(peakRate, r);
-      const elapsed = (run.endedAt || now) - run.startedAt;
-      set(els.dElapsed, clock(elapsed));
-      set(els.dElapsedSub, `started ${timeOfDay(run.startedAt)}`);
-      const left = run.total - run.done;
-      const eta = live && elapsed > 15000 ? timeLeft(now, r) : NaN;
-      set(els.dEta, live ? (Number.isFinite(eta) ? clock(eta) : elapsed > 15000 && eta === Infinity ? "waiting" : "estimating") : run.stopped ? "stopped" : "done");
-      const slowest = live ? [...run.platforms.entries()].filter(([, p]) => p.total > p.done).sort((a, b) => (b[1].total - b[1].done) - (a[1].total - a[1].done))[0] : null;
-      set(els.dEtaSub, `${fmt(run.done)} of ${fmt(run.total)} boards${slowest && run.done / run.total > 0.9 ? `; ${fmt(slowest[1].total - slowest[1].done)} left on ${NAMES[slowest[0]] || slowest[0]}` : ""}`);
-      set(els.dRate, r ? fmt(r) : "–");
-      set(els.dRateSub, live ? (peakRate ? `peak ${fmt(peakRate)}` : "warming up") : "average this scan");
-      const quiet = run.lastAnswerAt ? now - run.lastAnswerAt : elapsed;
-      set(els.dLast, !live ? (run.stopped ? "Stopped" : "Finished") : run.lastAnswerAt ? (quiet < 1500 ? "just now" : `${Math.round(quiet / 1000)}s ago`) : "waiting");
-      set(els.dLastSub, !live ? `at ${timeOfDay(run.endedAt)}` : snap ? `${snap.running} of ${run.maxConnections} connections busy${snap.running < run.maxConnections ? `; ${snap.why}` : ""}` : "");
-      const pulse = !live ? "dash-pulse" : quiet > 20000 ? "dash-pulse slow" : "dash-pulse live";
-      if (els.dPulse.className !== pulse) els.dPulse.className = pulse;
-      set(els.dSparkRate, `Boards per minute${r ? " " + fmt(r) : ""}`);
-      set(els.dSparkConns, `Connections in use${snap ? ` ${snap.running} of ${run.maxConnections}` : ""}`);
-      const s = state.stats;
-      const values = { boards:run.done, fetched:s.fetched, analyzed:s.analyzed, titles:s.titleMatched, main:state.main.length, review:state.review.length };
-      const top = Math.log10(1 + Math.max(1, ...Object.values(values)));
-      FUNNEL.forEach(([key]) => { width(funnelRows[key].fills[0], Math.log10(1 + values[key]) / top); set(funnelRows[key].value, fmt(values[key])); });
-      set(els.dScreened, state.suppressed.length ? `${fmt(state.suppressed.length)} screened out by your hard stops, location, date or salary settings.` : "");
-      for (const [name, p] of run.platforms) {
-        const rowEls = platformRows.get(name);
-        if (!rowEls) continue;
-        width(rowEls.fills[0], (p.done - p.issues) / p.total);
-        width(rowEls.fills[1], p.issues / p.total);
-        const share = n => Math.round(n / Math.max(1, p.done) * 100);
-        const refusedPct = share(p.refused), missingPct = share(p.issues - p.refused);
-        const note = (p.carried ? `<small class="quiet"> · ${fmt(p.carried)} next scan</small>` : "") + (refusedPct >= 1 ? `<small> · ${refusedPct}% refused</small>` : "") + (missingPct >= 1 ? `<small class="quiet"> · ${missingPct}% not found</small>` : "");
-        const html = `${fmt(p.done)} / ${fmt(p.total)}${note}`;
-        if (rowEls.value.innerHTML !== html) rowEls.value.innerHTML = html;
-      }
-    }
-    // Today: finished scans plus the one running now.
     const today = scans.filter(sc => sc.start >= dayStart(now));
     const current = run && !run.endedAt ? { start:run.startedAt, end:now, boards:run.done, ...newCounts(), live:true } : null;
     const all = current ? [...today, current] : today;
-    set(els.dScans, fmt(all.length));
-    set(els.dBoards, fmt(all.reduce((n, sc) => n + sc.boards, 0)));
-    set(els.dNewMain, fmt(all.reduce((n, sc) => n + sc.newMain, 0)));
-    set(els.dNewReview, fmt(all.reduce((n, sc) => n + sc.newReview, 0)));
     const next = nextScanAt();
-    if (runController) {
-      set(els.dNext, `Scan ${all.length} of today is running`);
-      set(els.dNextSub, !continuousSearch ? "No more scans planned: Continuous Scan is off."
-        : inScanHours(now + CONTINUOUS_GAP_MS) ? `Continuous Scan starts the next one when it finishes (scan hours ${scanHoursLabel()}).`
-        : `Scan hours end at ${timeOfDay(scanHoursEnd(now))}, so Continuous Scan starts the next one at ${whenLabel(nextInScanHours(now + CONTINUOUS_GAP_MS))}.`);
-    } else if (next) {
-      set(els.dNext, `Next scan in ${clock(Math.max(0, next - now))}`);
-      set(els.dNextSub, `Continuous Scan starts it at ${whenLabel(next)} (scan hours ${scanHoursLabel()}).`);
+    const nextText = runController
+      ? (!continuousSearch ? "None planned: Continuous Scan is off."
+        : inScanHours(now + CONTINUOUS_GAP_MS) ? "Starts 30 seconds after this one ends (Continuous Scan)."
+        : `Scan hours end at ${timeOfDay(scanHoursEnd(now))}, so the next one starts at ${whenLabel(nextInScanHours(now + CONTINUOUS_GAP_MS))}.`)
+      : next ? `In ${clock(Math.max(0, next - now))}, at ${whenLabel(next)}. Repeats check only postings added since the previous scan began.`
+      : `None planned. Turn on Continuous Scan to scan back to back, ${scanHoursLabel()}.`;
+    const todayText = all.length ? `${fmt(all.length)} scan${all.length === 1 ? "" : "s"} · ${fmt(all.reduce((n, sc) => n + sc.boards, 0))} boards · <span class="g">${fmt(all.reduce((n, sc) => n + sc.newMain, 0))}</span> new Main` : "No scans yet";
+    const row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
+    if (!run) {
+      set(els.dLeftBig, "No scan yet");
+      html(els.dLeftList, row("Next scan", esc(nextText)) + row("Today", todayText));
+      html(els.dDots, "");
+      if (els.dDotsKey) els.dDotsKey.hidden = true;
+      html(els.dPlat, `<tr><td colspan="5" class="dash-plat-empty">Each platform's progress shows here during a search.</td></tr>`);
+      set(els.dChecked, "–"); set(els.dCheckedSub, "Run Search to start");
+      set(els.dRate, "–"); set(els.dRateSub, "");
+      set(els.dMain, fmt(state.main.length)); set(els.dMainSub, "");
+      set(els.dEta, "–"); set(els.dEtaSub, "");
+      return;
+    }
+    const live = !run.endedAt, r = rate(now), s = state.stats;
+    if (live && run.done) peakRate = Math.max(peakRate, r);
+    // Totals
+    set(els.dChecked, fmt(run.done));
+    set(els.dCheckedSub, `of ${fmt(run.total)} · ${Math.floor(run.done / Math.max(1, run.total) * 100)}% · started ${timeOfDay(run.startedAt)}`);
+    set(els.dRate, r ? fmt(r) : "–");
+    set(els.dRateSub, live ? (peakRate ? `peak ${fmt(peakRate)}` : "warming up") : "average this scan");
+    const fresh = live ? newCounts().newMain : run.newMain;
+    set(els.dMain, fmt(state.main.length));
+    set(els.dMainSub, `${fmt(fresh)} new this scan`);
+    const elapsed = (run.endedAt || now) - run.startedAt;
+    const eta = live && elapsed > 15000 ? timeLeft(now, r) : NaN;
+    set(els.dEta, live ? (Number.isFinite(eta) ? clock(eta) : elapsed > 15000 && eta === Infinity ? "waiting" : "estimating") : run.stopped ? "stopped" : "done");
+    const rows = platformRows(now), active = rows.filter(x => x.left && x.cls !== "done" && x.st !== "Next scan");
+    set(els.dEtaSub, live ? (active.length === 1 && run.done / run.total > 0.5 ? `${name(active[0].key)} is the last platform` : "at each platform's pace")
+      : next ? `next scan at ${whenLabel(next)}` : `finished at ${timeOfDay(run.endedAt)}`);
+    // Filter flow
+    const drops = { hard:s.dropHard || 0, place:s.dropPlace || 0, score:s.dropScore || 0 };
+    flow.update({ read:s.fetched || 0, old:s.stale || 0, inRange:s.analyzed || 0, ...drops, main:run.main, review:run.review });
+    set(els.dFlowText, `${fmt(s.fetched || 0)} postings read. ${fmt(s.stale || 0)} were posted before your date range, ${fmt(drops.hard)} hit a hard stop, ${fmt(drops.place)} missed your location or salary, ${fmt(drops.score)} scored below Review. ${fmt(run.main)} Main candidates and ${fmt(run.review)} for Review this scan.`);
+    // What's left
+    const checking = rows.filter(x => x.left && (x.st === "Checking" || x.st === "Queued"));
+    const slowed = rows.filter(x => x.left && (x.st === "Waiting" || x.st === "Slowed"));
+    const carried = rows.filter(x => x.st === "Next scan");
+    const carriedN = carried.reduce((n, x) => n + x.p.carried, 0);
+    const sum = list => list.reduce((n, x) => n + x.left, 0);
+    let list = "";
+    if (live) {
+      set(els.dLeftBig, run.done ? `${fmt(run.total - run.done)} boards left` : "Starting up");
+      list += row("Still checking", checking.length ? `${esc(names(checking.map(x => x.key)))} · ${fmt(sum(checking))} boards` : "Nothing else");
+      if (slowed.length) list += row("Waiting on sites", `${esc(names(slowed.map(x => x.key)))} · ${fmt(sum(slowed))} boards. ${continuousSearch ? "Any not checked by the end go first in the next scan." : "The scanner keeps retrying them."}`);
+      if (carried.length) list += row("Held for next scan", `${esc(names(carried.map(x => x.key)))} · ${fmt(carriedN)} boards`);
+      if (run.done < 500) list += row("Likely to add", "Estimating after the first 500 boards");
+      else {
+        const per = run.main / run.done, exp = (sum(checking) + sum(slowed)) * per;
+        const txt = exp >= 1.5 ? `About ${fmt(exp)} more Main candidates` : exp >= 0.5 ? "Maybe 1 more Main candidate" : "Probably no more Main candidates";
+        list += row("Likely to add", `<span class="g">${txt}</span>, at this scan's rate of ${(per * 1000).toFixed(per * 1000 < 10 ? 1 : 0)} per 1,000 boards`);
+      }
     } else {
-      set(els.dNext, all.length ? "No more scans planned" : "No scans yet today");
-      set(els.dNextSub, all.length ? `Turn on Continuous Scan to scan back to back, ${scanHoursLabel()}.` : "Run Search to start one.");
+      set(els.dLeftBig, run.stopped ? "Scan stopped" : "Scan finished");
+      list += row("This scan", `${fmt(run.done)} boards · <span class="g">${fmt(run.main)}</span> Main candidates, ${fmt(run.newMain)} new`);
+      if (carried.length) list += row("Held for next scan", `${esc(names(carried.map(x => x.key)))} · ${fmt(carriedN)} boards. The site kept asking the scanner to slow down, so these go first next time.`);
+      list += row("Next scan", esc(nextText));
+      list += row("Today", todayText);
     }
-    // Scan list, newest first.
-    const rows = all.slice().reverse().map(sc => {
-      const status = sc.live ? `<span class="live">running</span>` : sc.stopped ? `<span class="stopped">stopped</span>` : `<span>done</span>`;
-      return `<li><b>${esc(timeOfDay(sc.start))}</b>${status}<span>${fmt(sc.boards)} boards · ${fmt(sc.newMain)} new Main · ${fmt(sc.newReview)} new Review</span></li>`;
-    }).join("");
-    if (els.dScanList.innerHTML !== rows) els.dScanList.innerHTML = rows;
-    const day = dayStart(now), span = 86400000, pos = ms => ((ms - day) / span * 100).toFixed(2) + "%";
-    const key = all.map(sc => `${sc.start}:${sc.live ? "live" : sc.end}:${sc.newMain}`).join() + `|${Math.floor(now / 60000)}|${next}`;
-    if (els.dLine.dataset.key !== key) {
-      els.dLine.dataset.key = key;
-      els.dLine.textContent = "";
-      for (const sc of all) {
-        const block = document.createElement("span");
-        block.className = sc.newMain ? "run found" : "run";
-        block.style.left = pos(sc.start);
-        block.style.width = Math.max(0, (sc.end - sc.start) / span * 100).toFixed(2) + "%";
-        block.title = `${timeOfDay(sc.start)}: ${fmt(sc.boards)} boards, ${sc.newMain} new Main, ${sc.newReview} new Review${sc.live ? " (running)" : sc.stopped ? " (stopped)" : ""}`;
-        els.dLine.append(block);
-      }
-      const mark = document.createElement("span");
-      mark.className = "now";
-      mark.style.left = pos(now);
-      els.dLine.append(mark);
-      if (next && next < day + span) {
-        const n = document.createElement("span");
-        n.className = "next";
-        n.style.left = pos(next);
-        els.dLine.append(n);
-      }
-    }
+    html(els.dLeftList, list);
+    // Each dot is 1% of this scan's boards.
+    const pct = n => Math.round(n / Math.max(1, run.total) * 100);
+    const checkedDots = Math.min(100, pct(run.done)), heldDots = Math.min(100 - checkedDots, pct(carriedN));
+    if (els.dDotsKey) els.dDotsKey.hidden = false;
+    html(els.dDots, '<i class="c"></i>'.repeat(checkedDots) + '<i class="h"></i>'.repeat(heldDots) + "<i></i>".repeat(100 - checkedDots - heldDots));
+    // Platforms: one line each while working; finished platforms share one line.
+    const working = rows.filter(x => x.cls !== "done").sort((a, b) => b.left - a.left);
+    const done = rows.filter(x => x.cls === "done").sort((a, b) => b.p.main - a.p.main || b.p.total - a.p.total);
+    const icon = { run:"●", wait:"❙❙", done:"✓" };
+    const lines = working.map(x => `<tr><td>${esc(name(x.key))}</td><td class="st-${x.cls}">${icon[x.cls]} ${x.st}</td><td class="dash-plat-note" title="${esc(x.note)}">${esc(x.note)}</td><td class="n">${x.left ? fmt(x.left) : "–"}</td><td class="n">${x.p.main ? fmt(x.p.main) : "–"}</td></tr>`);
+    if (done.length) lines.push(`<tr class="dash-plat-done"><td colspan="5"><span class="st-done">✓ Done</span> ${done.map(x => `${esc(name(x.key))} <b>${fmt(x.p.main)}</b>`).join(" · ")}</td></tr>`);
+    html(els.dPlat, lines.join(""));
   }
   function rolled(platform, count) {
     const p = run?.platforms.get(platform);
     if (p) p.carried = count;
     tick();
   }
-  return { init, start, answered, board, finish, rolled };
+  return { init, start, answered, board, finish, rolled, retheme: flow.retheme };
 })();
 function resetState() {
   Object.assign(ghPace, { gap: 0, next: 0, pausedUntil: 0, failStreak: 0 });
@@ -7176,6 +7054,9 @@ function resetState() {
   state.sourceRuns = [];
   state.stats = {
     totalSources: 0,
+    dropHard: 0,
+    dropPlace: 0,
+    dropScore: 0,
     sourcesAttempted: 0,
     sourcesSucceeded: 0,
     fetched: 0,
@@ -7253,6 +7134,8 @@ function mergeSourceResult(result) {
     state.main.push(...result.main);
     state.review.push(...result.review);
     state.suppressed.push(...result.suppressed);
+    // Which check stopped each screened-out posting, for the dashboard's filter flow.
+    for (const q of result.suppressed) state.stats[q.stop === "score" ? "dropScore" : q.stop === "place" ? "dropPlace" : "dropHard"]++;
     log(`${run.source}: fetched ${run.fetched}, analyzed ${run.analyzed}, title hits ${run.titleMatched}, role-lane routed ${run.titleRouted}, main ${run.main}, review ${run.review}`);
     return;
   }
@@ -7478,7 +7361,6 @@ async function runScout(criteria, interactive, followUp = null) {
   };
   activeQueue = queue;
   log(`Connections: tuned automatically, up to ${workerCount} at once and ${queue.cap} on one job-board platform.`);
-  scanViz.reset(workerCount);
   scanDash.start(sources, workerCount);
   // Page lag: how late a 250 ms timer fires. Hidden tabs slow timers on purpose, so they are skipped.
   let lagAt = performance.now(), lagAvg = 0;
@@ -7489,8 +7371,6 @@ async function runScout(criteria, interactive, followUp = null) {
     if (document.hidden) { lagAvg = 0; return; }
     lagAvg = lagAvg * 0.7 + lag * 0.3;
     queue.pageLag(lagAvg);
-    const snap = queue.snapshot();
-    scanViz.setTarget(snap.target, snap.why);
   }, 250);
   let reportedAt = Date.now(), lastReport = "";
   const reportConnections = () => {
@@ -7508,7 +7388,6 @@ async function runScout(criteria, interactive, followUp = null) {
       const label = `${src.platform}/${src.slug}`;
       state.stats.sourcesAttempted++;
       updateProgress(completed, sources.length, `Checking ${label}`);
-      scanViz.start(slot, src);
       const startedAt = performance.now(), startedWall = Date.now();
       let result;
       try {
@@ -7518,18 +7397,17 @@ async function runScout(criteria, interactive, followUp = null) {
           : await processSource(src, boardSettings(src), criteria);
       } finally { queue.release(src); }
       // A source cut off by Stop is incomplete, not broken: drop it rather than log an error.
-      if (stopSignal.aborted) { scanViz.cancel(slot); break; }
+      if (stopSignal.aborted) break;
       const failure = result.sourceRun?.status === "ok" ? "" : String(result.sourceRun?.error || "");
       const refused = !queue.gaveUp(src.platform) && /HTTP (?:429|502|503|504)|timed? ?out|timeout/i.test(failure)
         || (!queue.gaveUp(src.platform) && /Failed to fetch|NetworkError|Load failed/i.test(failure) && queue.trusted(src.platform));
       if (refused) {
         queue.pushback(src.platform);
-        if (queue.retry(src)) { scanViz.finish(slot, result); scanDash.answered(); continue; }
+        if (queue.retry(src)) { scanDash.answered(); continue; }
       } else if (!failure || /HTTP 4(?:0[0-4]|10)\b/.test(failure)) {
         // A quick "no such board" is still a prompt answer: the platform is keeping up.
         queue.success(src, performance.now() - startedAt);
       }
-      scanViz.finish(slot, result);
       // A refused board was not really checked, so its next check still looks back to the last real one.
       if (!refused && !queue.gaveUp(src.platform)) boardCheckedAt.set(boardKey(src), startedWall);
       mergeSourceResult(result);
@@ -7548,7 +7426,6 @@ async function runScout(criteria, interactive, followUp = null) {
   } catch (error) {
     runController.abort();
     await Promise.allSettled(workers);
-    scanViz.done(true);
     throw error;
   } finally {
     clearInterval(lagTimer);
@@ -7564,7 +7441,6 @@ async function runScout(criteria, interactive, followUp = null) {
       log(`${PLATFORM_NAMES[r.platform] || r.platform} turns requests away, so its other ${r.count.toLocaleString()} boards continue in the next scan, starting at ${r.from.slug}. Each looks back to its own last check.`);
     }
   }
-  scanViz.done(stopSignal.aborted);
   scanDash.finish(stopSignal.aborted);
   const summary = `main ${state.main.length}, review ${state.review.length}, screened out ${state.suppressed.length}, source issues ${sourceIssueCount()}, run errors ${state.errors.length}`;
   log(`Connections peaked at ${queue.snapshot().peak} at once.`);
@@ -7666,6 +7542,10 @@ function splitReview(review) {
   return { close: review.filter(reviewTitleMatched), other: review.filter(job => !reviewTitleMatched(job)) };
 }
 const RESULT_TARGETS = ["mainResults", "reviewResults"];
+const RESULT_NOTES = {
+  mainResults: "At or above your Main candidate score, with a clear location",
+  reviewResults: "At or above your Review queue score but below Main, or a Main score with an unclear location",
+};
 // Words that describe level, place or work arrangement rather than the kind of role.
 const COACH_LEVEL_WORDS = new Set(["senior", "sr", "jr", "junior", "principal", "staff", "lead", "head", "director", "manager", "vp", "svp", "evp", "avp", "vice", "president", "associate", "chief", "executive", "officer", "specialist", "i", "ii", "iii", "iv", "v", "global", "regional", "remote", "hybrid", "onsite", "us", "usa", "north", "america", "americas", "emea", "apac", "latam", "contract", "temporary", "interim", "fulltime", "full", "time", "part"]);
 const COACH_EDGE_FILLER = new Set(["and", "or", "of", "the", "a", "an", "for", "to", "in", "at", "with", "on", "&", "remote", "hybrid", "onsite", "us", "usa"]);
@@ -7841,8 +7721,6 @@ function renderTable(list, title, target, emptyText) {
   if (target === "reviewResults" && sort.key === "match" && sort.dir === "desc")
     sortedAll = [...sortedAll.filter(reviewTitleMatched), ...sortedAll.filter(r => !reviewTitleMatched(r))];
   const sorted = [...sortedAll.filter(r => !isDone(r)), ...sortedAll.filter(isDone)];
-  const baseTitle = title;
-  if (doneCount) title += ` \u00b7 ${doneCount} done${hideDone ? ", hidden" : ""}`;
   if (list.length && !shown.length) emptyText = "Every job here is marked done. Clear Hide done jobs to see them.";
   const rows = sorted.map(r => `<tr${isDone(r) ? ' class="is-done"' : ""}>
     <td class="done-cell"><label><input type="checkbox" data-done-key="${esc(resultKey(r))}" data-label="${esc(`${r.title} at ${r.company}`)}"${isDone(r) ? " checked" : ""}>Done</label></td>
@@ -7869,7 +7747,10 @@ function renderTable(list, title, target, emptyText) {
     sortHeader("Link", "link", target),
   ].join("");
   const sideways = $(target).querySelector(".table-scroll")?.scrollLeft || 0;
-  const heading = baseTitle ? `<div class="section-title">${esc(title)}</div>` : (doneCount ? `<p class="hint">${esc(title.replace(/^ \u00b7 /, ""))}</p>` : "");
+  const extra = [RESULT_NOTES[target] || ""];
+  if (target === "mainResults" && state.newMain.size) extra.push(`${state.newMain.size} new this scan`);
+  if (doneCount) extra.push(`${doneCount} done${hideDone ? ", hidden" : ""}`);
+  const heading = `<div class="dash-head"><h2>${esc(title)}</h2><b class="dash-count">${list.length.toLocaleString()}</b><p>${esc(extra.filter(Boolean).join(" \u00b7 "))}</p></div>`;
   $(target).innerHTML = shown.length
     ? `${heading}<div class="table-scroll"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`
     : `${heading}<div class="empty">${esc(emptyText)}</div>`;
@@ -8071,16 +7952,9 @@ function render(full = true) {
   state.stats.main = state.main.length;
   state.stats.review = state.review.length;
   state.stats.suppressed = state.suppressed.length;
-  $("sSources").textContent = state.stats.totalSources ? `${state.stats.sourcesAttempted || 0}/${state.stats.totalSources}` : (state.stats.sourcesAttempted || 0);
-  $("sFetched").textContent = state.stats.fetched ? `${state.stats.analyzed || 0}/${state.stats.fetched || 0}` : "0";
-  $("sRouted").textContent = state.stats.titleMatched || 0;
   const { main, review } = visibleCandidates();
-  $("sMain").textContent = main.length;
-  $("sReview").textContent = review.length;
   $("resultsTools").hidden = !(main.length + review.length);
-  const newCount = state.newMain.size;
-  const mainTitle = newCount ? `Main Candidates (${newCount} new)` : "Main Candidates";
-  renderTable(main, mainTitle, "mainResults", "No main candidates under the current filters.");
+  renderTable(main, "Main Candidates", "mainResults", "No main candidates under the current filters.");
   renderCoachPanel(splitReview(review).other);
   renderTable(review, "Review Queue", "reviewResults", "No review candidates under the current filters.");
   if (full || Date.now() - diagnosticsAt > 5000) {
@@ -8153,6 +8027,31 @@ function applyRemoteUsPreset() {
   render();
   refreshConfigDerived(false);
   if (saved) setStatus("Preset applied: age 14 days, US remote, metro cleared, posted-salary not required. Now click Run Search.", { sticky: true });
+}
+// Dark (high contrast) is the default, set on <html>; a Light choice saved in this browser wins.
+const THEME_KEY = "jobBoardsScannerTheme";
+function initThemeToggle() {
+  try { if (localStorage.getItem(THEME_KEY) === "light") delete document.documentElement.dataset.theme; } catch { /* stays dark */ }
+  const btn = $("themeBtn");
+  if (!btn) return;
+  const show = () => {
+    const dark = document.documentElement.dataset.theme === "dark";
+    btn.setAttribute("aria-pressed", String(dark));
+    btn.title = dark ? "Light mode" : "Dark mode";
+    // Shows what a click switches to: a moon in light mode, a sun in dark mode.
+    btn.innerHTML = dark
+      ? '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="3.2" fill="currentColor"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>'
+      : '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M13.5 10.2A6 6 0 0 1 5.8 2.5a6 6 0 1 0 7.7 7.7z" fill="currentColor"/></svg>';
+  };
+  btn.addEventListener("click", () => {
+    const dark = document.documentElement.dataset.theme !== "dark";
+    if (dark) document.documentElement.dataset.theme = "dark";
+    else delete document.documentElement.dataset.theme;
+    try { localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); } catch { /* applies for this visit */ }
+    show();
+    scanDash.retheme();
+  });
+  show();
 }
 // Views: Search (results, the default once a title is set), Analytics (Run Report and Run Log),
 // Configuration and Feedback.
@@ -8707,7 +8606,18 @@ function platformQueue(sources, connections, signal, canRoll = () => false) {
       : "waiting for the next board";
     return { running: total, target, peak, page, platforms, why };
   }
-  return { cap, take, release, success, retry, pushback, pageLag, snapshot, trusted, gaveUp, refusedOnce, rolled: () => rolled };
+  // Each platform's state for the dashboard's Platforms table.
+  function status() {
+    const now = Date.now(), out = new Map();
+    for (const [p, l] of lists) {
+      const t = tune.get(p);
+      out.set(p, { left: l.items.length - l.next, busy: t.busy, limit: Math.floor(t.limit), cap: PLATFORM_CONNECTION_CAP[p] || 0,
+        pausedMs: !t.gaveUp && t.pausedUntil > now ? t.pausedUntil - now : 0, paced: !t.gaveUp && t.gap >= 300 && t.gap > t.floor + 1,
+        gaveUp: Boolean(t.gaveUp), rolled: isRolled(p) });
+    }
+    return out;
+  }
+  return { cap, take, release, success, retry, pushback, pageLag, snapshot, status, trusted, gaveUp, refusedOnce, rolled: () => rolled };
 }
 function currentConnections() {
   const n = Math.round(scoreInput("connections", SOURCE_CONCURRENCY));
@@ -9084,7 +8994,6 @@ function loadProfile(profile, message = `${profile.name} loaded. Run Search to r
   applyCriteria(profileWithNewDefaults(profile.settings));
   $("cfgStart").hidden = hasRoleTitles();
   updateConfigSummary();
-  scanViz.setLanes(currentConnections());
   render();
   renderProfileControls();
   setStatus("");
@@ -9515,7 +9424,6 @@ function init() {
   Object.keys(RUN_DEFAULTS).forEach(id => $(id).addEventListener("change", () => {
     if (id === "connections") {
       $(id).value = String(currentConnections());
-      scanViz.setLanes(currentConnections());
     }
     syncLocationUi(id);
     saveCriteria();
@@ -9589,7 +9497,7 @@ function init() {
   CRITERIA_FIELDS.forEach(id => $(id).addEventListener("change", updateConfigSummary));
   initConfigWidgets();
   initProfileControls();
-  scanViz.init();
+  initThemeToggle();
   scanDash.init();
   // Every visit opens Search, ready to run with the loaded profile. Configuration opens only
   // when there are no titles to search for.
