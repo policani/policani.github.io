@@ -869,6 +869,9 @@
   .tabs { display:flex; gap:2px; flex:0 1 auto; align-items:stretch; }
   .tabs button { background:transparent; border:0; border-bottom:3px solid transparent; border-radius:0; color:var(--muted); padding:13px 11px 10px; font-size:13px; }
   .tabs button:hover { color:var(--accent-strong); background:var(--tab-hover); }
+  .tabs button.tab-icon { display:inline-flex; align-items:center; padding-left:12px; padding-right:12px; }
+  .toolbar .icon-btn { display:inline-flex; align-items:center; justify-content:center; padding:5px 8px; }
+  .toolbar .icon-btn[aria-current="true"] { background:var(--accent-soft); border-color:var(--accent); color:var(--accent-strong); }
   .tabs button[aria-selected="true"] { background:var(--tab-selected); color:var(--accent-strong); border-bottom-color:var(--accent-strong); }
   .tabs button:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
   .config-view[hidden], .results-view[hidden], .analytics-view[hidden] { display:none; }
@@ -1058,12 +1061,12 @@
   <nav class="tabs" role="tablist" aria-label="View">
     <button type="button" role="tab" id="tabSearch" aria-selected="true" aria-controls="resultsView">Search</button>
     <button type="button" role="tab" id="tabAnalytics" aria-selected="false" aria-controls="analyticsView" tabindex="-1">Analytics</button>
-    <button type="button" role="tab" id="tabConfig" aria-selected="false" aria-controls="configView" tabindex="-1">Configuration</button>
-    <button type="button" role="tab" id="tabFeedback" aria-selected="false" aria-controls="feedbackView" tabindex="-1">Feedback</button>
+    <button type="button" role="tab" id="tabFeedback" class="tab-icon" aria-selected="false" aria-controls="feedbackView" tabindex="-1" title="Feedback"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.5 6h17v12h-17z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.8 6.3 12 13l8.2-6.7"/></svg><span class="sr-only">Feedback</span></button>
   </nav>
   <div class="toolbar">
     <label class="toolbar-age" for="ageDaysTop">Posted within</label>
     <select id="ageDaysTop" class="toolbar-age-select" title="Same setting as Posted within in Configuration"></select>
+    <button type="button" class="secondary icon-btn" id="tabConfig" aria-controls="configView" aria-current="false" title="Configuration"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6A.5.5 0 0 0 14 2h-4a.5.5 0 0 0-.5.4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.7c0 .2.2.4.5.4h4c.2 0 .4-.2.5-.4l.4-2.7a7.4 7.4 0 0 0 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6L19.4 13zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg><span class="sr-only">Configuration</span></button>
     <button id="runBtn">Run Search</button>
     <button type="button" class="secondary" id="continuousBtn" aria-pressed="false" aria-describedby="continuousHelp">Continuous Scan<span id="continuousState" aria-hidden="true">: Off</span></button>
     <button type="button" class="secondary" id="soundBtn" aria-pressed="false" aria-describedby="soundHelp">Sound Alerts<span id="soundState" aria-hidden="true">: Off</span></button>
@@ -8694,9 +8697,12 @@ function setView(view) {
   for (const [name, tab, panel] of VIEWS) {
     const on = name === view;
     $(panel).hidden = !on;
+    if ($(tab).getAttribute("role") !== "tab") { $(tab).setAttribute("aria-current", String(on)); continue; }
     $(tab).setAttribute("aria-selected", String(on));
     $(tab).tabIndex = on ? 0 : -1;
   }
+  // With Configuration open no tab is selected; Search stays reachable with the Tab key.
+  if (![...document.querySelectorAll('.tabs [role="tab"]')].some(t => t.tabIndex === 0)) $("tabSearch").tabIndex = 0;
   updateConfigSummary();
   window.scrollTo(0, 0);
   if (view === "analytics") {
@@ -10159,11 +10165,13 @@ function init() {
   document.querySelector(".tabs").addEventListener("keydown", e => {
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
     e.preventDefault();
-    const at = VIEWS.findIndex(([name]) => name === currentView());
+    // Arrow keys move between the tabs; Configuration is the gear button in the toolbar.
+    const tabs = VIEWS.filter(([, tab]) => $(tab).getAttribute("role") === "tab");
+    const at = Math.max(0, tabs.findIndex(([name]) => name === currentView()));
     const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-    const index = e.key === "Home" ? 0 : e.key === "End" ? VIEWS.length - 1 : (at + step + VIEWS.length) % VIEWS.length;
-    setView(VIEWS[index][0]);
-    $(VIEWS[index][1]).focus();
+    const index = e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : (at + step + tabs.length) % tabs.length;
+    setView(tabs[index][0]);
+    $(tabs[index][1]).focus();
   });
   CRITERIA_FIELDS.forEach(id => $(id).addEventListener("change", updateConfigSummary));
   initConfigWidgets();
