@@ -738,7 +738,12 @@
   tr:last-child td { border-bottom:0; }
   .score { color:var(--green); font-weight:900; }
   .confidence { font-size:12px; color:var(--muted); }
-  .match-note { display:block; min-width:180px; max-width:240px; margin-top:6px; font-size:11.5px; line-height:1.35; color:var(--muted); }
+  .match-gap { display:block; margin-top:3px; font-size:11.5px; color:var(--muted); }
+  .match-gap.is-held { color:var(--amber); }
+  .why-cell { min-width:290px; }
+  .why-cell .tag { margin:0 3px 3px 0; padding:1px 5px; font-weight:600; white-space:nowrap; }
+  .why-cell .tag.why-got { border-color:var(--green-line); background:var(--green-soft); color:var(--green); }
+  .why-cell .tag.why-miss { border-style:dashed; border-color:var(--muted); background:transparent; color:var(--muted); font-weight:500; }
   .coach-panel > .hint { max-width:900px; }
   .coach-list { list-style:none; margin:8px 0 10px; padding:0; display:grid; gap:6px; grid-template-columns:repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
   .coach-item { display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; padding:6px 10px; background:var(--paper); border:1px solid var(--line); border-radius:8px; }
@@ -6045,33 +6050,102 @@ function ageLabel(days) {
   }
   return d === 1 ? "1 day" : `${d} days`;
 }
-function normalizeAmount(raw, kFlag) {
-  let n = Number(String(raw).replace(/,/g, ""));
-  if (!Number.isFinite(n)) return null;
-  if (kFlag || n < 1000) n *= 1000;
-  return Math.round(n);
+// Pay is compared as a yearly amount: hourly pay counts 2,080 hours, daily 260 days.
+const PAY_PER_YEAR = { hour: 2080, day: 260, week: 52, month: 12, year: 1 };
+// A pay range from a board's own pay field. from: "field" (the board's pay field) or "description".
+function payRange(min, max, period = "year", currency = "USD", display = "", from = "field") {
+  const per = PAY_PER_YEAR[period];
+  const a = Number(min) || Number(max), b = Number(max) || Number(min);
+  if (!per || !(a > 0 && b > 0)) return null;
+  const low = Math.round(Math.min(a, b) * per), high = Math.round(Math.max(a, b) * per);
+  const unit = period === "year" ? "" : ` per ${period}`;
+  const shown = display || (a === b ? moneyFull(a) : `${moneyFull(Math.min(a, b))} - ${moneyFull(Math.max(a, b))}`) + unit;
+  return { low, high, display: shown, currency: String(currency || "USD").toUpperCase(), period: "year", from };
+}
+// Reading pay from a description. Words that mark a figure as pay, and money that is not pay
+// (benefits, funding, revenue, budgets), are checked around each figure.
+const PAY_CONTEXT_RX = /\b(?:salary|salaries|compensation|pay|wages?|earnings|ote|on[- ]target|base|rate|range|annual(?:ly)?|hourly|starting at|up to)\b/i;
+const PAY_OTHER_MONEY_RX = /\b(?:stipends?|allowances?|reimburs\w*|one[- ]time|signing|sign[- ]on|referral|relocation|401\s*\(?k\)?|hsa|fsa|deductibles?|premiums?|revenue|arr|raised|funding|series [a-f]|valuation|budgets?|invest\w*|assets|spend\w*|per (?:employee|ee|family|person))\b/i;
+const PAY_OTHER_AFTER_RX = /^[^.]{0,12}?(?:stipends?|allowances?|one[- ]time|signing|sign[- ]on|referral|relocation|revenue|arr|funding|valuation|budgets?|per (?:employee|ee|family|person))/i;
+const PAY_FOREIGN_BEFORE_RX = /(?:[£€¥₹]|\b(?:cad|aud|nzd|gbp|eur|inr|sgd|chf|mxn|brl|huf|pln)\b|\b[ca]\$)\s*$/i;
+const PAY_FOREIGN_AFTER_RX = /^\s*(?:cad|aud|nzd|gbp|eur|inr|sgd|chf|mxn|brl|huf|pln)\b/i;
+const PAY_SCALE_AFTER_RX = /^\s*(?:million|billion|mm|bn|[mb])\b|^\s*\+?\s*(?:%|percent|employees|people|customers|users|members|clients|locations|stores|countries|hours|years|months|days)\b/i;
+const PAY_AMOUNT = String.raw`(US\$|USD\s*\$?|\$)?\s?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s?(k\b|thousand\b)?`;
+const PAY_RANGE_RX = new RegExp(`(?<![\\w,.$])${PAY_AMOUNT}(\\s*(?:-|\\bto\\b|\\bthrough\\b|\\band\\b)\\s*|\\s+(?=US\\$|USD|\\$))${PAY_AMOUNT}`, "gi");
+const PAY_SINGLE_RX = /(?<![\w,.])(US\$|USD\s*\$?|\$)\s?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s?(k\b|thousand\b)?/gi;
+function payPeriodNear(before, after) {
+  const a = after.slice(0, 45), b = before.slice(-40);
+  const near = rx => new RegExp(String.raw`^[^.\d]{0,20}?(?:(?:per|an|a|\/)\s*(?:${rx}))`, "i").test(a);
+  if (near("hour|hr") || /^[^.\d]{0,20}?hourly/i.test(a) || /\bhourly\b[^.]*$/i.test(b)) return "hour";
+  if (near("day") || /^[^.\d]{0,20}?daily/i.test(a)) return "day";
+  if (near("week") || /^[^.\d]{0,20}?weekly/i.test(a)) return "week";
+  if (near("month|mo") || /^[^.\d]{0,20}?monthly/i.test(a) || /\bmonthly\b[^.]*$/i.test(b)) return "month";
+  if (near("year|yr|annum") || /^[^.\d]{0,20}?(?:annual|annually|yearly)/i.test(a) || /\b(?:annual|annually|yearly)\b[^.]*$/i.test(b)) return "year";
+  return "";
 }
 function parseComp(text) {
-  const src = String(text || "");
-  const patterns = [
-    /\$?\s*([\d,]+(?:\.\d+)?)\s*([kK])?\s*(?:-|to|through)\s*\$?\s*([\d,]+(?:\.\d+)?)\s*([kK])?/g,
-    /(?:salary|base pay|base salary|compensation|pay range)[^\d$]{0,50}\$?\s*([\d,]+(?:\.\d+)?)\s*([kK])?[^\d$]{0,20}\$?\s*([\d,]+(?:\.\d+)?)\s*([kK])?/gi
-  ];
-  const candidates = [];
-  for (const rx of patterns) {
-    for (const m of src.matchAll(rx)) {
-      const a = normalizeAmount(m[1], m[2]);
-      const b = normalizeAmount(m[3], m[4]);
-      if (!a || !b) continue;
-      const low = Math.min(a, b);
-      const high = Math.max(a, b);
-      if (low >= 20000 && high <= 700000 && high >= low) {
-        candidates.push({ low, high, display: "$" + low.toLocaleString() + " - $" + high.toLocaleString(), currency: "USD", period: "year" });
-      }
-    }
+  const src = String(text || "").replace(/[‐-―−]/g, "-").replace(/ /g, " ");
+  if (!/\d/.test(src)) return null;
+  const found = [];
+  const taken = [];
+  const around = (start, end) => ({ before: src.slice(Math.max(0, start - 80), start), after: src.slice(end, end + 60) });
+  const notPay = (before, after) => PAY_FOREIGN_BEFORE_RX.test(before) || PAY_FOREIGN_AFTER_RX.test(after) ||
+    PAY_SCALE_AFTER_RX.test(after) || PAY_OTHER_MONEY_RX.test(before.slice(-40)) || PAY_OTHER_AFTER_RX.test(after);
+  const keep = (lowRaw, highRaw, period, display, context, single) => {
+    const per = PAY_PER_YEAR[period || "year"];
+    const low = Math.round(lowRaw * per), high = Math.round(highRaw * per);
+    if (!(low >= 15000 && high <= 1500000 && high >= low)) return false;
+    found.push({ low, high, display: display.replace(/\s+/g, " ").trim(), currency: "USD", period: "year", from: "description", context, single });
+    return true;
+  };
+  // A figure pair that is not a range ("Region 1 $150,000") gives up its second figure, so the scan
+  // steps one character on instead of past it.
+  const rangeRx = new RegExp(PAY_RANGE_RX);
+  for (let m; (m = rangeRx.exec(src));) {
+    if (readRange(m) === "skip") rangeRx.lastIndex = m.index + 1;
   }
-  if (!candidates.length) return null;
-  return candidates.sort((a, b) => b.high - a.high)[0];
+  function readRange(m) {
+    const [, cur1, num1, k1, sep, cur2, num2, k2] = m;
+    const { before, after } = around(m.index, m.index + m[0].length);
+    if (/and/i.test(sep) && !/\bbetween\s*$/i.test(before.slice(-25).replace(/(US\$|USD|\$)\s*$/i, ""))) return "skip";
+    // Two figures side by side ("$80,000 $150,000") count only when both are in dollars.
+    if (!sep.trim() && !cur1) return "skip";
+    // Money that is not pay (or not in dollars) also keeps its figures from being read one at a time.
+    if (notPay(before, after)) { taken.push([m.index, m.index + m[0].length]); return "taken"; }
+    const context = PAY_CONTEXT_RX.test(before.slice(-60));
+    if (!cur1 && !cur2 && !/^\s*(?:USD|US dollars)\b/i.test(after) && !context) return "skip";
+    let a = Number(num1.replace(/,/g, "")), b = Number(num2.replace(/,/g, ""));
+    const kA = Boolean(k1) || (Boolean(k2) && a < 1000), kB = Boolean(k2) || (Boolean(k1) && b < 1000);
+    if (kA) a *= 1000;
+    if (kB) b *= 1000;
+    let period = payPeriodNear(before, after);
+    if (Math.max(a, b) < 1000) {
+      if (period === "hour" || (!period && Math.max(a, b) <= 250 && context)) period = "hour";
+      else if ((!period || period === "year") && context && Math.min(a, b) >= 30) { a *= 1000; b *= 1000; period = "year"; }
+      else return "skip";
+    }
+    // A range's ends are within 5x of each other; anything wider is two unrelated numbers.
+    if (Math.max(a, b) > 5 * Math.min(a, b)) return "skip";
+    if (!keep(Math.min(a, b), Math.max(a, b), period || "year", m[0], context, false)) return "skip";
+    taken.push([m.index, m.index + m[0].length]);
+    return "kept";
+  }
+  for (const m of src.matchAll(PAY_SINGLE_RX)) {
+    if (taken.some(([s, e]) => m.index >= s && m.index < e)) continue;
+    const { before, after } = around(m.index, m.index + m[0].length);
+    if (!PAY_CONTEXT_RX.test(before.slice(-50)) || notPay(before, after)) continue;
+    let n = Number(m[2].replace(/,/g, ""));
+    if (m[3]) n *= 1000;
+    const period = payPeriodNear(before, after);
+    if (n < 1000 && period !== "hour") continue;
+    const lead = (before.match(/\b(?:up to|starting at|starts at|from|at least|minimum of)\s*$/i) || [""])[0];
+    keep(n, n, period || "year", lead + m[0], true, true);
+  }
+  if (!found.length) return null;
+  // A range beats a single figure, a figure next to pay words beats a bare one, then the highest.
+  found.sort((x, y) => (x.single - y.single) || (y.context - x.context) || (y.high - x.high));
+  const { context, single, ...best } = found[0];
+  return best;
 }
 function remoteClass(location, body, workplaceType = "") {
   const loc = String(location || "");
@@ -6529,7 +6603,8 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
   const titleMatch = strongTitle.length ? "primary" : moderateTitle.length ? "related" : "";
   // stop: which check screened the job out (hard stops, then location and salary, then score).
   let stop = "hard";
-  const finish = (bucket, why) => ({ ...job, bucket, ...(bucket === "suppressed" ? { stop } : {}), reason: why || reason, titleMatch, risks, signals, gates, score: Math.max(0, Math.min(100, Math.round(score))), confidence: confidenceLabel(job, gates, risks) });
+  let parts = null; // the score's pieces, for the results table (set once the job is scored)
+  const finish = (bucket, why) => ({ ...job, bucket, ...(bucket === "suppressed" ? { stop } : {}), reason: why || reason, titleMatch, risks, signals, gates, ...(parts ? { parts } : {}), score: Math.max(0, Math.min(100, Math.round(score))), confidence: confidenceLabel(job, gates, risks) });
 
   const excludeHits = hasAny(title, criteria.titleExclude);
   const hardTitleExclude = hardTitleExcludeReason(title, excludeHits);
@@ -6547,11 +6622,13 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
   const usUnverified = isUnitedStatesCountry(settings.locationCountry) && usEligibilityReason(job) === US_UNVERIFIED;
   if (usUnverified) risks.push("US eligibility unverified");
 
-  const hasSalaryRange = Boolean(job.comp?.low && job.comp?.high);
+  // The salary minimum is in dollars, so pay posted in another currency is not compared with it.
+  const payCurrency = String(job.comp?.currency || "USD").toUpperCase();
+  const hasSalaryRange = Boolean(job.comp?.low && job.comp?.high) && payCurrency === "USD";
   const salaryMatchesSelection = salaryRangeCoversSelection(job.comp, settings);
   if (settings.requireSalaryRange && !hasSalaryRange) return finish("suppressed", "salary range required");
   if (hasSalaryRange && !salaryMatchesSelection) return finish("suppressed", "posted salary range is below the selected minimum");
-  if (!hasSalaryRange) risks.push("compensation unknown");
+  if (!hasSalaryRange) risks.push(job.comp?.low ? `pay posted in ${payCurrency}` : "compensation unknown");
 
   const evidenceCount = Math.min(bodyEvidenceHits.length, EVIDENCE_MAX);
   const salaryCounts = Number(settings.compFloor) > 0;
@@ -6572,6 +6649,18 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
   const available = availablePoints(P, criteria, settings);
   score = available > 0 ? (100 * earned) / available : 0;
   const rounded = Math.round(score);
+  // Each piece: whether this search scores it, what the job earned, and the points (as % of the
+  // total) a missing piece would have added.
+  const pctOf = n => available > 0 ? Math.round(100 * n / available) : 0;
+  const titleBest = criteria.titleStrong.length ? P.primaryTitle : P.relatedTitle;
+  parts = {
+    main: mainScore,
+    title: criteria.titleStrong.length || criteria.titleModerate.length
+      ? { got: titleMatch, words: (strongTitle.length ? strongTitle : moderateTitle).slice(0, 2), miss: pctOf(titleBest - titlePoints) } : null,
+    level: criteria.seniorityTerms.length ? { words: seniorTitle.slice(0, 2), miss: gates.seniority ? 0 : pctOf(P.seniority) } : null,
+    evidence: criteria.bodyEvidence.length ? { n: evidenceCount, of: EVIDENCE_MAX, words: bodyEvidenceHits.slice(0, 6), miss: pctOf((EVIDENCE_MAX - evidenceCount) * P.evidence) } : null,
+    pay: salaryCounts ? { got: gates.salary, miss: gates.salary ? 0 : pctOf(P.salary) } : null,
+  };
 
   stop = "score";
   if (rounded < reviewScore && rounded < mainScore) return finish("suppressed", "below the Review queue score");
@@ -6583,7 +6672,7 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
   if (rounded >= mainScore && locationKnown(job.remote) && !usUnverified) return finish("main", "meets the Main candidate score");
   return finish("review", rounded >= mainScore
     ? (usUnverified ? "Scores as a Main candidate, but the posting doesn't say it hires in the US." : "Scores as a Main candidate, but the location is unclear.")
-    : missedPoints(criteria, strongTitle, moderateTitle, seniorTitle, evidenceCount, rounded, mainScore));
+    : missedPoints(parts, rounded));
 }
 // High: a title match plus description evidence and a known location. Medium: a title match.
 function confidenceLabel(job, gates, risks) {
@@ -6591,23 +6680,17 @@ function confidenceLabel(job, gates, risks) {
   if (gates?.title) return "Medium";
   return "Low";
 }
-// Why a job sits in Review, written as coaching: the score against the Main cutoff, then what
-// the job missed and which setting would change that.
-function missedPoints(criteria, strongTitle, moderateTitle, seniorTitle, evidenceCount, score, mainScore) {
-  const notes = [`Scored ${score}%; Main needs ${mainScore}%.`];
-  const titleLists = criteria.titleStrong.length || criteria.titleModerate.length;
-  if (titleLists && !strongTitle.length && !moderateTitle.length) {
-    notes.push("Title isn't on your title lists; to score roles like this, add it to Related titles in Configuration.");
-  } else if (criteria.titleStrong.length && !strongTitle.length) {
-    notes.push(`Related title "${moderateTitle[0]}"; move it to Primary titles if it's a core role.`);
-  }
-  if (criteria.seniorityTerms.length && !seniorTitle.length) {
-    notes.push("No Seniority word; add the title's level word (Lead, Head) to Seniority words if it fits.");
-  }
-  if (criteria.bodyEvidence.length && evidenceCount < EVIDENCE_MAX) {
-    notes.push(`${evidenceCount} of ${EVIDENCE_MAX} Body evidence phrases.`);
-  }
-  return notes.join(" ");
+// Why a job sits in Review, in one line: how far it is from Main and the pieces it missed.
+// (The table shows the same pieces as chips; this text is for the CSV export and Analytics.)
+const PART_MISSED = { title: "title not on your lists", related: "related title, not primary", level: "no seniority word", pay: "pay not posted" };
+function missedPoints(parts, score) {
+  const missed = [];
+  if (parts.title && !parts.title.got) missed.push(PART_MISSED.title);
+  else if (parts.title?.got === "related" && parts.title.miss) missed.push(PART_MISSED.related);
+  if (parts.level && parts.level.miss) missed.push(PART_MISSED.level);
+  if (parts.evidence && parts.evidence.n < parts.evidence.of) missed.push(`${parts.evidence.n} of ${parts.evidence.of} evidence phrases`);
+  if (parts.pay && parts.pay.miss) missed.push(PART_MISSED.pay);
+  return `${parts.main - score} points short of Main${missed.length ? ": " + missed.join("; ") : ""}.`;
 }
 // END scoring engine
 function baseJob(company, title, source, url, location, posted, body, comp, remote) {
@@ -6665,16 +6748,27 @@ async function ghFetchJson(url) {
     }
   }
 }
+// Greenhouse's pay box (asked for with pay_transparency=true) is separate from the description.
+// Ranges come in cents, often one per region or currency; dollar ranges are combined into one span.
+// Greenhouse has no period field: an hourly range is named so or stays under $500.
+function greenhouseComp(ranges) {
+  const usd = (ranges || []).filter(r => r && (r.min_cents || r.max_cents) && String(r.currency_type || "USD").toUpperCase() === "USD");
+  if (!usd.length) return null;
+  const low = Math.min(...usd.map(r => (r.min_cents || r.max_cents) / 100));
+  const high = Math.max(...usd.map(r => (r.max_cents || r.min_cents) / 100));
+  const hourly = usd.some(r => /hour/i.test(r.title || "")) || high < 500;
+  return payRange(low, high, hourly ? "hour" : "year");
+}
 function greenhouseJob(slug, j, ageDays) {
   const posted = String(j.first_published || j.updated_at || "");
   const body = bodyWanted(posted, ageDays) ? words(j.content || "") : "";
-  const comp = parseComp(body);
+  const comp = greenhouseComp(j.pay_input_ranges) || parseComp(body);
   const remote = remoteClass(j.location?.name, body);
   return baseJob(slug, j.title || "", "greenhouse", j.absolute_url || "", j.location?.name || "", posted, body, comp, remote);
 }
 async function fetchGreenhouse(slug, ageDays) {
   const base = `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(slug)}/jobs`;
-  const fetchFull = async () => ((await ghFetchJson(`${base}?content=true`)).jobs || []).map(j => greenhouseJob(slug, j, ageDays));
+  const fetchFull = async () => ((await ghFetchJson(`${base}?content=true&pay_transparency=true`)).jobs || []).map(j => greenhouseJob(slug, j, ageDays));
   if (!(ageDays > 0)) return fetchFull();
   const list = (await ghFetchJson(base)).jobs || [];
   const fresh = list.filter(j => isFresh(String(j.first_published || j.updated_at || ""), ageDays));
@@ -6685,7 +6779,7 @@ async function fetchGreenhouse(slug, ageDays) {
     const pull = async () => {
       while (next < fresh.length) {
         const j = fresh[next++];
-        details.set(j.id, await ghFetchJson(`${base}/${encodeURIComponent(j.id)}`));
+        details.set(j.id, await ghFetchJson(`${base}/${encodeURIComponent(j.id)}?pay_transparency=true`));
       }
     };
     await Promise.all(Array.from({ length: Math.min(GH_DETAIL_CONCURRENCY, fresh.length) }, pull));
@@ -6714,7 +6808,7 @@ function ashbyComp(c) {
   const low = Math.round((pay.minValue || pay.maxValue) * perYear);
   const high = Math.round((pay.maxValue || pay.minValue) * perYear);
   const display = c.scrapeableCompensationSalarySummary || c.compensationTierSummary || "";
-  return { low, high, display, currency: pay.currencyCode || "USD", period: "year" };
+  return { low, high, display, currency: String(pay.currencyCode || "USD").toUpperCase(), period: "year", from: "field" };
 }
 async function fetchAshby(slug, ageDays) {
   const data = await fetchJson(`https://api.ashbyhq.com/posting-api/job-board/${encodeURIComponent(slug)}?includeCompensation=true`, 25000);
@@ -6732,6 +6826,12 @@ async function fetchAshby(slug, ageDays) {
     return baseJob(company, j.title || "", "ashby", j.applyUrl || j.jobUrl || "", location, posted, body, comp, remote);
   });
 }
+// Lever's pay field: { min, max, currency, interval: "per-year-salary" | "per-hour-wage" | ... }.
+function leverComp(r) {
+  if (!r || !(r.min || r.max)) return null;
+  const period = (String(r.interval || "per-year").match(/per-(hour|day|week|month|year)/) || [])[1];
+  return period ? payRange(r.min, r.max, period, r.currency || "USD") : null;
+}
 async function fetchLever(slug, ageDays) {
   const data = await fetchJson(`https://api.lever.co/v0/postings/${encodeURIComponent(slug)}?mode=json`, 20000);
   return (Array.isArray(data) ? data : []).map(j => {
@@ -6746,12 +6846,13 @@ async function fetchLever(slug, ageDays) {
       j.descriptionBodyPlain,
       j.additionalPlain,
       j.openingPlain,
-      (j.lists || []).map(leverListText).filter(Boolean).join(" ")
+      (j.lists || []).map(leverListText).filter(Boolean).join(" "),
+      j.salaryDescriptionPlain
     ].filter(Boolean).join(" ")) : "";
     const workModel = [location, j.workplaceType].filter(Boolean).join(" ");
     let remote = remoteClass(workModel, body);
     if (j.workplaceType === "remote" && remote === "unclear" && /\b(united states|usa|u\.s\.|us|remote)\b/i.test(workModel)) remote = "remote";
-    return baseJob(slug, j.text || "", "lever", j.hostedUrl || j.applyUrl || "", location, posted, body, parseComp(body), remote);
+    return baseJob(slug, j.text || "", "lever", j.hostedUrl || j.applyUrl || "", location, posted, body, leverComp(j.salaryRange) || parseComp(body), remote);
   });
 }
 async function fetchRecruitee(slug, ageDays) {
@@ -6768,7 +6869,13 @@ async function fetchRecruitee(slug, ageDays) {
     const workModel = [location, j.remote ? "remote" : "", j.hybrid ? "hybrid" : "", j.on_site ? "onsite" : ""].filter(Boolean).join(" ");
     let remote = remoteClass(workModel, body);
     if (j.remote === true && remote === "unclear" && /\b(united states|usa|u\.s\.|us|remote)\b/i.test(workModel)) remote = "remote";
-    return baseJob(j.company_name || slug, j.title || j.sharing_title || "", "recruitee", j.careers_url || j.careers_apply_url || "", location, posted, body, parseComp([j.salary, body].filter(Boolean).join(" ")), remote);
+    // Recruitee's salary is { min, max, currency, period } on newer boards, text on older ones.
+    const s = j.salary;
+    const fieldComp = s && typeof s === "object"
+      ? payRange(s.min, s.max, { hour: "hour", day: "day", week: "week", month: "month", year: "year" }[String(s.period || "year").toLowerCase()], s.currency || "USD")
+      : s ? parseComp(`Salary: ${s}`) : null;
+    if (fieldComp) fieldComp.from = "field";
+    return baseJob(j.company_name || slug, j.title || j.sharing_title || "", "recruitee", j.careers_url || j.careers_apply_url || "", location, posted, body, fieldComp || parseComp(body), remote);
   });
 }
 // SmartRecruiters lists postings newest first, 100 at a time. Pages are read until a page ends
@@ -6794,6 +6901,7 @@ async function fetchSmartRecruiters(slug, ageDays, criteria = null) {
     if (ageDays > 0 && !isFresh(last.releasedDate || last.updatedAt, ageDays)) break;
   }
   const bodies = new Map();
+  const pays = new Map();
   // Keep every list entry for the run totals and skip descriptions the age filter will discard.
   const fresh = entries.filter(j => !(ageDays > 0) || isFresh(j.releasedDate || j.updatedAt, ageDays));
   const titled = j => Boolean(criteria) && [criteria.titleStrong, criteria.titleModerate, criteria.seniorityTerms]
@@ -6809,6 +6917,7 @@ async function fetchSmartRecruiters(slug, ageDays, criteria = null) {
         // Descriptions sit in jobAd.sections; older answers had them at the top level.
         const s = detail.jobAd?.sections || detail;
         bodies.set(j.id, words([s.companyDescription?.text, s.jobDescription?.text, s.qualifications?.text, s.additionalInformation?.text].filter(Boolean).join(" ")));
+        if (detail.compensation) pays.set(j.id, srComp(detail.compensation));
       } catch {}
     }
   };
@@ -6820,8 +6929,13 @@ async function fetchSmartRecruiters(slug, ageDays, criteria = null) {
     // The board's own remote and hybrid flags count as the declared work arrangement: a remote job
     // also names a home city, and that city alone used to make it read as on-site.
     const declared = j.location?.hybrid ? "hybrid" : j.location?.remote ? "remote" : "";
-    return baseJob(slug, j.name || "", "smartrecruiters", `https://jobs.smartrecruiters.com/${slug}/${j.id}`, loc, posted, body, parseComp(body), remoteClass(loc, body, declared));
+    return baseJob(slug, j.name || "", "smartrecruiters", `https://jobs.smartrecruiters.com/${slug}/${j.id}`, loc, posted, body, pays.get(j.id) || parseComp(body), remoteClass(loc, body, declared));
   });
+}
+// SmartRecruiters' pay field, on the posting's detail: { min, max, currency, period: "YEARLY" | "HOURLY" | ... }.
+function srComp(c) {
+  const period = { HOURLY: "hour", DAILY: "day", WEEKLY: "week", MONTHLY: "month", YEARLY: "year", ANNUALLY: "year" }[String(c?.period || "YEARLY").toUpperCase()];
+  return period ? payRange(c.min, c.max, period, c.currency || "USD") : null;
 }
 function workableLocationStr(entry) {
   if (!entry) return "";
@@ -6878,7 +6992,10 @@ async function fetchBreezy(slug, ageDays) {
     if (loc.is_remote && remote === "unclear" && /\b(united states|usa|u\.s\.|us|remote)\b/i.test(workModel)) remote = "remote";
     const id = j._id || j.id || j.friendly_id || "";
     const url = j.url || (id ? `https://${slug}.breezy.hr/p/${id}` : "");
-    return baseJob(slug, j.name || "", "breezy", url, location, posted, body, parseComp(body), remote);
+    // Breezy's list carries a free-text salary field ("$80,000 - $100,000 / yr").
+    const comp = (j.salary ? parseComp(`Salary: ${j.salary}`) : null) || parseComp(body);
+    if (comp && j.salary) comp.from = "field";
+    return baseJob(slug, j.name || "", "breezy", url, location, posted, body, comp, remote);
   });
 }
 async function fetchBambooHR(slug) {
@@ -6946,7 +7063,7 @@ function ripplingComp(ranges) {
   const highs = pay.map(r => (r.rangeEnd || r.rangeStart) * perYear(r)).filter(Boolean);
   if (!lows.length) return null;
   const low = Math.round(Math.min(...lows)), high = Math.round(Math.max(...highs));
-  return { low, high, display: "$" + low.toLocaleString() + " - $" + high.toLocaleString(), currency: "USD", period: "year" };
+  return { low, high, display: "$" + low.toLocaleString() + " - $" + high.toLocaleString(), currency: "USD", period: "year", from: "field" };
 }
 async function fetchRippling(slug, ageDays, criteria = null) {
   const board = encodeURIComponent(slug);
@@ -7036,7 +7153,8 @@ async function fetchHimalayas(criteria) {
         const body = words(j.description || j.excerpt || "");
         let comp = null;
         if (j.minSalary || j.maxSalary) {
-          comp = { low: j.minSalary || "", high: j.maxSalary || "", display: "", currency: j.currency || "USD", period: j.salaryPeriod === "annual" ? "year" : (j.salaryPeriod || "year") };
+          const period = { annual: "year", yearly: "year", year: "year", monthly: "month", month: "month", weekly: "week", week: "week", daily: "day", day: "day", hourly: "hour", hour: "hour" }[String(j.salaryPeriod || "annual").toLowerCase()];
+          comp = period ? payRange(j.minSalary, j.maxSalary, period, j.currency || "USD") : null;
         }
         if (!comp) comp = parseComp(body);
         const posted = j.pubDate ? new Date(j.pubDate * 1000).toISOString() : "";
@@ -7064,7 +7182,9 @@ async function fetchRemotive() {
   for (const j of data.jobs || []) {
     const location = j.candidate_required_location || "Remote";
     const body = words(j.description || "");
-    const comp = parseComp([j.salary, body].filter(Boolean).join(" "));
+    const fieldComp = j.salary ? parseComp(`Salary: ${j.salary}`) : null;
+    if (fieldComp) fieldComp.from = "field";
+    const comp = fieldComp || parseComp(body);
     jobs.push(baseJob(j.company_name || "Unknown", j.title || "", "remotive", j.url || "", location, String(j.publication_date || ""), body, comp, himalayasRemoteClass(location, body)));
   }
   return jobs;
@@ -7111,8 +7231,7 @@ async function fetchJobicy(criteria) {
     seen.add(key);
     const location = j.jobGeo || "Remote";
     const body = words(j.jobDescription || j.jobExcerpt || "");
-    const salaryText = (j.annualSalaryMin && j.annualSalaryMax) ? `$${j.annualSalaryMin} - $${j.annualSalaryMax}` : "";
-    const comp = parseComp([salaryText, body].filter(Boolean).join(" "));
+    const comp = ((j.annualSalaryMin || j.annualSalaryMax) && payRange(j.annualSalaryMin, j.annualSalaryMax, "year", j.salaryCurrency || "USD")) || parseComp(body);
     jobs.push(baseJob(company, title, "jobicy", url, location, String(j.pubDate || ""), body, comp, himalayasRemoteClass(location, body)));
   }
   return jobs;
@@ -8266,7 +8385,7 @@ function splitReview(review) {
 const RESULT_TARGETS = ["mainResults", "reviewResults"];
 const RESULT_NOTES = {
   mainResults: "At or above your Main candidate score, with a clear location",
-  reviewResults: "At or above your Review queue score but below Main, or a Main score with an unclear location",
+  reviewResults: "Below your Main score, or a Main score held back by location. Green: scored. Dashed: missed (hover for points). Amber: holds a job from Main",
 };
 // Words that describe level, place or work arrangement rather than the kind of role.
 const COACH_LEVEL_WORDS = new Set(["senior", "sr", "jr", "junior", "principal", "staff", "lead", "head", "director", "manager", "vp", "svp", "evp", "avp", "vice", "president", "associate", "chief", "executive", "officer", "specialist", "i", "ii", "iii", "iv", "v", "global", "regional", "remote", "hybrid", "onsite", "us", "usa", "north", "america", "americas", "emea", "apac", "latam", "contract", "temporary", "interim", "fulltime", "full", "time", "part"]);
@@ -8355,6 +8474,79 @@ function coachAct(button) {
 }
 function renderTags(items, cls = "tag") {
   return (items || []).slice(0, 5).map(x => `<span class="${cls}">${esc(x)}</span>`).join("");
+}
+// The score's pieces for one row. Rows found before the scanner recorded them are read back from
+// their signal and risk notes.
+function scoreParts(r) {
+  if (r.parts) return r.parts;
+  const sig = r.signals || [], risks = r.risks || [];
+  const find = prefix => (sig.find(x => x.startsWith(prefix)) || "").slice(prefix.length).split(", ").filter(Boolean);
+  const primary = find("primary title: "), related = find("related title: "), level = find("seniority: "), evidence = find("body evidence: ");
+  return {
+    main: null,
+    title: { got: primary.length ? "primary" : related.length ? "related" : "", words: primary.length ? primary : related, miss: 0 },
+    level: { words: level, miss: 0 },
+    evidence: { n: Math.min(evidence.length, EVIDENCE_MAX), of: EVIDENCE_MAX, words: evidence, miss: 0 },
+    pay: sig.includes("posted salary meets minimum") ? { got: true, miss: 0 } : risks.includes("compensation unknown") ? { got: false, miss: 0 } : null,
+  };
+}
+const RISK_LABELS = { "US eligibility unverified": "US hiring not stated", "location unclear": "Location unclear", "compensation unknown": "" };
+// Chips in a fixed order (title, seniority, evidence, pay), so each sits in the same place on every
+// row: green for what the job earned, dashed gray for what it missed (hover for detail and points),
+// then amber for anything that holds a job from Main.
+function whyChips(r) {
+  const p = scoreParts(r);
+  const lost = n => n ? ` Missing it cost ${n} points.` : "";
+  const chip = (label, ok, tip) => `<span class="tag ${ok ? "why-got" : "why-miss"}" title="${esc(tip)}">${esc(label)}</span>`;
+  const out = [];
+  if (p.title) {
+    const t = p.title;
+    out.push(t.got
+      ? chip(t.got === "primary" ? "Primary title" : "Related title", true, `${t.got === "primary" ? "Primary" : "Related"} title: ${t.words.join(", ")}.${lost(t.miss)}`)
+      : chip("No title match", false, `The title isn't on your Primary or Related titles.${lost(t.miss)}`));
+  }
+  if (p.level) {
+    out.push(p.level.words.length
+      ? chip(p.level.words[0], true, `Seniority word: ${p.level.words.join(", ")}.`)
+      : chip("No seniority", false, `No Seniority word in the title.${lost(p.level.miss)}`));
+  }
+  if (p.evidence) {
+    const e = p.evidence;
+    out.push(e.n
+      ? chip(`Evidence ${e.n}/${e.of}`, true, `Body evidence: ${e.words.join(", ")}.${lost(e.miss)}`)
+      : chip("No evidence", false, `None of your Body evidence phrases are in the description.${lost(e.miss)}`));
+  }
+  if (p.pay) {
+    out.push(p.pay.got
+      ? chip("Pay posted", true, "Posted pay reaches your salary minimum.")
+      : chip("Pay not posted", false, `No pay found on the board or in the description.${lost(p.pay.miss)}`));
+  }
+  for (const risk of r.risks || []) {
+    const label = risk in RISK_LABELS ? RISK_LABELS[risk] : risk.charAt(0).toUpperCase() + risk.slice(1);
+    if (label) out.push(`<span class="tag risk">${esc(label)}</span>`);
+  }
+  return out.join("");
+}
+// Match: the score, and for Review rows one short line on how far it is from Main.
+function matchCell(r, target) {
+  const score = Number(r.score) || 0;
+  let note = "";
+  if (target !== "mainResults") {
+    let main = scoreParts(r).main;
+    if (main == null) try { main = currentScoring().scoreMain; } catch { main = SCORE_DEFAULTS.scoreMain; }
+    note = score < main ? `${main - score} short of Main`
+      : (r.risks || []).some(x => RISK_LABELS[x]) ? "Main score, held" : "";
+  }
+  return `<span class="score">${esc(score + "%")}</span>${note ? `<span class="match-gap${/held/.test(note) ? " is-held" : ""}">${esc(note)}</span>` : ""}`;
+}
+// Salary: the posted range, or "Not posted". Hover shows where it came from.
+function salaryCell(r) {
+  const c = r.comp;
+  if (!(c?.low && c?.high)) return '<span class="hint">Not posted</span>';
+  const cur = String(c.currency || "USD").toUpperCase();
+  const amount = cur === "USD" ? (c.low === c.high ? money(c.high) : `${money(c.low)}\u2013${money(c.high)}`) : cur;
+  const from = c.from === "field" ? "From the board's pay field" : c.from === "description" ? "Read from the description" : "Posted pay";
+  return `<span title="${esc(`${from}: ${c.display || amount}`)}">${esc(amount)}</span>`;
 }
 function sortHeader(label, key, target) {
   const s = (state.tableSort || {})[target] || DEFAULT_TABLE_SORT;
@@ -8459,14 +8651,13 @@ function renderTable(list, title, target, emptyText) {
   if (list.length && !shown.length) emptyText = "Every job here is marked done. Clear Hide done jobs to see them.";
   const rows = sorted.map(r => `<tr${isDone(r) ? ' class="is-done"' : ""}>
     <td class="done-cell"><label><input type="checkbox" data-done-key="${esc(resultKey(r))}" data-label="${esc(`${r.title} at ${r.company}`)}"${isDone(r) ? " checked" : ""}>Done</label></td>
-    <td><span class="score">${esc((Number(r.score) || 0) + "%")}</span><br><span class="confidence">${esc(r.confidence)}</span>${target !== "mainResults" && r.reason ? `<span class="match-note">${esc(r.reason)}</span>` : ""}</td>
+    <td class="nowrap">${matchCell(r, target)}</td>
     <td class="nowrap">${esc(formatAge(r.posted) || "unknown")}<br><span class="hint">${esc(String(r.posted || "").slice(0, 10))}</span></td>
     <td><b>${esc(r.company)}</b><br><span class="hint">${FEED_RULES[r.source] ? `via <a href="${esc(r.sourceUrl || (/^https?:/i.test(r.url || "") && r.source !== "himalayas" ? r.url : FEED_RULES[r.source].site))}" target="_blank" rel="noreferrer">${esc(FEED_RULES[r.source].name)}</a>` : esc(r.source)}</span></td>
     <td>${esc(r.title)}${target === "mainResults" && state.newMain.has(resultKey(r)) ? '<span class="tag new-match">New</span>' : ""}</td>
     <td>${esc(remoteLabel(r.remote))}<br><span class="hint">${esc(r.location || "")}</span></td>
-    <td class="nowrap">${esc(r.comp?.high ? money(r.comp.high) : "unknown")}</td>
-    <td>${renderTags(r.signals)}</td>
-    <td>${renderTags(r.risks, "tag risk")}</td>
+    <td class="nowrap">${salaryCell(r)}</td>
+    <td class="why-cell">${whyChips(r)}</td>
     <td><a href="${esc(r.url)}" target="_blank" rel="noreferrer">Apply</a></td>
   </tr>`).join("");
   const head = [
@@ -8476,9 +8667,8 @@ function renderTable(list, title, target, emptyText) {
     sortHeader("Company", "company", target),
     sortHeader("Role", "role", target),
     sortHeader("Location", "location", target),
-    sortHeader("Salary High", "salary", target),
-    sortHeader("Signals", "signals", target),
-    sortHeader("Risks", "risks", target),
+    sortHeader("Salary", "salary", target),
+    '<th scope="col">Why</th>',
     sortHeader("Link", "link", target),
   ].join("");
   const sideways = $(target).querySelector(".table-scroll")?.scrollLeft || 0;
@@ -8598,6 +8788,10 @@ function renderDiagnostics() {
     `<div class="an-row${cls ? " " + cls : ""}"><span class="an-k">${esc(label)}</span><span class="an-v">${esc(value)}${note ? `<small>${esc(note)}</small>` : ""}</span></div>`;
   const total = s.totalSources || s.sourcesAttempted || 0;
   const issues = sourceIssueCount();
+  // Where posted pay came from: the board's own pay field, or read from the description.
+  const listed = [...state.main, ...state.review];
+  const paid = listed.filter(r => r.comp?.low && r.comp?.high);
+  const paidFrom = from => paid.filter(r => r.comp.from === from).length;
 
   // Ranked bars: label, count, and a thin bar scaled to the largest.
   const bars = (rows, tone) => {
@@ -8644,6 +8838,7 @@ function renderDiagnostics() {
         ${row("Passed screens and scored", fmt(s.titleRouted))}
         ${row("Main candidates", fmt(state.main.length), "", "is-main")}
         ${row("Review queue", fmt(state.review.length))}
+        ${row("Pay found, Main + Review", `${fmt(paid.length)} of ${fmt(listed.length)}`, paid.length ? `${fmt(paidFrom("field"))} board pay fields, ${fmt(paidFrom("description"))} descriptions` : "")}
       </section>
       <section class="an-card tone-line-amber" aria-labelledby="anAside">
         <h3 class="an-h" id="anAside">Set aside</h3>
@@ -8716,7 +8911,7 @@ function exportCsv() {
   log(`Exported ${rows.length} job${rows.length === 1 ? "" : "s"} to CSV${skipped ? `; ${skipped} marked Done ${skipped === 1 ? "was" : "were"} left out` : ""}.`);
   const headers = [
     "Row #", "List", "Company Name", "Job Title", "Company Location", "Location Classification",
-    "Salary Range High", "Salary Range Display", "Full job description text",
+    "Salary Range High", "Salary Range Display", "Pay Source", "Full job description text",
     "Apply URL", "Source", "Posted Date", "Match Score", "Confidence",
     "Body Evidence Terms", "Risk Flags", "Review or Suppression Reason"
   ];
@@ -8730,6 +8925,7 @@ function exportCsv() {
     remoteLabel(r.remote),
     r.comp?.high || "",
     r.comp?.display || "",
+    r.comp?.from === "field" ? "Board pay field" : r.comp?.from === "description" ? "Description" : "",
     words(r.body || ""),
     r.applyUrl || r.url || "",
     r.source,
