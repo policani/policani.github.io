@@ -628,8 +628,10 @@
   .dash-tile.main .dash-spark { color:var(--green); }
   .dash-spark .line { fill:none; stroke:currentColor; stroke-width:1.75; stroke-linejoin:round; stroke-linecap:round; vector-effect:non-scaling-stroke; }
   .dash-spark .fill { fill:currentColor; opacity:.14; stroke:none; }
+  /* The two all-time tiles draw one point per day; this names the line's unit. */
+  .dash-spark-key { margin-left:auto; font-style:normal; font-weight:600; text-transform:none; letter-spacing:0; }
   .dash-tile + .dash-tile { border-left:1px solid var(--line); }
-  .dash-tile > span { display:block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .dash-tile > span { display:flex; flex-wrap:wrap; column-gap:6px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
   .dash-tile b { display:block; margin:2px 0 1px; font-size:21px; font-weight:800; color:var(--accent-strong); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .dash-tile.main b { color:var(--green); }
   .dash-tile small { display:block; font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -1498,8 +1500,8 @@
           </div>
         </div>
         <div class="dash-beat">
-          <div class="dash-tile" title="Every job board the scanner has checked in this browser, kept through refreshes, closing the browser and restarts. Clearing this site's data in the browser resets it."><svg class="dash-spark" id="dBoardsSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards checked, all time</span><b id="dBoards">&ndash;</b><small id="dBoardsSub">Run Search to start</small></div>
-          <div class="dash-tile" title="Every job posting the scanner has read from those boards in this browser, including postings older than Posted within, kept through refreshes and restarts."><svg class="dash-spark" id="dJobsSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Jobs checked, all time</span><b id="dJobs">&ndash;</b><small id="dJobsSub"></small></div>
+          <div class="dash-tile" title="Every job board the scanner has checked in this browser, kept through refreshes, closing the browser and restarts. Clearing this site's data in the browser resets it. The line shows boards checked each day for the last 30 days; today's point keeps rising until midnight."><svg class="dash-spark" id="dBoardsSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards checked, all time<em class="dash-spark-key">per day</em></span><b id="dBoards">&ndash;</b><small id="dBoardsSub">Run Search to start</small></div>
+          <div class="dash-tile" title="Every job posting the scanner has read from those boards in this browser, including postings older than Posted within, kept through refreshes and restarts. The line shows postings read each day for the last 30 days; today's point keeps rising until midnight."><svg class="dash-spark" id="dJobsSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Jobs checked, all time<em class="dash-spark-key">per day</em></span><b id="dJobs">&ndash;</b><small id="dJobsSub"></small></div>
           <div class="dash-tile"><svg class="dash-spark" id="dRateSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards per minute</span><b id="dRate">&ndash;</b><small id="dRateSub"></small></div>
           <div class="dash-tile"><svg class="dash-spark" id="dHourSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards per hour</span><b id="dHour">&ndash;</b><small id="dHourSub"></small></div>
           <div class="dash-tile main"><svg class="dash-spark" id="dMainSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Main candidates total</span><b id="dMain">0</b><small id="dMainSub"></small></div>
