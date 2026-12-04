@@ -6833,12 +6833,24 @@ function greenhouseComp(ranges) {
   const hourly = usd.some(r => /hour/i.test(r.title || "")) || high < 500;
   return payRange(low, high, hourly ? "hour" : "year");
 }
+// The link for a Greenhouse job is always a page Greenhouse hosts. Some employers set their own
+// careers page as the job's absolute_url (Skillsoft's skillsoft.com/about/job/apply?gh_jid=...),
+// and their job-boards.greenhouse.io page then redirects there. Greenhouse's hosted application
+// form (/embed/job_app) still loads on greenhouse.io with the full posting and form, and
+// application helpers that know Greenhouse forms work on it, so those jobs link there instead.
+function greenhouseUrl(slug, j) {
+  const given = String(j.absolute_url || "");
+  let host = "";
+  try { host = new URL(given).hostname; } catch { /* missing or malformed: use the hosted form */ }
+  if (/(^|\.)greenhouse\.io$/i.test(host)) return given;
+  return j.id ? `https://job-boards.greenhouse.io/embed/job_app?for=${encodeURIComponent(slug)}&token=${encodeURIComponent(j.id)}` : given;
+}
 function greenhouseJob(slug, j, ageDays) {
   const posted = String(j.first_published || j.updated_at || "");
   const body = bodyWanted(posted, ageDays) ? words(j.content || "") : "";
   const comp = greenhouseComp(j.pay_input_ranges) || parseComp(body);
   const remote = remoteClass(j.location?.name, body);
-  return baseJob(slug, j.title || "", "greenhouse", j.absolute_url || "", j.location?.name || "", posted, body, comp, remote);
+  return baseJob(slug, j.title || "", "greenhouse", greenhouseUrl(slug, j), j.location?.name || "", posted, body, comp, remote);
 }
 async function fetchGreenhouse(slug, ageDays) {
   const base = `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(slug)}/jobs`;
