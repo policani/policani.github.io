@@ -743,6 +743,7 @@
   .why-cell { min-width:290px; }
   .why-cell .tag { margin:0 3px 3px 0; padding:1px 5px; font-weight:600; white-space:nowrap; }
   .why-cell .tag.why-got { border-color:var(--green-line); background:var(--green-soft); color:var(--green); }
+  .why-cell .tag.why-off { border-color:var(--line); background:transparent; color:var(--muted); font-weight:500; }
   .why-cell .tag.why-miss { border-style:dashed; border-color:var(--muted); background:transparent; color:var(--muted); font-weight:500; }
   .coach-panel > .hint { max-width:900px; }
   .coach-list { list-style:none; margin:8px 0 10px; padding:0; display:grid; gap:6px; grid-template-columns:repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
@@ -1359,7 +1360,7 @@
       <div class="cfg-cols cfg-cols-2 cfg-cols-plain">
         <div class="cfg-field">
           <label class="cfg-label" for="compFloor">Minimum base salary</label>
-          <p class="cfg-lead" id="compFloor-help">Removes jobs whose posted range tops out below this amount. Jobs with no posted salary still appear unless you require a range, but miss these points.</p>
+          <p class="cfg-lead" id="compFloor-help">Removes jobs whose posted range tops out below this amount. Jobs with no posted salary still appear unless you require a range, and are scored without these points, so missing pay neither helps nor hurts.</p>
           <select id="compFloor" aria-describedby="compFloor-help"></select>
         <div class="cfg-points-row"><label for="pts_salary">Points when a posted range meets it</label><input type="number" id="pts_salary" min="0" max="100" step="1" inputmode="numeric" aria-describedby="compFloor-help"></div>
         </div>
@@ -1386,7 +1387,7 @@
       <details class="cfg-how">
         <summary>How this works<span class="sr-only">, Scoring</span></summary>
         <div class="cfg-how-body">
-          <p><b>Points.</b> Each Role match list has its own point value, set under the list. A title earns the larger of its Primary or Related points, Seniority words earn their points once, and Body evidence earns its points for each matching phrase, up to three. The salary minimum earns its points when a job posts a range that meets it.</p>
+          <p><b>Points.</b> Each Role match list has its own point value, set under the list. A title earns the larger of its Primary or Related points, Seniority words earn their points once, and Body evidence earns its points for each matching phrase, up to three. The salary minimum earns its points when a job posts a range that meets it; a job with no posted pay is scored on the other lists alone.</p>
           <p><b>Score.</b> The points a job earns, divided by the points it could earn from the lists you filled in, as a percentage. An empty list adds nothing, so it never counts against a job.</p>
           <p><b>Routing.</b> Jobs at or above the Main candidate score go to Main Candidates, jobs at or above the Review queue score go to the Review Queue, and the rest are screened out. A job whose location is unclear goes to Review even with a Main score. Hard stops, Where &amp; when, and Salary screen jobs out before any scoring.</p>
         </div>
@@ -6646,7 +6647,8 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
 
   const titlePoints = Math.max(strongTitle.length ? P.primaryTitle : 0, moderateTitle.length ? P.relatedTitle : 0);
   const earned = titlePoints + (gates.seniority ? P.seniority : 0) + evidenceCount * P.evidence + (gates.salary ? P.salary : 0);
-  const available = availablePoints(P, criteria, settings);
+  // Pay that isn't posted is neutral: its points leave the job's total instead of counting as missed.
+  const available = availablePoints(P, criteria, settings) - (salaryCounts && !hasSalaryRange ? P.salary : 0);
   score = available > 0 ? (100 * earned) / available : 0;
   const rounded = Math.round(score);
   // Each piece: whether this search scores it, what the job earned, and the points (as % of the
@@ -6659,7 +6661,7 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
       ? { got: titleMatch, words: (strongTitle.length ? strongTitle : moderateTitle).slice(0, 2), miss: pctOf(titleBest - titlePoints) } : null,
     level: criteria.seniorityTerms.length ? { words: seniorTitle.slice(0, 2), miss: gates.seniority ? 0 : pctOf(P.seniority) } : null,
     evidence: criteria.bodyEvidence.length ? { n: evidenceCount, of: EVIDENCE_MAX, words: bodyEvidenceHits.slice(0, 6), miss: pctOf((EVIDENCE_MAX - evidenceCount) * P.evidence) } : null,
-    pay: salaryCounts ? { got: gates.salary, miss: gates.salary ? 0 : pctOf(P.salary) } : null,
+    pay: salaryCounts ? { got: gates.salary, miss: 0 } : null,
   };
 
   stop = "score";
@@ -6682,14 +6684,13 @@ function confidenceLabel(job, gates, risks) {
 }
 // Why a job sits in Review, in one line: how far it is from Main and the pieces it missed.
 // (The table shows the same pieces as chips; this text is for the CSV export and Analytics.)
-const PART_MISSED = { title: "title not on your lists", related: "related title, not primary", level: "no seniority word", pay: "pay not posted" };
+const PART_MISSED = { title: "title not on your lists", related: "related title, not primary", level: "no seniority word" };
 function missedPoints(parts, score) {
   const missed = [];
   if (parts.title && !parts.title.got) missed.push(PART_MISSED.title);
   else if (parts.title?.got === "related" && parts.title.miss) missed.push(PART_MISSED.related);
   if (parts.level && parts.level.miss) missed.push(PART_MISSED.level);
   if (parts.evidence && parts.evidence.n < parts.evidence.of) missed.push(`${parts.evidence.n} of ${parts.evidence.of} evidence phrases`);
-  if (parts.pay && parts.pay.miss) missed.push(PART_MISSED.pay);
   return `${parts.main - score} points short of Main${missed.length ? ": " + missed.join("; ") : ""}.`;
 }
 // END scoring engine
@@ -8497,7 +8498,7 @@ const RISK_LABELS = { "US eligibility unverified": "US hiring not stated", "loca
 function whyChips(r) {
   const p = scoreParts(r);
   const lost = n => n ? ` Missing it cost ${n} points.` : "";
-  const chip = (label, ok, tip) => `<span class="tag ${ok ? "why-got" : "why-miss"}" title="${esc(tip)}">${esc(label)}</span>`;
+  const chip = (label, ok, tip) => `<span class="tag ${ok === null ? "why-off" : ok ? "why-got" : "why-miss"}" title="${esc(tip)}">${esc(label)}</span>`;
   const out = [];
   if (p.title) {
     const t = p.title;
@@ -8519,7 +8520,7 @@ function whyChips(r) {
   if (p.pay) {
     out.push(p.pay.got
       ? chip("Pay posted", true, "Posted pay reaches your salary minimum.")
-      : chip("Pay not posted", false, `No pay found on the board or in the description.${lost(p.pay.miss)}`));
+      : chip("Pay not posted", null, "No pay found on the board or in the description. It doesn't count for or against the score."));
   }
   for (const risk of r.risks || []) {
     const label = risk in RISK_LABELS ? RISK_LABELS[risk] : risk.charAt(0).toUpperCase() + risk.slice(1);
