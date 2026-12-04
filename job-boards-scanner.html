@@ -705,6 +705,7 @@
   .an-table td { text-align:right; padding:6px 0 6px 12px; border-top:1px solid var(--divider); }
   .an-table td:first-child { overflow-wrap:anywhere; }
   .an-table td.is-main { color:var(--green); font-weight:700; }
+  .an-table td.is-warn { color:var(--amber); font-weight:700; }
   .an-card .report-details { margin-top:6px; }
   .an-card .log { margin-top:8px; }
   @media (max-width:900px) { .an-groups, .an-two { grid-template-columns:minmax(0, 1fr); } }
@@ -1619,6 +1620,40 @@ const PLATFORM_MAX_CONNECTIONS = 8;
 // Each Rippling board opens up to 4 job pages at once, so 3 boards at a time keeps it near 12.
 const PLATFORM_MIN_GAP_MS = { workable: 1100 };
 const PLATFORM_CONNECTION_CAP = { workable: 4, rippling: 3 };
+// Cruise control (2026-12-04). A platform that refuses requests (HTTP 429, or a failed request where
+// it had answered before) has found its limit: the scanner remembers the rate that drew the refusal
+// and holds that platform to a steady pace below it, instead of speeding back up into the next
+// refusal. Right after a refusal it runs at 60% of that rate, then speeds up 10% a minute without
+// refusals until it reaches the steady pace, 80% of it. After 20 clean minutes at the steady pace
+// the remembered rate rises 15%, so a limit learned on a bad day does not hold forever. Remembered
+// rates last 7 days in this browser, so the next scan starts at the steady pace without probing.
+const PACE_CRUISE = 0.8;
+const PACE_AFTER_REFUSAL = 0.6;
+const PACE_STEP_MS = 60 * 1000;
+const PACE_PROBE_MS = 20 * 60 * 1000;
+const PACE_MIN_RATE = 0.25; // boards a second: never slower than one every 4 seconds
+const PACE_MEMORY_MS = 7 * 24 * 60 * 60 * 1000;
+const PACE_KEY = `${STORAGE_KEY}:platformPace`;
+const localDay = (t = Date.now()) => new Date(t).toLocaleDateString("en-CA");
+// { limits: { platform: { rate, at } }, refused: { "YYYY-MM-DD": { platform: count } } }
+function readPace() {
+  try {
+    const v = JSON.parse(localStorage.getItem(PACE_KEY) || "{}");
+    return { limits: v.limits && typeof v.limits === "object" ? v.limits : {}, refused: v.refused && typeof v.refused === "object" ? v.refused : {} };
+  } catch { return { limits: {}, refused: {} }; }
+}
+function writePace(change) {
+  const v = readPace();
+  change(v);
+  const keep = localDay(Date.now() - 30 * 24 * 60 * 60 * 1000);
+  for (const day of Object.keys(v.refused)) if (day < keep) delete v.refused[day];
+  for (const [p, l] of Object.entries(v.limits)) if (!(l?.rate > 0) || Date.now() - (l.at || 0) > PACE_MEMORY_MS) delete v.limits[p];
+  try { localStorage.setItem(PACE_KEY, JSON.stringify(v)); } catch { /* the limits still apply for this scan */ }
+}
+function rememberedRate(platform) {
+  const l = readPace().limits[platform];
+  return l && l.rate > 0 && Date.now() - (l.at || 0) <= PACE_MEMORY_MS ? l.rate : Infinity;
+}
 const HOUR_MS = 60 * 60 * 1000;
 // Continuous Scan: the next scan starts 30 seconds after the previous one ends, but only inside
 // the daily scan hours (Configuration > Sources, this computer's clock). A scan still running when
@@ -1699,6 +1734,7 @@ let outsideChime = null;
 let runController = null;
 // The running scan's connection scheduler, so the Greenhouse pacing can report refusals to it.
 let activeQueue = null;
+let lastQueueStatus = null; // the finished scan's per-platform pacing, for Analytics
 function requestSignal(timeout) {
   const timer = AbortSignal.timeout(timeout);
   return runController ? AbortSignal.any([timer, runController.signal]) : timer;
@@ -7689,13 +7725,14 @@ const scanDash = (() => {
       else if (!live) { st = run.stopped ? "Stopped" : "Skipped"; cls = "wait"; note = run.stopped ? "" : "The site kept refusing; the next scan tries again"; }
       else if (s.gaveUp) { st = "Skipped"; cls = "wait"; note = "The site kept refusing; the next scan tries again"; }
       else if (s.pausedMs) { st = "Waiting"; cls = "wait"; note = `The site asked the scanner to wait ${Math.ceil(s.pausedMs / 1000)}s`; }
-      else if (s.paced) { st = "Slowed"; cls = "wait"; note = "Spacing requests after the site refused some"; }
+      else if (s.paced) { st = "Slowed"; cls = "wait"; note = "Easing back to a steady pace after the site refused some"; }
       else if (!p.done && !s.busy) { st = "Queued"; cls = "run"; }
       else {
         st = "Checking"; cls = "run";
         const speed = pace(p, now), parts = [];
         if (speed) parts.push(`about ${clock(left / speed)} left`);
-        if (s.cap) parts.push(`the site allows ${s.cap} at a time`);
+        if (s.steady) parts.push("steady pace, below the rate the site refused");
+        else if (s.cap) parts.push(`the site allows ${s.cap} at a time`);
         else if (s.busy) parts.push(`${s.busy} at a time`);
         note = parts.join(" · ");
       }
@@ -8308,6 +8345,7 @@ async function runScout(criteria, interactive, followUp = null) {
     throw error;
   } finally {
     clearInterval(lagTimer);
+    lastQueueStatus = queue.status();
     activeQueue = null;
   }
   // Rolled platforms resume where they stopped; a platform that finished its pass starts over.
@@ -8898,6 +8936,7 @@ function renderDiagnostics() {
         ${bars(healthList.map(([k, runs]) => [k, runs.length, healthTone(k)]), "quiet")}
       </section>
     </div>
+    ${sitePacingHtml()}
     <section class="an-card" aria-labelledby="anBest">
       <h3 class="an-h" id="anBest">Most productive boards</h3>
       ${productiveTable}
@@ -8910,6 +8949,35 @@ function renderDiagnostics() {
     </section>` : ""}`
     : `<div class="an-head"><h2 class="an-title">Latest scan</h2></div><section class="an-card"><p class="an-empty">Run a search to see what was checked, what matched and what was set aside.</p></section>`;
   for (const d of $("diagnostics").querySelectorAll("details[data-k]")) if (openSections.has(d.dataset.k)) d.open = true;
+}
+// Analytics > Site pacing: each platform's pace and how often it refused requests, this scan and
+// today. Refusals near zero mean the scanner is staying under every site's limit.
+function sitePacingHtml() {
+  const fmt = n => Number(n || 0).toLocaleString();
+  const q = activeQueue ? activeQueue.status() : lastQueueStatus || new Map();
+  const saved = readPace(), today = saved.refused[localDay()] || {};
+  const keys = [...new Set([...q.keys(), ...Object.keys(today), ...Object.keys(saved.limits)])]
+    .filter(p => q.has(p) || today[p] || saved.limits[p]);
+  if (!keys.length) return "";
+  const every = ms => ms >= 1000 ? `1 every ${(ms / 1000).toFixed(1)}s` : `${(1000 / ms).toFixed(1)} a second`;
+  const rows = keys.map(p => {
+    const s = q.get(p) || {}, limit = saved.limits[p]?.rate;
+    let pace = "Not limited";
+    if (s.gaveUp) pace = "Skipped after refusals";
+    else if (s.pausedMs) pace = "Waiting";
+    else if (s.paced) pace = `Easing back, ${every(s.gap)}`;
+    else if (s.steady) pace = `Steady, ${every(s.gap)}`;
+    else if (s.floor) pace = `Fixed, ${every(s.floor)}`;
+    else if (!q.has(p) && limit) pace = `Steady next scan, ${every(1000 / (limit * PACE_CRUISE))}`;
+    return { p, pace, now: s.refusals || 0, today: today[p] || 0 };
+  }).sort((a, b) => b.today - a.today || b.now - a.now || (PLATFORM_NAMES[a.p] || a.p).localeCompare(PLATFORM_NAMES[b.p] || b.p));
+  const total = rows.reduce((n, r) => n + r.today, 0);
+  return `<section class="an-card" aria-labelledby="anPace">
+      <h3 class="an-h" id="anPace">Site pacing <span class="an-count">${fmt(total)} refused today</span></h3>
+      <p class="hint">Refused counts requests a site turned away or that timed out. A platform that refuses requests is held to a steady pace below the rate it refused, remembered for 7 days, so it is not pushed into refusing again.</p>
+      <table class="an-table"><thead><tr><th scope="col">Platform</th><th scope="col">Pace</th><th scope="col">Refused this scan</th><th scope="col">Refused today</th></tr></thead>
+      <tbody>${rows.map(r => `<tr><td>${esc(PLATFORM_NAMES[r.p] || r.p)}</td><td>${esc(r.pace)}</td><td class="${r.now ? "is-warn" : ""}">${fmt(r.now)}</td><td class="${r.today ? "is-warn" : ""}">${fmt(r.today)}</td></tr>`).join("")}</tbody></table>
+    </section>`;
 }
 let renderTimer = 0;
 let diagnosticsAt = 0;
@@ -9360,7 +9428,7 @@ function scoreInput(id, fallback) {
 // platform has its own limit, because each is a separate service with its own tolerance: it
 // starts at 2, doubles while that platform answers quickly, then grows by about one connection
 // per round of answers. A refusal (HTTP 429), an overload error or a timeout halves it (to no
-// fewer than 2) and paces that platform's requests. No platform goes past PLATFORM_MAX_CONNECTIONS
+// fewer than 2) and puts that platform on cruise control (see PACE_CRUISE). No platform goes past PLATFORM_MAX_CONNECTIONS
 // or half the maximum, except the last one or two platforms. The total stays under the user's
 // maximum and eases off while this page truly lags.
 function platformQueue(sources, connections, signal, canRoll = () => false) {
@@ -9370,7 +9438,10 @@ function platformQueue(sources, connections, signal, canRoll = () => false) {
     if (!lists.has(src.platform)) {
       lists.set(src.platform, { items: [], next: 0, handed: -1 });
       const floor = PLATFORM_MIN_GAP_MS[src.platform] || 0;
-      tune.set(src.platform, { busy: 0, limit: Math.min(2, cap), slowStart: true, cutAt: -Infinity, best: Infinity, trouble: Infinity, pausedUntil: 0, streak: 0, answered: 0, gap: floor, floor, nextStart: 0, starts: [] });
+      // ceiling: the rate (boards a second) that drew a refusal; rate: the pace now.
+      const ceiling = rememberedRate(src.platform), rate = ceiling * PACE_CRUISE;
+      tune.set(src.platform, { busy: 0, limit: Math.min(2, cap), slowStart: !Number.isFinite(ceiling), cutAt: -Infinity, best: Infinity, trouble: Infinity, pausedUntil: 0, streak: 0, answered: 0,
+        floor, ceiling, rate, gap: Math.max(floor, Number.isFinite(rate) ? 1000 / rate : 0), raisedAt: Date.now(), refusals: 0, nextStart: 0, starts: [] });
     }
     lists.get(src.platform).items.push(index);
   });
@@ -9419,11 +9490,28 @@ function platformQueue(sources, connections, signal, canRoll = () => false) {
     for (const [platform] of rolling) rollPlatform(platform);
     wake();
   }
+  // Cruise control: speeds a platform back up by time without refusals, never by the number of
+  // answers, so a platform held back is not stuck slow because slow answers come slowly.
+  function cruise(platform, t, now) {
+    if (!Number.isFinite(t.ceiling)) return;
+    const top = t.ceiling * PACE_CRUISE;
+    if (t.rate < top) {
+      if (now - t.raisedAt < PACE_STEP_MS) return;
+      t.rate = Math.min(top, t.rate * 1.1);
+    } else {
+      if (now - t.raisedAt < PACE_PROBE_MS) return;
+      t.ceiling *= 1.15;
+      writePace(v => { v.limits[platform] = { rate: t.ceiling, at: now }; });
+    }
+    t.raisedAt = now;
+    t.gap = Math.max(t.floor, 1000 / t.rate);
+  }
   async function take() {
     while (!signal?.aborted) {
       maybeRoll();
       let pick = null, soonest = Infinity;
       const now = Date.now();
+      for (const [platform, t] of tune) cruise(platform, t, now);
       if (total < Math.floor(globalLimit)) {
         // Every platform moves through its own boards at the same pace: the platform furthest behind
         // (the smallest share of its boards handed out) goes next, ties by list order. Boards on a
@@ -9479,7 +9567,6 @@ function platformQueue(sources, connections, signal, canRoll = () => false) {
     t.streak = 0;
     t.answered++;
     t.best = Math.min(t.best, ms);
-    if (t.gap > t.floor) t.gap = Math.max(t.floor, t.gap < 100 ? 0 : t.gap * 0.97);
     // Two minutes without a refusal: the level that caused trouble earlier no longer applies.
     if (now - t.cutAt > 120000) t.trouble = Infinity;
     if (ms > 12000) return;
@@ -9511,16 +9598,28 @@ function platformQueue(sources, connections, signal, canRoll = () => false) {
   // platform is cut at most once every two seconds.
   function pushback(platform, now = Date.now()) {
     const t = tune.get(platform);
-    if (!t || t.gaveUp || isRolled(platform) || now - t.cutAt < 2000) return;
+    if (!t || t.gaveUp || isRolled(platform)) return;
+    // Every refused request counts (Analytics > Site pacing); answers already in flight report
+    // the same trouble, so the pace is cut at most once every two seconds.
+    t.refusals++;
+    writePace(v => { const day = v.refused[localDay(now)] ||= {}; day[platform] = (day[platform] || 0) + 1; });
+    if (now - t.cutAt < 2000) return;
     t.cutAt = now;
     t.slowStart = false;
     t.trouble = Math.floor(t.limit);
-    // Refusals usually mean too many requests per minute, not too many at once, so the platform
-    // is paced to about 60% of the request rate that drew the refusal (at least 0.25 s apart),
-    // and keeps at least two connections so slow answers do not hold the pace below that.
+    // Refusals usually mean too many requests per minute, not too many at once. The rate of board
+    // starts over the last 20 seconds (at least 2) is the rate that drew the refusal; the platform
+    // runs at 60% of it, then speeds up by time to its steady pace (see cruise). With too few starts
+    // to measure, the pace it was already held to counts instead.
     while (t.starts.length && now - t.starts[0] > 20000) t.starts.shift();
-    const rate = t.starts.length / Math.min(20, Math.max(1, (now - (t.starts[0] ?? now)) / 1000));
-    t.gap = Math.min(15000, Math.max(250, t.gap * 1.5, rate ? 1000 / (rate * 0.6) : 0));
+    const measured = t.starts.length >= 3 ? t.starts.length / Math.min(20, Math.max(2, (now - t.starts[0]) / 1000)) : t.rate;
+    if (Number.isFinite(measured)) {
+      t.ceiling = Math.max(PACE_MIN_RATE / PACE_AFTER_REFUSAL, Math.min(t.ceiling, measured));
+      t.rate = t.ceiling * PACE_AFTER_REFUSAL;
+      t.raisedAt = now;
+      t.gap = Math.max(t.floor, 1000 / t.rate);
+      writePace(v => { v.limits[platform] = { rate: t.ceiling, at: now }; });
+    }
     t.limit = Math.max(Math.min(2, cap), t.limit / 2);
     // The pause lets requests already in flight drain; refusals in a row stretch it.
     t.streak++;
@@ -9586,26 +9685,29 @@ function platformQueue(sources, connections, signal, canRoll = () => false) {
     const name = p => PLATFORM_NAMES[p] || p;
     const paused = platforms.filter(([p]) => !tune.get(p).gaveUp && tune.get(p).pausedUntil > now)
       .map(([p]) => `${name(p)} ${Math.ceil((tune.get(p).pausedUntil - now) / 1000)}s`);
-    const paced = platforms.filter(([p]) => !tune.get(p).gaveUp && tune.get(p).gap >= 300 && tune.get(p).gap > tune.get(p).floor + 1)
+    const paced = platforms.filter(([p]) => !tune.get(p).gaveUp && easing(tune.get(p)))
       .map(([p]) => `${name(p)} 1 every ${(tune.get(p).gap / 1000).toFixed(1)}s`);
     const limited = platforms.filter(([p]) => tune.get(p).floor && tune.get(p).gap <= tune.get(p).floor + 1)
       .map(([p]) => `${name(p)} 1 every ${(tune.get(p).floor / 1000).toFixed(1)}s`);
     const why = remaining + total < connections ? "fewer boards left than connections"
       : paused.length ? `paused after refusals: ${paused.join(", ")}`
-      : paced.length ? `spacing requests after refusals: ${paced.join(", ")}`
+      : paced.length ? `easing back after refusals: ${paced.join(", ")}`
       : page < connections && page <= allowed ? "eased while the page catches up"
       : allowed < connections ? `${platforms.length === 1 ? "only one platform" : `only ${platforms.length} platforms`} left: ${platforms.map(([p, k]) => `${name(p)} ${k} at once`).join(", ")}${limited.length ? `; within request limits: ${limited.join(", ")}` : ""}`
       : "waiting for the next board";
     return { running: total, target, peak, page, platforms, why };
   }
-  // Each platform's state for the dashboard's Platforms table.
+  // Easing back: held below the steady pace after a refusal this scan. Steady: at the pace it keeps.
+  const easing = t => Number.isFinite(t.ceiling) && t.rate < t.ceiling * PACE_CRUISE * 0.99 && t.gap > t.floor + 1;
+  // Each platform's state for the dashboard's Platforms table and Analytics > Site pacing.
   function status() {
     const now = Date.now(), out = new Map();
     for (const [p, l] of lists) {
       const t = tune.get(p);
       out.set(p, { left: l.items.length - l.next, busy: t.busy, limit: Math.floor(t.limit), cap: PLATFORM_CONNECTION_CAP[p] || 0,
-        pausedMs: !t.gaveUp && t.pausedUntil > now ? t.pausedUntil - now : 0, paced: !t.gaveUp && t.gap >= 300 && t.gap > t.floor + 1,
-        gaveUp: Boolean(t.gaveUp), rolled: isRolled(p) });
+        pausedMs: !t.gaveUp && t.pausedUntil > now ? t.pausedUntil - now : 0, paced: !t.gaveUp && easing(t),
+        steady: Number.isFinite(t.ceiling) && !easing(t), rate: Number.isFinite(t.rate) ? t.rate : 0, gap: t.gap, floor: t.floor,
+        refusals: t.refusals, gaveUp: Boolean(t.gaveUp), rolled: isRolled(p) });
     }
     return out;
   }
