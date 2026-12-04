@@ -1226,9 +1226,10 @@
         <div class="cfg-how-body">
           <p><b>Excluded titles.</b> Use one title keyword or phrase per entry. Matching titles are removed before body-text evidence is considered.</p>
           <p><b>Body exclusions.</b> Use one keyword or phrase per entry. If a phrase appears in the title, location, or job description, the role is removed as a hard stop.</p>
+          <p><b>Excluded employers.</b> Use one employer per entry. Every job from a matching employer is removed, whatever its title or description.</p>
         </div>
       </details>
-      <div class="cfg-cols cfg-cols-2">
+      <div class="cfg-cols cfg-cols-3">
         <div class="cfg-field">
           <label class="cfg-label" for="titleExclude-entry" id="titleExclude-lbl">Excluded titles</label>
           <p class="cfg-lead" id="titleExclude-help">Removes any job whose title contains one of these. It also matches inside longer words, so Engineer removes Engineering Manager.</p>
@@ -1245,6 +1246,15 @@
             <ul class="chip-list" role="list" aria-labelledby="bodyExclude-lbl" hidden></ul>
             <input class="chip-input" id="bodyExclude-entry" type="text" autocomplete="off" placeholder="e.g. Security clearance" aria-describedby="bodyExclude-help">
             <textarea id="bodyExclude" hidden></textarea>
+          </div>
+        </div>
+        <div class="cfg-field">
+          <label class="cfg-label" for="employerExclude-entry" id="employerExclude-lbl">Excluded employers</label>
+          <p class="cfg-lead" id="employerExclude-help">Removes every job from these employers. Matches whole words in the employer name, so Amazon also removes Amazon Web Services, and Meta leaves Metaview alone.</p>
+          <div class="chip-box" data-field="employerExclude" data-label="Excluded employers">
+            <ul class="chip-list" role="list" aria-labelledby="employerExclude-lbl" hidden></ul>
+            <input class="chip-input" id="employerExclude-entry" type="text" autocomplete="off" placeholder="e.g. Acme Corporation" aria-describedby="employerExclude-help">
+            <textarea id="employerExclude" hidden></textarea>
           </div>
         </div>
       </div>
@@ -5128,6 +5138,7 @@ const DEFAULTS = {
   titleExclude: [],
   bodyEvidence: [],
   bodyExclude: [],
+  employerExclude: [],
   sourceList: DEFAULT_SOURCE_LIST
 };
 // BEGIN scoring model
@@ -5364,7 +5375,7 @@ const STARTER_PROFILE = PERSONAL_PROFILE_NAME
 const PROFILE_TEMPLATE_GROUPS = PUBLIC_PROFILE_GROUPS;
 const PROFILE_TEMPLATES = PROFILE_TEMPLATE_GROUPS.flatMap(([, templates]) => templates);
 const BLANK_PROFILE_SETTINGS = {
-  titleStrong: [], titleModerate: [], seniorityTerms: [], bodyEvidence: [], titleExclude: [], bodyExclude: [],
+  titleStrong: [], titleModerate: [], seniorityTerms: [], bodyEvidence: [], titleExclude: [], bodyExclude: [], employerExclude: [],
   locRemote: true, locHybrid: true, locOnsite: true,
   countryPreset: "", excludeNonUsHours: false,
   tzPacific: true, tzMountain: true, tzCentral: true, tzEastern: true,
@@ -5945,6 +5956,7 @@ function currentCriteria() {
     titleExclude: lines("titleExclude"),
     bodyEvidence: lines("bodyEvidence"),
     bodyExclude: lines("bodyExclude"),
+    ...(lines("employerExclude").length ? { employerExclude: lines("employerExclude") } : {}),
     sources: parseSources($("sourceList").value).filter(src => !platformsOff().has(src.platform))
   };
 }
@@ -6575,6 +6587,26 @@ function locationMatches(job, settings) {
 function locationKnown(actual) {
   return ["remote", "hybrid", "onsite"].includes(actual);
 }
+// Excluded employers match whole words of the employer name, ignoring capitalization, punctuation
+// and trailing company-type words (Inc, LLC, .com). Board names count too: "Palo Alto Networks" matches
+// the board paloaltonetworks, and a board's trailing number (acme-2) is ignored.
+const EMPLOYER_SUFFIXES = new Set(["com", "inc", "incorporated", "llc", "ltd", "limited", "corp", "corporation", "co", "company", "plc", "gmbh", "ag", "sa", "bv", "pty", "lp", "llp"]);
+function employerWords(name, dropSuffix) {
+  const words = norm(name).split(" ").filter(Boolean);
+  while (words.length > 1 && /^\d+$/.test(words[words.length - 1])) words.pop();
+  while (dropSuffix && words.length > 1 && EMPLOYER_SUFFIXES.has(words[words.length - 1])) words.pop();
+  return words;
+}
+function employerExcludeHit(company, entries) {
+  if (!entries?.length || !company) return "";
+  const words = employerWords(company, false);
+  const spaced = ` ${words.join(" ")} `, squashed = words.join("");
+  for (const entry of entries) {
+    const want = employerWords(entry, true);
+    if (want.length && (spaced.includes(` ${want.join(" ")} `) || squashed === want.join(""))) return entry;
+  }
+  return "";
+}
 function hardTitleExcludeReason(title, excludeHits) {
   if (excludeHits.length) return "title exclude: " + excludeHits[0];
   return "";
@@ -6608,6 +6640,9 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
   let stop = "hard";
   let parts = null; // the score's pieces, for the results table (set once the job is scored)
   const finish = (bucket, why) => ({ ...job, bucket, ...(bucket === "suppressed" ? { stop } : {}), reason: why || reason, titleMatch, risks, signals, gates, ...(parts ? { parts } : {}), score: Math.max(0, Math.min(100, Math.round(score))), confidence: confidenceLabel(job, gates, risks) });
+
+  const employerHit = employerExcludeHit(job.company, criteria.employerExclude);
+  if (employerHit) return finish("suppressed", "employer exclude: " + employerHit);
 
   const excludeHits = hasAny(title, criteria.titleExclude);
   const hardTitleExclude = hardTitleExcludeReason(title, excludeHits);
@@ -8770,7 +8805,7 @@ function renderDiagnostics() {
     .join("");
 
   const nearMisses = state.suppressed
-    .filter(r => r.score >= 40 && !/^title exclude|location mismatch|body exclude/.test(r.reason || ""))
+    .filter(r => r.score >= 40 && !/^title exclude|^employer exclude|location mismatch|body exclude/.test(r.reason || ""))
     .sort((a, b) => b.score - a.score)
     .slice(0, 12)
     .map(r => `<div class="source-row"><span><b>${esc(r.score)}% ${esc(r.company)}</b><br>${esc(r.title)}</span><span>${esc(r.reason || "")}</span></div>`)
@@ -9036,7 +9071,7 @@ let metroEditorOpen = false;
 let sourceEditorOpen = false;
 let defaultSourceKeys = null;
 const lastAlertState = {};
-const CHIP_FIELDS = ["titleStrong", "titleModerate", "seniorityTerms", "bodyEvidence", "titleExclude", "bodyExclude"];
+const CHIP_FIELDS = ["titleStrong", "titleModerate", "seniorityTerms", "bodyEvidence", "titleExclude", "bodyExclude", "employerExclude"];
 const PLATFORM_NAMES = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", smartrecruiters: "SmartRecruiters", recruitee: "Recruitee", workable: "Workable", breezy: "Breezy HR", bamboohr: "BambooHR", personio: "Personio", rippling: "Rippling", himalayas: "Himalayas", remotive: "Remotive", arbeitnow: "Arbeitnow", jobicy: "Jobicy" };
 const ICON_CHECK = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ICON_X = '<svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true" focusable="false"><path d="M2 2l6 6M8 2L2 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
