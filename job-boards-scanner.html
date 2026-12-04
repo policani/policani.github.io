@@ -1634,7 +1634,7 @@ const PACE_PROBE_MS = 20 * 60 * 1000;
 const PACE_MIN_RATE = 0.25; // boards a second: never slower than one every 4 seconds
 const PACE_MEMORY_MS = 7 * 24 * 60 * 60 * 1000;
 const PACE_KEY = `${STORAGE_KEY}:platformPace`;
-const localDay = (t = Date.now()) => new Date(t).toLocaleDateString("en-CA");
+const paceDay = (t = Date.now()) => new Date(t).toLocaleDateString("en-CA");
 // { limits: { platform: { rate, at } }, refused: { "YYYY-MM-DD": { platform: count } } }
 function readPace() {
   try {
@@ -1645,7 +1645,7 @@ function readPace() {
 function writePace(change) {
   const v = readPace();
   change(v);
-  const keep = localDay(Date.now() - 30 * 24 * 60 * 60 * 1000);
+  const keep = paceDay(Date.now() - 30 * 24 * 60 * 60 * 1000);
   for (const day of Object.keys(v.refused)) if (day < keep) delete v.refused[day];
   for (const [p, l] of Object.entries(v.limits)) if (!(l?.rate > 0) || Date.now() - (l.at || 0) > PACE_MEMORY_MS) delete v.limits[p];
   try { localStorage.setItem(PACE_KEY, JSON.stringify(v)); } catch { /* the limits still apply for this scan */ }
@@ -8967,7 +8967,7 @@ function renderDiagnostics() {
 function sitePacingHtml() {
   const fmt = n => Number(n || 0).toLocaleString();
   const q = activeQueue ? activeQueue.status() : lastQueueStatus || new Map();
-  const saved = readPace(), today = saved.refused[localDay()] || {};
+  const saved = readPace(), today = saved.refused[paceDay()] || {};
   const keys = [...new Set([...q.keys(), ...Object.keys(today), ...Object.keys(saved.limits)])]
     .filter(p => q.has(p) || today[p] || saved.limits[p]);
   if (!keys.length) return "";
@@ -9614,7 +9614,7 @@ function platformQueue(sources, connections, signal, canRoll = () => false) {
     // Every refused request counts (Analytics > Site pacing); answers already in flight report
     // the same trouble, so the pace is cut at most once every two seconds.
     t.refusals++;
-    writePace(v => { const day = v.refused[localDay(now)] ||= {}; day[platform] = (day[platform] || 0) + 1; });
+    writePace(v => { const day = v.refused[paceDay(now)] ||= {}; day[platform] = (day[platform] || 0) + 1; });
     if (now - t.cutAt < 2000) return;
     t.cutAt = now;
     t.slowStart = false;
