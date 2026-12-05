@@ -916,8 +916,6 @@
   .cfg-top-text { flex:1 1 300px; min-width:0; }
   .config-view .cfg-page-title { font-size:1.125rem; font-weight:600; line-height:1.25; color:var(--ink); text-transform:none; letter-spacing:0; margin:0 0 4px; }
   .cfg-intro { font-size:.8125rem; line-height:1.45; color:var(--muted); max-width:72ch; }
-  .cfg-preset { display:flex; flex-direction:column; align-items:flex-end; gap:4px; max-width:40%; }
-  .cfg-preset .cfg-help { text-align:right; }
   .cfg-status { min-height:1.6em; margin:8px 0 10px; font-size:.75rem; line-height:1.5; color:var(--ink); display:flex; align-items:flex-start; gap:6px; }
   .cfg-status.is-saved { color:var(--muted); }
   .cfg-status svg { color:var(--green); flex:none; margin-top:2px; }
@@ -1056,8 +1054,6 @@
   @media (max-width:640px) {
     .cfg-section { padding:16px; }
     .cfg-formats { grid-template-columns:minmax(0, 1fr); }
-    .cfg-preset { align-items:flex-start; max-width:none; }
-    .cfg-preset .cfg-help { text-align:left; }
     .cfg-toggles-hours { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); }
     .config-view .cfg-toggle { min-height:44px; min-width:0; }
   }
@@ -1112,10 +1108,6 @@
       <h2 class="cfg-page-title">Configuration</h2>
       <p class="cfg-intro">Settings save automatically in this browser. Run Search uses them and switches to the Search view.</p>
       <p class="cfg-start" id="cfgStart" hidden><b>Start here.</b> Add at least one Primary or Related title below, adjust your filters, then click Run Search.</p>
-    </div>
-    <div class="cfg-preset">
-      <button type="button" class="secondary" id="presetRemoteUsBtn" aria-describedby="presetHelp">Apply <span id="presetNation">Remote-US</span> preset</button>
-      <p class="cfg-help" id="presetHelp">14 days, <span id="presetNationText">US</span> remote, any metro, range not required. Keeps your salary minimum.</p>
     </div>
   </div>
   <section class="cfg-section cfg-profiles" id="profilePanel" aria-labelledby="profileTitle">
@@ -1276,9 +1268,8 @@
         <summary>How this works<span class="sr-only">, Where &amp; when</span></summary>
         <div class="cfg-how-body">
           <p>One day is the daily scan; use seven days when the window needs backfill. Hour windows catch new postings between scans. Boards that give only a posting date, such as Workable, keep anything dated today.</p>
-          <p>The Remote preset, in one click: 14-day window, remote only in the United States (or in Canada when Canada is chosen), clears the metro filter, and turns off "Only show jobs with a posted salary range" (keeps your salary minimum).</p>
-          <p>Country decides which filters appear. United States searches offer states, US metro areas and US time zones. Canada searches offer provinces and territories, Canadian metro areas, Canadian time zones (Atlantic and Newfoundland included) and a salary minimum in Canadian dollars, and they accept postings written in French. Other matches the country name in the job's location.</p>
-          <p>United States and Canada searches screen out jobs based in another country. A Main candidate needs a location in the chosen country or a statement that the job hires there or worldwide; a job that doesn't say where it hires, such as one labeled only "Remote," can still reach the Review Queue. States, provinces, metro areas and cities limit hybrid and onsite roles; remote roles follow the country only. Check each posting for state or provincial restrictions. Metro areas use editable city lists.</p>
+          <p>Country decides which filters appear. United States searches offer states, US metro areas and US time zones. Canada searches offer provinces and territories, Canadian metro areas, Canadian time zones (Atlantic and Newfoundland included) and a salary minimum in Canadian dollars, and they accept postings written in French. Mexico searches offer Mexican states, Mexican metro areas, North American time zones and a yearly salary minimum in pesos, and they accept postings written in Spanish. Other matches the country name in the job's location. Remote, hybrid and onsite work the same way in every country.</p>
+          <p>United States, Canada and Mexico searches screen out jobs based in another country. A Main candidate needs a location in the chosen country or a statement that the job hires there or worldwide; a job that doesn't say where it hires, such as one labeled only "Remote," can still reach the Review Queue. States, provinces, metro areas and cities limit hybrid and onsite roles; remote roles follow the country only. Check each posting for state or provincial restrictions. In a Mexico search, a remote job open across Latin America (LATAM) counts as hiring in Mexico. Metro areas use editable city lists.</p>
           <p>Required working hours reads the job description, not the job's location. Unchecking a time zone removes roles that require working its hours, such as "must work Eastern Time hours," "core hours are 9am-5pm ET," or "Hours: 9-5 ET." Roles that name no time zone, also allow a checked one, or call the hours preferred or flexible stay in, wherever the job is located. To limit hybrid and onsite roles by place, use Metro area.</p>
           <p>Screens explicit foreign business-hours requirements. A global team or occasional overseas meeting alone is not a restriction. Unstated schedules still need review.</p>
         </div>
@@ -1309,6 +1300,7 @@
           <div class="cfg-toggles" id="nationToggle">
             <label class="cfg-toggle"><input type="radio" name="nation" id="nationUs" value="United States" aria-describedby="nation-help"> United States</label>
             <label class="cfg-toggle"><input type="radio" name="nation" id="nationCa" value="Canada" aria-describedby="nation-help"> Canada</label>
+            <label class="cfg-toggle"><input type="radio" name="nation" id="nationMx" value="Mexico" aria-describedby="nation-help"> Mexico</label>
             <label class="cfg-toggle"><input type="radio" name="nation" id="nationOther" value="" aria-describedby="nation-help"> Other</label>
           </div>
           <div class="cfg-subfield" id="otherCountryWrap" hidden>
@@ -1316,6 +1308,7 @@
             <select id="countryPreset">
               <option value="United States" selected hidden>United States</option>
               <option value="Canada" hidden>Canada</option>
+              <option value="Mexico" hidden>Mexico</option>
               <option value="United Kingdom">United Kingdom</option>
               <option value="">Any country</option>
               <option value="custom">Custom country</option>
@@ -1341,6 +1334,7 @@
           </div>
           <input type="hidden" id="usStates">
           <input type="hidden" id="caProvinces">
+          <input type="hidden" id="mxStates">
         </div>
         <div class="cfg-field">
           <label class="cfg-label" for="metroPreset">Metro area</label>
@@ -1370,8 +1364,8 @@
           <p class="cfg-lead" id="arrangement-help">Check every arrangement you would accept. A job needs to match any one.</p>
           <div class="cfg-toggles">
             <label class="cfg-toggle"><input type="checkbox" id="locRemote" checked aria-describedby="arrangement-help arrangementWarning"> Remote</label>
-            <label class="cfg-toggle"><input type="checkbox" id="locHybrid" aria-describedby="arrangement-help arrangementWarning"> Hybrid</label>
-            <label class="cfg-toggle"><input type="checkbox" id="locOnsite" aria-describedby="arrangement-help arrangementWarning"> Onsite</label>
+            <label class="cfg-toggle"><input type="checkbox" id="locHybrid" checked aria-describedby="arrangement-help arrangementWarning"> Hybrid</label>
+            <label class="cfg-toggle"><input type="checkbox" id="locOnsite" checked aria-describedby="arrangement-help arrangementWarning"> Onsite</label>
           </div>
           <div class="cfg-alert cfg-alert-warning" id="arrangementWarning" hidden></div>
         </fieldset>
@@ -7353,8 +7347,8 @@ const RETIRED_DEFAULT_SOURCES = [
 const RUN_DEFAULTS = {
   ageDays: "1",
   locRemote: true,
-  locHybrid: false,
-  locOnsite: false,
+  locHybrid: true,
+  locOnsite: true,
   excludeNonUsHours: true,
   tzPacific: true,
   tzMountain: true,
@@ -7370,6 +7364,7 @@ const RUN_DEFAULTS = {
   // comma-separated codes. Empty means all. Each country keeps its own choice.
   usStates: "",
   caProvinces: "",
+  mxStates: "",
   compFloor: String(DEFAULT_COMP_FLOOR),
   requireSalaryRange: false,
   connections: String(SOURCE_CONCURRENCY),
@@ -7673,7 +7668,7 @@ const US_STATE_NAMES = {
   tx: "texas", ut: "utah", vt: "vermont", va: "virginia", wa: "washington",
   wv: "west virginia", wi: "wisconsin", wy: "wyoming", dc: "district of columbia"
 };
-// Country (Configuration > Where & when). The United States and Canada each bring their own states or
+// Country (Configuration > Where & when). The United States, Canada and Mexico each bring their own states or
 // provinces, metro areas, time zones, pay currency and test of where a job hires; any other country
 // is matched by name in the job's location.
 const CA_PROVINCE_NAMES = {
@@ -7683,38 +7678,84 @@ const CA_PROVINCE_NAMES = {
 };
 // Other ways postings name a province ("Remote - Newfoundland", "PEI").
 const CA_PROVINCE_ALIASES = { nl: ["newfoundland", "labrador"], pe: ["pei"], nt: ["nwt"] };
+// Mexico's 32 states, Mexico City included, keyed by their ISO 3166-2 codes. The names are plain
+// lowercase patterns for matching; Baja California leaves out Baja California Sur.
+const MX_STATE_NAMES = {
+  agu: "aguascalientes", bcn: "baja california(?! sur)", bcs: "baja california sur", cam: "campeche", chp: "chiapas",
+  chh: "chihuahua", cmx: "ciudad de mexico", coa: "coahuila", col: "colima", dur: "durango", gua: "guanajuato",
+  gro: "guerrero", hid: "hidalgo", jal: "jalisco", mex: "estado de mexico", mic: "michoacan", mor: "morelos",
+  nay: "nayarit", nle: "nuevo leon", oax: "oaxaca", pue: "puebla", que: "queretaro", roo: "quintana roo",
+  slp: "san luis potosi", sin: "sinaloa", son: "sonora", tab: "tabasco", tam: "tamaulipas", tla: "tlaxcala",
+  ver: "veracruz", yuc: "yucatan", zac: "zacatecas"
+};
+const MX_STATE_DISPLAY = {
+  agu: "Aguascalientes", bcn: "Baja California", bcs: "Baja California Sur", cam: "Campeche", chp: "Chiapas",
+  chh: "Chihuahua", cmx: "Mexico City (CDMX)", coa: "Coahuila", col: "Colima", dur: "Durango", gua: "Guanajuato",
+  gro: "Guerrero", hid: "Hidalgo", jal: "Jalisco", mex: "State of Mexico", mic: "Michoacán", mor: "Morelos",
+  nay: "Nayarit", nle: "Nuevo León", oax: "Oaxaca", pue: "Puebla", que: "Querétaro", roo: "Quintana Roo",
+  slp: "San Luis Potosí", sin: "Sinaloa", son: "Sonora", tab: "Tabasco", tam: "Tamaulipas", tla: "Tlaxcala",
+  ver: "Veracruz", yuc: "Yucatán", zac: "Zacatecas"
+};
+const MX_STATE_ALIASES = {
+  cmx: ["cdmx", "mexico city", "mexico df", "mexico d f", "distrito federal"],
+  mex: ["edomex", "edo mex", "state of mexico", "mexico state"]
+};
+// Abbreviations postings write for a state ("Monterrey, N.L.", "Querétaro, Qro.", "CDMX"). MEX is
+// left out: it is also Mexico's own three-letter country code.
+const MX_STATE_CODES = {
+  ags: "agu", agu: "agu", bc: "bcn", bcn: "bcn", bcs: "bcs", camp: "cam", cam: "cam", chis: "chp", chp: "chp",
+  chih: "chh", chh: "chh", cdmx: "cmx", cmx: "cmx", df: "cmx", coah: "coa", coa: "coa", col: "col", dgo: "dur", dur: "dur",
+  gto: "gua", gua: "gua", gro: "gro", hgo: "hid", hid: "hid", jal: "jal", edomex: "mex", mich: "mic", mic: "mic",
+  mor: "mor", nay: "nay", nl: "nle", nle: "nle", oax: "oax", pue: "pue", qro: "que", que: "que", qroo: "roo", roo: "roo",
+  slp: "slp", sin: "sin", son: "son", tab: "tab", tamps: "tam", tam: "tam", tlax: "tla", tla: "tla", ver: "ver",
+  yuc: "yuc", zac: "zac"
+};
 const NATIONS = {
   us: { name: "the US", short: "US", adjective: "US", currency: "USD", regions: US_STATE_NAMES, regionWords: ["state", "states"], inputId: "usStates" },
-  ca: { name: "Canada", short: "Canada", adjective: "Canadian", currency: "CAD", regions: CA_PROVINCE_NAMES, regionWords: ["province or territory", "provinces and territories"], inputId: "caProvinces" }
+  ca: { name: "Canada", short: "Canada", adjective: "Canadian", currency: "CAD", regions: CA_PROVINCE_NAMES, aliases: CA_PROVINCE_ALIASES, regionWords: ["province or territory", "provinces and territories"], inputId: "caProvinces" },
+  mx: { name: "Mexico", short: "Mexico", adjective: "Mexican", currency: "MXN", regions: MX_STATE_NAMES, display: MX_STATE_DISPLAY, aliases: MX_STATE_ALIASES, regionWords: ["state", "states"], inputId: "mxStates" }
 };
-// "us", "ca" or "other" for the Country setting (a custom name such as "USA" or "canada" counts).
+// "us", "ca", "mx" or "other" for the Country setting (a custom name such as "USA", "canada" or
+// "México" counts).
 function nationOf(country) {
   if (isUnitedStatesCountry(country)) return "us";
-  return norm(country) === "canada" ? "ca" : "other";
+  const key = placeKey(country);
+  return key === "canada" ? "ca" : key === "mexico" ? "mx" : "other";
 }
 // The country of the search now running. Boards are read with it (whether a remote job hires here,
 // which dollar a bare "$" means), so each search sets it from its settings before reading boards.
 let scanNation = "us";
 function regionName(code, nation) {
+  const shown = NATIONS[nation]?.display?.[code];
+  if (shown) return shown;
   const name = NATIONS[nation]?.regions[code] || code;
   return name.replace(/\b[a-z]/g, c => c.toUpperCase()).replace(/\b(Of|And)\b/g, w => w.toLowerCase());
 }
-// The states or provinces a location names. Two-letter codes ("Austin, TX", "Toronto, ON") win over
-// names, so "Washington, DC" is DC and "Kansas City, MO" is Missouri.
+// The states or provinces a location names. Codes ("Austin, TX", "Toronto, ON", "Monterrey, N.L.")
+// win over names, so "Washington, DC" is DC and "Kansas City, MO" is Missouri.
 function namedRegions(text, nation) {
-  const regions = NATIONS[nation]?.regions;
+  const info = NATIONS[nation];
+  const regions = info?.regions;
   if (!regions) return [];
   const raw = String(text || "");
   const codes = new Set();
-  for (const m of raw.matchAll(/(?:^|[,(\/|;\-]\s*)([A-Z]{2})(?=\s*(?:$|[,)\/|;\-]))/g)) {
-    const code = m[1].toLowerCase();
-    if (regions[code]) codes.add(code);
+  if (nation === "mx") {
+    raw.split(/[,(\/|;)]|\s-\s/).forEach(seg => {
+      const t = seg.trim();
+      const code = /^[A-Z][A-Za-z. ]{1,7}$/.test(t) ? MX_STATE_CODES[t.replace(/[.\s]/g, "").toLowerCase()] : "";
+      if (code) codes.add(code);
+    });
+  } else {
+    for (const m of raw.matchAll(/(?:^|[,(\/|;\-]\s*)([A-Z]{2})(?=\s*(?:$|[,)\/|;\-]))/g)) {
+      const code = m[1].toLowerCase();
+      if (regions[code]) codes.add(code);
+    }
   }
   if (codes.size) return [...codes];
   const key = placeKey(raw);
   const found = new Set();
   for (const [code, name] of Object.entries(regions)) {
-    const names = [name, ...(nation === "ca" ? CA_PROVINCE_ALIASES[code] || [] : [])];
+    const names = [name, ...(info.aliases?.[code] || [])];
     if (names.some(n => new RegExp(`\\b${n}\\b`).test(key))) found.add(code);
   }
   return [...found];
@@ -7783,14 +7824,64 @@ const CA_METRO_DATA = [
   ["ca-winnipeg", "Winnipeg, MB", ["Winnipeg", "East St. Paul", "West St. Paul", "Headingley", "Niverville", "Stonewall", "Selkirk", "Oakbank"]],
   ["ca-yellowknife", "Yellowknife, NT", ["Yellowknife"]]
 ];
+// Mexican metro areas: the largest metropolitan zones with the municipalities and districts near them
+// that postings name. Each row ends with its states, since the titles spell state names out.
+const MX_METRO_DATA = [
+  ["mx-acapulco", "Acapulco, Guerrero", ["Acapulco", "Acapulco de Juárez"], ["gro"]],
+  ["mx-aguascalientes", "Aguascalientes, Aguascalientes", ["Aguascalientes", "Jesús María"], ["agu"]],
+  ["mx-cancun", "Cancún-Playa del Carmen, Quintana Roo", ["Cancún", "Playa del Carmen", "Puerto Morelos", "Tulum", "Solidaridad"], ["roo"]],
+  ["mx-chihuahua", "Chihuahua, Chihuahua", ["Chihuahua"], ["chh"]],
+  ["mx-juarez", "Ciudad Juárez, Chihuahua", ["Ciudad Juárez", "Cd. Juárez"], ["chh"]],
+  ["mx-obregon", "Ciudad Obregón, Sonora", ["Ciudad Obregón", "Cajeme"], ["son"]],
+  ["mx-celaya", "Celaya, Guanajuato", ["Celaya"], ["gua"]],
+  ["mx-cuernavaca", "Cuernavaca, Morelos", ["Cuernavaca", "Jiutepec", "Temixco", "Emiliano Zapata", "Cuautla"], ["mor"]],
+  ["mx-culiacan", "Culiacán, Sinaloa", ["Culiacán"], ["sin"]],
+  ["mx-durango", "Durango, Durango", ["Victoria de Durango", "Durango"], ["dur"]],
+  ["mx-ensenada", "Ensenada, Baja California", ["Ensenada"], ["bcn"]],
+  ["mx-guadalajara", "Guadalajara, Jalisco", ["Guadalajara", "Zapopan", "Tlaquepaque", "San Pedro Tlaquepaque", "Tonalá", "Tlajomulco", "Tlajomulco de Zúñiga", "El Salto", "Chapala"], ["jal"]],
+  ["mx-hermosillo", "Hermosillo, Sonora", ["Hermosillo"], ["son"]],
+  ["mx-irapuato", "Irapuato, Guanajuato", ["Irapuato"], ["gua"]],
+  ["mx-lalaguna", "La Laguna (Torreón-Gómez Palacio), Coahuila-Durango", ["Torreón", "Gómez Palacio", "Lerdo", "Ciudad Lerdo"], ["coa", "dur"]],
+  ["mx-leon", "León, Guanajuato", ["León", "Silao", "San Francisco del Rincón"], ["gua"]],
+  ["mx-loscabos", "Los Cabos-La Paz, Baja California Sur", ["Los Cabos", "Cabo San Lucas", "San José del Cabo", "La Paz"], ["bcs"]],
+  ["mx-matamoros", "Matamoros, Tamaulipas", ["Matamoros"], ["tam"]],
+  ["mx-mazatlan", "Mazatlán, Sinaloa", ["Mazatlán"], ["sin"]],
+  ["mx-merida", "Mérida, Yucatán", ["Mérida", "Kanasín", "Progreso", "Umán"], ["yuc"]],
+  ["mx-mexicali", "Mexicali, Baja California", ["Mexicali"], ["bcn"]],
+  ["mx-cdmx", "Mexico City (Valle de México)", ["Ciudad de México", "Mexico City", "CDMX", "Miguel Hidalgo", "Polanco", "Santa Fe", "Coyoacán", "Álvaro Obregón", "Tlalpan", "Azcapotzalco", "Iztapalapa", "Gustavo A. Madero", "Cuajimalpa", "Naucalpan", "Tlalnepantla", "Ecatepec", "Nezahualcóyotl", "Huixquilucan", "Interlomas", "Atizapán", "Cuautitlán Izcalli", "Tecámac", "Texcoco", "Chalco", "Coacalco", "Tultitlán", "Tizayuca"], ["cmx", "mex", "hid"]],
+  ["mx-monterrey", "Monterrey, Nuevo León", ["Monterrey", "San Pedro Garza García", "San Nicolás de los Garza", "Guadalupe", "Apodaca", "Santa Catarina", "General Escobedo", "Escobedo", "García", "Santiago", "Cadereyta"], ["nle"]],
+  ["mx-morelia", "Morelia, Michoacán", ["Morelia", "Tarímbaro"], ["mic"]],
+  ["mx-nuevolaredo", "Nuevo Laredo, Tamaulipas", ["Nuevo Laredo"], ["tam"]],
+  ["mx-oaxaca", "Oaxaca, Oaxaca", ["Oaxaca de Juárez", "Oaxaca"], ["oax"]],
+  ["mx-pachuca", "Pachuca, Hidalgo", ["Pachuca", "Mineral de la Reforma"], ["hid"]],
+  ["mx-puebla", "Puebla-Tlaxcala", ["Puebla", "San Andrés Cholula", "San Pedro Cholula", "Cholula", "Cuautlancingo", "Amozoc", "Tlaxcala", "Apizaco", "Huamantla"], ["pue", "tla"]],
+  ["mx-vallarta", "Puerto Vallarta, Jalisco-Nayarit", ["Puerto Vallarta", "Bahía de Banderas", "Nuevo Vallarta"], ["jal", "nay"]],
+  ["mx-queretaro", "Querétaro, Querétaro", ["Querétaro", "Santiago de Querétaro", "El Marqués", "Corregidora", "San Juan del Río"], ["que"]],
+  ["mx-reynosa", "Reynosa, Tamaulipas", ["Reynosa", "Río Bravo"], ["tam"]],
+  ["mx-saltillo", "Saltillo, Coahuila", ["Saltillo", "Ramos Arizpe", "Arteaga"], ["coa"]],
+  ["mx-sanluis", "San Luis Potosí, San Luis Potosí", ["San Luis Potosí", "Soledad de Graciano Sánchez"], ["slp"]],
+  ["mx-tampico", "Tampico-Madero, Tamaulipas", ["Tampico", "Ciudad Madero", "Altamira"], ["tam"]],
+  ["mx-tepic", "Tepic, Nayarit", ["Tepic", "Xalisco"], ["nay"]],
+  ["mx-tijuana", "Tijuana, Baja California", ["Tijuana", "Rosarito", "Playas de Rosarito", "Tecate"], ["bcn"]],
+  ["mx-toluca", "Toluca, State of Mexico", ["Toluca", "Metepec", "Lerma", "Zinacantepec", "San Mateo Atenco", "Ocoyoacac"], ["mex"]],
+  ["mx-tuxtla", "Tuxtla Gutiérrez, Chiapas", ["Tuxtla Gutiérrez"], ["chp"]],
+  ["mx-veracruz", "Veracruz-Boca del Río, Veracruz", ["Veracruz", "Boca del Río"], ["ver"]],
+  ["mx-villahermosa", "Villahermosa, Tabasco", ["Villahermosa", "Centro"], ["tab"]],
+  ["mx-xalapa", "Xalapa, Veracruz", ["Xalapa", "Coatepec"], ["ver"]],
+  ["mx-zacatecas", "Zacatecas, Zacatecas", ["Zacatecas", "Guadalupe"], ["zac"]]
+];
 // The state or province codes in a metro title ("Ottawa-Gatineau, ON-QC" -> on, qc).
 function metroTitleCodes(title) {
   return String(String(title || "").split(",").pop() || "").split("-").map(s => s.trim().toLowerCase()).filter(Boolean);
 }
+// A metro area's states or provinces: its own list (Mexico), or the codes in its title.
+function metroRegionCodes(row) {
+  return row[3] || metroTitleCodes(row[1]);
+}
 // The metro areas offered for a country, limited to the chosen states or provinces when there are any.
 function nationMetros(nation, regions = []) {
-  const rows = nation === "us" ? metroData().metros : nation === "ca" ? CA_METRO_DATA : [];
-  return regions.length ? rows.filter(([, title]) => metroTitleCodes(title).some(code => regions.includes(code))) : rows;
+  const rows = nation === "us" ? metroData().metros : nation === "ca" ? CA_METRO_DATA : nation === "mx" ? MX_METRO_DATA : [];
+  return regions.length ? rows.filter(row => metroRegionCodes(row).some(code => regions.includes(code))) : rows;
 }
 
 const state = {
@@ -7911,21 +8002,23 @@ function money(n) {
 function moneyFull(n) {
   return "$" + Number(n || 0).toLocaleString();
 }
-function populateCompFloorOptions() {
+// Salary minimums are yearly: dollar steps in the US and Canada; peso steps in Mexico, each shown
+// with the monthly figure Mexican postings usually give.
+const MXN_FLOOR_STEPS = [120000, 180000, 240000, 300000, 360000, 420000, 480000, 600000, 720000, 840000, 960000, 1200000, 1440000, 1800000, 2400000, 3000000];
+function populateCompFloorOptions(nation = "us") {
   const el = $("compFloor");
-  if (!el || el.options.length) return;
-  const none = document.createElement("option");
-  none.value = "0";
-  none.textContent = "No minimum";
-  if (DEFAULT_COMP_FLOOR === 0) none.selected = true;
-  el.appendChild(none);
-  for (let amount = 30000; amount <= 260000; amount += 10000) {
-    const opt = document.createElement("option");
-    opt.value = String(amount);
-    opt.textContent = `${moneyFull(amount)}+`;
-    if (amount === DEFAULT_COMP_FLOOR) opt.selected = true;
-    el.appendChild(opt);
-  }
+  if (!el) return;
+  const currency = nation === "mx" ? "MXN" : "USD";
+  if (el.options.length && el.dataset.currency === currency) return;
+  const current = el.value;
+  el.dataset.currency = currency;
+  el.textContent = "";
+  el.appendChild(new Option("No minimum", "0"));
+  const steps = currency === "MXN" ? MXN_FLOOR_STEPS : Array.from({ length: 24 }, (_, i) => 30000 + i * 10000);
+  steps.forEach(amount => el.appendChild(new Option(currency === "MXN"
+    ? `${moneyFull(amount)}+ a year (${moneyFull(amount / 12)} a month)` : `${moneyFull(amount)}+`, String(amount))));
+  el.value = [...el.options].some(o => o.value === current) ? current : String(currency === "USD" ? DEFAULT_COMP_FLOOR : 0);
+  if (el.selectedIndex < 0) el.value = "0";
 }
 function salaryRangeCoversSelection(comp, settings) {
   if (!settings.compFloor) return Boolean(comp?.low && comp?.high);
@@ -7943,7 +8036,7 @@ function metroData() {
 }
 let metroMapCache = null;
 function metroMap() {
-  if (!metroMapCache) metroMapCache = new Map([...metroData().metros, ...CA_METRO_DATA].map(row => [String(row[0]), { title: row[1], cities: row[2] || [] }]));
+  if (!metroMapCache) metroMapCache = new Map([...metroData().metros, ...CA_METRO_DATA, ...MX_METRO_DATA].map(row => [String(row[0]), { title: row[1], cities: row[2] || [], regions: metroRegionCodes(row) }]));
   return metroMapCache;
 }
 function normalizeMetroValue(value) {
@@ -8016,20 +8109,24 @@ let shownNation = "";
 let regionEditorOpen = false;
 function syncLocationUi(changedId = "") {
   if (!$("countryPreset") || !$("metroPreset")) return;
-  // A custom name that is the United States or Canada uses that country's own filters.
+  // A custom name that is the United States, Canada or Mexico uses that country's own filters.
   if ($("countryPreset").value === "custom") {
     const typed = nationOf($("customCountry").value);
-    if (typed !== "other") $("countryPreset").value = typed === "us" ? "United States" : "Canada";
+    if (typed !== "other") $("countryPreset").value = { us: "United States", ca: "Canada", mx: "Mexico" }[typed];
   }
   const nation = nationOf(selectedCountry());
-  const nationChanged = changedId === "countryPreset" && shownNation && nation !== shownNation;
+  const nationChanged = (changedId === "countryPreset" || changedId === "customCountry") && shownNation && nation !== shownNation;
   shownNation = nation;
-  $({ us: "nationUs", ca: "nationCa", other: "nationOther" }[nation]).checked = true;
+  $({ us: "nationUs", ca: "nationCa", mx: "nationMx", other: "nationOther" }[nation]).checked = true;
   $("otherCountryWrap").hidden = nation !== "other";
   $("customCountry").hidden = $("countryPreset").value !== "custom";
   if ($("customCountryWrap")) $("customCountryWrap").hidden = $("customCountry").hidden;
   syncNationLabels(nation);
   refreshRegionUi(nation);
+  // Mexico's salary minimum is in pesos; a change between pesos and dollars starts the minimum over.
+  const floorCurrency = $("compFloor")?.dataset.currency;
+  populateCompFloorOptions(nation);
+  if (nationChanged && floorCurrency && $("compFloor").dataset.currency !== floorCurrency) $("compFloor").value = "0";
   const before = normalizeMetroValue($("metroPreset").value);
   populateMetroOptions();
   let metro = normalizeMetroValue($("metroPreset").value);
@@ -8050,15 +8147,13 @@ function syncLocationUi(changedId = "") {
     $("metroCities").value = metroPresetCities(metro).join("\n");
   }
 }
-// Labels that name the country: time zones, the overseas-hours option, the salary currency, the preset.
+// Labels that name the country: time zones, the overseas-hours option, the salary currency.
 function syncNationLabels(nation) {
   $("tzFieldset").hidden = nation === "other";
   document.querySelectorAll(".tz-ca").forEach(el => { el.hidden = nation !== "ca"; });
-  $("tzLegend").textContent = `Required working hours (${nation === "ca" ? "Canadian" : "US"} time zones)`;
-  $("nonUsHoursText").textContent = nation === "ca" ? "Exclude roles requiring overseas working hours" : "Exclude roles requiring non-US working hours";
-  $("compFloorLabel").textContent = nation === "ca" ? "Minimum base salary (CAD)" : "Minimum base salary";
-  $("presetNation").textContent = nation === "ca" ? "Remote-Canada" : "Remote-US";
-  $("presetNationText").textContent = nation === "ca" ? "Canada" : "US";
+  $("tzLegend").textContent = `Required working hours (${{ ca: "Canadian", mx: "North American" }[nation] || "US"} time zones)`;
+  $("nonUsHoursText").textContent = nation === "ca" || nation === "mx" ? "Exclude roles requiring overseas working hours" : "Exclude roles requiring non-US working hours";
+  $("compFloorLabel").textContent = { ca: "Minimum base salary (CAD)", mx: "Minimum base salary (MXN per year)" }[nation] || "Minimum base salary";
 }
 // States (United States) or provinces and territories (Canada): a summary line and, behind Choose,
 // one checkbox each. None checked means all.
@@ -8381,6 +8476,8 @@ function applyCriteria(stored) {
     if (el.type === "checkbox") el.checked = Boolean(current);
     else el.value = Array.isArray(current) ? current.join("\n") : String(current ?? "");
   }
+  const storedCountry = Object.hasOwn(stored, "countryPreset") ? stored.countryPreset : RUN_DEFAULTS.countryPreset;
+  populateCompFloorOptions(nationOf(storedCountry === "custom" ? stored.customCountry : storedCountry));
   for (const [key, val] of Object.entries(RUN_DEFAULTS)) {
     const el = $(key);
     if (!el) continue;
@@ -8558,18 +8655,27 @@ const PAY_FOREIGN_AFTER_RX = /^\s*(?:cad|aud|nzd|gbp|eur|inr|sgd|chf|mxn|brl|huf
 // In a Canada search, Canadian dollars are the home currency and US dollars are kept as posted.
 const PAY_FOREIGN_BEFORE_CA_RX = /(?:[£€¥₹]|\b(?:aud|nzd|gbp|eur|inr|sgd|chf|mxn|brl|huf|pln)\b|\ba\$)\s*$/i;
 const PAY_FOREIGN_AFTER_CA_RX = /^\s*(?:aud|nzd|gbp|eur|inr|sgd|chf|mxn|brl|huf|pln)\b/i;
-// The currency a figure names: "USD", "CAD", or "" for a bare "$".
+// In a Mexico search, pesos are the home currency and US dollars are kept as posted.
+const PAY_FOREIGN_BEFORE_MX_RX = /(?:[£€¥₹]|\b(?:cad|aud|nzd|gbp|eur|inr|sgd|chf|brl|huf|pln)\b|\b[ca]\$)\s*$/i;
+const PAY_FOREIGN_AFTER_MX_RX = /^\s*(?:cad|aud|nzd|gbp|eur|inr|sgd|chf|brl|huf|pln)\b/i;
+// Pay words in Spanish, read in a Mexico search.
+const PAY_CONTEXT_ES_RX = /\b(?:salario|sueldo|compensaci[oó]n|pago|remuneraci[oó]n|ingresos?|rango|bruto|brutos|neto|netos)\b/i;
+// The currency a figure names: "USD", "CAD", "MXN", or "" for a bare "$".
 function payCurrencyOf(cur, after = "") {
   if (/^\s*us/i.test(cur || "")) return "USD";
+  if (/^\s*mx/i.test(cur || "")) return "MXN";
   if (/^\s*c/i.test(cur || "")) return "CAD";
   if (/^\s*(?:USD|US dollars)\b/i.test(after)) return "USD";
   if (/^\s*(?:CAD|Canadian dollars?)\b/i.test(after)) return "CAD";
+  if (/^\s*(?:MXN\b|pesos?\b|M\.\s?N\.|MN\b)/i.test(after)) return "MXN";
   return "";
 }
 const PAY_SCALE_AFTER_RX = /^\s*(?:million|billion|mm|bn|[mb])\b|^\s*\+?\s*(?:%|percent|employees|people|customers|users|members|clients|locations|stores|countries|hours|years|months|days)\b/i;
-const PAY_AMOUNT = String.raw`(US\$|USD\s*\$?|CA\$|C\$|CAD\s*\$?|\$)?\s?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s?(k\b|thousand\b)?`;
-const PAY_RANGE_RX = new RegExp(`(?<![\\w,.$])${PAY_AMOUNT}(\\s*(?:-|\\bto\\b|\\bthrough\\b|\\band\\b)\\s*|\\s+(?=US\\$|USD|CA\\$|C\\$|CAD|\\$))${PAY_AMOUNT}`, "gi");
-const PAY_SINGLE_RX = /(?<![\w,.])(US\$|USD\s*\$?|CA\$|C\$|CAD\s*\$?|\$)\s?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s?(k\b|thousand\b)?/gi;
+const PAY_AMOUNT = String.raw`(US\$|USD\s*\$?|CA\$|C\$|CAD\s*\$?|MX\$|MXN\s*\$?|\$)?\s?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s?(k\b|thousand\b)?`;
+const PAY_RANGE_RX = new RegExp(`(?<![\\w,.$])${PAY_AMOUNT}(\\s*(?:-|\\bto\\b|\\bthrough\\b|\\band\\b)\\s*|\\s+(?=US\\$|USD|CA\\$|C\\$|CAD|MX\\$|MXN|\\$))${PAY_AMOUNT}`, "gi");
+// Spanish ranges also read "de $30,000 a $40,000" and "hasta".
+const PAY_RANGE_MX_RX = new RegExp(PAY_RANGE_RX.source.replace("\\bthrough\\b|", "\\bthrough\\b|\\ba\\b|\\bhasta\\b|"), "gi");
+const PAY_SINGLE_RX = /(?<![\w,.])(US\$|USD\s*\$?|CA\$|C\$|CAD\s*\$?|MX\$|MXN\s*\$?|\$)\s?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s?(k\b|thousand\b)?/gi;
 function payPeriodNear(before, after) {
   const a = after.slice(0, 45), b = before.slice(-40);
   const near = rx => new RegExp(String.raw`^[^.\d]{0,20}?(?:(?:per|an|a|\/)\s*(?:${rx}))`, "i").test(a);
@@ -8578,6 +8684,12 @@ function payPeriodNear(before, after) {
   if (near("week") || /^[^.\d]{0,20}?weekly/i.test(a)) return "week";
   if (near("month|mo") || /^[^.\d]{0,20}?monthly/i.test(a) || /\bmonthly\b[^.]*$/i.test(b)) return "month";
   if (near("year|yr|annum") || /^[^.\d]{0,20}?(?:annual|annually|yearly)/i.test(a) || /\b(?:annual|annually|yearly)\b[^.]*$/i.test(b)) return "year";
+  // Spanish periods, in a Mexico search: "por hora", "mensuales", "al mes", "anual".
+  if (scanNation === "mx") {
+    if (/^[^.\d]{0,20}?(?:por|la) hora\b/i.test(a)) return "hour";
+    if (/^[^.\d]{0,20}?(?:mensual(?:es)?|al mes|por mes)\b/i.test(a) || /\bmensual(?:es)?\b[^.]*$/i.test(b)) return "month";
+    if (/^[^.\d]{0,20}?(?:anual(?:es)?|al año|por año)/i.test(a) || /\banual(?:es)?\b[^.]*$/i.test(b)) return "year";
+  }
   return "";
 }
 function parseComp(text) {
@@ -8586,37 +8698,40 @@ function parseComp(text) {
   const found = [];
   const taken = [];
   const around = (start, end) => ({ before: src.slice(Math.max(0, start - 80), start), after: src.slice(end, end + 60) });
-  // A bare "$" is the searched country's dollar: Canadian in a Canada search, US otherwise.
-  const home = scanNation === "ca" ? "CAD" : "USD";
-  const foreignBefore = home === "CAD" ? PAY_FOREIGN_BEFORE_CA_RX : PAY_FOREIGN_BEFORE_RX;
-  const foreignAfter = home === "CAD" ? PAY_FOREIGN_AFTER_CA_RX : PAY_FOREIGN_AFTER_RX;
+  // A bare "$" is the searched country's currency: Canadian dollars in a Canada search, pesos in a
+  // Mexico search, US dollars otherwise.
+  const home = NATIONS[scanNation]?.currency || "USD";
+  const foreignBefore = home === "CAD" ? PAY_FOREIGN_BEFORE_CA_RX : home === "MXN" ? PAY_FOREIGN_BEFORE_MX_RX : PAY_FOREIGN_BEFORE_RX;
+  const foreignAfter = home === "CAD" ? PAY_FOREIGN_AFTER_CA_RX : home === "MXN" ? PAY_FOREIGN_AFTER_MX_RX : PAY_FOREIGN_AFTER_RX;
   const notPay = (before, after) => foreignBefore.test(before) || foreignAfter.test(after) ||
     PAY_SCALE_AFTER_RX.test(after) || PAY_OTHER_MONEY_RX.test(before.slice(-40)) || PAY_OTHER_AFTER_RX.test(after);
-  // Canadian dollars outside a Canada search are another currency, read as not pay (as before).
-  const otherDollar = currency => home === "USD" && currency === "CAD";
+  // Another country's dollars or pesos are read as not pay; US dollars are kept as posted everywhere.
+  const otherDollar = currency => Boolean(currency) && currency !== home && currency !== "USD";
+  const payContext = s => PAY_CONTEXT_RX.test(s) || (home === "MXN" && PAY_CONTEXT_ES_RX.test(s));
+  const maxPay = home === "MXN" ? 15000000 : 1500000;
   const keep = (lowRaw, highRaw, period, display, context, single, currency = "") => {
     const per = PAY_PER_YEAR[period || "year"];
     const low = Math.round(lowRaw * per), high = Math.round(highRaw * per);
-    if (!(low >= 15000 && high <= 1500000 && high >= low)) return false;
+    if (!(low >= 15000 && high <= maxPay && high >= low)) return false;
     found.push({ low, high, display: display.replace(/\s+/g, " ").trim(), currency: currency || home, period: "year", from: "description", context, single });
     return true;
   };
   // A figure pair that is not a range ("Region 1 $150,000") gives up its second figure, so the scan
   // steps one character on instead of past it.
-  const rangeRx = new RegExp(PAY_RANGE_RX);
+  const rangeRx = new RegExp(home === "MXN" ? PAY_RANGE_MX_RX : PAY_RANGE_RX);
   for (let m; (m = rangeRx.exec(src));) {
     if (readRange(m) === "skip") rangeRx.lastIndex = m.index + 1;
   }
   function readRange(m) {
     const [, cur1, num1, k1, sep, cur2, num2, k2] = m;
     const { before, after } = around(m.index, m.index + m[0].length);
-    if (/and/i.test(sep) && !/\bbetween\s*$/i.test(before.slice(-25).replace(/(US\$|USD|CA\$|C\$|CAD|\$)\s*$/i, ""))) return "skip";
+    if (/and/i.test(sep) && !/\bbetween\s*$/i.test(before.slice(-25).replace(/(US\$|USD|CA\$|C\$|CAD|MX\$|MXN|\$)\s*$/i, ""))) return "skip";
     // Two figures side by side ("$80,000 $150,000") count only when both are in dollars.
     if (!sep.trim() && !cur1) return "skip";
     // Money that is not pay (or not in dollars) also keeps its figures from being read one at a time.
     const currency = payCurrencyOf(cur1) || payCurrencyOf(cur2) || payCurrencyOf("", after);
     if (notPay(before, after) || otherDollar(currency)) { taken.push([m.index, m.index + m[0].length]); return "taken"; }
-    const context = PAY_CONTEXT_RX.test(before.slice(-60));
+    const context = payContext(before.slice(-60));
     if (!cur1 && !cur2 && !currency && !context) return "skip";
     let a = Number(num1.replace(/,/g, "")), b = Number(num2.replace(/,/g, ""));
     const kA = Boolean(k1) || (Boolean(k2) && a < 1000), kB = Boolean(k2) || (Boolean(k1) && b < 1000);
@@ -8638,7 +8753,7 @@ function parseComp(text) {
     if (taken.some(([s, e]) => m.index >= s && m.index < e)) continue;
     const { before, after } = around(m.index, m.index + m[0].length);
     const currency = payCurrencyOf(m[1]) || payCurrencyOf("", after);
-    if (!PAY_CONTEXT_RX.test(before.slice(-50)) || notPay(before, after) || otherDollar(currency)) continue;
+    if (!payContext(before.slice(-50)) || notPay(before, after) || otherDollar(currency)) continue;
     let n = Number(m[2].replace(/,/g, ""));
     if (m[3]) n *= 1000;
     const period = payPeriodNear(before, after);
@@ -8653,21 +8768,23 @@ function parseComp(text) {
   return best;
 }
 function remoteClass(location, body, workplaceType = "") {
-  const loc = String(location || "");
-  const bodyText = String(body || "");
+  // Mexico searches read Spanish work models ("Remoto", "Híbrido", "Presencial") as their English names.
+  const spanish = scanNation === "mx";
+  const loc = spanish ? spanishWorkModel(location) : String(location || "");
+  const bodyText = spanish ? spanishWorkModel(body) : String(body || "");
   const text = `${loc} ${bodyText}`;
-  const declared = norm(workplaceType);
-  // Canada searches swap in Canada's lists; the US lists below are unchanged.
-  const ca = scanNation === "ca";
-  const nonUs = ca ? CA_REMOTE.abroad : /\b(canada|mexico|uk|united kingdom|ireland|india|australia|germany|france|netherlands|singapore|emea|apac|latam|brazil|colombia|philippines|dubai|united arab emirates|uae|poland|london|toronto|dublin|bangalore|bengaluru|sydney|berlin|paris|vancouver)\b/i;
+  const declared = norm(spanish ? spanishWorkModel(workplaceType) : workplaceType);
+  // Canada and Mexico searches swap in their own lists; the US lists below are unchanged.
+  const home = NATION_REMOTE[scanNation];
+  const nonUs = home ? home.abroad : /\b(canada|mexico|uk|united kingdom|ireland|india|australia|germany|france|netherlands|singapore|emea|apac|latam|brazil|colombia|philippines|dubai|united arab emirates|uae|poland|london|toronto|dublin|bangalore|bengaluru|sydney|berlin|paris|vancouver)\b/i;
   // US-remote signal: only phrases that actually denote a US-based remote role.
   // Bare country mentions ("United States", "USA", "U.S.") are NOT remote signals
   // because work-authorization boilerplate ("authorized to work in the United States")
   // appears in almost every posting and would mislabel onsite/hybrid roles as remote.
-  const usRemote = ca ? CA_REMOTE.home : /\b(us-remote|us remote|remote us|remote - us|remote, us|remote, united states|remote \(us\)|remote within the united states|remote in the united states|anywhere in the united states|remote role based in the us|remote anywhere in the us)\b/i;
+  const usRemote = home ? home.home : /\b(us-remote|us remote|remote us|remote - us|remote, us|remote, united states|remote \(us\)|remote within the united states|remote in the united states|anywhere in the united states|remote role based in the us|remote anywhere in the us)\b/i;
   const hybridRequirement = /\bhybrid (?:role|position|work model|work arrangement|schedule|workplace)\b|\b(?:role|position|work model|work arrangement|workplace)\s*(?:is|:|will be)\s*(?:a\s+)?hybrid\b/i;
   const structuralOfficeBody = /\b(relocation required|local candidates only|within commuting distance|(?:mandatory|required) office attendance|(?:onsite|on-site|in-office) (?:role|position|work|attendance))\b|\b(?:must|required to|expected to)\b[^.!?]{0,65}\b(?:work|report|be) (?:on[- ]site|in[- ]office|(?:in|from|at) (?:the|our) office)\b|\b(?:office|on[- ]site|in[- ]office)\b[^.!?]{0,36}\b(?:days? (?:per|a) week|weekly|monthly)\b|\b(?:days? (?:per|a) week|weekly|monthly)\b[^.!?]{0,36}\b(?:office|on[- ]site|in[- ]office)\b|\b(this role|this position|the role|the position)\b.{0,90}\b(office-based|in-office|work from our office|work out of our office)\b/i;
-  const nonUsRemote = ca ? CA_REMOTE.abroadRemote : /\bremote\b.{0,60}\b(canada|mexico|uk|united kingdom|ireland|india|australia|germany|france|netherlands|singapore|emea|apac|latam|brazil|colombia|philippines|dubai|united arab emirates|uae|poland|bengaluru)\b|\b(canada|mexico|uk|united kingdom|ireland|india|australia|germany|france|netherlands|singapore|emea|apac|latam|brazil|colombia|philippines|dubai|united arab emirates|uae|poland|bengaluru)\b.{0,60}\bremote\b/i;
+  const nonUsRemote = home ? home.abroadRemote : /\bremote\b.{0,60}\b(canada|mexico|uk|united kingdom|ireland|india|australia|germany|france|netherlands|singapore|emea|apac|latam|brazil|colombia|philippines|dubai|united arab emirates|uae|poland|bengaluru)\b|\b(canada|mexico|uk|united kingdom|ireland|india|australia|germany|france|netherlands|singapore|emea|apac|latam|brazil|colombia|philippines|dubai|united arab emirates|uae|poland|bengaluru)\b.{0,60}\bremote\b/i;
   const remoteModelRx = /\b(fully remote|100% remote|remote-first|remote first|remote eligible|remote-friendly|distributed team|distributed workforce|work remotely from anywhere|this role is remote|this position is remote|remote position|remote role|home-based role|work from home position)\b/i;
   const remotePerkOnly = /\b(work|working)?\s*(remote|remotely|from home|from anywhere)\b.{0,90}\b(up to|for|maximum of)?\s*(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+(days?|weeks?)\s+(a|per|each)?\s*(year|annually|month)\b/i.test(bodyText) ||
     /\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+(days?|weeks?)\b.{0,70}\b(remote|remotely|work from home|work from anywhere)\b.{0,40}\b(a|per|each)?\s*(year|annually|month)\b/i.test(bodyText) ||
@@ -8679,9 +8796,9 @@ function remoteClass(location, body, workplaceType = "") {
     remoteModelRx.test(text);
   const explicitRemoteBody = usRemote.test(bodyText) || remoteModelRx.test(bodyText);
   const hasRemoteInLocation = /\bremote\b/i.test(loc);
-  const locUsRemote = ca ? CA_REMOTE.home.test(loc) || (hasRemoteInLocation && isCanadaPlace(loc)) : /\b(us-remote|remote us|remote - us|remote, us|remote, united states|remote \(us\)|remote within the united states|remote role based in the us)\b/i.test(loc) ||
+  const locUsRemote = home ? home.home.test(loc) || (hasRemoteInLocation && home.isPlace(loc)) : /\b(us-remote|remote us|remote - us|remote, us|remote, united states|remote \(us\)|remote within the united states|remote role based in the us)\b/i.test(loc) ||
     (hasRemoteInLocation && /\b(united states|usa|u\.s\.|us)\b/i.test(loc));
-  const genericUsLocation = ca ? /^\s*canada\s*$/i.test(loc) : /^\s*(united states|usa|u\.s\.|us)\s*$/i.test(loc);
+  const genericUsLocation = home ? home.generic.test(loc) : /^\s*(united states|usa|u\.s\.|us)\s*$/i.test(loc);
   const specificLocation = Boolean(loc.trim()) && !hasRemoteInLocation && !genericUsLocation;
   if (declared === "hybrid" || /\bhybrid\b/i.test(loc) || hybridRequirement.test(bodyText)) return "hybrid";
   if (/^(?:on site|onsite|in office|office based)$/.test(declared)) return "onsite";
@@ -8707,8 +8824,33 @@ const CA_REMOTE = {
   abroad: new RegExp(`\\b(${CA_ABROAD_WORDS}|london|dublin|bangalore|sydney|berlin|paris)\\b`, "i"),
   feedAbroad: new RegExp(`\\b(${CA_ABROAD_WORDS})\\b`, "i"),
   home: /\b(canada[- ]remote|remote[- ]canada|remote - canada|remote, canada|remote \(canada\)|remote within canada|remote in canada|remote across canada|anywhere in canada|remote anywhere in canada|remote role based in canada)\b/i,
-  abroadRemote: new RegExp(`\\bremote\\b.{0,60}\\b(${CA_ABROAD_WORDS})\\b|\\b(${CA_ABROAD_WORDS})\\b.{0,60}\\bremote\\b`, "i")
+  abroadRemote: new RegExp(`\\bremote\\b.{0,60}\\b(${CA_ABROAD_WORDS})\\b|\\b(${CA_ABROAD_WORDS})\\b.{0,60}\\bremote\\b`, "i"),
+  isPlace: loc => isCanadaPlace(loc),
+  generic: /^\s*canada\s*$/i
 };
+// Mexico's lists: Canada and the US are abroad, and a remote job open across Latin America (LATAM)
+// hires in Mexico. "New Mexico" is a US state.
+const MX_WORD = String.raw`(?<!new )m[eé]xico`;
+const MX_ABROAD_WORDS = "canada|uk|united kingdom|ireland|india|australia|germany|france|netherlands|singapore|emea|apac|brazil|colombia|philippines|dubai|united arab emirates|uae|poland|bengaluru";
+const MX_REMOTE = {
+  abroad: new RegExp(`\\b(${MX_ABROAD_WORDS}|london|dublin|bangalore|sydney|berlin|paris|toronto|vancouver)\\b`, "i"),
+  feedAbroad: new RegExp(`\\b(${MX_ABROAD_WORDS})\\b`, "i"),
+  home: new RegExp(String.raw`\b(?:${MX_WORD}[- ]remote|remote[- ]${MX_WORD}|remote - ${MX_WORD}|remote, ${MX_WORD}|remote \(${MX_WORD}\)|remote (?:within|in|from|across|anywhere in) ${MX_WORD}|anywhere in ${MX_WORD}|remote role based in ${MX_WORD}|remote[- ]latam|latam[- ]remote|remote - latam|remote, latam|remote \(latam\)|remote (?:in|from|within|across) (?:latam|latin america))(?!\w)`, "i"),
+  abroadRemote: new RegExp(`\\bremote\\b.{0,60}\\b(${MX_ABROAD_WORDS})\\b|\\b(${MX_ABROAD_WORDS})\\b.{0,60}\\bremote\\b`, "i"),
+  isPlace: loc => isMexicoPlace(loc),
+  generic: /^\s*(?:m[eé]xico|latam|latin america)\s*$/i
+};
+const NATION_REMOTE = { ca: CA_REMOTE, mx: MX_REMOTE };
+// Spanish work-model words in their English form, so the work-arrangement rules read them.
+function spanishWorkModel(s) {
+  return String(s || "")
+    .replace(/\b(?:modalidad|esquema|formato)(?: de trabajo)?\s*:?\s*h[ií]brid[oa]\b|\btrabajo h[ií]brido\b/gi, "hybrid schedule")
+    .replace(/\bh[ií]brid[oa]\b/gi, "Hybrid")
+    .replace(/\b(?:modalidad|esquema|formato)(?: de trabajo)?\s*:?\s*presencial\b|\btrabajo presencial\b|\b100% presencial\b/gi, "onsite role")
+    .replace(/\bpresencial\b/gi, "on-site")
+    .replace(/\b100% remoto\b|\btrabajo remoto\b|\b(?:modalidad|esquema|formato)(?: de trabajo)?\s*:?\s*remot[oa]\b/gi, "fully remote")
+    .replace(/\bremot[oa]\b/gi, "Remote");
+}
 const CA_PROVINCE_WORD_RX = /\b(?:canada|canadian|ontario|quebec|british columbia|alberta|manitoba|saskatchewan|nova scotia|new brunswick|newfoundland|labrador|prince edward island|yukon|northwest territories|nunavut)\b/;
 const CA_PROVINCE_CODE_RX = /(?:^|[,(\/|;\-]\s*)(?:ON|QC|BC|AB|MB|SK|NS|NB|NL|PE|YT|NT|NU)(?=\s*(?:$|[,)\/|;\-]))/;
 // A location that names Canada, a province or a Canadian place. A US state code wins ("New Brunswick, NJ").
@@ -8719,6 +8861,16 @@ function isCanadaPlace(loc) {
   if (parts.some(c => c)) return false;
   if (locHasUsStateCode(loc)) return false;
   return CA_PROVINCE_WORD_RX.test(placeKey(loc)) || CA_PROVINCE_CODE_RX.test(String(loc || ""));
+}
+// A location in Mexico: Mexico, a Mexican state or place, or Latin America (LATAM) as a whole.
+// A US state wins ("Albuquerque, New Mexico").
+function isMexicoPlace(loc) {
+  const parts = locationCountryParts(loc);
+  if (parts.includes("mx")) return true;
+  if (parts.some(c => c)) return false;
+  if (locHasUsStateCode(loc)) return false;
+  const key = placeKey(loc).replace(/\bnew mexico\b/g, " ");
+  return /\b(?:mexico|latam|latin america|latinoamerica)\b/.test(key) || namedRegions(loc, "mx").length > 0;
 }
 function selectedWorkTypes(settings) {
   return Object.entries(settings.locationTypes || {})
@@ -8756,10 +8908,12 @@ function containsKnownUsState(text) {
   });
 }
 function metroStateMatches(text, settings) {
-  if (String(normalizeMetroValue(settings.metroPreset)).startsWith("ca-")) {
-    const provinces = metroTitleCodes(metroPresetTitle(settings.metroPreset));
-    const named = namedRegions(text, "ca");
-    return !named.length || named.some(code => provinces.includes(code));
+  const metroCode = String(normalizeMetroValue(settings.metroPreset));
+  const abroad = metroCode.match(/^(ca|mx)-/);
+  if (abroad) {
+    const wanted = metroMap().get(metroCode)?.regions || [];
+    const named = namedRegions(text, abroad[1]);
+    return !named.length || named.some(code => wanted.includes(code));
   }
   const states = metroStateCodes(settings);
   if (!states.length || !containsKnownUsState(text)) return true;
@@ -8847,7 +9001,7 @@ const FOREIGN_PLACES = {
   tw: "taipei|hsinchu|taichung|kaohsiung",
   au: "sydney|melbourne|brisbane|perth|adelaide|canberra|queensland|new south wales",
   nz: "auckland|wellington|christchurch",
-  mx: "mexico city|ciudad de mexico|cdmx|guadalajara|monterrey|jalisco|nuevo leon",
+  mx: "mexico city|ciudad de mexico|cdmx|guadalajara|monterrey|jalisco|nuevo leon|zapopan|tlaquepaque|san pedro garza garcia|apodaca|puebla|queretaro|santiago de queretaro|tijuana|mexicali|ensenada|ciudad juarez|merida|cancun|playa del carmen|tulum|aguascalientes|chihuahua|hermosillo|san luis potosi|saltillo|torreon|morelia|culiacan|mazatlan|veracruz|xalapa|toluca|cuernavaca|acapulco|tampico|reynosa|oaxaca|villahermosa|tuxtla gutierrez|pachuca|celaya|irapuato|naucalpan|tlalnepantla|ecatepec|huixquilucan|estado de mexico|edomex|baja california|baja california sur|sonora|sinaloa|yucatan|quintana roo|coahuila|tamaulipas|michoacan|guanajuato|chiapas|tabasco|campeche|nayarit|zacatecas|tlaxcala|morelos|cabo san lucas|los cabos|puerto vallarta",
   br: "sao paulo|rio de janeiro|belo horizonte|curitiba|porto alegre|brasilia|florianopolis",
   cl: "santiago de chile",
   ec: "quito|guayaquil",
@@ -8913,8 +9067,12 @@ function locationCountryParts(loc) {
     if (/^[A-Za-z]{2,3}$/.test(last)) {
       const code = lastKey;
       if (US_REGION_CODES.has(code) || code === "usa") return "us";
-      // NL is both Newfoundland and Labrador and the Netherlands; a Dutch place decides.
-      if (FOREIGN_REGION_CODES[code]) return code === "nl" && keys.slice(0, -1).some(key => placeCountry(key) === "nl") ? "nl" : FOREIGN_REGION_CODES[code];
+      // NL is Newfoundland and Labrador, the Netherlands or Nuevo León, and BC is British Columbia or
+      // Baja California; a Dutch or Mexican place before the code decides.
+      if (FOREIGN_REGION_CODES[code]) {
+        const near = keys.slice(0, -1).map(placeCountry).find(c => c && !US_REGION_CODES.has(c));
+        return near === "mx" || (code === "nl" && near === "nl") ? near : FOREIGN_REGION_CODES[code];
+      }
       if (!codes.has(code) && code !== "uk") return "";
       if (Object.prototype.hasOwnProperty.call(US_STATE_NAMES, code)) {
         const writtenAsCountry = last === code || keys.slice(0, -1).some(key => placeCountry(key) === code);
@@ -8949,8 +9107,11 @@ const FOREIGN_WORDS = new Set(("und der die das mit für wir sie ist zu von den 
   "il di della per che sono").split(" "));
 // Canada searches accept French, an official language there: "(H/F)" titles and French descriptions.
 const FRENCH_WORDS = new Set("le les des et pour avec nous vous est une dans sur au aux de que il".split(" "));
+// Mexico searches accept Spanish.
+const SPANISH_WORDS = new Set("el los las del para con por una que nos tu sus como más y de".split(" "));
 function nonEnglishPostingReason(job, nation = "us") {
   const french = nation === "ca";
+  const spanish = nation === "mx";
   const title = String(job.title || "");
   if (/\b[mwfh]\s*\/\s*[mwfhd]\s*\/\s*[dxmwfi]\b/i.test(title) || (!french && /\(\s*(?:h\s*\/\s*f|f\s*\/\s*h)\s*\)/i.test(title))) return `posting for a market outside ${NATIONS[nation]?.name || "the US"} (m/w/d title)`;
   const body = String(job.body || "").slice(0, 6000);
@@ -8959,7 +9120,7 @@ function nonEnglishPostingReason(job, nation = "us") {
   let english = 0, foreign = 0;
   body.toLowerCase().split(/[^\p{L}]+/u).slice(0, 600).forEach(w => {
     if (ENGLISH_WORDS.has(w)) english++;
-    else if (FOREIGN_WORDS.has(w) && !(french && FRENCH_WORDS.has(w))) foreign++;
+    else if (FOREIGN_WORDS.has(w) && !(french && FRENCH_WORDS.has(w)) && !(spanish && SPANISH_WORDS.has(w))) foreign++;
   });
   return foreign >= 15 && foreign > english * 1.5 ? "posting not in English" : "";
 }
@@ -9050,10 +9211,51 @@ function caEligibilityReason(job) {
   if (/\b(?:remote|reside|live|based|located|open to candidates|eligible)\b[^.!?;\n]{0,60}\b(?:(?:the )?(?:us|u\.s\.|united states|usa) (?:or|and|&|\/) canada|canada (?:or|and|&|\/) (?:the )?(?:us|u\.s\.|united states|usa))\b/i.test(text)) return "";
   return CA_UNVERIFIED;
 }
+// A Mexico search screens out jobs based outside Mexico, US jobs included; a remote job open across
+// Latin America counts as hiring in Mexico. A job that doesn't say where it hires is kept, but can
+// reach only the Review Queue.
+const MX_UNVERIFIED = "Mexico hiring eligibility unverified";
+const NON_MX_LOCATION_RX = new RegExp(NON_US_LOCATION_RX.source.replace("latam|", "").replace("mexico|", ""));
+const TITLE_MX_REGION_RX = /\b(mexico|mexican|mexicana?|latam|latin america|latinoamerica|north america|americas|amer|cdmx|mexico city|guadalajara|monterrey)\b/;
+const MX_EXCLUDED_RX = new RegExp(String.raw`\b(?:not (?:available|open)|unavailable) (?:to|for|in) (?:candidates (?:in|from) )?${MX_WORD}\b|\b(?:excluding|except|excludes) (?:candidates (?:in|from) )?${MX_WORD}\b|\b(?:cannot hire|can not hire|not hiring|unable to hire) (?:candidates )?(?:in|from) ${MX_WORD}\b|(?<!new )\bmexic(?:o|an) (?:candidates |residents )?(?:are )?not eligible\b`, "i");
+const MX_IN_CLAUSE_RX = new RegExp(String.raw`${MX_WORD}\b|\b(?:latam|latin america)\b`, "i");
+const MX_HIRES_RX = new RegExp(String.raw`\b(?:remote (?:from|within|in|across|anywhere in) |work remotely (?:from|within|in) |(?:this role|this position) is open to (?:candidates (?:in|from) )?|(?:must|need to|required to) (?:currently )?(?:reside|live|be based|be located)(?: anywhere)? (?:in|within) |work (?:from|remotely from) (?:anywhere in |home in |within )?|anywhere in )${MX_WORD}\b|\b(?:remoto|trabajo remoto)\b[^.!?;\n]{0,30}\b(?:en|desde) ${MX_WORD}\b|\b(?:radicar|residir|vivir) en ${MX_WORD}\b|\bremote\b[^.!?;\n]{0,30}\b(?:latam|latin america)\b|\b(?:latam|latin america)\b[^.!?;\n]{0,30}\bremote\b`, "i");
+function locationOutsideMexico(loc) {
+  const parts = locationCountryParts(loc);
+  if (parts.includes("mx")) return false;
+  if (isUsLocation(loc)) return true;
+  if (parts.length && parts.every(c => c)) return true;
+  return NON_MX_LOCATION_RX.test(norm(loc));
+}
+function mxEligibilityReason(job) {
+  const loc = String(job.location || "");
+  const body = String(job.body || "");
+  const text = `${loc} ${body}`;
+  if (MX_EXCLUDED_RX.test(text)) return "Mexico hiring explicitly excluded";
+  const t = placeKey(job.title).replace(/\bnew mexico\b/g, "united states");
+  if (TITLE_NON_MX_REGION_RX.test(t) && !TITLE_MX_REGION_RX.test(t)) return "hiring region outside Mexico in title";
+  const restrictedAbroad = body.split(/[.!?;\n]+/).some(clause =>
+    /\b(?:must|need to|required to) (?:be based|be located|reside|live)\b/i.test(clause) &&
+    (NON_MX_LOCATION_RX.test(norm(clause)) || /\bunited states\b|\bUSA?\b|\bU\.S\./.test(clause)) && !MX_IN_CLAUSE_RX.test(clause));
+  if (restrictedAbroad) return "residency outside Mexico required";
+  if (isMexicoPlace(loc)) return "";
+  if (locationOutsideMexico(loc)) return "non-Mexico job location";
+  if (/\b(?:US|U\.S\.|USA|United States)[- ]only\b|\bonly (?:open to|hiring|considering) (?:candidates )?(?:in|from|based in|located in|residing in) (?:the )?(?:US|U\.S\.|USA|United States)\b/.test(text)) return "US-only role";
+  const language = nonEnglishPostingReason(job, "mx");
+  if (language) return language;
+  let host = "";
+  try { host = new URL(job.url || job.applyUrl).hostname; } catch {}
+  if (/(^|\.)arbeitnow\.(fr|co\.uk|de|nl|ch)$/i.test(host)) return "non-Mexico regional job board without a Mexican location";
+  if (/\b(worldwide|world wide|globally|anywhere in the world|global remote)\b/i.test(loc) || /^\s*anywhere\s*$/i.test(loc)) return "";
+  if (MX_HIRES_RX.test(text)) return "";
+  if (/\b(?:remote|reside|live|based|located|open to candidates|eligible)\b[^.!?;\n]{0,60}\b(?:(?:the )?(?:us|u\.s\.|united states|usa|canada) (?:or|and|&|\/) mexico|mexico (?:or|and|&|\/) (?:the )?(?:us|u\.s\.|united states|usa|canada))\b/i.test(text)) return "";
+  return MX_UNVERIFIED;
+}
 // Whether a job's posting leaves hiring in the searched country unconfirmed (the Review Queue's hold).
 function homeUnverifiedRisk(job, nation) {
   if (nation === "us") return usEligibilityReason(job) === US_UNVERIFIED ? "US eligibility unverified" : "";
   if (nation === "ca") return caEligibilityReason(job) === CA_UNVERIFIED ? "Canada eligibility unverified" : "";
+  if (nation === "mx") return mxEligibilityReason(job) === MX_UNVERIFIED ? "Mexico eligibility unverified" : "";
   return "";
 }
 function hasRequiredNonUsHours(text) {
@@ -9115,8 +9317,8 @@ function timeZoneScreenReason(job, settings) {
 }
 function locationScreenReason(job, settings) {
   const nation = nationOf(settings.locationCountry);
-  // Working hours are a US and Canada filter; another country has no time-zone settings.
-  if (nation !== "other" && settings.excludeNonUsHours !== false && hasRequiredNonUsHours(job.body)) return nation === "ca" ? "required overseas working hours" : "required non-US working hours";
+  // Working hours are a US, Canada and Mexico filter; another country has no time-zone settings.
+  if (nation !== "other" && settings.excludeNonUsHours !== false && hasRequiredNonUsHours(job.body)) return nation === "us" ? "required non-US working hours" : "required overseas working hours";
   const zoneReason = nation === "other" ? "" : timeZoneScreenReason(job, settings);
   if (zoneReason) return zoneReason;
   if (nation === "us") {
@@ -9127,6 +9329,10 @@ function locationScreenReason(job, settings) {
     const why = caEligibilityReason(job);
     return why === CA_UNVERIFIED ? "" : why;
   }
+  if (nation === "mx") {
+    const why = mxEligibilityReason(job);
+    return why === MX_UNVERIFIED ? "" : why;
+  }
   return "";
 }
 // Aggregators often list a role as just "Remote" and put the hiring region in the
@@ -9135,6 +9341,7 @@ function locationScreenReason(job, settings) {
 const TITLE_NON_US_REGION_RX = /\b(emea|apac|apj|latam|europe|uk|united kingdom|dach|nordics|benelux|anz|india|canada|mexico|brazil|germany|france|spain|italy|netherlands|ireland|poland|singapore|japan|australia|london|berlin|paris|dublin|toronto|amsterdam|munich)\b/;
 const TITLE_US_REGION_RX = /\b(us|usa|u s|united states|north america|americas|amer)\b/;
 const TITLE_NON_CA_REGION_RX = new RegExp(TITLE_NON_US_REGION_RX.source.replace("canada|", "").replace("|toronto", "").replace("\\b(", "\\b(us|usa|u s|united states|"));
+const TITLE_NON_MX_REGION_RX = new RegExp(TITLE_NON_US_REGION_RX.source.replace("latam|", "").replace("mexico|", "").replace("\\b(", "\\b(us|usa|u s|united states|"));
 function titleNamesNonUsRegion(title) {
   const t = norm(title);
   return TITLE_NON_US_REGION_RX.test(t) && !TITLE_US_REGION_RX.test(t);
@@ -9309,7 +9516,7 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
 }
 // High: a title match plus description evidence and a known location. Medium: a title match.
 function confidenceLabel(job, gates, risks) {
-  if (gates?.title && gates?.evidence && !(risks || []).some(r => r === "location unclear" || r === "US eligibility unverified" || r === "Canada eligibility unverified")) return "High";
+  if (gates?.title && gates?.evidence && !(risks || []).some(r => r === "location unclear" || r === "US eligibility unverified" || r === "Canada eligibility unverified" || r === "Mexico eligibility unverified")) return "High";
   if (gates?.title) return "Medium";
   return "Low";
 }
@@ -9851,7 +10058,7 @@ async function fetchAdp(src, criteria, ageDays) {
   });
 }
 function himalayasRemoteClass(location, body) {
-  if (scanNation === "ca" ? CA_REMOTE.feedAbroad.test(location || "") : /\b(canada|mexico|uk|united kingdom|ireland|india|australia|germany|france|netherlands|singapore|emea|apac|latam|brazil|colombia|philippines|dubai|united arab emirates|uae|poland|bengaluru)\b/i.test(location || "")) return "onsite";
+  if (NATION_REMOTE[scanNation] ? NATION_REMOTE[scanNation].feedAbroad.test(location || "") : /\b(canada|mexico|uk|united kingdom|ireland|india|australia|germany|france|netherlands|singapore|emea|apac|latam|brazil|colombia|philippines|dubai|united arab emirates|uae|poland|bengaluru)\b/i.test(location || "")) return "onsite";
   const remote = remoteClass(location, body);
   if (remote === "unclear" && /\b(remote|worldwide|anywhere)\b/i.test(location || "Remote")) return "remote";
   return remote;
@@ -11236,7 +11443,7 @@ function scoreParts(r) {
     pay: sig.includes("posted salary meets minimum") ? { got: true, miss: 0 } : risks.includes("compensation unknown") ? { got: false, miss: 0 } : null,
   };
 }
-const RISK_LABELS = { "US eligibility unverified": "US hiring not stated", "Canada eligibility unverified": "Canada hiring not stated", "location unclear": "Location unclear", "compensation unknown": "" };
+const RISK_LABELS = { "US eligibility unverified": "US hiring not stated", "Canada eligibility unverified": "Canada hiring not stated", "Mexico eligibility unverified": "Mexico hiring not stated", "location unclear": "Location unclear", "compensation unknown": "" };
 // Chips in a fixed order (title, seniority, evidence, pay), so each sits in the same place on every
 // row: green for what the job earned, dashed gray for what it missed (hover for detail and points),
 // then amber for anything that holds a job from Main.
@@ -11722,23 +11929,6 @@ function exportCsv() {
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
-}
-function applyRemoteUsPreset() {
-  $("ageDays").value = "14";
-  $("locRemote").checked = true;
-  $("locHybrid").checked = false;
-  $("locOnsite").checked = false;
-  const canada = nationOf(selectedCountry()) === "ca";
-  $("countryPreset").value = canada ? "Canada" : "United States";
-  $("metroPreset").value = "";
-  if ($("metroCities")) $("metroCities").value = "";
-  $("requireSalaryRange").checked = false;
-  syncLocationUi();
-  syncAgeMirror();
-  const saved = saveCriteria({ quiet: true });
-  render();
-  refreshConfigDerived(false);
-  if (saved) setStatus(`Preset applied: age 14 days, ${canada ? "Canada" : "US"} remote, metro cleared, posted-salary not required. Now click Run Search.`, { sticky: true });
 }
 // The head script applies the saved theme before the page first paints; this keeps the picker in step.
 const THEME_KEY = "jobBoardsScannerTheme";
@@ -13286,7 +13476,6 @@ function init() {
   window.addEventListener("pageshow", () => { if (continuousSearch) scheduleContinuousSearch(); });
   $("stopBtn").addEventListener("click", stopScout);
   $("resetBtn").addEventListener("click", resetAllSettings);
-  $("presetRemoteUsBtn").addEventListener("click", () => { applyRemoteUsPreset(); updateConfigSummary(); });
   $("csvBtn").addEventListener("click", exportCsv);
   $("feedbackForm").addEventListener("submit", sendFeedback);
   $("tabSearch").addEventListener("click", () => setView("search"));
