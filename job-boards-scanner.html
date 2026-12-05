@@ -973,6 +973,7 @@
 
   .cfg-field { margin-top:16px; min-width:0; }
   .cfg-subfield { margin-top:10px; }
+  .config-view fieldset.cfg-subfield { margin-top:14px; }
   .config-view .cfg-label { display:block; margin:0 0 6px; padding:0; font-size:.8125rem; font-weight:600; line-height:1.35; color:var(--ink); }
   .config-view .cfg-label .count { font-weight:600; color:var(--muted); font-variant-numeric:tabular-nums; }
   .cfg-help { margin-top:4px !important; font-size:.75rem; line-height:1.45; color:var(--muted); max-width:72ch; }
@@ -1269,13 +1270,14 @@
         <div class="cfg-how-body">
           <p>One day is the daily scan; use seven days when the window needs backfill. Hour windows catch new postings between scans. Boards that give only a posting date, such as Workable, keep anything dated today.</p>
           <p>Country decides which filters appear. United States searches offer states, US metro areas and US time zones. Canada searches offer provinces and territories, Canadian metro areas, Canadian time zones (Atlantic and Newfoundland included) and a salary minimum in Canadian dollars, and they accept postings written in French. Mexico searches offer Mexican states, Mexican metro areas, North American time zones and a yearly salary minimum in pesos, and they accept postings written in Spanish. Other matches the country name in the job's location. Remote, hybrid and onsite work the same way in every country.</p>
+          <p>Posting languages keeps postings written in the checked languages, wherever the job is located. Each country starts with its own languages, and changing the country starts them over. A title marked for the German market, such as "(m/w/d)", is always screened out.</p>
           <p>United States, Canada and Mexico searches screen out jobs based in another country. A Main candidate needs a location in the chosen country or a statement that the job hires there or worldwide; a job that doesn't say where it hires, such as one labeled only "Remote," can still reach the Review Queue. States, provinces, metro areas and cities limit hybrid and onsite roles; remote roles follow the country only. Check each posting for state or provincial restrictions. In a Mexico search, a remote job open across Latin America (LATAM) counts as hiring in Mexico. Metro areas use editable city lists.</p>
           <p>Required working hours reads the job description, not the job's location. Unchecking a time zone removes roles that require working its hours, such as "must work Eastern Time hours," "core hours are 9am-5pm ET," or "Hours: 9-5 ET." Roles that name no time zone, also allow a checked one, or call the hours preferred or flexible stay in, wherever the job is located. To limit hybrid and onsite roles by place, use Metro area.</p>
           <p>Screens explicit foreign business-hours requirements. A global team or occasional overseas meeting alone is not a restriction. Unstated schedules still need review.</p>
         </div>
       </details>
 
-      <div class="cfg-cols cfg-cols-2">
+      <div class="cfg-cols cfg-cols-2 cfg-cols-plain">
         <div class="cfg-field">
           <label class="cfg-label" for="ageDays">Posted within</label>
           <p class="cfg-lead" id="ageDays-help">Only jobs posted within this window are kept. Widening the age window is the biggest lever for more matches.</p>
@@ -1294,7 +1296,8 @@
           <option value="30">30 days</option>
           </select>
         </div>
-        <div class="cfg-field" role="radiogroup" aria-labelledby="nationLabel">
+        <div class="cfg-field">
+          <div role="radiogroup" aria-labelledby="nationLabel">
           <span class="cfg-label" id="nationLabel">Country</span>
           <p class="cfg-lead" id="nation-help">Jobs must be located in this country or open to remote hiring from it. The place and time-zone filters below follow this choice.</p>
           <div class="cfg-toggles" id="nationToggle">
@@ -1318,6 +1321,17 @@
               <input id="customCountry" type="text" autocomplete="off" placeholder="e.g. Germany" hidden>
             </div>
           </div>
+          </div>
+          <fieldset class="cfg-subfield" id="langField">
+            <legend class="cfg-label">Posting languages</legend>
+            <p class="cfg-lead" id="lang-help">Keeps postings written in the languages you check, wherever the job is. Each country starts with its own: English in the United States, English and French in Canada, English and Spanish in Mexico.</p>
+            <div class="cfg-toggles" id="langToggles">
+              <label class="cfg-toggle"><input type="checkbox" data-lang="en" aria-describedby="lang-help"> English</label>
+              <label class="cfg-toggle"><input type="checkbox" data-lang="fr" aria-describedby="lang-help"> French</label>
+              <label class="cfg-toggle"><input type="checkbox" data-lang="es" aria-describedby="lang-help"> Spanish</label>
+            </div>
+            <input type="hidden" id="postingLanguages">
+          </fieldset>
         </div>
       </div>
       <div class="cfg-cols cfg-cols-2">
@@ -7365,6 +7379,7 @@ const RUN_DEFAULTS = {
   usStates: "",
   caProvinces: "",
   mxStates: "",
+  postingLanguages: "",
   compFloor: String(DEFAULT_COMP_FLOOR),
   requireSalaryRange: false,
   connections: String(SOURCE_CONCURRENCY),
@@ -7715,6 +7730,21 @@ const NATIONS = {
   ca: { name: "Canada", short: "Canada", adjective: "Canadian", currency: "CAD", regions: CA_PROVINCE_NAMES, aliases: CA_PROVINCE_ALIASES, regionWords: ["province or territory", "provinces and territories"], inputId: "caProvinces" },
   mx: { name: "Mexico", short: "Mexico", adjective: "Mexican", currency: "MXN", regions: MX_STATE_NAMES, display: MX_STATE_DISPLAY, aliases: MX_STATE_ALIASES, regionWords: ["state", "states"], inputId: "mxStates" }
 };
+// Posting languages (Where & when, under Country): the languages a kept posting may be written in.
+// An empty setting means the country's own languages.
+const POSTING_LANGUAGES = { en: "English", fr: "French", es: "Spanish" };
+const NATION_LANGUAGES = { us: ["en"], ca: ["en", "fr"], mx: ["en", "es"] };
+function chosenLanguages(value, nation) {
+  const chosen = String(value || "").split(",").map(x => x.trim()).filter(code => POSTING_LANGUAGES[code]);
+  return chosen.length ? chosen : NATION_LANGUAGES[nation] || ["en"];
+}
+function postingLanguages(settings) {
+  return chosenLanguages(settings?.postingLanguages, nationOf(settings?.locationCountry));
+}
+function languageList(codes) {
+  const names = codes.map(code => POSTING_LANGUAGES[code]);
+  return names.length <= 2 ? names.join(" or ") : `${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}`;
+}
 // "us", "ca", "mx" or "other" for the Country setting (a custom name such as "USA", "canada" or
 // "México" counts).
 function nationOf(country) {
@@ -8090,8 +8120,10 @@ function currentLocationSettings() {
   const metroCities = lines("metroCities");
   // Added only when some are chosen, so searches saved before this setting keep their results.
   const regions = chosenRegions(nation);
+  const languages = nation === "other" ? "" : String($("postingLanguages")?.value || "");
   return {
     ...(regions.length ? { regions } : {}),
+    ...(languages ? { postingLanguages: languages } : {}),
     locationTypes: {
       remote: $("locRemote").checked,
       hybrid: $("locHybrid").checked,
@@ -8123,6 +8155,9 @@ function syncLocationUi(changedId = "") {
   if ($("customCountryWrap")) $("customCountryWrap").hidden = $("customCountry").hidden;
   syncNationLabels(nation);
   refreshRegionUi(nation);
+  // A new country starts with its own posting languages.
+  if (nationChanged) $("postingLanguages").value = "";
+  refreshLanguageUi(nation);
   // Mexico's salary minimum is in pesos; a change between pesos and dollars starts the minimum over.
   const floorCurrency = $("compFloor")?.dataset.currency;
   populateCompFloorOptions(nation);
@@ -8179,6 +8214,22 @@ function refreshRegionUi(nation) {
   $("regionEditBtn").setAttribute("aria-expanded", String(regionEditorOpen));
   $("regionEditBtn").firstChild.textContent = regionEditorOpen ? "Done" : "Choose";
   $("regionClearBtn").hidden = !chosen.length;
+}
+function refreshLanguageUi(nation) {
+  $("langField").hidden = nation === "other";
+  const chosen = chosenLanguages($("postingLanguages").value, nation);
+  $("langToggles").querySelectorAll("input[data-lang]").forEach(box => { box.checked = chosen.includes(box.dataset.lang); });
+}
+// Saves the checked posting languages; the country's own set is stored as empty. One stays checked.
+function writeLanguages(changed) {
+  const nation = nationOf(selectedCountry());
+  const boxes = [...$("langToggles").querySelectorAll("input[data-lang]")];
+  if (!boxes.some(box => box.checked)) { changed.checked = true; return; }
+  const codes = boxes.filter(box => box.checked).map(box => box.dataset.lang);
+  const own = NATION_LANGUAGES[nation] || ["en"];
+  const same = codes.length === own.length && own.every(code => codes.includes(code));
+  $("postingLanguages").value = same ? "" : codes.join(",");
+  $("postingLanguages").dispatchEvent(new Event("change", { bubbles: true }));
 }
 // Saves the checked states or provinces through their hidden field, which saves and redraws like any setting.
 function writeRegions(codes) {
@@ -9105,24 +9156,30 @@ const FOREIGN_WORDS = new Set(("und der die das mit für wir sie ist zu von den 
   "de da do dos em com uma você não " +
   "het een van en voor met zijn wij jij ook " +
   "il di della per che sono").split(" "));
-// Canada searches accept French, an official language there: "(H/F)" titles and French descriptions.
+// French and Spanish postings are kept when those languages are checked: "(H/F)" titles and French
+// descriptions, Spanish descriptions.
 const FRENCH_WORDS = new Set("le les des et pour avec nous vous est une dans sur au aux de que il".split(" "));
-// Mexico searches accept Spanish.
 const SPANISH_WORDS = new Set("el los las del para con por una que nos tu sus como más y de".split(" "));
-function nonEnglishPostingReason(job, nation = "us") {
-  const french = nation === "ca";
-  const spanish = nation === "mx";
+function nonEnglishPostingReason(job, nation = "us", langs = NATION_LANGUAGES[nation] || ["en"]) {
+  const french = langs.includes("fr");
+  const spanish = langs.includes("es");
+  const englishOk = langs.includes("en");
+  const notIn = `posting not in ${languageList(langs)}`;
   const title = String(job.title || "");
   if (/\b[mwfh]\s*\/\s*[mwfhd]\s*\/\s*[dxmwfi]\b/i.test(title) || (!french && /\(\s*(?:h\s*\/\s*f|f\s*\/\s*h)\s*\)/i.test(title))) return `posting for a market outside ${NATIONS[nation]?.name || "the US"} (m/w/d title)`;
   const body = String(job.body || "").slice(0, 6000);
   const cjk = (body.match(/[぀-ヿ㐀-鿿가-힯]/g) || []).length;
-  if (cjk >= 40 && cjk > (body.match(/[A-Za-z]/g) || []).length * 0.3) return "posting not in English";
-  let english = 0, foreign = 0;
+  if (cjk >= 40 && cjk > (body.match(/[A-Za-z]/g) || []).length * 0.3) return notIn;
+  let english = 0, foreign = 0, chosenOther = 0;
   body.toLowerCase().split(/[^\p{L}]+/u).slice(0, 600).forEach(w => {
     if (ENGLISH_WORDS.has(w)) english++;
-    else if (FOREIGN_WORDS.has(w) && !(french && FRENCH_WORDS.has(w)) && !(spanish && SPANISH_WORDS.has(w))) foreign++;
+    else if ((french && FRENCH_WORDS.has(w)) || (spanish && SPANISH_WORDS.has(w))) chosenOther++;
+    else if (FOREIGN_WORDS.has(w)) foreign++;
   });
-  return foreign >= 15 && foreign > english * 1.5 ? "posting not in English" : "";
+  // With English checked, the test is the one US searches always used; without it, English counts as foreign.
+  const kept = englishOk ? english : chosenOther;
+  const other = englishOk ? foreign : foreign + english;
+  return other >= 15 && other > kept * 1.5 ? notIn : "";
 }
 function explicitUsLocation(loc) {
   const l = norm(loc);
@@ -9147,7 +9204,7 @@ function isUsLocation(loc) {
 // A US search screens out jobs based abroad. A job that doesn't say where it hires (a bare
 // "Remote", a city the scanner doesn't recognize) is kept, but can reach only the Review Queue.
 const US_UNVERIFIED = "US hiring eligibility unverified";
-function usEligibilityReason(job) {
+function usEligibilityReason(job, langs = NATION_LANGUAGES.us) {
   const loc = String(job.location || "");
   const body = String(job.body || "");
   const text = `${loc} ${body}`;
@@ -9162,7 +9219,7 @@ function usEligibilityReason(job) {
   if (restrictedAbroad) return "non-US residency required";
   if (isUsLocation(loc)) return "";
   if (NON_US_LOCATION_RX.test(norm(loc)) || locationCountryVerdict(loc) === "non-us") return "non-US job location";
-  const language = nonEnglishPostingReason(job);
+  const language = nonEnglishPostingReason(job, "us", langs);
   if (language) return language;
   let host = "";
   try { host = new URL(job.url || job.applyUrl).hostname; } catch {}
@@ -9186,7 +9243,7 @@ function locationOutsideCanada(loc) {
   if (parts.length && parts.every(c => c)) return true;
   return NON_CA_LOCATION_RX.test(norm(loc));
 }
-function caEligibilityReason(job) {
+function caEligibilityReason(job, langs = NATION_LANGUAGES.ca) {
   const loc = String(job.location || "");
   const body = String(job.body || "");
   const text = `${loc} ${body}`;
@@ -9201,7 +9258,7 @@ function caEligibilityReason(job) {
   if (isCanadaPlace(loc)) return "";
   if (locationOutsideCanada(loc)) return "non-Canada job location";
   if (/\b(?:US|U\.S\.|USA|United States)[- ]only\b|\bonly (?:open to|hiring|considering) (?:candidates )?(?:in|from|based in|located in|residing in) (?:the )?(?:US|U\.S\.|USA|United States)\b/.test(text)) return "US-only role";
-  const language = nonEnglishPostingReason(job, "ca");
+  const language = nonEnglishPostingReason(job, "ca", langs);
   if (language) return language;
   let host = "";
   try { host = new URL(job.url || job.applyUrl).hostname; } catch {}
@@ -9227,7 +9284,7 @@ function locationOutsideMexico(loc) {
   if (parts.length && parts.every(c => c)) return true;
   return NON_MX_LOCATION_RX.test(norm(loc));
 }
-function mxEligibilityReason(job) {
+function mxEligibilityReason(job, langs = NATION_LANGUAGES.mx) {
   const loc = String(job.location || "");
   const body = String(job.body || "");
   const text = `${loc} ${body}`;
@@ -9241,7 +9298,7 @@ function mxEligibilityReason(job) {
   if (isMexicoPlace(loc)) return "";
   if (locationOutsideMexico(loc)) return "non-Mexico job location";
   if (/\b(?:US|U\.S\.|USA|United States)[- ]only\b|\bonly (?:open to|hiring|considering) (?:candidates )?(?:in|from|based in|located in|residing in) (?:the )?(?:US|U\.S\.|USA|United States)\b/.test(text)) return "US-only role";
-  const language = nonEnglishPostingReason(job, "mx");
+  const language = nonEnglishPostingReason(job, "mx", langs);
   if (language) return language;
   let host = "";
   try { host = new URL(job.url || job.applyUrl).hostname; } catch {}
@@ -9252,10 +9309,10 @@ function mxEligibilityReason(job) {
   return MX_UNVERIFIED;
 }
 // Whether a job's posting leaves hiring in the searched country unconfirmed (the Review Queue's hold).
-function homeUnverifiedRisk(job, nation) {
-  if (nation === "us") return usEligibilityReason(job) === US_UNVERIFIED ? "US eligibility unverified" : "";
-  if (nation === "ca") return caEligibilityReason(job) === CA_UNVERIFIED ? "Canada eligibility unverified" : "";
-  if (nation === "mx") return mxEligibilityReason(job) === MX_UNVERIFIED ? "Mexico eligibility unverified" : "";
+function homeUnverifiedRisk(job, nation, langs) {
+  if (nation === "us") return usEligibilityReason(job, langs) === US_UNVERIFIED ? "US eligibility unverified" : "";
+  if (nation === "ca") return caEligibilityReason(job, langs) === CA_UNVERIFIED ? "Canada eligibility unverified" : "";
+  if (nation === "mx") return mxEligibilityReason(job, langs) === MX_UNVERIFIED ? "Mexico eligibility unverified" : "";
   return "";
 }
 function hasRequiredNonUsHours(text) {
@@ -9321,19 +9378,12 @@ function locationScreenReason(job, settings) {
   if (nation !== "other" && settings.excludeNonUsHours !== false && hasRequiredNonUsHours(job.body)) return nation === "us" ? "required non-US working hours" : "required overseas working hours";
   const zoneReason = nation === "other" ? "" : timeZoneScreenReason(job, settings);
   if (zoneReason) return zoneReason;
-  if (nation === "us") {
-    const why = usEligibilityReason(job);
-    return why === US_UNVERIFIED ? "" : why;
-  }
-  if (nation === "ca") {
-    const why = caEligibilityReason(job);
-    return why === CA_UNVERIFIED ? "" : why;
-  }
-  if (nation === "mx") {
-    const why = mxEligibilityReason(job);
-    return why === MX_UNVERIFIED ? "" : why;
-  }
-  return "";
+  if (nation === "other") return "";
+  const langs = postingLanguages(settings);
+  const why = nation === "us" ? usEligibilityReason(job, langs) : nation === "ca" ? caEligibilityReason(job, langs) : mxEligibilityReason(job, langs);
+  if (why && ![US_UNVERIFIED, CA_UNVERIFIED, MX_UNVERIFIED].includes(why)) return why;
+  // The posting's own language counts wherever the job is located.
+  return nonEnglishPostingReason(job, nation, langs);
 }
 // Aggregators often list a role as just "Remote" and put the hiring region in the
 // title ("Engagement Manager - EMEA"). A title that names a non-US region, with no
@@ -9455,7 +9505,7 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
   if (!locationMatches(job, settings)) return finish("suppressed", "work arrangement or metro mismatch");
   if (!locationKnown(job.remote)) risks.push("location unclear");
   const nation = nationOf(settings.locationCountry);
-  const unverifiedRisk = homeUnverifiedRisk(job, nation);
+  const unverifiedRisk = homeUnverifiedRisk(job, nation, postingLanguages(settings));
   const usUnverified = Boolean(unverifiedRisk);
   if (usUnverified) risks.push(unverifiedRisk);
 
@@ -11978,6 +12028,7 @@ function updateConfigSummary() {
   parts.push(work.length ? work.join(", ") : "No work arrangement selected");
   const country = $("countryPreset").value === "custom" ? $("customCountry").value.trim() : $("countryPreset").value;
   parts.push(country || "Any country");
+  if ($("postingLanguages").value && nationOf(country) !== "other") parts.push(`Postings in ${languageList(chosenLanguages($("postingLanguages").value, nationOf(country)))}`);
   const nation = nationOf(country);
   const regionNames = chosenRegions(nation).map(code => regionName(code, nation));
   if (regionNames.length) parts.push(regionNames.length <= 3 ? regionNames.join(", ") : `${regionNames.length} ${NATIONS[nation].regionWords[1]}`);
@@ -13341,6 +13392,9 @@ function initConfigWidgets() {
     writeRegions([...$("regionGrid").querySelectorAll("input[data-region]:checked")].map(box => box.dataset.region));
   });
   $("regionClearBtn").addEventListener("click", () => writeRegions([]));
+  $("langToggles").addEventListener("change", e => {
+    if (e.target.matches("input[data-lang]")) writeLanguages(e.target);
+  });
   $("sourceEditBtn").addEventListener("click", () => {
     if (sourceEditorOpen && !parseSources($("sourceList").value).length) return;
     setSourceEditor(!sourceEditorOpen);
