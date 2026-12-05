@@ -1407,6 +1407,40 @@
   .toolbar .toolbar-theme { display:flex; align-items:center; gap:6px; }
   .toolbar .toolbar-theme label { margin:0; color:var(--muted); }
   .toolbar .toolbar-theme select { width:auto; padding:5px 8px; }
+  /* Theme menu: four squares per option show the page, card, accent and button colors. Browsers with
+     customizable selects (Chrome, Edge) draw them; others ignore the markup and show the plain list. */
+  #themeSelect, #themeSelect::picker(select) { appearance:base-select; }
+  #themeSelect { display:inline-flex; align-items:center; gap:6px; cursor:pointer; }
+  #themeSelect::picker(select) { margin-top:4px; padding:4px; border:1px solid var(--control-line); border-radius:7px; background:var(--paper); color:var(--ink); box-shadow:0 8px 22px rgba(0, 0, 0, .28); }
+  #themeSelect option { display:flex; align-items:center; gap:8px; padding:5px 10px 5px 8px; border-radius:5px; background:transparent; color:var(--ink); white-space:nowrap; cursor:pointer; }
+  #themeSelect option:hover, #themeSelect option:focus-visible { background:var(--accent-soft); outline:none; }
+  #themeSelect option:checked { font-weight:700; }
+  #themeSelect > button { all:unset; display:inline-flex; align-items:center; color:inherit; font:inherit; cursor:pointer; }
+  #themeSelect selectedcontent .theme-swatches { display:none; } /* the closed menu keeps its toolbar width */
+  .theme-swatches { display:inline-flex; gap:2px; flex:none; }
+  .theme-swatches i { width:12px; height:12px; border-radius:2px; box-shadow:inset 0 0 0 1px rgba(128, 128, 128, .55); }
+  .theme-swatches i:nth-child(1) { background:var(--s1); }
+  .theme-swatches i:nth-child(2) { background:var(--s2); }
+  .theme-swatches i:nth-child(3) { background:var(--s3); }
+  .theme-swatches i:nth-child(4) { background:var(--s4); }
+  .sw-light { --s1:#eef4f8; --s2:#ffffff; --s3:#1e6091; --s4:#172033; }
+  .sw-dark { --s1:#070d18; --s2:#111a2b; --s3:#6cb4ff; --s4:#1f6fc4; }
+  .sw-warm-gray { --s1:#e8e7e2; --s2:#f7f6f2; --s3:#30665d; --s4:#346b61; }
+  .sw-charcoal { --s1:#292c2b; --s2:#343836; --s3:#96c9bc; --s4:#35685e; }
+  .sw-charcoal-inverse { --s1:#404643; --s2:#222624; --s3:#96c9bc; --s4:#35685e; }
+  .sw-ice-blue { --s1:#cce6ee; --s2:#e7f3f7; --s3:#205d88; --s4:#265d91; }
+  .sw-electric-cyan { --s1:#8fdce8; --s2:#c5edf4; --s3:#17578c; --s4:#23488b; }
+  .sw-forest-lime { --s1:#2F4F1F; --s2:#16210F; --s3:#A6C36F; --s4:#4b782f; }
+  .sw-moss-parchment { --s1:#dfe6cf; --s2:#F4F1E8; --s3:#45672a; --s4:#486B2C; }
+  .sw-meadow-walnut { --s1:#e0ecd2; --s2:#F5F8F2; --s3:#286e2c; --s4:#2E7D32; }
+  .sw-sky-navy { --s1:#DFF6FF; --s2:#FFFFFF; --s3:#004661; --s4:#0F172A; }
+  .sw-midnight-gold { --s1:#020617; --s2:#0b1838; --s3:#FACC15; --s4:#2563EB; }
+  .sw-indigo-lavender { --s1:#14102A; --s2:#221f52; --s3:#C89AF7; --s4:#5A4FCF; }
+  .sw-plum-lilac { --s1:#E9D9EA; --s2:#F7F2F0; --s3:#6B2D84; --s4:#2F1B3A; }
+  .sw-blush-mauve { --s1:#F6D1D6; --s2:#FDF7F7; --s3:#6D4C57; --s4:#3d2a31; }
+  .sw-rose-cocoa { --s1:#E8B6B8; --s2:#FFF8F7; --s3:#5B4A42; --s4:#271f1c; }
+  .sw-linen-taupe { --s1:#DED2D0; --s2:#FAF4F6; --s3:#6c5743; --s4:#7d6249; }
+  .sw-espresso-cream { --s1:#E4DBD2; --s2:#FBF4EC; --s3:#632405; --s4:#421602; }
   .toolbar .toolbar-age { margin:0; color:var(--muted); font-size:12px; white-space:nowrap; }
   .toolbar .toolbar-age-select { width:auto; padding:5px 8px; margin-right:4px; }
   /* The header stays one thin row (see fitTopbar): when the toolbar would wrap, the title goes first,
@@ -1664,24 +1698,25 @@
     <div class="toolbar-theme">
       <label for="themeSelect">Theme</label>
       <select id="themeSelect">
-        <option value="light" data-flow-color="Blue">Classic Day</option>
-        <option value="dark" data-flow-color="Blue">Classic Night</option>
-        <option value="warm-gray" data-flow-color="Teal">Warm Gray</option>
-        <option value="charcoal" data-flow-color="Teal">Charcoal</option>
-        <option value="charcoal-inverse" data-flow-color="Teal" selected>Charcoal Inverse</option>
-        <option value="ice-blue" data-flow-color="Blue">Ice Blue</option>
-        <option value="electric-cyan" data-flow-color="Blue">Electric Cyan</option>
-        <option value="forest-lime" data-flow-color="Cream">Forest &amp; Lime</option>
-        <option value="moss-parchment" data-flow-color="Black">Moss &amp; Parchment</option>
-        <option value="meadow-walnut" data-flow-color="Brown">Meadow &amp; Walnut</option>
-        <option value="sky-navy" data-flow-color="Sky">Sky &amp; Navy</option>
-        <option value="midnight-gold" data-flow-color="Gold">Midnight &amp; Gold</option>
-        <option value="indigo-lavender" data-flow-color="Lavender">Indigo &amp; Lavender</option>
-        <option value="plum-lilac" data-flow-color="Plum">Plum &amp; Lilac</option>
-        <option value="blush-mauve" data-flow-color="Mauve">Blush &amp; Mauve</option>
-        <option value="rose-cocoa" data-flow-color="Rose">Rose &amp; Cocoa</option>
-        <option value="linen-taupe" data-flow-color="Taupe">Linen &amp; Taupe</option>
-        <option value="espresso-cream" data-flow-color="Rust">Espresso &amp; Cream</option>
+        <button><selectedcontent></selectedcontent></button>
+        <option value="light" data-flow-color="Blue"><span class="theme-swatches sw-light" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Classic Day</option>
+        <option value="dark" data-flow-color="Blue"><span class="theme-swatches sw-dark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Classic Night</option>
+        <option value="warm-gray" data-flow-color="Teal"><span class="theme-swatches sw-warm-gray" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Warm Gray</option>
+        <option value="charcoal" data-flow-color="Teal"><span class="theme-swatches sw-charcoal" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Charcoal</option>
+        <option value="charcoal-inverse" data-flow-color="Teal" selected><span class="theme-swatches sw-charcoal-inverse" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Charcoal Inverse</option>
+        <option value="ice-blue" data-flow-color="Blue"><span class="theme-swatches sw-ice-blue" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Ice Blue</option>
+        <option value="electric-cyan" data-flow-color="Blue"><span class="theme-swatches sw-electric-cyan" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Electric Cyan</option>
+        <option value="forest-lime" data-flow-color="Cream"><span class="theme-swatches sw-forest-lime" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Forest &amp; Lime</option>
+        <option value="moss-parchment" data-flow-color="Black"><span class="theme-swatches sw-moss-parchment" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Moss &amp; Parchment</option>
+        <option value="meadow-walnut" data-flow-color="Brown"><span class="theme-swatches sw-meadow-walnut" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Meadow &amp; Walnut</option>
+        <option value="sky-navy" data-flow-color="Sky"><span class="theme-swatches sw-sky-navy" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Sky &amp; Navy</option>
+        <option value="midnight-gold" data-flow-color="Gold"><span class="theme-swatches sw-midnight-gold" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Midnight &amp; Gold</option>
+        <option value="indigo-lavender" data-flow-color="Lavender"><span class="theme-swatches sw-indigo-lavender" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Indigo &amp; Lavender</option>
+        <option value="plum-lilac" data-flow-color="Plum"><span class="theme-swatches sw-plum-lilac" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Plum &amp; Lilac</option>
+        <option value="blush-mauve" data-flow-color="Mauve"><span class="theme-swatches sw-blush-mauve" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Blush &amp; Mauve</option>
+        <option value="rose-cocoa" data-flow-color="Rose"><span class="theme-swatches sw-rose-cocoa" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Rose &amp; Cocoa</option>
+        <option value="linen-taupe" data-flow-color="Taupe"><span class="theme-swatches sw-linen-taupe" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Linen &amp; Taupe</option>
+        <option value="espresso-cream" data-flow-color="Rust"><span class="theme-swatches sw-espresso-cream" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Espresso &amp; Cream</option>
       </select>
       <label class="sr-only" for="langSelect">Language</label>
       <select id="langSelect" translate="no">
