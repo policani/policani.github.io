@@ -1708,7 +1708,7 @@ const FEED_RULES = {
 function feedWaitUntil(src, now = Date.now()) {
   const rule = FEED_RULES[src.platform];
   if (!rule) return 0;
-  const last = boardCheckedAt.get(boardKey(src));
+  const last = boardChecks.lastAt(boardKey(src));
   const due = last === undefined ? 0 : last + rule.every;
   if (due > now) return due;
   const minute = new Date(now).getMinutes();
@@ -1716,8 +1716,66 @@ function feedWaitUntil(src, now = Date.now()) {
   return 0;
 }
 const rollFrom = new Map();       // platform -> board the next scan starts that platform with
-const boardCheckedAt = new Map(); // board -> when this tab last started a completed check of it
+// board -> when this tab last started a completed check of it. A board's look-back reaches to this
+// tab's own last check, since only this tab's results hold what that check found.
+const boardCheckedAt = new Map();
 const boardKey = src => `${src.platform}|${src.slug}`.toLowerCase();
+// Board check times outlive the tab (2026-12-05). They are kept in this browser's IndexedDB, so a
+// reloaded or reopened scanner still knows which boards were checked in the last hour (the coverage
+// bar) and when each job feed may be asked again under its terms. Times older than the longest feed
+// interval are dropped. since() is when this browser's record began: until it is an hour old, the
+// coverage bar can only count checks since then.
+const BOARD_CHECKS_KEEP_MS = 6 * HOUR_MS;
+const BOARD_CHECKS_SAVE_MS = 60 * 1000;
+const boardChecks = (() => {
+  const saved = new Map();
+  let since = Date.now(), db = null, dirty = false, savedAt = 0;
+  const request = req => new Promise((resolve, reject) => { req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error); });
+  const loaded = (async () => {
+    try {
+      const open = indexedDB.open(`${STORAGE_KEY}:boardChecks`, 1);
+      open.onupgradeneeded = () => open.result.createObjectStore("kv");
+      db = await request(open);
+      const record = await request(db.transaction("kv").objectStore("kv").get("checks"));
+      if (record?.checks instanceof Map) {
+        const keep = Date.now() - BOARD_CHECKS_KEEP_MS;
+        for (const [key, at] of record.checks) if (at >= keep) saved.set(key, at);
+        if (record.since > 0) since = Math.min(since, record.since);
+      }
+    } catch { db = null; /* coverage counts from this page's start instead */ }
+  })();
+  // A scan waits for the saved times, at most 3 seconds.
+  const ready = Promise.race([loaded, new Promise(resolve => setTimeout(resolve, 3000))]);
+  // Merged with what is stored, so two open scanner tabs do not erase each other's checks.
+  function save(force = false) {
+    if (!db || (!dirty && !force) || (!force && Date.now() - savedAt < BOARD_CHECKS_SAVE_MS)) return;
+    savedAt = Date.now();
+    dirty = false;
+    try {
+      const store = db.transaction("kv", "readwrite").objectStore("kv");
+      const get = store.get("checks");
+      get.onsuccess = () => {
+        const keep = Date.now() - BOARD_CHECKS_KEEP_MS, checks = new Map(), prev = get.result;
+        let from = since;
+        if (prev?.checks instanceof Map) {
+          for (const [key, at] of prev.checks) if (at >= keep) checks.set(key, at);
+          if (prev.since > 0) from = Math.min(from, prev.since);
+        }
+        for (const map of [saved, boardCheckedAt]) for (const [key, at] of map) if (at >= keep && !(checks.get(key) >= at)) checks.set(key, at);
+        store.put({ since: from, savedAt: Date.now(), checks }, "checks");
+      };
+    } catch { dirty = true; }
+  }
+  window.addEventListener("pagehide", () => save(true));
+  document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
+  return {
+    ready,
+    save,
+    changed() { dirty = true; save(); },
+    lastAt: key => boardCheckedAt.get(key) ?? saved.get(key),
+    since: () => since,
+  };
+})();
 // Each rolled platform's boards, in list order, starting at the board where the last scan stopped.
 // Other platforms' boards keep their places.
 function rotateRolled(sources) {
@@ -9843,14 +9901,18 @@ const scanDash = (() => {
   }
   // Under Continuous Scan a straggler's boards carry over, so no single scan reaches 100%. The
   // measure that stays true is coverage: how many of the boards were checked in the last hour.
-  // The job feeds are left out (their terms allow a check every 1 to 6 hours).
+  // The job feeds are left out (their terms allow a check every 1 to 6 hours). Check times outlive
+  // the tab (boardChecks); until this browser's record is an hour old, say what it covers: "since
+  // 2:14 PM", not "in the last hour", so a reopened scanner does not report boards as unchecked.
   let coverKeys = [];
   const COVER_MS = HOUR_MS;
   function coverage(now) {
     const since = now - COVER_MS;
     let n = 0;
-    for (const key of coverKeys) { const at = boardCheckedAt.get(key); if (at !== undefined && at >= since) n++; }
-    return { n, total: coverKeys.length };
+    for (const key of coverKeys) { const at = boardChecks.lastAt(key); if (at !== undefined && at >= since) n++; }
+    const from = boardChecks.since();
+    const span = now - from < COVER_MS ? `since ${new Date(from).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : "in the last hour";
+    return { n, total: coverKeys.length, span };
   }
   const coverageMode = () => continuousSearch && coverKeys.length > 0;
   function start(sources, maxConnections) {
@@ -10012,7 +10074,7 @@ const scanDash = (() => {
       const p = Math.floor(cov.n / Math.max(1, cov.total) * 100);
       $("progressFill").style.width = `${p}%`;
       set($("progressPct"), `${p}% (${fmt(cov.n)}/${fmt(cov.total)})`);
-      set($("progressLabel"), "Checked in the last hour");
+      set($("progressLabel"), `Checked ${cov.span}`);
     }
     // Totals
     const elapsed = (run.endedAt || now) - run.startedAt;
@@ -10031,7 +10093,7 @@ const scanDash = (() => {
     const sum = list => list.reduce((n, x) => n + x.left, 0);
     let list = "";
     if (live) {
-      set(els.dLeftBig, cov ? `${fmt(cov.total - cov.n)} boards not checked in the last hour` : run.done ? `${fmt(run.total - run.done)} boards left` : "Starting up");
+      set(els.dLeftBig, cov ? `${fmt(cov.total - cov.n)} boards not checked ${cov.span}` : run.done ? `${fmt(run.total - run.done)} boards left` : "Starting up");
       list += row("Still checking", checking.length ? `${esc(names(checking.map(x => x.key)))} · ${fmt(sum(checking))} boards` : "Nothing else");
       if (slowed.length) list += row("Waiting on sites", `${esc(names(slowed.map(x => x.key)))} · ${fmt(sum(slowed))} boards. ${continuousSearch ? "Any not checked by the end go first in the next scan." : "The scanner keeps retrying them."}`);
       if (carried.length) list += row("Held for next scan", `${esc(names(carried.map(x => x.key)))} · ${fmt(carriedN)} boards`);
@@ -10059,6 +10121,8 @@ const scanDash = (() => {
       const first = els.dDotsKey.firstElementChild;
       const text = cov ? "Each dot is 1% of your boards:" : "Each dot is 1% of this scan's boards:";
       if (first.textContent !== text) first.textContent = text;
+      const span = els.dDotsKey.querySelector(".cover-only");
+      if (cov && span && span.textContent !== ` ${cov.span}`) span.textContent = ` ${cov.span}`;
     }
     html(els.dDots, '<i class="c"></i>'.repeat(checkedDots) + '<i class="h"></i>'.repeat(heldDots) + "<i></i>".repeat(100 - checkedDots - heldDots));
     // Platforms: one line each while working; finished platforms share one line.
@@ -10566,7 +10630,10 @@ async function runScout(criteria, interactive, followUp = null) {
         queue.success(src, performance.now() - startedAt);
       }
       // A refused board was not really checked, so its next check still looks back to the last real one.
-      if (!refused && !queue.gaveUp(src.platform)) boardCheckedAt.set(boardKey(src), startedWall);
+      if (!refused && !queue.gaveUp(src.platform)) {
+        boardCheckedAt.set(boardKey(src), startedWall);
+        boardChecks.changed();
+      }
       mergeSourceResult(result);
       scanDash.board(src, result.sourceRun);
       const foundNew = trackMainMatches(result.main);
@@ -12177,6 +12244,8 @@ async function startSearch(mode = "manual") {
   runStarting = true;
   setRunButtons(true, "starting");
   await nextPaint();
+  // Saved check times decide which job feeds are due, so the first scan after opening waits for them.
+  await boardChecks.ready;
   let criteria;
   try { criteria = validateRunInputs(!scheduled); } finally { runStarting = false; }
   if (!criteria) {
@@ -12207,6 +12276,7 @@ async function startSearch(mode = "manual") {
   } finally {
     lastSearchEndedAt = Date.now();
     lastSearchDurationMs = lastSearchEndedAt - lastSearchStartedAt;
+    boardChecks.save(true);
     scanDash.finish(true);
     runController = null;
     setRunButtons(false, "ready");
