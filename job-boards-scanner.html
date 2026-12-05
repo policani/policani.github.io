@@ -1713,6 +1713,9 @@ const UI_STRINGS = [
   ["{0} (default)", "{0} (par défaut)", "{0} (predeterminado)"],
   ["Your profiles", "Vos profils", "Tus perfiles"],
   ["Examples: {0}", "Exemples : {0}", "Ejemplos: {0}"],
+  ["French and Spanish titles and phrases were added to this example.", "Des titres et expressions en français et en espagnol ont été ajoutés à cet exemple.", "Se agregaron títulos y frases en francés y en español a este ejemplo."],
+  ["French titles and phrases were added to this example.", "Des titres et expressions en français ont été ajoutés à cet exemple.", "Se agregaron títulos y frases en francés a este ejemplo."],
+  ["Spanish titles and phrases were added to this example.", "Des titres et expressions en espagnol ont été ajoutés à cet exemple.", "Se agregaron títulos y frases en español a este ejemplo."],
   ["Back to default", "Revenir au profil par défaut", "Volver al predeterminado"],
   ["Save as new…", "Enregistrer comme nouveau…", "Guardar como nuevo…"],
   ["More", "Plus", "Más"],
@@ -8734,6 +8737,222 @@ const PUBLIC_PROFILE_GROUPS = [
       ["brand strategy", "editorial calendar", "media relations", "campaign planning"])
   ]]
 ];
+// French and Spanish terms for the example profiles (2026-12-05). Choosing an example adds the terms
+// for each posting language checked besides English, so a Mexico search that accepts Spanish
+// postings also matches "Gerente de Proyecto", and a Canada search with French matches "Chargé de
+// projet". Checking a language or switching country later adds its terms to an example in use;
+// nothing is removed. Each list is [Primary titles, Related titles, Body evidence, Excluded titles].
+// Singular titles also match plurals ("Gerente de Proyecto" in "Gerente de Proyectos"), and matching
+// ignores accents, so "Direccion" matches "Dirección".
+const TEMPLATE_LANGUAGE_EXCLUDES = {
+  es: ["Pasantía", "Pasante", "Practicante", "Becario"],
+  fr: ["Stagiaire", "Stage en"]
+};
+const TEMPLATE_LANGUAGE_TERMS = {
+  "Technology Program Management": {
+    es: [["Gerente de Programa de TI", "Gerente de Programas de TI", "Gerente de Programa de Tecnología"], ["Gerente de Proyecto de TI", "Líder de Programa", "Gerente de Entrega"], ["gestión de riesgos", "dependencias", "hoja de ruta"], ["Coordinador"]],
+    fr: [["Gestionnaire de programme TI", "Directeur de programme", "Responsable de programme"], ["Chef de projet TI", "Gestionnaire de projets TI", "Gestionnaire de la livraison"], ["gestion des risques", "feuille de route", "dépendances"], ["Coordonnateur", "Coordinateur"]]
+  },
+  "Product Management": {
+    es: [["Gerente de Producto", "Dueño de Producto"], ["Líder de Producto", "Director de Producto"], ["estrategia de producto", "hoja de ruta del producto", "investigación de usuarios"]],
+    fr: [["Gestionnaire de produit", "Chef de produit", "Responsable produit"], ["Directeur produit", "Propriétaire de produit"], ["stratégie produit", "feuille de route produit", "recherche utilisateur"]]
+  },
+  "Project Management": {
+    es: [["Gerente de Proyecto", "Jefe de Proyecto", "Líder de Proyecto"], ["Gerente de Implementación", "Administrador de Proyecto"], ["cronograma", "alcance del proyecto", "partes interesadas"], ["Coordinador de Proyecto"]],
+    fr: [["Chargé de projet", "Gestionnaire de projet", "Chef de projet"], ["Responsable de projet", "Directeur de projet"], ["échéancier", "jalons", "parties prenantes"], ["Coordonnateur de projet", "Coordinateur de projet"]]
+  },
+  "Portfolio Management and PMO": {
+    es: [["Gerente de PMO", "Director de PMO", "Líder de PMO"], ["Gerente de Portafolio", "Oficina de Proyectos"], ["gobierno de portafolio", "priorización", "planeación de recursos"]],
+    fr: [["Gestionnaire de portefeuille de projets", "Directeur du bureau de projets", "Responsable PMO"], ["Bureau de projets", "Directeur de portefeuille"], ["gouvernance de portefeuille", "priorisation", "planification des ressources"]]
+  },
+  "Agile Delivery": {
+    es: [["Coach Ágil", "Líder Ágil"], ["Gerente de Entrega"], ["planificación de sprint", "mejora continua", "facilitación"]],
+    fr: [["Coach agile", "Responsable agile"], ["Responsable de la livraison"], ["planification de sprint", "amélioration continue", "facilitation"]]
+  },
+  "Software Engineering": {
+    es: [["Ingeniero de Software", "Desarrollador de Software"], ["Desarrollador Backend", "Desarrollador Full Stack"], ["pruebas automatizadas", "sistemas distribuidos", "diseño de APIs"], ["Gerente de Ingeniería"]],
+    fr: [["Ingénieur logiciel", "Développeur logiciel", "Développeur de logiciels"], ["Programmeur", "Développeur backend"], ["tests automatisés", "systèmes distribués", "conception d'API"], ["Gestionnaire en ingénierie"]]
+  },
+  "Frontend Development": {
+    es: [["Desarrollador Frontend", "Desarrollador Front End"], ["Desarrollador Web"], ["accesibilidad", "sistemas de diseño", "rendimiento web"]],
+    fr: [["Développeur frontend", "Développeur front-end"], ["Développeur web", "Intégrateur web"], ["accessibilité", "systèmes de design", "performance web"]]
+  },
+  "Backend Development": {
+    es: [["Desarrollador Backend", "Desarrollador Back End"], ["Ingeniero Backend"], ["bases de datos", "sistemas distribuidos", "diseño de APIs"]],
+    fr: [["Développeur backend", "Développeur back-end"], ["Ingénieur backend"], ["bases de données", "systèmes distribués", "conception d'API"]]
+  },
+  "Full Stack Development": {
+    es: [["Desarrollador Full Stack", "Desarrollador Fullstack"], ["Desarrollador de Aplicaciones Web"], ["diseño de bases de datos", "pruebas de integración"]],
+    fr: [["Développeur full stack", "Développeur fullstack"], ["Développeur d'applications web"], ["conception de bases de données", "tests d'intégration"]]
+  },
+  "Mobile Development": {
+    es: [["Desarrollador Móvil", "Desarrollador iOS", "Desarrollador Android"], ["Ingeniero Móvil"], ["aplicaciones móviles", "rendimiento de la aplicación"]],
+    fr: [["Développeur mobile", "Développeur iOS", "Développeur Android"], ["Ingénieur mobile"], ["applications mobiles", "performance mobile"]]
+  },
+  "Platform Engineering and SRE": {
+    es: [["Ingeniero DevOps", "Ingeniero de Plataforma", "Ingeniero de Confiabilidad"], ["Ingeniero de Infraestructura", "Ingeniero Cloud", "Ingeniero de Nube"], ["infraestructura como código", "observabilidad"]],
+    fr: [["Ingénieur DevOps", "Ingénieur de plateforme", "Ingénieur en fiabilité"], ["Ingénieur infrastructure", "Ingénieur cloud", "Ingénieur infonuagique"], ["infrastructure en tant que code", "observabilité"]]
+  },
+  "Quality Engineering and Test Automation": {
+    es: [["Ingeniero de Automatización de Pruebas", "Ingeniero de Calidad", "Analista QA"], ["Analista de Pruebas", "Tester"], ["pruebas automatizadas", "pruebas de regresión", "cobertura de pruebas"]],
+    fr: [["Ingénieur en automatisation des tests", "Ingénieur qualité logiciel", "Analyste assurance qualité"], ["Analyste QA", "Testeur"], ["tests automatisés", "tests de régression", "couverture de tests"]]
+  },
+  "AI and Machine Learning Engineering": {
+    es: [["Ingeniero de Machine Learning", "Ingeniero de Aprendizaje Automático", "Ingeniero de IA"], ["Científico Aplicado"], ["evaluación de modelos", "despliegue de modelos"]],
+    fr: [["Ingénieur en apprentissage automatique", "Ingénieur IA", "Ingénieur en intelligence artificielle"], ["Scientifique appliqué"], ["évaluation de modèles", "déploiement de modèles"]]
+  },
+  "Data and Analytics": {
+    es: [["Analista de Datos", "Analista de Inteligencia de Negocios", "Analista BI"], ["Desarrollador BI", "Analista de Reportes"], ["modelado de datos", "tableros", "visualización de datos"], ["Captura de Datos"]],
+    fr: [["Analyste de données", "Analyste en intelligence d'affaires", "Analyste BI"], ["Développeur BI"], ["modélisation de données", "tableaux de bord", "visualisation de données"], ["Saisie de données"]]
+  },
+  "Data Engineering": {
+    es: [["Ingeniero de Datos"], ["Desarrollador ETL", "Arquitecto de Datos"], ["pipelines de datos", "almacén de datos", "calidad de datos"]],
+    fr: [["Ingénieur de données", "Ingénieur données"], ["Développeur ETL", "Architecte de données"], ["pipelines de données", "entrepôt de données", "qualité des données"]]
+  },
+  "Cybersecurity": {
+    es: [["Ingeniero de Seguridad", "Ingeniero de Ciberseguridad"], ["Analista de Seguridad", "Analista de Ciberseguridad", "Consultor de Seguridad"], ["respuesta a incidentes", "gestión de vulnerabilidades", "modelado de amenazas"], ["Seguridad Física", "Guardia de Seguridad"]],
+    fr: [["Ingénieur en sécurité", "Ingénieur en cybersécurité"], ["Analyste en cybersécurité", "Analyste en sécurité", "Conseiller en sécurité"], ["réponse aux incidents", "gestion des vulnérabilités", "modélisation des menaces"], ["Sécurité physique", "Agent de sécurité"]]
+  },
+  "IT Infrastructure and Administration": {
+    es: [["Administrador de Sistemas", "Administrador de Redes", "Ingeniero de Infraestructura de TI"], ["Ingeniero de Redes", "Ingeniero de Sistemas"], ["administración de sistemas", "gestión de identidades", "redes"]],
+    fr: [["Administrateur de systèmes", "Administrateur systèmes", "Administrateur réseau"], ["Ingénieur réseau", "Ingénieur systèmes"], ["administration de systèmes", "gestion des identités", "dépannage réseau"]]
+  },
+  "IT Service Desk": {
+    es: [["Analista de Mesa de Ayuda", "Técnico de Soporte", "Especialista de Soporte de TI"], ["Soporte Técnico", "Técnico de Mesa de Servicio"], ["gestión de incidentes", "tickets", "base de conocimiento"]],
+    fr: [["Technicien en soutien informatique", "Analyste au centre de services", "Technicien de soutien"], ["Agent de soutien technique", "Technicien support"], ["gestion des incidents", "billets", "base de connaissances"]]
+  },
+  "IT Leadership": {
+    es: [["Director de TI", "Gerente de TI", "Director de Sistemas"], ["Gerente de Infraestructura", "Gerente de Operaciones de TI"], ["estrategia de TI", "gestión de proveedores", "gobierno de TI"]],
+    fr: [["Directeur des TI", "Directeur informatique", "Directeur des technologies de l'information"], ["Gestionnaire des opérations TI", "Directeur des infrastructures"], ["stratégie TI", "gestion des fournisseurs", "gouvernance des TI"]]
+  },
+  "Chief Executive Officer": {
+    es: [["Director General", "Director Ejecutivo"], ["Gerente General", "Presidente"], ["estrategia de negocio", "consejo de administración", "estado de resultados"]],
+    fr: [["Président-directeur général", "PDG", "Chef de la direction"], ["Directeur général", "Président"], ["stratégie d'affaires", "conseil d'administration", "croissance de l'entreprise"]]
+  },
+  "Chief Operating Officer": {
+    es: [["Director de Operaciones"], ["Gerente de Operaciones", "Vicepresidente de Operaciones"], ["modelo operativo", "excelencia operacional", "transformación del negocio"]],
+    fr: [["Chef de l'exploitation", "Directeur des opérations"], ["Vice-président des opérations", "Vice-président, opérations"], ["modèle opérationnel", "excellence opérationnelle", "transformation de l'entreprise"]]
+  },
+  "Chief Financial Officer": {
+    es: [["Director de Finanzas", "Director Financiero"], ["Gerente de Finanzas", "Vicepresidente de Finanzas"], ["planeación financiera", "planificación financiera", "flujo de efectivo"]],
+    fr: [["Chef de la direction financière", "Directeur financier"], ["Vice-président finances", "Directeur des finances"], ["planification financière", "flux de trésorerie", "répartition du capital"]]
+  },
+  "Chief Technology Officer": {
+    es: [["Director de Tecnología"], ["Vicepresidente de Ingeniería", "Director de Ingeniería"], ["estrategia tecnológica", "arquitectura de software", "hoja de ruta técnica"]],
+    fr: [["Chef de la technologie", "Directeur technique", "Directeur de la technologie"], ["Vice-président ingénierie", "Directeur de l'ingénierie"], ["stratégie technologique", "architecture logicielle", "feuille de route technique"]]
+  },
+  "Chief Information Officer": {
+    es: [["Director de Tecnologías de la Información", "Director de Sistemas"], ["Vicepresidente de TI"], ["sistemas empresariales", "gobierno de TI", "transformación digital"]],
+    fr: [["Dirigeant principal de l'information", "Directeur des systèmes d'information"], ["Vice-président TI", "Vice-président, technologies de l'information"], ["systèmes d'entreprise", "gouvernance des TI", "transformation numérique"]]
+  },
+  "Chief Information Security Officer": {
+    es: [["Director de Seguridad de la Información", "Oficial de Seguridad de la Información"], ["Gerente de Seguridad de la Información", "Director de Ciberseguridad"], ["estrategia de seguridad", "riesgo empresarial", "gobierno de seguridad"]],
+    fr: [["Chef de la sécurité de l'information", "Responsable de la sécurité des systèmes d'information", "RSSI"], ["Directeur de la sécurité de l'information", "Directeur cybersécurité"], ["stratégie de sécurité", "risques d'entreprise", "gouvernance de la sécurité"]]
+  },
+  "Chief Marketing Officer": {
+    es: [["Director de Marketing", "Director de Mercadotecnia"], ["Gerente de Marketing", "Vicepresidente de Marketing"], ["estrategia de marca", "estrategia comercial", "generación de demanda"]],
+    fr: [["Chef du marketing", "Directeur marketing", "Directeur du marketing"], ["Vice-président marketing"], ["stratégie de marque", "mise en marché", "génération de demande"]]
+  },
+  "Technical Recruiting": {
+    es: [["Reclutador Técnico", "Reclutador de TI", "Reclutador IT"], ["Especialista en Atracción de Talento", "Reclutador"], ["reclutamiento de TI", "entrevistas", "atracción de talento"]],
+    fr: [["Recruteur TI", "Recruteur technique", "Conseiller en acquisition de talents"], ["Partenaire en acquisition de talents", "Recruteur"], ["recrutement TI", "entrevues", "acquisition de talents"]]
+  },
+  "Talent Acquisition Leadership": {
+    es: [["Director de Atracción de Talento", "Director de Reclutamiento", "Gerente de Reclutamiento"], ["Gerente de Atracción de Talento", "Líder de Reclutamiento"], ["estrategia de reclutamiento", "marca empleadora", "planeación de la fuerza laboral"]],
+    fr: [["Directeur de l'acquisition de talents", "Directeur du recrutement"], ["Gestionnaire en acquisition de talents", "Chef du recrutement"], ["stratégie de recrutement", "marque employeur", "planification des effectifs"]]
+  },
+  "HR Executive and Chief People Officer": {
+    es: [["Director de Recursos Humanos", "Director de Capital Humano", "Vicepresidente de Recursos Humanos"], ["Gerente de Recursos Humanos", "Director de Personas"], ["estrategia de personas", "diseño organizacional", "planes de sucesión"]],
+    fr: [["Vice-président ressources humaines", "Directeur des ressources humaines", "Chef des ressources humaines"], ["Directeur RH", "Gestionnaire RH"], ["stratégie RH", "conception organisationnelle", "planification de la relève"]]
+  },
+  "Human Resources Business Partner": {
+    es: [["Socio de Negocio de Recursos Humanos", "Business Partner de RH", "HRBP"], ["Gerente de Recursos Humanos", "Gerente de Relaciones Laborales"], ["relaciones laborales", "gestión del desempeño", "clima laboral"]],
+    fr: [["Partenaire d'affaires RH", "Partenaire d'affaires en ressources humaines", "Conseiller en ressources humaines"], ["Gestionnaire RH", "Conseiller en relations de travail"], ["relations de travail", "gestion de la performance", "accompagnement des gestionnaires"]]
+  },
+  "In-House Counsel": {
+    es: [["Abogado Corporativo", "Gerente Legal", "Director Jurídico"], ["Asesor Legal", "Abogado"], ["contratos comerciales", "negociación de contratos", "gobierno corporativo"]],
+    fr: [["Conseiller juridique", "Avocat d'entreprise", "Chef du contentieux"], ["Juriste", "Avocat", "Directeur des affaires juridiques"], ["contrats commerciaux", "négociation de contrats", "gouvernance d'entreprise"]]
+  },
+  "Legal Operations": {
+    es: [["Gerente de Operaciones Legales", "Especialista en Operaciones Legales"], ["Gerente de Contratos", "Administrador de Contratos"], ["gestión de contratos", "tecnología legal", "despachos externos"]],
+    fr: [["Gestionnaire des opérations juridiques", "Directeur des opérations juridiques"], ["Gestionnaire des contrats", "Administrateur de contrats"], ["gestion des contrats", "technologie juridique", "cabinets externes"]]
+  },
+  "Privacy and Compliance": {
+    es: [["Oficial de Privacidad", "Oficial de Cumplimiento", "Gerente de Cumplimiento"], ["Abogado de Privacidad", "Delegado de Protección de Datos"], ["protección de datos", "cumplimiento regulatorio", "datos personales"]],
+    fr: [["Responsable de la protection des renseignements personnels", "Responsable de la conformité", "Gestionnaire de la conformité"], ["Délégué à la protection des données", "Conseiller en conformité"], ["protection des données", "conformité réglementaire", "renseignements personnels"]]
+  },
+  "B2B Sales and Account Executive": {
+    es: [["Ejecutivo de Cuenta", "Ejecutivo de Ventas", "Ejecutivo Comercial"], ["Gerente de Cuentas", "Gerente de Cuentas Clave"], ["cuota de ventas", "ventas complejas", "prospección"]],
+    fr: [["Directeur de comptes", "Représentant des ventes", "Chargé de comptes"], ["Gestionnaire de comptes", "Gestionnaire de comptes majeurs"], ["quota de ventes", "ventes complexes", "développement des affaires"]]
+  },
+  "Sales Leadership": {
+    es: [["Director de Ventas", "Director Comercial", "Vicepresidente de Ventas"], ["Gerente de Ventas", "Gerente Regional de Ventas"], ["estrategia comercial", "pronóstico de ventas", "equipo de ventas"]],
+    fr: [["Directeur des ventes", "Directeur commercial", "Vice-président ventes"], ["Directeur régional des ventes", "Chef des ventes"], ["stratégie commerciale", "prévisions des ventes", "équipe de vente"]]
+  },
+  "Sales Engineering": {
+    es: [["Ingeniero de Preventa", "Ingeniero de Ventas", "Ingeniero de Soluciones"], ["Consultor Preventa", "Arquitecto de Soluciones"], ["demostraciones de producto", "prueba de concepto", "ciclo de ventas"]],
+    fr: [["Ingénieur avant-vente", "Ingénieur solutions"], ["Conseiller avant-vente", "Architecte de solutions"], ["démonstrations de produit", "preuve de concept", "cycle de vente"]]
+  },
+  "Customer Success": {
+    es: [["Gerente de Éxito del Cliente", "Especialista en Éxito del Cliente"], ["Gerente de Cuentas", "Gerente de Onboarding"], ["adopción", "renovaciones", "retención de clientes"]],
+    fr: [["Gestionnaire de la réussite client", "Responsable de la réussite client", "Directeur de la réussite client"], ["Gestionnaire de comptes", "Responsable de l'intégration des clients"], ["adoption", "renouvellements", "fidélisation"]]
+  },
+  "Technical and Customer Support": {
+    es: [["Ingeniero de Soporte Técnico", "Especialista de Soporte", "Analista de Soporte"], ["Soporte Técnico", "Gerente de Soporte"], ["resolución de incidencias", "escalamientos", "base de conocimiento"]],
+    fr: [["Spécialiste du soutien technique", "Agent de soutien à la clientèle", "Analyste de soutien"], ["Technicien de soutien", "Gestionnaire du soutien à la clientèle"], ["résolution de problèmes", "escalades", "base de connaissances"]]
+  },
+  "Product Marketing": {
+    es: [["Gerente de Marketing de Producto", "Director de Marketing de Producto"], ["Gerente de Lanzamientos", "Gerente de Go-to-Market"], ["posicionamiento", "lanzamientos de producto", "habilitación de ventas"]],
+    fr: [["Gestionnaire du marketing produit", "Responsable marketing produit", "Directeur du marketing produit"], ["Gestionnaire de la mise en marché", "Chef de produit marketing"], ["positionnement", "lancements de produit", "mise en marché"]]
+  },
+  "Growth and Demand Generation": {
+    es: [["Gerente de Growth", "Gerente de Marketing Digital", "Gerente de Generación de Demanda"], ["Especialista en Performance", "Líder de Growth"], ["experimentación", "generación de demanda", "optimización de conversión", "adquisición de clientes"]],
+    fr: [["Gestionnaire marketing de croissance", "Gestionnaire de la génération de demande", "Responsable acquisition"], ["Spécialiste en marketing numérique", "Responsable growth"], ["génération de demande", "optimisation de la conversion", "acquisition de clients"]]
+  },
+  "Brand and Communications": {
+    es: [["Gerente de Marca", "Gerente de Comunicación", "Director de Marca"], ["Director de Comunicación Corporativa", "Gerente de Relaciones Públicas"], ["estrategia de marca", "relaciones con medios", "calendario editorial"]],
+    fr: [["Gestionnaire de marque", "Conseiller en communication", "Directeur de marque"], ["Directeur des communications", "Responsable des relations publiques"], ["stratégie de marque", "relations médias", "calendrier éditorial"]]
+  }
+};
+const LANGUAGE_TERM_FIELDS = ["titleStrong", "titleModerate", "bodyEvidence", "titleExclude"];
+// Adds an example's French and Spanish terms for the languages given, keeping every term already there.
+function withLanguageTerms(lists, templateName, languages) {
+  const terms = TEMPLATE_LANGUAGE_TERMS[templateName];
+  const out = {};
+  for (const key of LANGUAGE_TERM_FIELDS) out[key] = Array.isArray(lists[key]) ? [...lists[key]] : String(lists[key] || "").split("\n").map(x => x.trim()).filter(Boolean);
+  if (!terms) return out;
+  for (const lang of languages) {
+    if (!terms[lang]) continue;
+    const [primary, related, evidence, exclude = []] = terms[lang];
+    const add = (key, list) => {
+      const have = new Set(out[key].map(termNorm));
+      for (const term of list) if (!have.has(termNorm(term))) { have.add(termNorm(term)); out[key].push(term); }
+    };
+    add("titleStrong", primary);
+    add("titleModerate", related);
+    add("bodyEvidence", evidence);
+    add("titleExclude", [...TEMPLATE_LANGUAGE_EXCLUDES[lang], ...exclude]);
+  }
+  return out;
+}
+// The example in use gets the terms for languages checked later, when the country or posting
+// languages change.
+function addExampleLanguageTerms() {
+  const profile = profileById(activeProfileId);
+  if (!isExampleCopy(profile) || !TEMPLATE_LANGUAGE_TERMS[profile.template]) return;
+  const nation = nationOf(selectedCountry());
+  if (nation === "other") return;
+  const languages = chosenLanguages($("postingLanguages").value, nation);
+  const before = Object.fromEntries(LANGUAGE_TERM_FIELDS.map(key => [key, lines(key)]));
+  const after = withLanguageTerms(before, profile.template, languages);
+  const changed = LANGUAGE_TERM_FIELDS.filter(key => after[key].length !== before[key].length);
+  if (!changed.length) return;
+  for (const key of changed) $(key).value = after[key].join("\n");
+  refreshConfigWidgets();
+  changed.forEach(key => $(key).dispatchEvent(new Event("change", { bubbles: true })));
+  const added = languages.filter(lang => lang !== "en" && TEMPLATE_LANGUAGE_TERMS[profile.template][lang]);
+  profileStatus(added.length > 1 ? "French and Spanish titles and phrases were added to this example." : added[0] === "fr" ? "French titles and phrases were added to this example." : "Spanish titles and phrases were added to this example.");
+}
 const STARTER_PROFILE = PERSONAL_PROFILE_NAME
   ? { name: PERSONAL_PROFILE_NAME, settings: {} }
   : PUBLIC_PROFILE_GROUPS[0][1][0];
@@ -9340,12 +9559,18 @@ function sourceIssueCount() {
 function norm(s) {
   return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
+// Search terms and job text are compared without accents, so "Direccion" matches "Dirección" and
+// "Senior" matches "Sénior". norm() itself is unchanged: Done marks and match history use it as keys.
+function termNorm(s) {
+  const text = String(s || "");
+  return norm(/[^\x00-\x7f]/.test(text) ? text.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : text);
+}
 function hasAny(text, terms) {
-  const t = norm(text);
-  return terms.filter(term => term && t.includes(norm(term)));
+  const t = termNorm(text);
+  return terms.filter(term => term && t.includes(termNorm(term)));
 }
 function titleTokens(s) {
-  return norm(s).split(/\s+/).filter(Boolean);
+  return termNorm(s).split(/\s+/).filter(Boolean);
 }
 function hasOrderedTitleTokens(textTokens, termTokens, maxGap = 3) {
   if (termTokens.length < 2) return false;
@@ -9373,16 +9598,16 @@ function hasOrderedTitleTokens(textTokens, termTokens, maxGap = 3) {
   return false;
 }
 function hasAnyTitle(text, terms) {
-  const t = norm(text);
+  const t = termNorm(text);
   const tokens = titleTokens(text);
   return terms.filter(term => {
-    const q = norm(term);
+    const q = termNorm(term);
     if (!q) return false;
     return t.includes(q) || hasOrderedTitleTokens(tokens, titleTokens(term));
   });
 }
 function hasPhrase(text, term) {
-  return norm(text).includes(norm(term));
+  return termNorm(text).includes(termNorm(term));
 }
 const CRITERIA_FIELDS = [...Object.keys(DEFAULTS), ...Object.keys(RUN_DEFAULTS)];
 let profileLibrary = { defaultId: null, entries: [] };
@@ -14122,7 +14347,8 @@ function profileStatus(message) {
   $("profileStatus").textContent = message;
 }
 // An example keeps the active profile's location, salary, Posted within, scan hours and sources,
-// so trying another role does not reset where and how you search.
+// so trying another role does not reset where and how you search. It adds its French and Spanish
+// terms for the posting languages checked (TEMPLATE_LANGUAGE_TERMS).
 function exampleSettings(template) {
   const current = profileSnapshot();
   const keep = Object.fromEntries(Object.keys(RUN_DEFAULTS).filter(key => key in current).map(key => [key, current[key]]));
@@ -14130,6 +14356,8 @@ function exampleSettings(template) {
   delete settings.sourceList;
   if ("sourceList" in current) settings.sourceList = current.sourceList;
   if ("sourceChanges" in current) settings.sourceChanges = current.sourceChanges;
+  const nation = nationOf(selectedCountry());
+  if (nation !== "other") Object.assign(settings, withLanguageTerms(settings, template.name, chosenLanguages($("postingLanguages").value, nation)));
   return settings;
 }
 function closeProfileName() {
@@ -14757,6 +14985,9 @@ function init() {
     $(tabs[index][1]).focus();
   });
   CRITERIA_FIELDS.forEach(id => $(id).addEventListener("change", updateConfigSummary));
+  document.addEventListener("change", event => {
+    if (event.target?.name === "nation" || event.target?.id === "postingLanguages") setTimeout(addExampleLanguageTerms, 0);
+  });
   initConfigWidgets();
   initProfileControls();
   initThemePicker();
