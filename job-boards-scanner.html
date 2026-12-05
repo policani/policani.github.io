@@ -412,7 +412,580 @@
     --flow-trail:rgba(18, 92, 73, .42);
     --flow-bucket:rgba(18, 92, 73, .13);
   }
-  html:is([data-theme="warm-gray"], [data-theme="charcoal"], [data-theme="charcoal-inverse"], [data-theme="ice-blue"], [data-theme="electric-cyan"]) {
+  /* Palette themes: five source colors each; the other tokens are derived from them and contrast-checked. */
+  /* Forest & Lime: #2F4F1F, #F5F3E8, #A6C36F, #16210F, #DCE7C8 */
+  html[data-theme="forest-lime"] {
+    color-scheme:dark;
+    --ink:#fcfcf9;
+    --muted:#DCE7C8;
+    --bg:#2F4F1F;
+    --paper:#16210F;
+    --soft:#1c2a13;
+    --header:#253d18;
+    --line:#525a4c;
+    --divider:#364030;
+    --control-line:#7e8478;
+    --raised:#2a3423;
+    --shadow:0 1px 3px rgba(22, 33, 15, 0.3);
+    --accent:#A6C36F;
+    --accent-strong:#b9d08e;
+    --accent-soft:#334122;
+    --accent-line:#576a3a;
+    --green:#c3e88a;
+    --green-soft:#324123;
+    --green-line:#5f7543;
+    --amber:#e6c07f;
+    --amber-soft:#373a21;
+    --amber-line:#6d643e;
+    --red:#eba39b;
+    --red-soft:#383625;
+    --red-line:#6f584a;
+    --button-ink:#F5F3E8;
+    --primary:#4b782f;
+    --primary-hover:#446c2a;
+    --primary-line:#81a06d;
+    --enabled:#3e784c;
+    --enabled-hover:#386c44;
+    --enabled-line:#78a082;
+    --stop:#8a5c38;
+    --stop-hover:#7c5332;
+    --stop-line:#ad8d74;
+    --chart-good:#98b66b;
+    --chart-quiet:#7e8478;
+    --chart-warn:#bca069;
+    --chart-bad:#c0897f;
+    --progress-fill:#90ab61;
+    --progress-tick:#576a3a;
+    --flow-band:rgba(166, 195, 111, 0.1);
+    --flow-gate:#72796d;
+    --flow-pile-top:#565e51;
+    --flow-pile-bottom:#777d71;
+    --flow-dot:rgba(245, 243, 232, 0.88);
+    --flow-fall:rgba(220, 231, 200, 0.6);
+    --flow-trail:rgba(195, 232, 138, 0.38);
+    --flow-bucket:rgba(195, 232, 138, 0.11);
+  }
+  /* Moss & Parchment: #486B2C, #F4F1E8, #1F2A1B, #A7C67A, #6B8F4E */
+  html[data-theme="moss-parchment"] {
+    color-scheme:light;
+    --ink:#1F2A1B;
+    --muted:#60655a;
+    --bg:#dfe6cf;
+    --paper:#F4F1E8;
+    --soft:#e8ebda;
+    --header:#e9ecdc;
+    --line:#c5c5bb;
+    --divider:#dad9cf;
+    --control-line:#82857b;
+    --raised:#e5e3da;
+    --shadow:0 1px 3px rgba(31, 42, 27, 0.1);
+    --accent:#45672a;
+    --accent-strong:#395422;
+    --accent-soft:#d8dbca;
+    --accent-line:#a5b392;
+    --green:#376e26;
+    --green-soft:#dee3d1;
+    --green-line:#a5ba97;
+    --amber:#7a4f12;
+    --amber-soft:#e5dece;
+    --amber-line:#c1ad8e;
+    --red:#943a33;
+    --red-soft:#e8dbd2;
+    --red-line:#cca49c;
+    --button-ink:#F4F1E8;
+    --primary:#486B2C;
+    --primary-hover:#416028;
+    --primary-line:var(--primary);
+    --enabled:#2f6b48;
+    --enabled-hover:#2a6041;
+    --enabled-line:var(--enabled);
+    --stop:#88552e;
+    --stop-hover:#7a4c29;
+    --stop-line:var(--stop);
+    --chart-good:#668f56;
+    --chart-quiet:#94978c;
+    --chart-warn:#926f3d;
+    --chart-bad:#a75f57;
+    --progress-fill:#486B2C;
+    --progress-tick:#a5b392;
+    --flow-band:rgba(69, 103, 42, 0.1);
+    --flow-gate:#9fa196;
+    --flow-pile-top:#b8b9af;
+    --flow-pile-bottom:#9b9d92;
+    --flow-dot:rgba(31, 42, 27, 0.88);
+    --flow-fall:rgba(96, 101, 90, 0.6);
+    --flow-trail:rgba(55, 110, 38, 0.38);
+    --flow-bucket:rgba(55, 110, 38, 0.11);
+  }
+  /* Meadow & Walnut: #2E7D32, #F5F8F2, #1B1B1B, #8BC34A, #5D4037 */
+  html[data-theme="meadow-walnut"] {
+    color-scheme:light;
+    --ink:#1B1B1B;
+    --muted:#656664;
+    --bg:#e0ecd2;
+    --paper:#F5F8F2;
+    --soft:#e9f1e0;
+    --header:#eaf2e2;
+    --line:#c5c7c3;
+    --divider:#dbddd8;
+    --control-line:#878985;
+    --raised:#e6e9e3;
+    --shadow:0 1px 3px rgba(27, 27, 27, 0.1);
+    --accent:#286e2c;
+    --accent-strong:#215a24;
+    --accent-soft:#d4e2d2;
+    --accent-line:#99ba99;
+    --green:#2a732e;
+    --green-soft:#dde9db;
+    --green-line:#a0c0a0;
+    --amber:#7a4f12;
+    --amber-soft:#e6e4d7;
+    --amber-line:#c1b194;
+    --red:#943a33;
+    --red-soft:#e9e1db;
+    --red-line:#cca8a2;
+    --button-ink:#F5F8F2;
+    --primary:#2E7D32;
+    --primary-hover:#29702d;
+    --primary-line:var(--primary);
+    --enabled:#2f6b48;
+    --enabled-hover:#2a6041;
+    --enabled-line:var(--enabled);
+    --stop:#88552e;
+    --stop-hover:#7a4c29;
+    --stop-line:var(--stop);
+    --chart-good:#5d945f;
+    --chart-quiet:#939591;
+    --chart-warn:#93713f;
+    --chart-bad:#a76059;
+    --progress-fill:#2E7D32;
+    --progress-tick:#99ba99;
+    --flow-band:rgba(40, 110, 44, 0.1);
+    --flow-gate:#9ea09c;
+    --flow-pile-top:#b8bab6;
+    --flow-pile-bottom:#999b98;
+    --flow-dot:rgba(93, 64, 55, 0.88);
+    --flow-fall:rgba(101, 102, 100, 0.6);
+    --flow-trail:rgba(42, 115, 46, 0.38);
+    --flow-bucket:rgba(42, 115, 46, 0.11);
+  }
+  /* Sky & Navy: #00B7FF, #0F172A, #FFFFFF, #38BDF8, #DFF6FF */
+  html[data-theme="sky-navy"] {
+    color-scheme:light;
+    --ink:#090e19;
+    --muted:#3f4245;
+    --bg:#DFF6FF;
+    --paper:#FFFFFF;
+    --soft:#effaff;
+    --header:#38BDF8;
+    --line:#c9cacc;
+    --divider:#e1e2e3;
+    --control-line:#8d9095;
+    --raised:#eeeff0;
+    --shadow:0 1px 3px rgba(15, 23, 42, 0.1);
+    --accent:#004661;
+    --accent-strong:#003950;
+    --accent-soft:#d6e1e6;
+    --accent-line:#8cacb8;
+    --green:#2f6b3f;
+    --green-soft:#e6ede8;
+    --green-line:#a8c1ae;
+    --amber:#7a4f12;
+    --amber-soft:#efeae3;
+    --amber-line:#c7b59b;
+    --red:#943a33;
+    --red-soft:#f2e7e7;
+    --red-line:#d2aca9;
+    --button-ink:#FFFFFF;
+    --primary:#0F172A;
+    --primary-hover:#0e1526;
+    --primary-line:var(--primary);
+    --enabled:#2f6b48;
+    --enabled-hover:#2a6041;
+    --enabled-line:var(--enabled);
+    --stop:#88552e;
+    --stop-hover:#7a4c29;
+    --stop-line:var(--stop);
+    --chart-good:#63906f;
+    --chart-quiet:#909398;
+    --chart-warn:#957241;
+    --chart-bad:#a9615c;
+    --progress-fill:#0F172A;
+    --progress-tick:#8cacb8;
+    --flow-band:rgba(0, 70, 97, 0.1);
+    --flow-gate:#9d9fa3;
+    --flow-pile-top:#babcbf;
+    --flow-pile-bottom:#989a9e;
+    --flow-dot:rgba(0, 157, 219, 0.88);
+    --flow-fall:rgba(63, 66, 69, 0.6);
+    --flow-trail:rgba(47, 107, 63, 0.38);
+    --flow-bucket:rgba(47, 107, 63, 0.11);
+  }
+  /* Midnight & Gold: #020617, #2563EB, #FACC15, #FFFFFF, #1E3A8A */
+  html[data-theme="midnight-gold"] {
+    color-scheme:dark;
+    --ink:#FFFFFF;
+    --muted:#c3cde6;
+    --bg:#020617;
+    --paper:#0b1838;
+    --soft:#081127;
+    --header:#10224f;
+    --line:#4a546c;
+    --divider:#2d3854;
+    --control-line:#798092;
+    --raised:#212d4a;
+    --shadow:0 1px 3px rgba(2, 6, 23, 0.3);
+    --accent:#FACC15;
+    --accent-strong:#fbd53f;
+    --accent-soft:#3b3c31;
+    --accent-line:#776928;
+    --green:#9fd49a;
+    --green-soft:#233648;
+    --green-line:#496761;
+    --amber:#fdba74;
+    --amber-soft:#323242;
+    --amber-line:#715c51;
+    --red:#eba39b;
+    --red-soft:#2f2e48;
+    --red-line:#695262;
+    --button-ink:#FFFFFF;
+    --primary:#2563EB;
+    --primary-hover:#2159d4;
+    --primary-line:#6692f1;
+    --enabled:#3f7a4e;
+    --enabled-hover:#396e46;
+    --enabled-line:#79a283;
+    --stop:#8a5c38;
+    --stop-hover:#966c4c;
+    --stop-line:#ad8d74;
+    --chart-good:#7aa582;
+    --chart-quiet:#798092;
+    --chart-warn:#cd9a68;
+    --chart-bad:#be8787;
+    --progress-fill:#d6b11a;
+    --progress-tick:#776928;
+    --flow-band:rgba(250, 204, 21, 0.1);
+    --flow-gate:#6d7488;
+    --flow-pile-top:#4f5970;
+    --flow-pile-bottom:#71798c;
+    --flow-dot:rgba(250, 204, 21, 0.88);
+    --flow-fall:rgba(195, 205, 230, 0.6);
+    --flow-trail:rgba(159, 212, 154, 0.38);
+    --flow-bucket:rgba(159, 212, 154, 0.11);
+  }
+  /* Indigo & Lavender: #5A4FCF, #2D2A6A, #C89AF7, #F5EAFB, #14102A */
+  html[data-theme="indigo-lavender"] {
+    color-scheme:dark;
+    --ink:#F5EAFB;
+    --muted:#d3c4e8;
+    --bg:#14102A;
+    --paper:#221f52;
+    --soft:#1b1740;
+    --header:#2D2A6A;
+    --line:#59547e;
+    --divider:#403b6a;
+    --control-line:#817a9e;
+    --raised:#353161;
+    --shadow:0 1px 3px rgba(20, 16, 42, 0.3);
+    --accent:#C89AF7;
+    --accent-strong:#d2acf8;
+    --accent-soft:#433873;
+    --accent-line:#6d569c;
+    --green:#9fd49a;
+    --green-soft:#363c5e;
+    --green-line:#566b70;
+    --amber:#e6c07f;
+    --amber-soft:#413959;
+    --amber-line:#746365;
+    --red:#eba39b;
+    --red-soft:#42345e;
+    --red-line:#765671;
+    --button-ink:#FFFFFF;
+    --primary:#5A4FCF;
+    --primary-hover:#6a61d4;
+    --primary-line:#8c84dd;
+    --enabled:#3f7a4e;
+    --enabled-hover:#396e46;
+    --enabled-line:#79a283;
+    --stop:#8a5c38;
+    --stop-hover:#966c4c;
+    --stop-line:#ad8d74;
+    --chart-good:#80a788;
+    --chart-quiet:#817a9e;
+    --chart-warn:#bfa076;
+    --chart-bad:#c3898c;
+    --progress-fill:#af88de;
+    --progress-tick:#6d569c;
+    --flow-band:rgba(200, 154, 247, 0.1);
+    --flow-gate:#767096;
+    --flow-pile-top:#5d5881;
+    --flow-pile-bottom:#7b7499;
+    --flow-dot:rgba(200, 154, 247, 0.88);
+    --flow-fall:rgba(211, 196, 232, 0.6);
+    --flow-trail:rgba(159, 212, 154, 0.38);
+    --flow-bucket:rgba(159, 212, 154, 0.11);
+  }
+  /* Plum & Lilac: #F7F2F0, #6B2D84, #B497BD, #E9D9EA, #2F1B3A */
+  html[data-theme="plum-lilac"] {
+    color-scheme:light;
+    --ink:#2F1B3A;
+    --muted:#675c6b;
+    --bg:#E9D9EA;
+    --paper:#F7F2F0;
+    --soft:#efe4ed;
+    --header:#efe4ee;
+    --line:#cbc3c8;
+    --divider:#dfd8da;
+    --control-line:#8a808b;
+    --raised:#e9e3e3;
+    --shadow:0 1px 3px rgba(47, 27, 58, 0.1);
+    --accent:#6B2D84;
+    --accent-strong:#58256c;
+    --accent-soft:#e1d2df;
+    --accent-line:#b899bf;
+    --green:#2f6b3f;
+    --green-soft:#dfe2db;
+    --green-line:#a3b9a6;
+    --amber:#7a4f12;
+    --amber-soft:#e8ded5;
+    --amber-line:#c2ae93;
+    --red:#943a33;
+    --red-soft:#ebdcd9;
+    --red-line:#cda5a1;
+    --button-ink:#F7F2F0;
+    --primary:#6B2D84;
+    --primary-hover:#602877;
+    --primary-line:var(--primary);
+    --enabled:#2f6b48;
+    --enabled-hover:#2a6041;
+    --enabled-line:var(--enabled);
+    --stop:#88552e;
+    --stop-hover:#7a4c29;
+    --stop-line:var(--stop);
+    --chart-good:#618d6b;
+    --chart-quiet:#9d919e;
+    --chart-warn:#93703e;
+    --chart-bad:#a85f59;
+    --progress-fill:#6B2D84;
+    --progress-tick:#b899bf;
+    --flow-band:rgba(107, 45, 132, 0.1);
+    --flow-gate:#a79ca7;
+    --flow-pile-top:#bfb6bd;
+    --flow-pile-bottom:#a398a4;
+    --flow-dot:rgba(107, 45, 132, 0.88);
+    --flow-fall:rgba(103, 92, 107, 0.6);
+    --flow-trail:rgba(47, 107, 63, 0.38);
+    --flow-bucket:rgba(47, 107, 63, 0.11);
+  }
+  /* Blush & Mauve: #FDF7F7, #E7A5AD, #F6D1D6, #6D4C57, #FFF1F3 */
+  html[data-theme="blush-mauve"] {
+    color-scheme:light;
+    --ink:#3d2a31;
+    --muted:#665b5e;
+    --bg:#F6D1D6;
+    --paper:#FDF7F7;
+    --soft:#fbe8eb;
+    --header:#FFF1F3;
+    --line:#d3cacb;
+    --divider:#e6dedf;
+    --control-line:#908588;
+    --raised:#f0e9e9;
+    --shadow:0 1px 3px rgba(109, 76, 87, 0.1);
+    --accent:#6D4C57;
+    --accent-strong:#593e47;
+    --accent-soft:#e6dcdd;
+    --accent-line:#bcaaaf;
+    --green:#2f6b3f;
+    --green-soft:#e4e6e1;
+    --green-line:#a6bcaa;
+    --amber:#7a4f12;
+    --amber-soft:#ede3dc;
+    --amber-line:#c6b097;
+    --red:#943a33;
+    --red-soft:#f0e0df;
+    --red-line:#d1a8a5;
+    --button-ink:#FDF7F7;
+    --primary:#6D4C57;
+    --primary-hover:#62444e;
+    --primary-line:var(--primary);
+    --enabled:#2f6b48;
+    --enabled-hover:#2a6041;
+    --enabled-line:var(--enabled);
+    --stop:#88552e;
+    --stop-hover:#7a4c29;
+    --stop-line:var(--stop);
+    --chart-good:#628e6d;
+    --chart-quiet:#a79b9e;
+    --chart-warn:#947140;
+    --chart-bad:#a9605a;
+    --progress-fill:#6D4C57;
+    --progress-tick:#bcaaaf;
+    --flow-band:rgba(109, 76, 87, 0.1);
+    --flow-gate:#b0a5a8;
+    --flow-pile-top:#c7bec0;
+    --flow-pile-bottom:#aca1a4;
+    --flow-dot:rgba(109, 76, 87, 0.88);
+    --flow-fall:rgba(102, 91, 94, 0.6);
+    --flow-trail:rgba(47, 107, 63, 0.38);
+    --flow-bucket:rgba(47, 107, 63, 0.11);
+  }
+  /* Rose & Cocoa: #E8B6B8, #FFF8F7, #5B4A42, #F5D6D8, #B97C80 */
+  html[data-theme="rose-cocoa"] {
+    color-scheme:light;
+    --ink:#271f1c;
+    --muted:#524d4b;
+    --bg:#E8B6B8;
+    --paper:#FFF8F7;
+    --soft:#f9e6e6;
+    --header:#F5D6D8;
+    --line:#cfc8c7;
+    --divider:#e5dedd;
+    --control-line:#8b8482;
+    --raised:#f1eae9;
+    --shadow:0 1px 3px rgba(91, 74, 66, 0.1);
+    --accent:#5B4A42;
+    --accent-strong:#4b3d36;
+    --accent-soft:#e5dcda;
+    --accent-line:#b5aaa6;
+    --green:#2f6b3f;
+    --green-soft:#e6e7e1;
+    --green-line:#a8bdaa;
+    --amber:#7a4f12;
+    --amber-soft:#efe4dc;
+    --amber-line:#c7b197;
+    --red:#943a33;
+    --red-soft:#f2e1df;
+    --red-line:#d2a8a5;
+    --button-ink:#FFF8F7;
+    --primary:#5B4A42;
+    --primary-hover:#52433b;
+    --primary-line:var(--primary);
+    --enabled:#2f6b48;
+    --enabled-hover:#2a6041;
+    --enabled-line:var(--enabled);
+    --stop:#88552e;
+    --stop-hover:#7a4c29;
+    --stop-line:var(--stop);
+    --chart-good:#638e6d;
+    --chart-quiet:#9e9694;
+    --chart-warn:#957140;
+    --chart-bad:#a9605a;
+    --progress-fill:#5B4A42;
+    --progress-tick:#b5aaa6;
+    --flow-band:rgba(91, 74, 66, 0.1);
+    --flow-gate:#a9a19f;
+    --flow-pile-top:#c3bbba;
+    --flow-pile-bottom:#a49d9b;
+    --flow-dot:rgba(185, 124, 128, 0.88);
+    --flow-fall:rgba(82, 77, 75, 0.6);
+    --flow-trail:rgba(47, 107, 63, 0.38);
+    --flow-bucket:rgba(47, 107, 63, 0.11);
+  }
+  /* Linen & Taupe: #FAF4F6, #DED2D0, #B09D91, #C2B2AE, #9F8062 */
+  html[data-theme="linen-taupe"] {
+    color-scheme:light;
+    --ink:#372d27;
+    --muted:#5f5a57;
+    --bg:#DED2D0;
+    --paper:#FAF4F6;
+    --soft:#ebe1e1;
+    --header:#ece4e3;
+    --line:#cfc8c8;
+    --divider:#e3dcdd;
+    --control-line:#857e7d;
+    --raised:#ede6e8;
+    --shadow:0 1px 3px rgba(159, 128, 98, 0.1);
+    --accent:#6c5743;
+    --accent-strong:#594737;
+    --accent-soft:#e3dbd9;
+    --accent-line:#baada5;
+    --green:#2f6b3f;
+    --green-soft:#e2e4e0;
+    --green-line:#a5baa9;
+    --amber:#7a4f12;
+    --amber-soft:#ebe0db;
+    --amber-line:#c4af96;
+    --red:#943a33;
+    --red-soft:#eededf;
+    --red-line:#cfa6a4;
+    --button-ink:#FAF4F6;
+    --primary:#7d6249;
+    --primary-hover:#705842;
+    --primary-line:var(--primary);
+    --enabled:#2f6b48;
+    --enabled-hover:#2a6041;
+    --enabled-line:var(--enabled);
+    --stop:#88552e;
+    --stop-hover:#7a4c29;
+    --stop-line:var(--stop);
+    --chart-good:#628d6d;
+    --chart-quiet:#a29a99;
+    --chart-warn:#947040;
+    --chart-bad:#a85f5a;
+    --progress-fill:#7d6249;
+    --progress-tick:#baada5;
+    --flow-band:rgba(108, 87, 67, 0.1);
+    --flow-gate:#aca4a3;
+    --flow-pile-top:#c3bcbc;
+    --flow-pile-bottom:#a8a09f;
+    --flow-dot:rgba(159, 128, 98, 0.88);
+    --flow-fall:rgba(95, 90, 87, 0.6);
+    --flow-trail:rgba(47, 107, 63, 0.38);
+    --flow-bucket:rgba(47, 107, 63, 0.11);
+  }
+  /* Espresso & Cream: #FBF4EC, #632405, #E4DBD2, #C1B1A0, #421602 */
+  html[data-theme="espresso-cream"] {
+    color-scheme:light;
+    --ink:#421602;
+    --muted:#72594c;
+    --bg:#E4DBD2;
+    --paper:#FBF4EC;
+    --soft:#eee6de;
+    --header:#efe7de;
+    --line:#d2c3b9;
+    --divider:#e5d9d0;
+    --control-line:#947f73;
+    --raised:#eee4dc;
+    --shadow:0 1px 3px rgba(66, 22, 2, 0.1);
+    --accent:#632405;
+    --accent-strong:#511e04;
+    --accent-soft:#e3d3c7;
+    --accent-line:#b79684;
+    --green:#2f6b3f;
+    --green-soft:#e3e4d7;
+    --green-line:#a5baa3;
+    --amber:#7a4f12;
+    --amber-soft:#ece0d2;
+    --amber-line:#c5af90;
+    --red:#943a33;
+    --red-soft:#efded6;
+    --red-line:#d0a69e;
+    --button-ink:#FBF4EC;
+    --primary:#632405;
+    --primary-hover:#592004;
+    --primary-line:var(--primary);
+    --enabled:#2f6b48;
+    --enabled-hover:#2a6041;
+    --enabled-line:var(--enabled);
+    --stop:#88552e;
+    --stop-hover:#7a4c29;
+    --stop-line:var(--stop);
+    --chart-good:#628d6a;
+    --chart-quiet:#a89083;
+    --chart-warn:#94703e;
+    --chart-bad:#a95f58;
+    --progress-fill:#632405;
+    --progress-tick:#b79684;
+    --flow-band:rgba(99, 36, 5, 0.1);
+    --flow-gate:#b19b8e;
+    --flow-pile-top:#c7b6aa;
+    --flow-pile-bottom:#ad978a;
+    --flow-dot:rgba(99, 36, 5, 0.88);
+    --flow-fall:rgba(114, 89, 76, 0.6);
+    --flow-trail:rgba(47, 107, 63, 0.38);
+    --flow-bucket:rgba(47, 107, 63, 0.11);
+  }
+  html:is([data-theme="warm-gray"], [data-theme="charcoal"], [data-theme="charcoal-inverse"], [data-theme="ice-blue"], [data-theme="electric-cyan"], [data-theme="forest-lime"], [data-theme="moss-parchment"], [data-theme="meadow-walnut"], [data-theme="sky-navy"], [data-theme="midnight-gold"], [data-theme="indigo-lavender"], [data-theme="plum-lilac"], [data-theme="blush-mauve"], [data-theme="rose-cocoa"], [data-theme="linen-taupe"], [data-theme="espresso-cream"]) {
     --field-line:var(--control-line);
     --placeholder:var(--muted);
     --secondary-line:var(--control-line);
@@ -1098,6 +1671,17 @@
         <option value="charcoal-inverse" data-flow-color="Teal" selected>Charcoal Inverse</option>
         <option value="ice-blue" data-flow-color="Blue">Ice Blue</option>
         <option value="electric-cyan" data-flow-color="Blue">Electric Cyan</option>
+        <option value="forest-lime" data-flow-color="Cream">Forest &amp; Lime</option>
+        <option value="moss-parchment" data-flow-color="Black">Moss &amp; Parchment</option>
+        <option value="meadow-walnut" data-flow-color="Brown">Meadow &amp; Walnut</option>
+        <option value="sky-navy" data-flow-color="Sky">Sky &amp; Navy</option>
+        <option value="midnight-gold" data-flow-color="Gold">Midnight &amp; Gold</option>
+        <option value="indigo-lavender" data-flow-color="Lavender">Indigo &amp; Lavender</option>
+        <option value="plum-lilac" data-flow-color="Plum">Plum &amp; Lilac</option>
+        <option value="blush-mauve" data-flow-color="Mauve">Blush &amp; Mauve</option>
+        <option value="rose-cocoa" data-flow-color="Rose">Rose &amp; Cocoa</option>
+        <option value="linen-taupe" data-flow-color="Taupe">Linen &amp; Taupe</option>
+        <option value="espresso-cream" data-flow-color="Rust">Espresso &amp; Cream</option>
       </select>
       <label class="sr-only" for="langSelect">Language</label>
       <select id="langSelect" translate="no">
@@ -1693,6 +2277,17 @@ const UI_STRINGS = [
   ["Charcoal Inverse", "Anthracite inversé", "Carbón invertido"],
   ["Ice Blue", "Bleu glacier", "Azul hielo"],
   ["Electric Cyan", "Cyan électrique", "Cian eléctrico"],
+  ["Forest & Lime", "Forêt et citron vert", "Bosque y lima"],
+  ["Moss & Parchment", "Mousse et parchemin", "Musgo y pergamino"],
+  ["Meadow & Walnut", "Prairie et noyer", "Pradera y nogal"],
+  ["Sky & Navy", "Ciel et marine", "Cielo y marino"],
+  ["Midnight & Gold", "Minuit et or", "Medianoche y oro"],
+  ["Indigo & Lavender", "Indigo et lavande", "Índigo y lavanda"],
+  ["Plum & Lilac", "Prune et lilas", "Ciruela y lila"],
+  ["Blush & Mauve", "Rose poudré et mauve", "Rubor y malva"],
+  ["Rose & Cocoa", "Rose et cacao", "Rosa y cacao"],
+  ["Linen & Taupe", "Lin et taupe", "Lino y topo"],
+  ["Espresso & Cream", "Expresso et crème", "Espresso y crema"],
   ["Turning Continuous Scan on starts a search now using your Posted within window, then starts the next scan 30 seconds after each one finishes (and at least 15 minutes after it started), repeating only during your Continuous Scan hours (set in Configuration), while this tab is open and awake. Each repeat checks jobs posted since the previous scan started. Turning it off lets a scan already in progress finish.",
    "Activer l'analyse continue lance une recherche maintenant avec votre date de publication, puis lance l'analyse suivante 30 secondes après la fin de chacune (et au moins 15 minutes après son début), uniquement pendant vos heures d'analyse continue (réglées dans Configuration), tant que cet onglet reste ouvert et actif. Chaque reprise vérifie les offres publiées depuis le début de l'analyse précédente. La désactiver laisse finir une analyse déjà en cours.",
    "Activar el escaneo continuo inicia una búsqueda ahora con tu fecha de publicación y luego inicia el siguiente escaneo 30 segundos después de que termine cada uno (y al menos 15 minutos después de que empezó), solo durante tu horario de escaneo continuo (definido en Configuración), mientras esta pestaña esté abierta y activa. Cada repetición revisa las ofertas publicadas desde que empezó el escaneo anterior. Desactivarlo deja terminar un escaneo en curso."],
@@ -1992,6 +2587,17 @@ UI_STRINGS.push(
   ["Every posting the scan reads, and where it stops", "Chaque offre lue par l'analyse, et où elle s'arrête", "Cada oferta que lee el escaneo y dónde se detiene"],
   ["Blue", "Les points bleus", "Los puntos azules"],
   ["Teal", "Les points turquoise", "Los puntos turquesa"],
+  ["Cream", "Les points crème", "Los puntos crema"],
+  ["Black", "Les points noirs", "Los puntos negros"],
+  ["Brown", "Les points bruns", "Los puntos marrones"],
+  ["Sky", "Les points bleu ciel", "Los puntos celestes"],
+  ["Gold", "Les points dorés", "Los puntos dorados"],
+  ["Lavender", "Les points lavande", "Los puntos lavanda"],
+  ["Plum", "Les points prune", "Los puntos ciruela"],
+  ["Mauve", "Les points mauves", "Los puntos malva"],
+  ["Rose", "Les points roses", "Los puntos rosa"],
+  ["Taupe", "Les points taupe", "Los puntos topo"],
+  ["Rust", "Les points rouille", "Los puntos óxido"],
   ["dots are postings moving through your filters. Each pile is what one check removed. Green dots are Main candidates.", "sont les offres qui traversent vos filtres. Chaque pile est ce qu'une vérification a retiré. Les points verts sont les candidats principaux.", "son las ofertas que pasan por tus filtros. Cada montón es lo que quitó una revisión. Los puntos verdes son candidatos principales."],
   ["Idle", "En attente", "Inactivo"],
   ["since {0}, kept after restarts", "depuis le {0}, conservé après les redémarrages", "desde {0}, se conserva tras reiniciar"],
