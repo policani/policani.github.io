@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Job Boards Scanner | Marco Policani</title>
-<meta name="description" content="Scan job-board results against a saved role profile, then review and rank relevant openings in one browser-based workspace.">
+<meta name="description" content="Free browser tool that finds and ranks jobs from employer job boards in the United States, Canada or Mexico. Works in English, French or Spanish.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://policani.net/job-boards-scanner.html">
 <style>
@@ -1621,6 +1621,7 @@
   <div class="card feedback-card" id="feedbackBox">
     <h2>Send feedback</h2>
     <p class="hint">Report a bug, suggest a feature, or ask a question about the scanner.</p>
+    <p class="hint" id="feedbackEnglish" hidden>Please write in English; messages are read in English only.</p>
     <form id="feedbackForm" novalidate>
       <div class="feedback-grid">
         <div>
@@ -2453,6 +2454,7 @@ UI_STRINGS.push(
   // Feedback
   ["Send feedback", "Envoyer un commentaire", "Enviar comentarios"],
   ["Report a bug, suggest a feature, or ask a question about the scanner.", "Signalez un bogue, proposez une fonction ou posez une question sur l'outil.", "Informa un error, sugiere una función o haz una pregunta sobre el escáner."],
+  ["Please write in English; messages are read in English only.", "Merci d'écrire en anglais : les messages sont lus en anglais uniquement.", "Por favor, escribe en inglés: los mensajes solo se leen en inglés."],
   ["Type", "Type", "Tipo"],
   ["Bug report", "Signalement de bogue", "Informe de error"],
   ["Feature request", "Demande de fonction", "Solicitud de función"],
@@ -2665,6 +2667,8 @@ function uiStart() {
     });
   }
   if (UI_LANG === "en") return;
+  // Feedback is read in English: say so when the page is in French or Spanish.
+  if ($("feedbackEnglish")) $("feedbackEnglish").hidden = false;
   uiLoad();
   // Messages shown in browser dialogs. (The dashboard canvas translates in its own fit and wrap.)
   for (const name of ["alert", "confirm", "prompt"]) {
