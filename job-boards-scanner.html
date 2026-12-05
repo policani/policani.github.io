@@ -838,7 +838,7 @@
   .toolbar .toolbar-age-select { width:auto; padding:5px 8px; margin-right:4px; }
   /* The header stays one thin row (see fitTopbar): when the toolbar would wrap, the title goes first,
      then the Posted within label. Both stay available to screen readers; the menu keeps its tooltip. */
-  .topbar.fit-brand .brand, .topbar.fit-label .toolbar-age { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+  .topbar.fit-brand .brand, .topbar.fit-label .toolbar-age, .topbar.fit-label .toolbar-theme label { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
   /* Toggles show a dot: hollow when off, filled when on. A running search and an available Stop are solid. */
   .toolbar button[aria-pressed]::before, .toolbar button.is-running::before {
     content:""; display:inline-block; width:8px; height:8px; margin-right:7px; border-radius:50%;
@@ -973,6 +973,10 @@
 
   .cfg-field { margin-top:16px; min-width:0; }
   .cfg-subfield { margin-top:10px; }
+  .config-view .cfg-subhead { margin:18px 0 0; padding-top:12px; border-top:1px solid var(--line); font-size:.8125rem; font-weight:700; color:var(--muted); }
+  .config-view .cfg-subhead:first-of-type { border-top:0; padding-top:0; }
+  .cfg-places.is-inactive .cfg-field { opacity:.55; }
+  .cfg-place-off { grid-column:1 / -1; margin:12px 0 0; }
   .config-view fieldset.cfg-subfield { margin-top:14px; }
   .config-view .cfg-label { display:block; margin:0 0 6px; padding:0; font-size:.8125rem; font-weight:600; line-height:1.35; color:var(--ink); }
   .config-view .cfg-label .count { font-weight:600; color:var(--muted); font-variant-numeric:tabular-nums; }
@@ -1003,7 +1007,7 @@
   .cfg-scan-hours select { width:auto; min-width:7.5em; }
   .cfg-weights-foot { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; margin-top:12px; }
   .cfg-toggles { display:flex; flex-wrap:wrap; gap:8px; }
-  .config-view .cfg-toggle { display:inline-flex; align-items:center; gap:7px; min-height:36px; min-width:104px; margin:0; padding:6px 12px 6px 10px; border:1px solid var(--line); border-radius:8px; background:var(--paper); font-size:.8125rem; font-weight:400; line-height:1.3; color:var(--ink); cursor:pointer; }
+  .config-view .cfg-toggle { display:inline-flex; align-items:center; gap:7px; min-height:36px; min-width:104px; margin:0; padding:6px 12px 6px 10px; border:1px solid var(--line); border-radius:8px; background:var(--paper); font-size:.8125rem; font-weight:400; line-height:1.3; color:var(--ink); cursor:pointer; white-space:nowrap; }
   .config-view .cfg-toggle:hover { border-color:var(--accent-line); }
   .config-view .cfg-toggle:has(input:checked) { background:var(--accent-soft); border-color:var(--accent); color:var(--accent-strong); }
   .config-view .cfg-toggle:has(input:focus-visible) { outline:2px solid var(--accent); outline-offset:2px; }
@@ -1094,6 +1098,12 @@
         <option value="charcoal-inverse" data-flow-color="Teal">Charcoal Inverse</option>
         <option value="ice-blue" data-flow-color="Blue">Ice Blue</option>
         <option value="electric-cyan" data-flow-color="Blue">Electric Cyan</option>
+      </select>
+      <label class="sr-only" for="langSelect">Language</label>
+      <select id="langSelect" translate="no">
+        <option value="en" lang="en">English</option>
+        <option value="fr" lang="fr">Français</option>
+        <option value="es" lang="es">Español</option>
       </select>
     </div>
   </div>
@@ -1216,6 +1226,176 @@
       <h3 class="cfg-group-title">What to rule out</h3>
       <p class="cfg-group-line">A job that fails any of these is screened out before scoring.</p>
     </div>
+    <section class="cfg-section cfg-screens" aria-labelledby="secWhere">
+      <div class="cfg-section-head">
+        <h3 class="cfg-section-title" id="secWhere">Where &amp; when<span class="sr-only">, </span><span class="effect-tag tag-screens"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 1.5h10L7.2 6.4V10L4.8 11.2V6.4Z" fill="currentColor"/></svg>Screens out jobs</span></h3>
+      </div>
+      <p class="cfg-section-line">A job must pass every setting here. Within Work arrangement and Required working hours, any checked option can match. States and metro areas apply to hybrid and onsite roles.</p>
+      <details class="cfg-how">
+        <summary>How this works<span class="sr-only">, Where &amp; when</span></summary>
+        <div class="cfg-how-body">
+          <p>Country decides which filters appear. United States searches offer states, US metro areas and US time zones. Canada searches offer provinces and territories, Canadian metro areas, Canadian time zones (Atlantic and Newfoundland included) and a salary minimum in Canadian dollars, and they accept postings written in French. Mexico searches offer Mexican states, Mexican metro areas, North American time zones and a yearly salary minimum in pesos, and they accept postings written in Spanish. Other matches the country name in the job's location. Remote, hybrid and onsite work the same way in every country.</p>
+          <p>Posting languages keeps postings written in the checked languages, wherever the job is located. Each country starts with its own languages, and changing the country starts them over. A title marked for the German market, such as "(m/w/d)", is always screened out.</p>
+          <p>United States, Canada and Mexico searches screen out jobs based in another country. A Main candidate needs a location in the chosen country or a statement that the job hires there or worldwide; a job that doesn't say where it hires, such as one labeled only "Remote," can still reach the Review Queue. States, provinces, metro areas and cities limit hybrid and onsite roles; remote roles follow the country only. Check each posting for state or provincial restrictions. In a Mexico search, a remote job open across Latin America (LATAM) counts as hiring in Mexico. Metro areas use editable city lists.</p>
+          <p>Required working hours reads the job description, not the job's location. Unchecking a time zone removes roles that require working its hours, such as "must work Eastern Time hours," "core hours are 9am-5pm ET," or "Hours: 9-5 ET." Roles that name no time zone, also allow a checked one, or call the hours preferred or flexible stay in, wherever the job is located. To limit hybrid and onsite roles by place, use Metro area.</p>
+          <p>One day is the daily scan; use seven days when the window needs backfill. Hour windows catch new postings between scans. Boards that give only a posting date, such as Workable, keep anything dated today.</p>
+          <p>Screens explicit foreign business-hours requirements. A global team or occasional overseas meeting alone is not a restriction. Unstated schedules still need review.</p>
+        </div>
+      </details>
+
+      <h4 class="cfg-subhead">Where</h4>
+      <div class="cfg-cols cfg-cols-2 cfg-cols-plain">
+        <div class="cfg-field">
+          <div role="radiogroup" aria-labelledby="nationLabel">
+          <span class="cfg-label" id="nationLabel">Country</span>
+          <p class="cfg-lead" id="nation-help">Jobs must be located in this country or open to remote hiring from it. The place and time-zone filters below follow this choice.</p>
+          <div class="cfg-toggles" id="nationToggle">
+            <label class="cfg-toggle"><input type="radio" name="nation" id="nationUs" value="United States" aria-describedby="nation-help"> United States</label>
+            <label class="cfg-toggle"><input type="radio" name="nation" id="nationCa" value="Canada" aria-describedby="nation-help"> Canada</label>
+            <label class="cfg-toggle"><input type="radio" name="nation" id="nationMx" value="Mexico" aria-describedby="nation-help"> Mexico</label>
+            <label class="cfg-toggle"><input type="radio" name="nation" id="nationOther" value="" aria-describedby="nation-help"> Other</label>
+          </div>
+          <div class="cfg-subfield" id="otherCountryWrap" hidden>
+            <label class="cfg-label" for="countryPreset">Other country</label>
+            <select id="countryPreset">
+              <option value="United States" selected hidden>United States</option>
+              <option value="Canada" hidden>Canada</option>
+              <option value="Mexico" hidden>Mexico</option>
+              <option value="United Kingdom">United Kingdom</option>
+              <option value="">Any country</option>
+              <option value="custom">Custom country</option>
+            </select>
+            <div class="cfg-subfield" id="customCountryWrap" hidden>
+              <label class="cfg-label" for="customCountry">Country name</label>
+              <input id="customCountry" type="text" autocomplete="off" placeholder="e.g. Germany" hidden>
+            </div>
+          </div>
+          </div>
+        </div>
+        <fieldset class="cfg-field" id="langField">
+          <legend class="cfg-label">Posting languages</legend>
+          <p class="cfg-lead" id="lang-help">Keeps postings written in the languages you check, wherever the job is. Each country starts with its own: English in the United States, English and French in Canada, English and Spanish in Mexico.</p>
+          <div class="cfg-toggles" id="langToggles">
+            <label class="cfg-toggle"><input type="checkbox" data-lang="en" aria-describedby="lang-help"> English</label>
+            <label class="cfg-toggle"><input type="checkbox" data-lang="fr" aria-describedby="lang-help"> French</label>
+            <label class="cfg-toggle"><input type="checkbox" data-lang="es" aria-describedby="lang-help"> Spanish</label>
+          </div>
+          <input type="hidden" id="postingLanguages">
+        </fieldset>
+      </div>
+      <div class="cfg-cols cfg-cols-2 cfg-cols-plain">
+        <fieldset class="cfg-field">
+          <legend class="cfg-label">Work arrangement</legend>
+          <p class="cfg-lead" id="arrangement-help">Check every arrangement you would accept. A job needs to match any one.</p>
+          <div class="cfg-toggles">
+            <label class="cfg-toggle"><input type="checkbox" id="locRemote" checked aria-describedby="arrangement-help arrangementWarning"> Remote</label>
+            <label class="cfg-toggle"><input type="checkbox" id="locHybrid" checked aria-describedby="arrangement-help arrangementWarning"> Hybrid</label>
+            <label class="cfg-toggle"><input type="checkbox" id="locOnsite" checked aria-describedby="arrangement-help arrangementWarning"> Onsite</label>
+          </div>
+          <div class="cfg-alert cfg-alert-warning" id="arrangementWarning" hidden></div>
+        </fieldset>
+      </div>
+      <div class="cfg-cols cfg-cols-2 cfg-places" id="placeFields">
+        <p class="cfg-alert cfg-alert-note cfg-place-off" id="placeOffNote" hidden>States, provinces and metro areas only limit hybrid and onsite roles. Check Hybrid or Onsite to use them.</p>
+        <div class="cfg-field" id="regionField">
+          <span class="cfg-label" id="regionLabel">States</span>
+          <p class="cfg-lead" id="region-help">Limits hybrid and onsite roles to the ones you check. Remote roles ignore it.</p>
+          <div class="cfg-summary-row cfg-region-row">
+            <span id="regionSummary">All states</span>
+            <button type="button" class="secondary cfg-small-btn" id="regionEditBtn" aria-expanded="false" aria-controls="regionEditor">Choose<span class="sr-only" id="regionBtnSr">, states</span></button>
+          </div>
+          <div class="cfg-editor" id="regionEditor" hidden>
+            <div class="cfg-region-grid" id="regionGrid" role="group" aria-labelledby="regionLabel" aria-describedby="region-help"></div>
+            <div class="cfg-editor-foot"><button type="button" class="cfg-link-btn" id="regionClearBtn">Clear all</button></div>
+          </div>
+          <input type="hidden" id="usStates">
+          <input type="hidden" id="caProvinces">
+          <input type="hidden" id="mxStates">
+        </div>
+        <div class="cfg-field">
+          <label class="cfg-label" for="metroPreset">Metro area</label>
+          <p class="cfg-lead" id="metroPreset-help">Limits hybrid and onsite roles to one area's cities. Remote roles ignore it.</p>
+          <select id="metroPreset" aria-describedby="metroPreset-help">
+            <option value="" selected>Any metro area</option>
+            <option value="custom">Custom city list</option>
+          </select>
+        </div>
+      </div>
+      <div class="cfg-field" id="metroCitiesWrap" hidden>
+        <div class="cfg-summary-row" id="metroSummaryRow">
+          <span id="metroSummary"></span>
+          <button type="button" class="secondary cfg-small-btn" id="metroEditBtn" aria-expanded="false" aria-controls="metroEditor">Edit list<span class="sr-only">, cities</span></button>
+        </div>
+        <div class="cfg-editor" id="metroEditor" hidden>
+          <label class="cfg-label" for="metroCities">Included cities</label>
+          <p class="cfg-help" id="metroCities-help">Metro matching uses this editable city list. Use one city per line.</p>
+          <textarea id="metroCities" class="cfg-city-list" placeholder="Seattle&#10;Everett&#10;Bellevue" aria-describedby="metroCities-help metroEmptyNote"></textarea>
+        </div>
+        <div class="cfg-alert cfg-alert-note" id="metroEmptyNote" hidden></div>
+      </div>
+      <h4 class="cfg-subhead">When</h4>
+      <div class="cfg-cols cfg-cols-2 cfg-cols-plain">
+        <div class="cfg-field">
+          <label class="cfg-label" for="ageDays">Posted within</label>
+          <p class="cfg-lead" id="ageDays-help">Only jobs posted within this window are kept. Widening the age window is the biggest lever for more matches.</p>
+          <select id="ageDays" aria-describedby="ageDays-help">
+          <option value="0.0416667">1 hour</option>
+          <option value="0.0833333">2 hours</option>
+          <option value="0.125">3 hours</option>
+          <option value="0.3333333">8 hours</option>
+          <option value="0.5">12 hours</option>
+          <option value="0.75">18 hours</option>
+          <option value="1" selected>1 day: daily scan</option>
+          <option value="2">2 days</option>
+          <option value="3">3 days</option>
+          <option value="7">7 days: backfill</option>
+          <option value="14">14 days</option>
+          <option value="30">30 days</option>
+          </select>
+        </div>
+        <fieldset class="cfg-field" id="tzFieldset">
+          <legend class="cfg-label" id="tzLegend">Required working hours (US time zones)</legend>
+          <p class="cfg-lead" id="hours-help">This is not a location filter. Keep checked every time zone whose hours you can work; unchecking one removes jobs whose description requires its hours. Most postings state no hours, so they stay in wherever the job is.</p>
+          <div class="cfg-toggles cfg-toggles-hours">
+            <label class="cfg-toggle"><input type="checkbox" id="tzPacific" checked aria-describedby="hours-help"> Pacific</label>
+            <label class="cfg-toggle"><input type="checkbox" id="tzMountain" checked aria-describedby="hours-help"> Mountain</label>
+            <label class="cfg-toggle"><input type="checkbox" id="tzCentral" checked aria-describedby="hours-help"> Central</label>
+            <label class="cfg-toggle"><input type="checkbox" id="tzEastern" checked aria-describedby="hours-help"> Eastern</label>
+            <label class="cfg-toggle tz-ca" hidden><input type="checkbox" id="tzAtlantic" checked aria-describedby="hours-help"> Atlantic</label>
+            <label class="cfg-toggle tz-ca" hidden><input type="checkbox" id="tzNewfoundland" checked aria-describedby="hours-help"> Newfoundland</label>
+          </div>
+          <label class="cfg-check"><input type="checkbox" id="excludeNonUsHours" checked aria-describedby="nonUsHours-help"> <span id="nonUsHoursText">Exclude roles requiring non-US working hours</span></label>
+          <p class="cfg-help cfg-check-help" id="nonUsHours-help">Removes jobs that require working foreign business hours.</p>
+        </fieldset>
+      </div>
+    </section>
+
+    <section class="cfg-section cfg-screens" aria-labelledby="secSalary">
+      <div class="cfg-section-head">
+        <h3 class="cfg-section-title" id="secSalary">Salary<span class="sr-only">, </span><span class="effect-tag tag-scores"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1.5 10.5h2v-3h-2zM5 10.5h2v-6H5zM8.5 10.5h2v-9h-2z" fill="currentColor"/></svg>Scores jobs</span><span class="sr-only">, </span><span class="effect-tag tag-screens"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 1.5h10L7.2 6.4V10L4.8 11.2V6.4Z" fill="currentColor"/></svg>Screens out jobs</span></h3>
+      </div>
+      <p class="cfg-section-line">Removes jobs by posted pay. Jobs without a posted salary stay in unless you require a range.</p>
+      <details class="cfg-how">
+        <summary>How this works<span class="sr-only">, Salary</span></summary>
+        <div class="cfg-how-body">
+          <p>A job appears when its posted range reaches the selected salary amount, including ranges entirely above it. For example, a role listed at $160,000-$240,000 appears when this is set to $220,000.</p>
+        </div>
+      </details>
+      <div class="cfg-cols cfg-cols-2 cfg-cols-plain">
+        <div class="cfg-field">
+          <label class="cfg-label" for="compFloor" id="compFloorLabel">Minimum base salary</label>
+          <p class="cfg-lead" id="compFloor-help">Removes jobs whose posted range tops out below this amount. Jobs with no posted salary still appear unless you require a range, and are scored without these points, so missing pay neither helps nor hurts.</p>
+          <select id="compFloor" aria-describedby="compFloor-help"></select>
+        <div class="cfg-points-row"><label for="pts_salary">Points when a posted range meets it</label><input type="number" id="pts_salary" min="0" max="100" step="1" inputmode="numeric" aria-describedby="compFloor-help"></div>
+        </div>
+        <div class="cfg-field">
+          <span class="cfg-label" aria-hidden="true">Posted salary</span>
+          <label class="cfg-check cfg-check-top"><input type="checkbox" id="requireSalaryRange" aria-describedby="requireSalaryRange-help"> Only show jobs with a posted salary range</label>
+          <p class="cfg-help cfg-check-help" id="requireSalaryRange-help">Removes every job that does not post a salary range.</p>
+        </div>
+      </div>
+    </section>
+
     <section class="cfg-section cfg-screens" aria-labelledby="secStops">
       <div class="cfg-section-head">
         <h3 class="cfg-section-title" id="secStops">Hard stops<span class="sr-only">, </span><span class="effect-tag tag-screens"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 1.5h10L7.2 6.4V10L4.8 11.2V6.4Z" fill="currentColor"/></svg>Screens out jobs</span></h3>
@@ -1256,172 +1436,6 @@
             <input class="chip-input" id="employerExclude-entry" type="text" autocomplete="off" placeholder="e.g. Acme Corporation" aria-describedby="employerExclude-help">
             <textarea id="employerExclude" hidden></textarea>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="cfg-section cfg-screens" aria-labelledby="secWhere">
-      <div class="cfg-section-head">
-        <h3 class="cfg-section-title" id="secWhere">Where &amp; when<span class="sr-only">, </span><span class="effect-tag tag-screens"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 1.5h10L7.2 6.4V10L4.8 11.2V6.4Z" fill="currentColor"/></svg>Screens out jobs</span></h3>
-      </div>
-      <p class="cfg-section-line">A job must pass every setting here. Within Work arrangement and Required working hours, any checked option can match.</p>
-      <details class="cfg-how">
-        <summary>How this works<span class="sr-only">, Where &amp; when</span></summary>
-        <div class="cfg-how-body">
-          <p>One day is the daily scan; use seven days when the window needs backfill. Hour windows catch new postings between scans. Boards that give only a posting date, such as Workable, keep anything dated today.</p>
-          <p>Country decides which filters appear. United States searches offer states, US metro areas and US time zones. Canada searches offer provinces and territories, Canadian metro areas, Canadian time zones (Atlantic and Newfoundland included) and a salary minimum in Canadian dollars, and they accept postings written in French. Mexico searches offer Mexican states, Mexican metro areas, North American time zones and a yearly salary minimum in pesos, and they accept postings written in Spanish. Other matches the country name in the job's location. Remote, hybrid and onsite work the same way in every country.</p>
-          <p>Posting languages keeps postings written in the checked languages, wherever the job is located. Each country starts with its own languages, and changing the country starts them over. A title marked for the German market, such as "(m/w/d)", is always screened out.</p>
-          <p>United States, Canada and Mexico searches screen out jobs based in another country. A Main candidate needs a location in the chosen country or a statement that the job hires there or worldwide; a job that doesn't say where it hires, such as one labeled only "Remote," can still reach the Review Queue. States, provinces, metro areas and cities limit hybrid and onsite roles; remote roles follow the country only. Check each posting for state or provincial restrictions. In a Mexico search, a remote job open across Latin America (LATAM) counts as hiring in Mexico. Metro areas use editable city lists.</p>
-          <p>Required working hours reads the job description, not the job's location. Unchecking a time zone removes roles that require working its hours, such as "must work Eastern Time hours," "core hours are 9am-5pm ET," or "Hours: 9-5 ET." Roles that name no time zone, also allow a checked one, or call the hours preferred or flexible stay in, wherever the job is located. To limit hybrid and onsite roles by place, use Metro area.</p>
-          <p>Screens explicit foreign business-hours requirements. A global team or occasional overseas meeting alone is not a restriction. Unstated schedules still need review.</p>
-        </div>
-      </details>
-
-      <div class="cfg-cols cfg-cols-2 cfg-cols-plain">
-        <div class="cfg-field">
-          <label class="cfg-label" for="ageDays">Posted within</label>
-          <p class="cfg-lead" id="ageDays-help">Only jobs posted within this window are kept. Widening the age window is the biggest lever for more matches.</p>
-          <select id="ageDays" aria-describedby="ageDays-help">
-          <option value="0.0416667">1 hour</option>
-          <option value="0.0833333">2 hours</option>
-          <option value="0.125">3 hours</option>
-          <option value="0.3333333">8 hours</option>
-          <option value="0.5">12 hours</option>
-          <option value="0.75">18 hours</option>
-          <option value="1" selected>1 day: daily scan</option>
-          <option value="2">2 days</option>
-          <option value="3">3 days</option>
-          <option value="7">7 days: backfill</option>
-          <option value="14">14 days</option>
-          <option value="30">30 days</option>
-          </select>
-        </div>
-        <div class="cfg-field">
-          <div role="radiogroup" aria-labelledby="nationLabel">
-          <span class="cfg-label" id="nationLabel">Country</span>
-          <p class="cfg-lead" id="nation-help">Jobs must be located in this country or open to remote hiring from it. The place and time-zone filters below follow this choice.</p>
-          <div class="cfg-toggles" id="nationToggle">
-            <label class="cfg-toggle"><input type="radio" name="nation" id="nationUs" value="United States" aria-describedby="nation-help"> United States</label>
-            <label class="cfg-toggle"><input type="radio" name="nation" id="nationCa" value="Canada" aria-describedby="nation-help"> Canada</label>
-            <label class="cfg-toggle"><input type="radio" name="nation" id="nationMx" value="Mexico" aria-describedby="nation-help"> Mexico</label>
-            <label class="cfg-toggle"><input type="radio" name="nation" id="nationOther" value="" aria-describedby="nation-help"> Other</label>
-          </div>
-          <div class="cfg-subfield" id="otherCountryWrap" hidden>
-            <label class="cfg-label" for="countryPreset">Other country</label>
-            <select id="countryPreset">
-              <option value="United States" selected hidden>United States</option>
-              <option value="Canada" hidden>Canada</option>
-              <option value="Mexico" hidden>Mexico</option>
-              <option value="United Kingdom">United Kingdom</option>
-              <option value="">Any country</option>
-              <option value="custom">Custom country</option>
-            </select>
-            <div class="cfg-subfield" id="customCountryWrap" hidden>
-              <label class="cfg-label" for="customCountry">Country name</label>
-              <input id="customCountry" type="text" autocomplete="off" placeholder="e.g. Germany" hidden>
-            </div>
-          </div>
-          </div>
-          <fieldset class="cfg-subfield" id="langField">
-            <legend class="cfg-label">Posting languages</legend>
-            <p class="cfg-lead" id="lang-help">Keeps postings written in the languages you check, wherever the job is. Each country starts with its own: English in the United States, English and French in Canada, English and Spanish in Mexico.</p>
-            <div class="cfg-toggles" id="langToggles">
-              <label class="cfg-toggle"><input type="checkbox" data-lang="en" aria-describedby="lang-help"> English</label>
-              <label class="cfg-toggle"><input type="checkbox" data-lang="fr" aria-describedby="lang-help"> French</label>
-              <label class="cfg-toggle"><input type="checkbox" data-lang="es" aria-describedby="lang-help"> Spanish</label>
-            </div>
-            <input type="hidden" id="postingLanguages">
-          </fieldset>
-        </div>
-      </div>
-      <div class="cfg-cols cfg-cols-2">
-        <div class="cfg-field" id="regionField">
-          <span class="cfg-label" id="regionLabel">States</span>
-          <p class="cfg-lead" id="region-help">Limits hybrid and onsite roles to the ones you check. Remote roles ignore it.</p>
-          <div class="cfg-summary-row cfg-region-row">
-            <span id="regionSummary">All states</span>
-            <button type="button" class="secondary cfg-small-btn" id="regionEditBtn" aria-expanded="false" aria-controls="regionEditor">Choose<span class="sr-only" id="regionBtnSr">, states</span></button>
-          </div>
-          <div class="cfg-editor" id="regionEditor" hidden>
-            <div class="cfg-region-grid" id="regionGrid" role="group" aria-labelledby="regionLabel" aria-describedby="region-help"></div>
-            <div class="cfg-editor-foot"><button type="button" class="cfg-link-btn" id="regionClearBtn">Clear all</button></div>
-          </div>
-          <input type="hidden" id="usStates">
-          <input type="hidden" id="caProvinces">
-          <input type="hidden" id="mxStates">
-        </div>
-        <div class="cfg-field">
-          <label class="cfg-label" for="metroPreset">Metro area</label>
-          <p class="cfg-lead" id="metroPreset-help">Limits hybrid and onsite roles to one area's cities. Remote roles ignore it.</p>
-          <select id="metroPreset" aria-describedby="metroPreset-help">
-            <option value="" selected>Any metro area</option>
-            <option value="custom">Custom city list</option>
-          </select>
-        </div>
-      </div>
-      <div class="cfg-field" id="metroCitiesWrap" hidden>
-        <div class="cfg-summary-row" id="metroSummaryRow">
-          <span id="metroSummary"></span>
-          <button type="button" class="secondary cfg-small-btn" id="metroEditBtn" aria-expanded="false" aria-controls="metroEditor">Edit list<span class="sr-only">, cities</span></button>
-        </div>
-        <div class="cfg-editor" id="metroEditor" hidden>
-          <label class="cfg-label" for="metroCities">Included cities</label>
-          <p class="cfg-help" id="metroCities-help">Metro matching uses this editable city list. Use one city per line.</p>
-          <textarea id="metroCities" class="cfg-city-list" placeholder="Seattle&#10;Everett&#10;Bellevue" aria-describedby="metroCities-help metroEmptyNote"></textarea>
-        </div>
-        <div class="cfg-alert cfg-alert-note" id="metroEmptyNote" hidden></div>
-      </div>
-
-      <div class="cfg-cols cfg-cols-2 cfg-cols-plain">
-        <fieldset class="cfg-field">
-          <legend class="cfg-label">Work arrangement</legend>
-          <p class="cfg-lead" id="arrangement-help">Check every arrangement you would accept. A job needs to match any one.</p>
-          <div class="cfg-toggles">
-            <label class="cfg-toggle"><input type="checkbox" id="locRemote" checked aria-describedby="arrangement-help arrangementWarning"> Remote</label>
-            <label class="cfg-toggle"><input type="checkbox" id="locHybrid" checked aria-describedby="arrangement-help arrangementWarning"> Hybrid</label>
-            <label class="cfg-toggle"><input type="checkbox" id="locOnsite" checked aria-describedby="arrangement-help arrangementWarning"> Onsite</label>
-          </div>
-          <div class="cfg-alert cfg-alert-warning" id="arrangementWarning" hidden></div>
-        </fieldset>
-        <fieldset class="cfg-field" id="tzFieldset">
-          <legend class="cfg-label" id="tzLegend">Required working hours (US time zones)</legend>
-          <p class="cfg-lead" id="hours-help">This is not a location filter. Keep checked every time zone whose hours you can work; unchecking one removes jobs whose description requires its hours. Most postings state no hours, so they stay in wherever the job is.</p>
-          <div class="cfg-toggles cfg-toggles-hours">
-            <label class="cfg-toggle"><input type="checkbox" id="tzPacific" checked aria-describedby="hours-help"> Pacific</label>
-            <label class="cfg-toggle"><input type="checkbox" id="tzMountain" checked aria-describedby="hours-help"> Mountain</label>
-            <label class="cfg-toggle"><input type="checkbox" id="tzCentral" checked aria-describedby="hours-help"> Central</label>
-            <label class="cfg-toggle"><input type="checkbox" id="tzEastern" checked aria-describedby="hours-help"> Eastern</label>
-            <label class="cfg-toggle tz-ca" hidden><input type="checkbox" id="tzAtlantic" checked aria-describedby="hours-help"> Atlantic</label>
-            <label class="cfg-toggle tz-ca" hidden><input type="checkbox" id="tzNewfoundland" checked aria-describedby="hours-help"> Newfoundland</label>
-          </div>
-          <label class="cfg-check"><input type="checkbox" id="excludeNonUsHours" checked aria-describedby="nonUsHours-help"> <span id="nonUsHoursText">Exclude roles requiring non-US working hours</span></label>
-          <p class="cfg-help cfg-check-help" id="nonUsHours-help">Removes jobs that require working foreign business hours.</p>
-        </fieldset>
-      </div>
-    </section>
-
-    <section class="cfg-section cfg-screens" aria-labelledby="secSalary">
-      <div class="cfg-section-head">
-        <h3 class="cfg-section-title" id="secSalary">Salary<span class="sr-only">, </span><span class="effect-tag tag-screens"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 1.5h10L7.2 6.4V10L4.8 11.2V6.4Z" fill="currentColor"/></svg>Screens out jobs</span></h3>
-      </div>
-      <p class="cfg-section-line">Removes jobs by posted pay. Jobs without a posted salary stay in unless you require a range.</p>
-      <details class="cfg-how">
-        <summary>How this works<span class="sr-only">, Salary</span></summary>
-        <div class="cfg-how-body">
-          <p>A job appears when its posted range reaches the selected salary amount, including ranges entirely above it. For example, a role listed at $160,000-$240,000 appears when this is set to $220,000.</p>
-        </div>
-      </details>
-      <div class="cfg-cols cfg-cols-2 cfg-cols-plain">
-        <div class="cfg-field">
-          <label class="cfg-label" for="compFloor" id="compFloorLabel">Minimum base salary</label>
-          <p class="cfg-lead" id="compFloor-help">Removes jobs whose posted range tops out below this amount. Jobs with no posted salary still appear unless you require a range, and are scored without these points, so missing pay neither helps nor hurts.</p>
-          <select id="compFloor" aria-describedby="compFloor-help"></select>
-        <div class="cfg-points-row"><label for="pts_salary">Points when a posted range meets it</label><input type="number" id="pts_salary" min="0" max="100" step="1" inputmode="numeric" aria-describedby="compFloor-help"></div>
-        </div>
-        <div class="cfg-field">
-          <span class="cfg-label" aria-hidden="true">Posted salary</span>
-          <label class="cfg-check cfg-check-top"><input type="checkbox" id="requireSalaryRange" aria-describedby="requireSalaryRange-help"> Only show jobs with a posted salary range</label>
-          <p class="cfg-help cfg-check-help" id="requireSalaryRange-help">Removes every job that does not post a salary range.</p>
         </div>
       </div>
     </section>
@@ -1636,6 +1650,1031 @@
 </section>
 
 <script>
+const UI_STRINGS = [
+  // Header and toolbar
+  ["Search", "Recherche", "Búsqueda"],
+  ["Analytics", "Analyses", "Análisis"],
+  ["Configuration", "Configuration", "Configuración"],
+  ["Feedback", "Commentaires", "Comentarios"],
+  ["View", "Vue", "Vista"],
+  ["Posted within", "Date de publication", "Fecha de publicación"],
+  ["Same setting as Posted within in Configuration", "Même réglage que Date de publication dans Configuration", "El mismo ajuste que Fecha de publicación en Configuración"],
+  ["1 hour", "1 heure", "1 hora"],
+  ["2 hours", "2 heures", "2 horas"],
+  ["3 hours", "3 heures", "3 horas"],
+  ["8 hours", "8 heures", "8 horas"],
+  ["12 hours", "12 heures", "12 horas"],
+  ["18 hours", "18 heures", "18 horas"],
+  ["1 day", "1 jour", "1 día"],
+  ["2 days", "2 jours", "2 días"],
+  ["3 days", "3 jours", "3 días"],
+  ["7 days", "7 jours", "7 días"],
+  ["14 days", "14 jours", "14 días"],
+  ["30 days", "30 jours", "30 días"],
+  ["Run Search", "Lancer la recherche", "Buscar"],
+  ["Starting…", "Démarrage…", "Iniciando…"],
+  ["Searching…", "Recherche…", "Buscando…"],
+  ["Stopping…", "Arrêt…", "Deteniendo…"],
+  ["Continuous Scan", "Analyse continue", "Escaneo continuo"],
+  [": Off", " : désactivé", ": desactivado"],
+  [": On", " : activé", ": activado"],
+  [": Click page", " : cliquez sur la page", ": haz clic en la página"],
+  ["Sound Alerts", "Alertes sonores", "Alertas sonoras"],
+  ["Stop", "Arrêter", "Detener"],
+  ["Export", "Exporter", "Exportar"],
+  ["Download Main Candidates and the Review Queue as a CSV file. Jobs marked Done are left out.", "Télécharge les candidats principaux et la file à revoir dans un fichier CSV. Les offres marquées Terminé sont exclues.", "Descarga los candidatos principales y la cola de revisión en un archivo CSV. Las ofertas marcadas como Hecho se omiten."],
+  ["Theme", "Thème", "Tema"],
+  ["Language", "Langue", "Idioma"],
+  ["Classic Day", "Jour classique", "Día clásico"],
+  ["Classic Night", "Nuit classique", "Noche clásica"],
+  ["Warm Gray", "Gris chaud", "Gris cálido"],
+  ["Charcoal", "Anthracite", "Carbón"],
+  ["Charcoal Inverse", "Anthracite inversé", "Carbón invertido"],
+  ["Ice Blue", "Bleu glacier", "Azul hielo"],
+  ["Electric Cyan", "Cyan électrique", "Cian eléctrico"],
+  ["Turning Continuous Scan on starts a search now using your Posted within window, then starts the next scan 30 seconds after each one finishes (and at least 15 minutes after it started), repeating only during your Continuous Scan hours (set in Configuration), while this tab is open and awake. Each repeat checks jobs posted since the previous scan started. Turning it off lets a scan already in progress finish.",
+   "Activer l'analyse continue lance une recherche maintenant avec votre date de publication, puis lance l'analyse suivante 30 secondes après la fin de chacune (et au moins 15 minutes après son début), uniquement pendant vos heures d'analyse continue (réglées dans Configuration), tant que cet onglet reste ouvert et actif. Chaque reprise vérifie les offres publiées depuis le début de l'analyse précédente. La désactiver laisse finir une analyse déjà en cours.",
+   "Activar el escaneo continuo inicia una búsqueda ahora con tu fecha de publicación y luego inicia el siguiente escaneo 30 segundos después de que termine cada uno (y al menos 15 minutos después de que empezó), solo durante tu horario de escaneo continuo (definido en Configuración), mientras esta pestaña esté abierta y activa. Cada repetición revisa las ofertas publicadas desde que empezó el escaneo anterior. Desactivarlo deja terminar un escaneo en curso."],
+  ["On by default. New Main Candidates chime in any search mode; the Review Queue does not. Turning alerts on plays a test chime.",
+   "Activées par défaut. Les nouveaux candidats principaux déclenchent un carillon dans tous les modes de recherche ; la file à revoir, non. Activer les alertes joue un carillon d'essai.",
+   "Activadas por defecto. Los nuevos candidatos principales suenan en cualquier modo de búsqueda; la cola de revisión no. Al activar las alertas suena un tono de prueba."],
+  ["The browser keeps this tab silent until you click the page. Click anywhere to let Sound Alerts play.", "Le navigateur garde cet onglet silencieux jusqu'à ce que vous cliquiez sur la page. Cliquez n'importe où pour permettre les alertes sonores.", "El navegador mantiene esta pestaña en silencio hasta que hagas clic en la página. Haz clic en cualquier lugar para que suenen las alertas."],
+  ["Sound Alerts are on. Click anywhere on the page so the browser lets them play.", "Les alertes sonores sont activées. Cliquez n'importe où sur la page pour que le navigateur les laisse jouer.", "Las alertas sonoras están activadas. Haz clic en cualquier lugar de la página para que el navegador las deje sonar."],
+  ["This browser could not start sound for this tab.", "Ce navigateur n'a pas pu activer le son pour cet onglet.", "Este navegador no pudo activar el sonido en esta pestaña."],
+  ["Chimed at {0} for a new Main Candidate.", "Carillon à {0} pour un nouveau candidat principal.", "Sonó a las {0} por un nuevo candidato principal."],
+  ["Could not play the chime in this tab. Click the page to try again.", "Impossible de jouer le carillon dans cet onglet. Cliquez sur la page pour réessayer.", "No se pudo reproducir el tono en esta pestaña. Haz clic en la página para intentarlo de nuevo."],
+
+  // Configuration: profiles
+  ["Settings save automatically in this browser. Run Search uses them and switches to the Search view.", "Les réglages sont enregistrés automatiquement dans ce navigateur. Lancer la recherche les utilise et passe à la vue Recherche.", "La configuración se guarda automáticamente en este navegador. Buscar la usa y cambia a la vista Búsqueda."],
+  ["Search profile", "Profil de recherche", "Perfil de búsqueda"],
+  ["My search (default)", "Ma recherche (par défaut)", "Mi búsqueda (predeterminada)"],
+  ["My search", "Ma recherche", "Mi búsqueda"],
+  ["{0} (default)", "{0} (par défaut)", "{0} (predeterminado)"],
+  ["Your profiles", "Vos profils", "Tus perfiles"],
+  ["Examples: {0}", "Exemples : {0}", "Ejemplos: {0}"],
+  ["Back to default", "Revenir au profil par défaut", "Volver al predeterminado"],
+  ["Save as new…", "Enregistrer comme nouveau…", "Guardar como nuevo…"],
+  ["More", "Plus", "Más"],
+  ["Open this profile by default", "Ouvrir ce profil par défaut", "Abrir este perfil por defecto"],
+  ["Rename…", "Renommer…", "Cambiar nombre…"],
+  ["Rename", "Renommer", "Cambiar nombre"],
+  ["Delete this profile", "Supprimer ce profil", "Eliminar este perfil"],
+  ["Start this example over", "Recommencer cet exemple", "Reiniciar este ejemplo"],
+  ["New profile name", "Nom du nouveau profil", "Nombre del nuevo perfil"],
+  ["Save", "Enregistrer", "Guardar"],
+  ["Cancel", "Annuler", "Cancelar"],
+  ["Back up to file…", "Sauvegarder dans un fichier…", "Respaldar en un archivo…"],
+  ["Restore from file…", "Restaurer depuis un fichier…", "Restaurar desde un archivo…"],
+  ["Backup file", "Fichier de sauvegarde", "Archivo de respaldo"],
+  ["Switch to {0}", "Passer à {0}", "Cambiar a {0}"],
+  ["Edits save to this profile automatically. Opens by default.", "Les modifications sont enregistrées automatiquement dans ce profil. S'ouvre par défaut.", "Los cambios se guardan automáticamente en este perfil. Se abre por defecto."],
+  ["Edits save to this profile automatically.", "Les modifications sont enregistrées automatiquement dans ce profil.", "Los cambios se guardan automáticamente en este perfil."],
+  ["Opens by default.", "S'ouvre par défaut.", "Se abre por defecto."],
+  ["{0} opens by default.", "{0} s'ouvre par défaut.", "{0} se abre por defecto."],
+  ["Example: your edits save to your copy of {0}.", "Exemple : vos modifications sont enregistrées dans votre copie de {0}.", "Ejemplo: tus cambios se guardan en tu copia de {0}."],
+  ["No backup file saved from this browser yet.", "Aucun fichier de sauvegarde enregistré depuis ce navigateur pour l'instant.", "Aún no se ha guardado ningún archivo de respaldo desde este navegador."],
+  ["Last backup: {0}, {1}", "Dernière sauvegarde : {0}, {1}", "Último respaldo: {0}, {1}"],
+  ["saved as {0}.", "enregistrée sous {0}.", "guardado como {0}."],
+  ["downloaded as {0}.", "téléchargée sous {0}.", "descargado como {0}."],
+  ["A backup file holds every profile and your Done marks. Restoring only adds: it never replaces or deletes a profile.", "Un fichier de sauvegarde contient tous les profils et vos marques Terminé. La restauration ne fait qu'ajouter : elle ne remplace ni ne supprime jamais un profil.", "Un archivo de respaldo guarda todos los perfiles y tus marcas de Hecho. Restaurar solo agrega: nunca reemplaza ni elimina un perfil."],
+  ["Saved settings unavailable", "Réglages enregistrés indisponibles", "Configuración guardada no disponible"],
+  ["Current settings", "Réglages actuels", "Configuración actual"],
+  ["Settings before restore", "Réglages avant restauration", "Configuración antes de restaurar"],
+  ["These settings are not saved as a profile yet. Reload this page to keep them as your default profile.", "Ces réglages ne sont pas encore enregistrés comme profil. Rechargez cette page pour les garder comme profil par défaut.", "Esta configuración aún no está guardada como perfil. Vuelve a cargar esta página para conservarla como tu perfil predeterminado."],
+
+  // Configuration: what you're looking for
+  ["What you're looking for", "Ce que vous cherchez", "Lo que buscas"],
+  ["Titles and evidence earn points, and the score decides Main Candidates or the Review Queue.", "Les titres et les indices rapportent des points, et le score décide entre candidats principaux et file à revoir.", "Los títulos y la evidencia suman puntos, y la puntuación decide entre candidatos principales y cola de revisión."],
+  ["Role match", "Correspondance du poste", "Coincidencia del puesto"],
+  ["Scores jobs", "Note les offres", "Puntúa las ofertas"],
+  ["Within each list, entries are alternatives: a job needs to match any one. Each list earns the points set under it, and the points add up to one score (see Scoring below). Adding entries to a list never lowers a score. Strong matches go to Main, near-misses to Review, and weak matches are screened out.",
+   "Dans chaque liste, les entrées sont des alternatives : une offre doit correspondre à l'une d'elles. Chaque liste rapporte les points réglés sous elle, et les points s'additionnent en un score (voir Pointage plus bas). Ajouter des entrées à une liste ne fait jamais baisser un score. Les bonnes correspondances vont dans Principaux, les quasi-correspondances dans À revoir, et les faibles sont écartées.",
+   "En cada lista, las entradas son alternativas: una oferta debe coincidir con cualquiera. Cada lista suma los puntos definidos debajo de ella, y los puntos forman una sola puntuación (ver Puntuación más abajo). Agregar entradas a una lista nunca baja una puntuación. Las coincidencias fuertes van a Principales, las cercanas a Revisión y las débiles se descartan."],
+  ["How this works", "Fonctionnement", "Cómo funciona"],
+  [", Role match", ", Correspondance du poste", ", Coincidencia del puesto"],
+  [", Hard stops", ", Critères éliminatoires", ", Criterios eliminatorios"],
+  [", Where & when", ", Où et quand", ", Dónde y cuándo"],
+  [", Salary", ", Salaire", ", Salario"],
+  [", Scoring", ", Pointage", ", Puntuación"],
+  [", sources", ", sources", ", fuentes"],
+  [", states", ", États", ", estados"],
+  [", provinces and territories", ", provinces et territoires", ", provincias y territorios"],
+  [", cities", ", villes", ", ciudades"],
+  ["Press Enter to add each entry. Pasting several lines adds one entry per line. Double-click an entry to edit it. Matching ignores capitalization and punctuation.", "Appuyez sur Entrée pour ajouter chaque entrée. Coller plusieurs lignes ajoute une entrée par ligne. Double-cliquez sur une entrée pour la modifier. La correspondance ignore les majuscules et la ponctuation.", "Pulsa Intro para agregar cada entrada. Pegar varias líneas agrega una entrada por línea. Haz doble clic en una entrada para editarla. La coincidencia ignora mayúsculas y puntuación."],
+  ["Primary titles", "Titres principaux", "Títulos principales"],
+  ["The job titles you are aiming for. A match is the strongest title signal and the usual route into Main. Phrases also match with a few words between, so AI Manager matches AI Program Manager.", "Les titres de poste que vous visez. Une correspondance est le signal de titre le plus fort et la voie habituelle vers Principaux. Les expressions correspondent aussi avec quelques mots entre elles : AI Manager correspond à AI Program Manager.", "Los títulos de puesto que buscas. Una coincidencia es la señal de título más fuerte y la vía habitual hacia Principales. Las frases también coinciden con algunas palabras de por medio: AI Manager coincide con AI Program Manager."],
+  ["Points for a match", "Points par correspondance", "Puntos por coincidencia"],
+  ["Related titles", "Titres connexes", "Títulos relacionados"],
+  ["Broader title words for roles you would also consider. A match usually earns fewer points than a primary title, so these jobs tend to land in Review.", "Des mots de titre plus larges pour des postes que vous envisageriez aussi. Une correspondance rapporte en général moins de points qu'un titre principal, donc ces offres arrivent souvent dans À revoir.", "Palabras de título más amplias para puestos que también considerarías. Una coincidencia suele sumar menos puntos que un título principal, así que estas ofertas tienden a quedar en Revisión."],
+  ["Seniority words", "Mots de niveau", "Palabras de nivel"],
+  ["Levels you want, such as Senior or Junior, checked in the job title. Leave it empty if level doesn't matter: once it has entries, jobs without a match score a little lower.", "Les niveaux voulus, comme Senior ou Junior, vérifiés dans le titre du poste. Laissez vide si le niveau n'importe pas : dès qu'il y a des entrées, les offres sans correspondance ont un score un peu plus bas.", "Los niveles que quieres, como Senior o Junior, revisados en el título del puesto. Déjalo vacío si el nivel no importa: en cuanto tenga entradas, las ofertas sin coincidencia puntúan un poco menos."],
+  ["Body evidence", "Indices du descriptif", "Evidencia en la descripción"],
+  ["Phrases from job descriptions that show the work fits, such as no experience required. Each matching phrase earns points, up to three phrases.", "Des expressions de descriptifs de poste qui montrent que le travail convient, comme no experience required. Chaque expression trouvée rapporte des points, jusqu'à trois expressions.", "Frases de las descripciones que muestran que el trabajo encaja, como no experience required. Cada frase encontrada suma puntos, hasta tres frases."],
+  ["Points per phrase, up to 3", "Points par expression, jusqu'à 3", "Puntos por frase, hasta 3"],
+  ["What to rule out", "Ce qu'il faut exclure", "Qué descartar"],
+  ["A job that fails any of these is screened out before scoring.", "Une offre qui échoue à l'un de ces critères est écartée avant le pointage.", "Una oferta que no pasa cualquiera de estos se descarta antes de puntuar."],
+  ["Hard stops", "Critères éliminatoires", "Criterios eliminatorios"],
+  ["Screens out jobs", "Écarte des offres", "Descarta ofertas"],
+  ["Any single match removes the job, so every entry you add can only remove more jobs. Matching ignores capitalization and punctuation.", "Une seule correspondance retire l'offre ; chaque entrée ajoutée ne peut donc que retirer plus d'offres. La correspondance ignore les majuscules et la ponctuation.", "Una sola coincidencia elimina la oferta, así que cada entrada que agregues solo puede eliminar más ofertas. La coincidencia ignora mayúsculas y puntuación."],
+  ["Excluded titles", "Titres exclus", "Títulos excluidos"],
+  ["Removes any job whose title contains one of these. It also matches inside longer words, so Engineer removes Engineering Manager.", "Retire toute offre dont le titre contient l'une de ces entrées. La correspondance se fait aussi à l'intérieur de mots plus longs : Engineer retire Engineering Manager.", "Elimina cualquier oferta cuyo título contenga una de estas. También coincide dentro de palabras más largas: Engineer elimina Engineering Manager."],
+  ["Body exclusions", "Exclusions du descriptif", "Exclusiones en la descripción"],
+  ["Removes any job that mentions one of these in its title, location, or description, even inside a phrase like “no security clearance required.” Use specific phrases; a common word can remove good jobs.", "Retire toute offre qui mentionne l'une de ces entrées dans son titre, son lieu ou son descriptif, même à l'intérieur d'une expression comme « no security clearance required ». Utilisez des expressions précises : un mot courant peut retirer de bonnes offres.", "Elimina cualquier oferta que mencione una de estas en su título, ubicación o descripción, incluso dentro de una frase como «no security clearance required». Usa frases específicas: una palabra común puede eliminar buenas ofertas."],
+  ["Excluded employers", "Employeurs exclus", "Empleadores excluidos"],
+  ["Removes every job from these employers. Matches whole words in the employer name, so Amazon also removes Amazon Web Services, and Meta leaves Metaview alone.", "Retire toutes les offres de ces employeurs. La correspondance porte sur des mots entiers du nom : Amazon retire aussi Amazon Web Services, et Meta laisse Metaview.", "Elimina todas las ofertas de estos empleadores. Coincide con palabras completas del nombre: Amazon también elimina Amazon Web Services, y Meta no afecta a Metaview."],
+  ["e.g. Acme Corporation", "p. ex. Acme Corporation", "p. ej., Acme Corporation"],
+  ["e.g. Germany", "p. ex. Allemagne", "p. ej., Alemania"],
+  ["Remove {0} from {1}", "Retirer {0} de {1}", "Quitar {0} de {1}"],
+  ["Added {0} to {1}.", "{0} ajouté à {1}.", "{0} se agregó a {1}."],
+  ["Added {0} to {1}; {#2} duplicate skipped.", "{0} ajouté à {1} ; {2} doublon ignoré.", "{0} se agregó a {1}; se omitió {2} duplicado."],
+  ["Added {0} to {1}; {#2} duplicates skipped.", "{0} ajouté à {1} ; {2} doublons ignorés.", "{0} se agregó a {1}; se omitieron {2} duplicados."],
+  ["{0} is already in {1}.", "{0} figure déjà dans {1}.", "{0} ya está en {1}."],
+  ["Removed {0} from {1}.", "{0} retiré de {1}.", "{0} se quitó de {1}."],
+
+  // Configuration: where & when
+  ["Where & when", "Où et quand", "Dónde y cuándo"],
+  ["A job must pass every setting here. Within Work arrangement and Required working hours, any checked option can match.", "Une offre doit passer chaque réglage ici. Dans Mode de travail et Heures de travail exigées, n'importe quelle option cochée peut correspondre.", "Una oferta debe pasar cada ajuste de aquí. En Modalidad de trabajo y Horario laboral requerido, cualquier opción marcada puede coincidir."],
+  ["One day is the daily scan; use seven days when the window needs backfill. Hour windows catch new postings between scans. Boards that give only a posting date, such as Workable, keep anything dated today.", "Un jour correspond à l'analyse quotidienne ; utilisez sept jours pour rattraper une période. Les fenêtres en heures captent les nouvelles offres entre deux analyses. Les sites qui ne donnent qu'une date de publication, comme Workable, gardent tout ce qui est daté d'aujourd'hui.", "Un día es el escaneo diario; usa siete días cuando haga falta ponerse al corriente. Las ventanas en horas captan ofertas nuevas entre escaneos. Los portales que solo dan la fecha de publicación, como Workable, conservan todo lo fechado hoy."],
+  ["Country decides which filters appear. United States searches offer states, US metro areas and US time zones. Canada searches offer provinces and territories, Canadian metro areas, Canadian time zones (Atlantic and Newfoundland included) and a salary minimum in Canadian dollars, and they accept postings written in French. Mexico searches offer Mexican states, Mexican metro areas, North American time zones and a yearly salary minimum in pesos, and they accept postings written in Spanish. Other matches the country name in the job's location. Remote, hybrid and onsite work the same way in every country.",
+   "Le pays décide des filtres affichés. Les recherches aux États-Unis proposent les États, les régions métropolitaines et les fuseaux horaires des États-Unis. Les recherches au Canada proposent les provinces et territoires, les régions métropolitaines canadiennes, les fuseaux horaires canadiens (Atlantique et Terre-Neuve compris) et un salaire minimum en dollars canadiens, et acceptent les offres rédigées en français. Les recherches au Mexique proposent les États mexicains, les régions métropolitaines mexicaines, les fuseaux horaires nord-américains et un salaire minimum annuel en pesos, et acceptent les offres rédigées en espagnol. Autre cherche le nom du pays dans le lieu de l'offre. Télétravail, hybride et sur place fonctionnent de la même façon dans chaque pays.",
+   "El país decide qué filtros aparecen. Las búsquedas en Estados Unidos ofrecen estados, áreas metropolitanas y zonas horarias de EE. UU. Las búsquedas en Canadá ofrecen provincias y territorios, áreas metropolitanas canadienses, zonas horarias canadienses (incluidas Atlántico y Terranova) y un salario mínimo en dólares canadienses, y aceptan ofertas escritas en francés. Las búsquedas en México ofrecen estados mexicanos, áreas metropolitanas mexicanas, zonas horarias de Norteamérica y un salario mínimo anual en pesos, y aceptan ofertas escritas en español. Otro busca el nombre del país en la ubicación de la oferta. Remoto, híbrido y presencial funcionan igual en todos los países."],
+  ["Posting languages keeps postings written in the checked languages, wherever the job is located. Each country starts with its own languages, and changing the country starts them over. A title marked for the German market, such as \"(m/w/d)\", is always screened out.",
+   "Langues des offres garde les offres rédigées dans les langues cochées, où que soit le poste. Chaque pays commence avec ses propres langues, et changer de pays les réinitialise. Un titre marqué pour le marché allemand, comme « (m/w/d) », est toujours écarté.",
+   "Idiomas de las ofertas conserva las ofertas escritas en los idiomas marcados, sin importar dónde esté el puesto. Cada país empieza con sus propios idiomas, y cambiar de país los reinicia. Un título marcado para el mercado alemán, como «(m/w/d)», siempre se descarta."],
+  ["United States, Canada and Mexico searches screen out jobs based in another country. A Main candidate needs a location in the chosen country or a statement that the job hires there or worldwide; a job that doesn't say where it hires, such as one labeled only \"Remote,\" can still reach the Review Queue. States, provinces, metro areas and cities limit hybrid and onsite roles; remote roles follow the country only. Check each posting for state or provincial restrictions. In a Mexico search, a remote job open across Latin America (LATAM) counts as hiring in Mexico. Metro areas use editable city lists.",
+   "Les recherches aux États-Unis, au Canada et au Mexique écartent les offres basées dans un autre pays. Un candidat principal doit avoir un lieu dans le pays choisi ou une mention que le poste recrute là ou partout dans le monde ; une offre qui ne dit pas où elle recrute, comme une offre marquée seulement « Remote », peut quand même arriver dans la file à revoir. Les États, provinces, régions métropolitaines et villes limitent les postes hybrides et sur place ; les postes en télétravail suivent seulement le pays. Vérifiez dans chaque offre les restrictions par État ou par province. Dans une recherche au Mexique, un poste en télétravail ouvert à toute l'Amérique latine (LATAM) compte comme recrutant au Mexique. Les régions métropolitaines utilisent des listes de villes modifiables.",
+   "Las búsquedas en Estados Unidos, Canadá y México descartan las ofertas ubicadas en otro país. Un candidato principal necesita una ubicación en el país elegido o una indicación de que el puesto contrata ahí o en todo el mundo; una oferta que no dice dónde contrata, como una marcada solo como «Remote», aún puede llegar a la cola de revisión. Los estados, provincias, áreas metropolitanas y ciudades limitan los puestos híbridos y presenciales; los remotos solo siguen el país. Revisa en cada oferta las restricciones por estado o provincia. En una búsqueda en México, un puesto remoto abierto a toda Latinoamérica (LATAM) cuenta como contratación en México. Las áreas metropolitanas usan listas de ciudades editables."],
+  ["Required working hours reads the job description, not the job's location. Unchecking a time zone removes roles that require working its hours, such as \"must work Eastern Time hours,\" \"core hours are 9am-5pm ET,\" or \"Hours: 9-5 ET.\" Roles that name no time zone, also allow a checked one, or call the hours preferred or flexible stay in, wherever the job is located. To limit hybrid and onsite roles by place, use Metro area.",
+   "Heures de travail exigées lit le descriptif, pas le lieu du poste. Décocher un fuseau horaire retire les postes qui exigent de travailler à ses heures, comme « must work Eastern Time hours », « core hours are 9am-5pm ET » ou « Hours: 9-5 ET ». Les postes qui ne nomment aucun fuseau, en acceptent aussi un coché, ou disent les heures souhaitées ou flexibles restent, où que soit le poste. Pour limiter les postes hybrides et sur place par lieu, utilisez Région métropolitaine.",
+   "Horario laboral requerido lee la descripción, no la ubicación del puesto. Desmarcar una zona horaria elimina los puestos que exigen trabajar en su horario, como «must work Eastern Time hours», «core hours are 9am-5pm ET» o «Hours: 9-5 ET». Los puestos que no nombran zona horaria, también aceptan una marcada, o dicen que el horario es preferido o flexible se quedan, sin importar dónde esté el puesto. Para limitar los puestos híbridos y presenciales por lugar, usa Área metropolitana."],
+  ["Screens explicit foreign business-hours requirements. A global team or occasional overseas meeting alone is not a restriction. Unstated schedules still need review.", "Écarte les exigences explicites d'horaires de bureau étrangers. Une équipe mondiale ou une réunion occasionnelle à l'étranger n'est pas en soi une restriction. Les horaires non précisés restent à vérifier.", "Descarta los requisitos explícitos de horario laboral extranjero. Un equipo global o una reunión ocasional en el extranjero no es por sí solo una restricción. Los horarios no indicados aún requieren revisión."],
+  ["Only jobs posted within this window are kept. Widening the age window is the biggest lever for more matches.", "Seules les offres publiées dans cette période sont gardées. Élargir la période est le meilleur moyen d'obtenir plus de correspondances.", "Solo se conservan las ofertas publicadas en este periodo. Ampliar el periodo es la mejor forma de obtener más coincidencias."],
+  ["1 day: daily scan", "1 jour : analyse quotidienne", "1 día: escaneo diario"],
+  ["7 days: backfill", "7 jours : rattrapage", "7 días: ponerse al corriente"],
+  ["Country", "Pays", "País"],
+  ["Jobs must be located in this country or open to remote hiring from it. The place and time-zone filters below follow this choice.", "Les offres doivent être situées dans ce pays ou ouvertes au télétravail depuis ce pays. Les filtres de lieu et de fuseau horaire ci-dessous suivent ce choix.", "Las ofertas deben estar en este país o abiertas a contratación remota desde él. Los filtros de lugar y zona horaria de abajo siguen esta elección."],
+  ["United States", "États-Unis", "Estados Unidos"],
+  ["Canada", "Canada", "Canadá"],
+  ["Mexico", "Mexique", "México"],
+  ["Other", "Autre", "Otro"],
+  ["Other country", "Autre pays", "Otro país"],
+  ["United Kingdom", "Royaume-Uni", "Reino Unido"],
+  ["Any country", "Tous les pays", "Cualquier país"],
+  ["Custom country", "Pays personnalisé", "País personalizado"],
+  ["Country name", "Nom du pays", "Nombre del país"],
+  ["the US", "les États-Unis", "Estados Unidos"],
+  ["Posting languages", "Langues des offres", "Idiomas de las ofertas"],
+  ["Keeps postings written in the languages you check, wherever the job is. Each country starts with its own: English in the United States, English and French in Canada, English and Spanish in Mexico.", "Garde les offres rédigées dans les langues cochées, où que soit le poste. Chaque pays commence avec les siennes : anglais aux États-Unis, anglais et français au Canada, anglais et espagnol au Mexique.", "Conserva las ofertas escritas en los idiomas que marques, sin importar dónde esté el puesto. Cada país empieza con los suyos: inglés en Estados Unidos, inglés y francés en Canadá, inglés y español en México."],
+  ["English", "Anglais", "Inglés"],
+  ["French", "Français", "Francés"],
+  ["Spanish", "Espagnol", "Español"],
+  ["English or French", "anglais ou français", "inglés o francés"],
+  ["English or Spanish", "anglais ou espagnol", "inglés o español"],
+  ["French or Spanish", "français ou espagnol", "francés o español"],
+  ["English, French or Spanish", "anglais, français ou espagnol", "inglés, francés o español"],
+  ["Postings in {0}", "Offres en {0}", "Ofertas en {0}"],
+  ["States", "États", "Estados"],
+  ["Provinces and territories", "Provinces et territoires", "Provincias y territorios"],
+  ["All states", "Tous les États", "Todos los estados"],
+  ["All provinces and territories", "Toutes les provinces et tous les territoires", "Todas las provincias y territorios"],
+  ["{0} and {#1} more", "{0} et {1} autres", "{0} y {1} más"],
+  ["{#0} states", "{0} États", "{0} estados"],
+  ["{#0} provinces and territories", "{0} provinces et territoires", "{0} provincias y territorios"],
+  ["Limits hybrid and onsite roles to the ones you check. Remote roles ignore it.", "Limite les postes hybrides et sur place à ceux que vous cochez. Les postes en télétravail l'ignorent.", "Limita los puestos híbridos y presenciales a los que marques. Los puestos remotos lo ignoran."],
+  ["Choose", "Choisir", "Elegir"],
+  ["Done", "Terminé", "Hecho"],
+  ["Clear all", "Tout effacer", "Borrar todo"],
+  ["Metro area", "Région métropolitaine", "Área metropolitana"],
+  ["Limits hybrid and onsite roles to one area's cities. Remote roles ignore it.", "Limite les postes hybrides et sur place aux villes d'une région. Les postes en télétravail l'ignorent.", "Limita los puestos híbridos y presenciales a las ciudades de un área. Los puestos remotos lo ignoran."],
+  ["Any metro area", "Toutes les régions métropolitaines", "Cualquier área metropolitana"],
+  ["Custom city list", "Liste de villes personnalisée", "Lista de ciudades personalizada"],
+  ["Seattle metro", "Région de Seattle", "Área de Seattle"],
+  ["{#0} cities included", "{0} villes incluses", "{0} ciudades incluidas"],
+  ["1 city included", "1 ville incluse", "1 ciudad incluida"],
+  ["Edit list", "Modifier la liste", "Editar lista"],
+  ["Hide list", "Masquer la liste", "Ocultar lista"],
+  ["Included cities", "Villes incluses", "Ciudades incluidas"],
+  ["Metro matching uses this editable city list. Use one city per line.", "La correspondance par région utilise cette liste de villes modifiable. Une ville par ligne.", "La coincidencia por área usa esta lista de ciudades editable. Una ciudad por línea."],
+  ["No cities listed, so hybrid and onsite roles from any metro area are included.", "Aucune ville listée : les postes hybrides et sur place de toutes les régions sont inclus.", "No hay ciudades en la lista, así que se incluyen puestos híbridos y presenciales de cualquier área."],
+  ["Work arrangement", "Mode de travail", "Modalidad de trabajo"],
+  ["Check every arrangement you would accept. A job needs to match any one.", "Cochez chaque mode que vous accepteriez. Une offre doit correspondre à l'un d'eux.", "Marca cada modalidad que aceptarías. Una oferta debe coincidir con cualquiera."],
+  ["Remote", "Télétravail", "Remoto"],
+  ["Hybrid", "Hybride", "Híbrido"],
+  ["Onsite", "Sur place", "Presencial"],
+  ["Location unclear", "Lieu incertain", "Ubicación poco clara"],
+  ["Required working hours (US time zones)", "Heures de travail exigées (fuseaux horaires des États-Unis)", "Horario laboral requerido (zonas horarias de EE. UU.)"],
+  ["Required working hours (Canadian time zones)", "Heures de travail exigées (fuseaux horaires canadiens)", "Horario laboral requerido (zonas horarias de Canadá)"],
+  ["Required working hours (North American time zones)", "Heures de travail exigées (fuseaux horaires nord-américains)", "Horario laboral requerido (zonas horarias de Norteamérica)"],
+  ["This is not a location filter. Keep checked every time zone whose hours you can work; unchecking one removes jobs whose description requires its hours. Most postings state no hours, so they stay in wherever the job is.", "Ce n'est pas un filtre de lieu. Gardez coché chaque fuseau horaire dont vous pouvez faire les heures ; en décocher un retire les offres dont le descriptif exige ses heures. La plupart des offres n'indiquent pas d'heures et restent donc, où que soit le poste.", "Esto no es un filtro de ubicación. Mantén marcada cada zona horaria en cuyo horario puedas trabajar; desmarcar una elimina las ofertas cuya descripción exige ese horario. La mayoría de las ofertas no indica horario, así que se quedan sin importar dónde esté el puesto."],
+  ["Pacific", "Pacifique", "Pacífico"],
+  ["Mountain", "Rocheuses", "Montaña"],
+  ["Central", "Centre", "Centro"],
+  ["Eastern", "Est", "Este"],
+  ["Atlantic", "Atlantique", "Atlántico"],
+  ["Newfoundland", "Terre-Neuve", "Terranova"],
+  ["Exclude roles requiring overseas working hours", "Exclure les postes exigeant des horaires d'outre-mer", "Excluir puestos que exigen horario de otro continente"],
+  ["Exclude roles requiring non-US working hours", "Exclure les postes exigeant des horaires hors des États-Unis", "Excluir puestos que exigen horario fuera de EE. UU."],
+  ["Removes jobs that require working foreign business hours.", "Retire les offres qui exigent de travailler aux heures de bureau d'un autre pays.", "Elimina las ofertas que exigen trabajar en horario laboral extranjero."],
+
+  // Configuration: salary and scoring
+  ["Salary", "Salaire", "Salario"],
+  ["Removes jobs by posted pay. Jobs without a posted salary stay in unless you require a range.", "Retire des offres selon la rémunération affichée. Les offres sans salaire affiché restent, sauf si vous exigez une fourchette.", "Elimina ofertas según el sueldo publicado. Las ofertas sin salario publicado se quedan, salvo que exijas un rango."],
+  ["A job appears when its posted range reaches the selected salary amount, including ranges entirely above it. For example, a role listed at $160,000-$240,000 appears when this is set to $220,000.", "Une offre apparaît quand sa fourchette affichée atteint le montant choisi, y compris les fourchettes entièrement au-dessus. Par exemple, un poste affiché à 160 000 $-240 000 $ apparaît avec un réglage à 220 000 $.", "Una oferta aparece cuando su rango publicado alcanza el monto elegido, incluidos los rangos que están totalmente por encima. Por ejemplo, un puesto publicado en $160,000-$240,000 aparece con este ajuste en $220,000."],
+  ["Minimum base salary", "Salaire de base minimum", "Salario base mínimo"],
+  ["Minimum base salary (CAD)", "Salaire de base minimum (CAD)", "Salario base mínimo (CAD)"],
+  ["Minimum base salary (MXN per year)", "Salaire de base minimum (MXN par an)", "Salario base mínimo (MXN al año)"],
+  ["Removes jobs whose posted range tops out below this amount. Jobs with no posted salary still appear unless you require a range, and are scored without these points, so missing pay neither helps nor hurts.", "Retire les offres dont la fourchette affichée plafonne sous ce montant. Les offres sans salaire affiché apparaissent quand même, sauf si vous exigez une fourchette, et sont notées sans ces points : l'absence de salaire n'aide ni ne nuit.", "Elimina las ofertas cuyo rango publicado queda por debajo de este monto. Las ofertas sin salario publicado aún aparecen, salvo que exijas un rango, y se puntúan sin estos puntos: no publicar sueldo ni ayuda ni perjudica."],
+  ["No minimum", "Aucun minimum", "Sin mínimo"],
+  ["{0}+ a year ({1} a month)", "{0}+ par an ({1} par mois)", "{0}+ al año ({1} al mes)"],
+  ["Points when a posted range meets it", "Points quand une fourchette affichée l'atteint", "Puntos cuando un rango publicado lo alcanza"],
+  ["Posted salary", "Salaire affiché", "Salario publicado"],
+  ["Only show jobs with a posted salary range", "Afficher seulement les offres avec une fourchette de salaire", "Mostrar solo ofertas con rango salarial publicado"],
+  ["Removes every job that does not post a salary range.", "Retire toutes les offres qui n'affichent pas de fourchette de salaire.", "Elimina todas las ofertas que no publican un rango salarial."],
+  ["How jobs are sorted", "Comment les offres sont classées", "Cómo se clasifican las ofertas"],
+  ["Points from Role match and Salary add up to a score that sends each job to Main Candidates or the Review Queue.", "Les points de Correspondance du poste et de Salaire s'additionnent en un score qui envoie chaque offre vers les candidats principaux ou la file à revoir.", "Los puntos de Coincidencia del puesto y Salario forman una puntuación que envía cada oferta a candidatos principales o a la cola de revisión."],
+  ["Scoring", "Pointage", "Puntuación"],
+  ["A job's score is the share of the available points it earns from your Role match lists and salary minimum. Only lists you fill in count, so a primary title match can score 100% when titles are all you entered.", "Le score d'une offre est la part des points disponibles qu'elle obtient de vos listes Correspondance du poste et de votre salaire minimum. Seules les listes remplies comptent : un titre principal peut obtenir 100 % si vous n'avez saisi que des titres.", "La puntuación de una oferta es la parte de los puntos disponibles que obtiene de tus listas de Coincidencia del puesto y tu salario mínimo. Solo cuentan las listas que llenes, así que un título principal puede puntuar 100 % si solo ingresaste títulos."],
+  ["Main candidate score", "Score des candidats principaux", "Puntuación de candidato principal"],
+  ["Jobs at or above this percentage go to Main Candidates. Raise it to make Main stricter.", "Les offres à ce pourcentage ou au-dessus vont dans les candidats principaux. Augmentez-le pour rendre Principaux plus strict.", "Las ofertas con este porcentaje o más van a candidatos principales. Súbelo para que Principales sea más estricto."],
+  ["Review queue score", "Score de la file à revoir", "Puntuación de la cola de revisión"],
+  ["Jobs at or above this percentage that miss Main go to the Review Queue. The rest are screened out.", "Les offres à ce pourcentage ou au-dessus qui manquent Principaux vont dans la file à revoir. Les autres sont écartées.", "Las ofertas con este porcentaje o más que no llegan a Principales van a la cola de revisión. El resto se descarta."],
+  ["Your lists add up to {#0} points.", "Vos listes totalisent {0} points.", "Tus listas suman {0} puntos."],
+  ["A primary title match alone scores {#0}%.", "Un titre principal seul obtient {0} %.", "Un título principal por sí solo puntúa {0} %."],
+  ["A related title match alone scores {#0}%.", "Un titre connexe seul obtient {0} %.", "Un título relacionado por sí solo puntúa {0} %."],
+  ["Add entries to a Role match list to start scoring.", "Ajoutez des entrées à une liste Correspondance du poste pour commencer le pointage.", "Agrega entradas a una lista de Coincidencia del puesto para empezar a puntuar."],
+  ["Salary points count once you set a minimum base salary.", "Les points de salaire comptent dès que vous fixez un salaire de base minimum.", "Los puntos de salario cuentan en cuanto defines un salario base mínimo."],
+  ["The Review queue score is above the Main candidate score, so jobs that miss Main also miss Review.", "Le score de la file à revoir est supérieur à celui des candidats principaux : les offres qui manquent Principaux manquent aussi À revoir.", "La puntuación de la cola de revisión está por encima de la de candidato principal, así que las ofertas que no llegan a Principales tampoco llegan a Revisión."],
+  ["Every point value is 0, so every job scores 0% and is screened out.", "Toutes les valeurs de points sont à 0 : chaque offre obtient 0 % et est écartée.", "Todos los valores de puntos son 0, así que cada oferta puntúa 0 % y se descarta."],
+  ["Reset scoring to defaults", "Rétablir le pointage par défaut", "Restablecer la puntuación predeterminada"],
+  ["Scoring reset to defaults.", "Pointage rétabli par défaut.", "Puntuación restablecida a los valores predeterminados."],
+
+  // Configuration: sources and scanning
+  ["Where and how to scan", "Où et comment analyser", "Dónde y cómo escanear"],
+  ["The job boards to check, and how the scanner runs.", "Les sites d'emploi à vérifier, et le fonctionnement de l'analyse.", "Los portales de empleo que revisar y cómo funciona el escáner."],
+  ["Sources", "Sources", "Fuentes"],
+  ["Where to look", "Où chercher", "Dónde buscar"],
+  ["{#0} sources", "{0} sources", "{0} fuentes"],
+  ["1 source", "1 source", "1 fuente"],
+  ["Default list", "Liste par défaut", "Lista predeterminada"],
+  ["Custom list (+{0}, −{1}) · {2} defaults", "Liste personnalisée (+{0}, −{1}) · {2} par défaut", "Lista personalizada (+{0}, −{1}) · {2} predeterminadas"],
+  ["{#0} platform off: {1}", "{0} plateforme désactivée : {1}", "{0} plataforma desactivada: {1}"],
+  ["{#0} platforms off: {1}", "{0} plateformes désactivées : {1}", "{0} plataformas desactivadas: {1}"],
+  ["Platforms to check", "Plateformes à vérifier", "Plataformas que revisar"],
+  ["Grouped by what applying takes. Switch a platform off to skip its boards without removing them from the list.", "Regroupées selon ce que demande la candidature. Désactivez une plateforme pour sauter ses sites sans les retirer de la liste.", "Agrupadas según lo que pide postularse. Desactiva una plataforma para omitir sus portales sin quitarlos de la lista."],
+  ["No sign-in to apply", "Candidature sans connexion", "Postularse sin iniciar sesión"],
+  ["One-time code to apply", "Code à usage unique pour postuler", "Código de un solo uso para postularse"],
+  ["Account needed to apply", "Compte requis pour postuler", "Se necesita cuenta para postularse"],
+  ["Job feeds (each employer's own application)", "Flux d'offres (candidature propre à chaque employeur)", "Fuentes de ofertas (postulación propia de cada empleador)"],
+  ["Source list", "Liste des sources", "Lista de fuentes"],
+  ["Use one source per line. At least one source is required before a search can run. Supported formats are shown below; each platform has its own source identifier.", "Une source par ligne. Au moins une source est nécessaire pour lancer une recherche. Les formats acceptés sont indiqués ci-dessous ; chaque plateforme a son propre identifiant de source.", "Una fuente por línea. Se necesita al menos una fuente para buscar. Los formatos admitidos se muestran abajo; cada plataforma tiene su propio identificador de fuente."],
+  ["Most job boards", "La plupart des sites d'emploi", "La mayoría de los portales"],
+  ["also ashby, lever, recruitee, workable, breezy, bamboohr, personio, rippling", "aussi ashby, lever, recruitee, workable, breezy, bamboohr, personio, rippling", "también ashby, lever, recruitee, workable, breezy, bamboohr, personio, rippling"],
+  ["the <code>cid</code> in a workforcenow.adp.com career center address", "le <code>cid</code> dans l'adresse d'un portail carrières workforcenow.adp.com", "el <code>cid</code> en la dirección de un portal de empleo de workforcenow.adp.com"],
+  ["Remote-job feeds", "Flux d'offres en télétravail", "Fuentes de empleos remotos"],
+  ["Comments", "Commentaires", "Comentarios"],
+  ["Lines starting with <code>#</code> are ignored.", "Les lignes commençant par <code>#</code> sont ignorées.", "Las líneas que empiezan con <code>#</code> se ignoran."],
+  ["Restore default list", "Rétablir la liste par défaut", "Restablecer la lista predeterminada"],
+  ["Scanning", "Analyse", "Escaneo"],
+  ["How it runs", "Fonctionnement", "Cómo funciona"],
+  ["How hard the scanner works, and when Continuous Scan may repeat.", "L'intensité de l'analyse, et quand l'analyse continue peut se répéter.", "Qué tan intenso trabaja el escáner y cuándo puede repetirse el escaneo continuo."],
+  ["Maximum parallel connections", "Connexions parallèles maximales", "Conexiones paralelas máximas"],
+  ["The most job boards your browser checks at once, from 1 to 32. The scanner tunes the actual number while it runs: it adds connections while job boards answer quickly, and cuts back when one slows down or turns requests away, or when this page starts to lag. No single job-board platform gets more than 8 at once. Lower the maximum on a slow, shared or VPN connection, or on a phone or older laptop.",
+   "Le nombre maximal de sites d'emploi que votre navigateur vérifie à la fois, de 1 à 32. L'analyse ajuste le nombre réel en cours de route : elle ajoute des connexions quand les sites répondent vite, et réduit quand l'un ralentit ou refuse des requêtes, ou quand cette page commence à ralentir. Aucune plateforme n'en reçoit plus de 8 à la fois. Baissez le maximum sur une connexion lente, partagée ou par VPN, ou sur un téléphone ou un ancien ordinateur portable.",
+   "El máximo de portales que tu navegador revisa a la vez, de 1 a 32. El escáner ajusta el número real mientras trabaja: agrega conexiones cuando los portales responden rápido y reduce cuando uno se vuelve lento o rechaza solicitudes, o cuando esta página empieza a trabarse. Ninguna plataforma recibe más de 8 a la vez. Baja el máximo en una conexión lenta, compartida o por VPN, o en un teléfono o una laptop antigua."],
+  ["Continuous Scan hours", "Heures de l'analyse continue", "Horario del escaneo continuo"],
+  ["Continuous Scan hours, end time", "Heures de l'analyse continue, heure de fin", "Horario del escaneo continuo, hora de fin"],
+  ["Continuous Scan repeats only between these times each day, by this computer's clock, so it never keeps scanning overnight by accident. Turning it on outside these hours still runs one scan right away; the next one waits for the start time. A scan still running at the end time finishes, and Run Search works at any time. Choose the same time twice to scan around the clock.",
+   "L'analyse continue ne se répète qu'entre ces heures chaque jour, selon l'horloge de cet ordinateur, pour ne jamais continuer la nuit par accident. L'activer en dehors de ces heures lance quand même une analyse tout de suite ; la suivante attend l'heure de début. Une analyse encore en cours à l'heure de fin se termine, et Lancer la recherche fonctionne à toute heure. Choisissez deux fois la même heure pour analyser 24 h sur 24.",
+   "El escaneo continuo solo se repite entre estas horas cada día, según el reloj de esta computadora, para que nunca siga escaneando de noche por accidente. Activarlo fuera de este horario igual hace un escaneo de inmediato; el siguiente espera la hora de inicio. Un escaneo que sigue en curso a la hora de fin termina, y Buscar funciona a cualquier hora. Elige la misma hora dos veces para escanear todo el día."],
+  ["to", "à", "a"],
+  ["around the clock", "24 h sur 24", "todo el día"],
+  ["Reset all settings…", "Réinitialiser tous les réglages…", "Restablecer toda la configuración…"],
+  // Help popovers: a bold lead, then the explanation
+  ["Start here.", "Commencez ici.", "Empieza aquí."],
+  ["Add at least one Primary or Related title below, adjust your filters, then click Run Search.", "Ajoutez au moins un titre principal ou connexe ci-dessous, ajustez vos filtres, puis cliquez sur Lancer la recherche.", "Agrega al menos un título principal o relacionado abajo, ajusta tus filtros y luego haz clic en Buscar."],
+  ["Primary titles.", "Titres principaux.", "Títulos principales."],
+  ["Use one title keyword or phrase per entry. Multi-word phrases can also match titles with a short word gap, such as AI Manager matching AI Program Manager. Quotation marks are not required.", "Un mot-clé ou une expression de titre par entrée. Les expressions de plusieurs mots peuvent aussi correspondre avec un court écart, comme AI Manager pour AI Program Manager. Les guillemets ne sont pas nécessaires.", "Una palabra clave o frase de título por entrada. Las frases de varias palabras también pueden coincidir con un pequeño espacio entre palabras, como AI Manager con AI Program Manager. No hacen falta comillas."],
+  ["Related titles.", "Titres connexes.", "Títulos relacionados."],
+  ["Use one related title word or phrase per entry. These broaden discovery when the exact title varies across employers, including short word gaps in title phrases.", "Un mot ou une expression de titre connexe par entrée. Ils élargissent la recherche quand le titre exact varie d'un employeur à l'autre, y compris avec de courts écarts entre les mots.", "Una palabra o frase de título relacionado por entrada. Amplían la búsqueda cuando el título exacto varía entre empleadores, incluso con pequeños espacios entre palabras."],
+  ["Seniority words.", "Mots de niveau.", "Palabras de nivel."],
+  ["Use one seniority word or phrase per entry. These are checked against the job title, such as Director, Principal, Lead, or Senior Manager.", "Un mot ou une expression de niveau par entrée. Ils sont comparés au titre du poste, comme Director, Principal, Lead ou Senior Manager.", "Una palabra o frase de nivel por entrada. Se comparan con el título del puesto, como Director, Principal, Lead o Senior Manager."],
+  ["Body evidence.", "Indices du descriptif.", "Evidencia en la descripción."],
+  ["Use one keyword or phrase per entry. These are searched in the job description to prove the role contains work you care about, not just a matching title.", "Un mot-clé ou une expression par entrée. Ils sont recherchés dans le descriptif pour montrer que le poste comporte le travail qui vous intéresse, pas seulement un titre correspondant.", "Una palabra clave o frase por entrada. Se buscan en la descripción para comprobar que el puesto incluye el trabajo que te interesa, no solo un título que coincide."],
+  ["Excluded titles.", "Titres exclus.", "Títulos excluidos."],
+  ["Use one title keyword or phrase per entry. Matching titles are removed before body-text evidence is considered.", "Un mot-clé ou une expression de titre par entrée. Les titres correspondants sont retirés avant l'examen des indices du descriptif.", "Una palabra clave o frase de título por entrada. Los títulos que coinciden se eliminan antes de considerar la evidencia de la descripción."],
+  ["Body exclusions.", "Exclusions du descriptif.", "Exclusiones en la descripción."],
+  ["Use one keyword or phrase per entry. If a phrase appears in the title, location, or job description, the role is removed as a hard stop.", "Un mot-clé ou une expression par entrée. Si une expression figure dans le titre, le lieu ou le descriptif, le poste est retiré comme critère éliminatoire.", "Una palabra clave o frase por entrada. Si una frase aparece en el título, la ubicación o la descripción, el puesto se elimina como criterio eliminatorio."],
+  ["Excluded employers.", "Employeurs exclus.", "Empleadores excluidos."],
+  ["Use one employer per entry. Every job from a matching employer is removed, whatever its title or description.", "Un employeur par entrée. Toutes les offres d'un employeur correspondant sont retirées, quels que soient le titre ou le descriptif.", "Un empleador por entrada. Se eliminan todas las ofertas de un empleador que coincide, sin importar su título o descripción."],
+  ["Points.", "Points.", "Puntos."],
+  ["Each Role match list has its own point value, set under the list. A title earns the larger of its Primary or Related points, Seniority words earn their points once, and Body evidence earns its points for each matching phrase, up to three. The salary minimum earns its points when a job posts a range that meets it; a job with no posted pay is scored on the other lists alone.", "Chaque liste Correspondance du poste a sa propre valeur en points, réglée sous la liste. Un titre rapporte la plus élevée de ses valeurs Principal ou Connexe, les mots de niveau rapportent leurs points une fois, et les indices du descriptif rapportent leurs points pour chaque expression trouvée, jusqu'à trois. Le salaire minimum rapporte ses points quand une offre affiche une fourchette qui l'atteint ; une offre sans salaire affiché est notée sur les autres listes seulement.", "Cada lista de Coincidencia del puesto tiene su propio valor en puntos, definido debajo de la lista. Un título suma el mayor de sus puntos de Principal o Relacionado, las palabras de nivel suman sus puntos una vez, y la evidencia en la descripción suma sus puntos por cada frase encontrada, hasta tres. El salario mínimo suma sus puntos cuando una oferta publica un rango que lo alcanza; una oferta sin sueldo publicado se puntúa solo con las demás listas."],
+  ["Score.", "Score.", "Puntuación."],
+  ["The points a job earns, divided by the points it could earn from the lists you filled in, as a percentage. An empty list adds nothing, so it never counts against a job.", "Les points obtenus par une offre, divisés par les points possibles avec les listes que vous avez remplies, en pourcentage. Une liste vide n'ajoute rien et ne pénalise donc jamais une offre.", "Los puntos que obtiene una oferta, divididos entre los que podría obtener con las listas que llenaste, como porcentaje. Una lista vacía no suma nada, así que nunca cuenta en contra de una oferta."],
+  ["Routing.", "Orientation.", "Clasificación."],
+  ["Jobs at or above the Main candidate score go to Main Candidates, jobs at or above the Review queue score go to the Review Queue, and the rest are screened out. A job whose location is unclear goes to Review even with a Main score. Hard stops, Where & when, and Salary screen jobs out before any scoring.", "Les offres au score des candidats principaux ou au-dessus vont dans les candidats principaux, celles au score de la file à revoir ou au-dessus vont dans la file à revoir, et les autres sont écartées. Une offre dont le lieu est incertain va dans À revoir même avec un score Principaux. Critères éliminatoires, Où et quand, et Salaire écartent des offres avant tout pointage.", "Las ofertas con la puntuación de candidato principal o más van a candidatos principales, las que tienen la puntuación de la cola de revisión o más van a la cola de revisión, y el resto se descarta. Una oferta con ubicación poco clara va a Revisión aunque tenga puntuación de Principales. Criterios eliminatorios, Dónde y cuándo, y Salario descartan ofertas antes de puntuar."],
+  // Time ranges once hours are converted (see uiTime)
+  ["{#0} h to {#1} h", "{0} h à {1} h", "{0} h a {1} h"],
+  ["{0}. m. to {1}. m.", "{0}. m. à {1}. m.", "{0}. m. a {1}. m."],
+  // Where & when layout
+  ["Where", "Où", "Dónde"],
+  ["When", "Quand", "Cuándo"],
+  ["States, provinces and metro areas only limit hybrid and onsite roles. Check Hybrid or Onsite to use them.", "Les États, provinces et régions métropolitaines ne limitent que les postes hybrides et sur place. Cochez Hybride ou Sur place pour les utiliser.", "Los estados, provincias y áreas metropolitanas solo limitan los puestos híbridos y presenciales. Marca Híbrido o Presencial para usarlos."],
+  ["A job must pass every setting here. Within Work arrangement and Required working hours, any checked option can match. States and metro areas apply to hybrid and onsite roles.", "Une offre doit passer chaque réglage ici. Dans Mode de travail et Heures de travail exigées, n'importe quelle option cochée peut correspondre. Les États et régions métropolitaines s'appliquent aux postes hybrides et sur place.", "Una oferta debe pasar cada ajuste de aquí. En Modalidad de trabajo y Horario laboral requerido, cualquier opción marcada puede coincidir. Los estados y áreas metropolitanas se aplican a los puestos híbridos y presenciales."],
+];
+UI_STRINGS.push(
+  // Search view: dashboard
+  ["Scan dashboard", "Tableau de bord de l'analyse", "Panel del escaneo"],
+  ["Run progress", "Progression", "Progreso"],
+  ["Every posting the scan reads, and where it stops", "Chaque offre lue par l'analyse, et où elle s'arrête", "Cada oferta que lee el escaneo y dónde se detiene"],
+  ["Blue", "Les points bleus", "Los puntos azules"],
+  ["Teal", "Les points turquoise", "Los puntos turquesa"],
+  ["dots are postings moving through your filters. Each pile is what one check removed. Green dots are Main candidates.", "sont les offres qui traversent vos filtres. Chaque pile est ce qu'une vérification a retiré. Les points verts sont les candidats principaux.", "son las ofertas que pasan por tus filtros. Cada montón es lo que quitó una revisión. Los puntos verdes son candidatos principales."],
+  ["Idle", "En attente", "Inactivo"],
+  ["since {0}, kept after restarts", "depuis le {0}, conservé après les redémarrages", "desde {0}, se conserva tras reiniciar"],
+  ["Boards checked, all time", "Sites vérifiés, au total", "Portales revisados, en total"],
+  ["Jobs checked, all time", "Offres vérifiées, au total", "Ofertas revisadas, en total"],
+  ["per day", "par jour", "por día"],
+  ["Every job board the scanner has checked in this browser, kept through refreshes, closing the browser and restarts. Clearing this site's data in the browser resets it. The line shows boards checked each day for the last 30 days; today's point keeps rising until midnight.",
+   "Chaque site d'emploi vérifié dans ce navigateur, conservé malgré les actualisations, la fermeture du navigateur et les redémarrages. Effacer les données de ce site dans le navigateur le remet à zéro. La courbe montre les sites vérifiés chaque jour sur les 30 derniers jours ; le point d'aujourd'hui monte jusqu'à minuit.",
+   "Cada portal que el escáner revisó en este navegador, conservado al recargar, cerrar el navegador y reiniciar. Borrar los datos de este sitio en el navegador lo reinicia. La línea muestra los portales revisados cada día en los últimos 30 días; el punto de hoy sigue subiendo hasta la medianoche."],
+  ["Every job posting the scanner has read from those boards in this browser, including postings older than Posted within, kept through refreshes and restarts. The line shows postings read each day for the last 30 days; today's point keeps rising until midnight.",
+   "Chaque offre lue sur ces sites dans ce navigateur, y compris les offres plus anciennes que la date de publication, conservée malgré les actualisations et les redémarrages. La courbe montre les offres lues chaque jour sur les 30 derniers jours ; le point d'aujourd'hui monte jusqu'à minuit.",
+   "Cada oferta que el escáner leyó de esos portales en este navegador, incluidas las más antiguas que la fecha de publicación, conservada al recargar y reiniciar. La línea muestra las ofertas leídas cada día en los últimos 30 días; el punto de hoy sigue subiendo hasta la medianoche."],
+  ["Run Search to start", "Lancez la recherche pour commencer", "Pulsa Buscar para empezar"],
+  ["Boards per minute", "Sites par minute", "Portales por minuto"],
+  ["Boards per hour", "Sites par heure", "Portales por hora"],
+  ["Main candidates total", "Total des candidats principaux", "Total de candidatos principales"],
+  ["Time to next scan", "Avant la prochaine analyse", "Para el próximo escaneo"],
+  ["Continuous Scan is off", "L'analyse continue est désactivée", "El escaneo continuo está desactivado"],
+  ["warming up", "démarrage", "calentando"],
+  ["average last scan", "moyenne de la dernière analyse", "promedio del último escaneo"],
+  ["at the pace so far", "au rythme actuel", "al ritmo actual"],
+  ["{#0} new this scan", "{0} nouveaux dans cette analyse", "{0} nuevos en este escaneo"],
+  ["this scan ends in about {0}", "cette analyse se termine dans environ {0}", "este escaneo termina en unos {0}"],
+  ["after this scan", "après cette analyse", "después de este escaneo"],
+  ["in the last hour", "dans la dernière heure", "en la última hora"],
+  ["Hide done jobs", "Masquer les offres terminées", "Ocultar ofertas hechas"],
+  ["Tick Done on a job you've finished with, whether you applied or passed. It moves below the others and stays marked in this browser on this computer, even after a restart.", "Cochez Terminé sur une offre dont vous avez fini, que vous ayez postulé ou non. Elle passe sous les autres et reste marquée dans ce navigateur sur cet ordinateur, même après un redémarrage.", "Marca Hecho en una oferta que ya terminaste, te hayas postulado o no. Pasa debajo de las demás y queda marcada en este navegador en esta computadora, incluso tras reiniciar."],
+  ["Main Candidates", "Candidats principaux", "Candidatos principales"],
+  ["At or above your Main candidate score, with a clear location", "Au score des candidats principaux ou au-dessus, avec un lieu clair", "Con tu puntuación de candidato principal o más, y una ubicación clara"],
+  ["At or above your Main candidate score, with a clear location · {#0} new this scan", "Au score des candidats principaux ou au-dessus, avec un lieu clair · {0} nouveaux dans cette analyse", "Con tu puntuación de candidato principal o más, y una ubicación clara · {0} nuevos en este escaneo"],
+  ["No main candidates under the current filters.", "Aucun candidat principal avec les filtres actuels.", "No hay candidatos principales con los filtros actuales."],
+  ["Review Queue", "File à revoir", "Cola de revisión"],
+  ["Below your Main score, or a Main score held back by location. Green: scored. Dashed: missed (hover for points). Amber: holds a job from Main", "Sous votre score Principaux, ou un score Principaux retenu à cause du lieu. Vert : obtenu. Pointillé : manqué (survolez pour les points). Ambre : retient une offre hors de Principaux", "Por debajo de tu puntuación de Principales, o una puntuación de Principales retenida por la ubicación. Verde: obtenido. Punteado: faltante (pasa el cursor para ver los puntos). Ámbar: impide que una oferta llegue a Principales"],
+  ["No review candidates under the current filters.", "Aucune offre à revoir avec les filtres actuels.", "No hay ofertas en revisión con los filtros actuales."],
+  ["Every job here is marked done. Clear Hide done jobs to see them.", "Toutes les offres ici sont marquées terminées. Décochez Masquer les offres terminées pour les voir.", "Todas las ofertas aquí están marcadas como hechas. Desmarca Ocultar ofertas hechas para verlas."],
+  ["What's left", "Ce qui reste", "Lo que falta"],
+  ["Boards this scan hasn't checked yet, and what they're likely to add.", "Les sites que cette analyse n'a pas encore vérifiés, et ce qu'ils devraient ajouter.", "Los portales que este escaneo aún no revisa y lo que probablemente agreguen."],
+  ["No scan yet", "Aucune analyse pour l'instant", "Aún no hay escaneo"],
+  ["No scans yet", "Aucune analyse pour l'instant", "Aún no hay escaneos"],
+  ["Next scan", "Prochaine analyse", "Próximo escaneo"],
+  ["None planned: Continuous Scan is off.", "Aucune prévue : l'analyse continue est désactivée.", "Ninguno previsto: el escaneo continuo está desactivado."],
+  ["None planned. Turn on Continuous Scan to scan back to back, {0}.", "Aucune prévue. Activez l'analyse continue pour enchaîner les analyses, {0}.", "Ninguno previsto. Activa el escaneo continuo para escanear seguido, {0}."],
+  ["Starts 30 seconds after this one ends, and at least 15 minutes after it started (Continuous Scan).", "Commence 30 secondes après la fin de celle-ci, et au moins 15 minutes après son début (analyse continue).", "Empieza 30 segundos después de que termine este, y al menos 15 minutos después de que empezó (escaneo continuo)."],
+  ["Scan hours end at {0}, so the next one starts at {1}.", "Les heures d'analyse finissent à {0} : la prochaine commence à {1}.", "El horario de escaneo termina a las {0}, así que el siguiente empieza a las {1}."],
+  ["In {0}, at {1}. Repeats check only postings added since the previous scan began.", "Dans {0}, à {1}. Les reprises ne vérifient que les offres ajoutées depuis le début de l'analyse précédente.", "En {0}, a las {1}. Las repeticiones solo revisan ofertas agregadas desde que empezó el escaneo anterior."],
+  ["Today", "Aujourd'hui", "Hoy"],
+  ["{#0} scan · {#1} boards ·", "{0} analyse · {1} sites ·", "{0} escaneo · {1} portales ·"],
+  ["{#0} scans · {#1} boards ·", "{0} analyses · {1} sites ·", "{0} escaneos · {1} portales ·"],
+  ["new Main", "nouveaux principaux", "nuevos principales"],
+  ["Each dot is 1% of this scan's boards:", "Chaque point représente 1 % des sites de cette analyse :", "Cada punto es el 1 % de los portales de este escaneo:"],
+  ["Each dot is 1% of your boards:", "Chaque point représente 1 % de vos sites :", "Cada punto es el 1 % de tus portales:"],
+  ["Checked", "Vérifiés", "Revisados"],
+  ["Held for the next scan", "Gardés pour la prochaine analyse", "Reservados para el próximo escaneo"],
+  ["Not checked yet", "Pas encore vérifiés", "Aún sin revisar"],
+  ["Checked {0}", "Vérifiés {0}", "Revisados {0}"],
+  ["Platforms", "Plateformes", "Plataformas"],
+  ["Each job-board platform's progress. Finished platforms share the last line, with their Main candidates.", "La progression de chaque plateforme. Les plateformes terminées partagent la dernière ligne, avec leurs candidats principaux.", "El progreso de cada plataforma. Las plataformas terminadas comparten la última línea, con sus candidatos principales."],
+  ["Platform", "Plateforme", "Plataforma"],
+  ["Status", "État", "Estado"],
+  ["Note", "Note", "Nota"],
+  ["Left", "Restants", "Faltan"],
+  ["Main", "Principaux", "Principales"],
+  ["Review", "À revoir", "Revisión"],
+  ["Review {0}", "À revoir {0}", "Revisión {0}"],
+  ["Each platform's progress shows here during a search.", "La progression de chaque plateforme s'affiche ici pendant une recherche.", "El progreso de cada plataforma aparece aquí durante una búsqueda."],
+  ["✓ Done", "✓ Terminé", "✓ Hecho"],
+  ["Next scan", "Prochaine analyse", "Próximo escaneo"],
+  ["{#0} boards go first next scan", "{0} sites passent en premier à la prochaine analyse", "{0} portales van primero en el próximo escaneo"],
+  ["Skipped", "Ignorée", "Omitida"],
+  ["The site kept refusing; the next scan tries again", "Le site a continué de refuser ; la prochaine analyse réessaie", "El sitio siguió rechazando; el próximo escaneo lo intenta de nuevo"],
+  ["Waiting", "En attente", "Esperando"],
+  ["The site asked the scanner to wait {0}s", "Le site a demandé d'attendre {0} s", "El sitio pidió esperar {0} s"],
+  ["Slowed", "Ralentie", "Más lenta"],
+  ["Easing back to a steady pace after the site refused some", "Retour progressif à un rythme régulier après quelques refus du site", "Volviendo poco a poco a un ritmo estable tras algunos rechazos del sitio"],
+  ["Queued", "En file", "En cola"],
+  ["Checking", "Vérification", "Revisando"],
+  ["about {0} left", "environ {0} restant", "faltan unos {0}"],
+  ["steady pace, below the rate the site refused", "rythme régulier, sous le débit refusé par le site", "ritmo estable, por debajo del que rechazó el sitio"],
+  ["the site allows {0} at a time", "le site en accepte {0} à la fois", "el sitio permite {0} a la vez"],
+  ["{#0} postings read. {#1} were posted before your date range, {#2} hit a hard stop, {#3} missed your location or salary, {#4} scored below Review. {#5} Main candidates and {#6} for Review this scan.",
+   "{0} offres lues. {1} ont été publiées avant votre période, {2} ont touché un critère éliminatoire, {3} ne correspondaient pas à votre lieu ou salaire, {4} ont obtenu moins que À revoir. {5} candidats principaux et {6} à revoir dans cette analyse.",
+   "{0} ofertas leídas. {1} se publicaron antes de tu periodo, {2} tocaron un criterio eliminatorio, {3} no coincidieron con tu ubicación o salario, {4} puntuaron por debajo de Revisión. {5} candidatos principales y {6} para revisión en este escaneo."],
+  ["{#0} boards not checked {1}", "{0} sites non vérifiés {1}", "{0} portales sin revisar {1}"],
+  ["{#0} boards left", "{0} sites restants", "faltan {0} portales"],
+  ["Starting up", "Démarrage", "Iniciando"],
+  ["Still checking", "Vérification en cours", "Aún revisando"],
+  ["Nothing else", "Rien d'autre", "Nada más"],
+  ["Waiting on sites", "En attente des sites", "Esperando a los sitios"],
+  ["Any not checked by the end go first in the next scan.", "Ceux qui ne sont pas vérifiés à la fin passent en premier à la prochaine analyse.", "Los que no se revisen al final van primero en el próximo escaneo."],
+  ["The scanner keeps retrying them.", "L'analyse continue de les réessayer.", "El escáner sigue reintentándolos."],
+  ["Held for next scan", "Gardés pour la prochaine analyse", "Reservados para el próximo escaneo"],
+  ["Likely to add", "Ajout probable", "Probablemente agreguen"],
+  ["Estimating after the first 500 boards", "Estimation après les 500 premiers sites", "Estimación tras los primeros 500 portales"],
+  ["About {#0} more Main candidates", "Environ {0} candidats principaux de plus", "Unos {0} candidatos principales más"],
+  ["Maybe 1 more Main candidate", "Peut-être 1 candidat principal de plus", "Quizá 1 candidato principal más"],
+  ["Probably no more Main candidates", "Probablement aucun autre candidat principal", "Probablemente ningún candidato principal más"],
+  [", at this scan's rate of {0} per 1,000 boards", ", au rythme de cette analyse de {0} pour 1 000 sites", ", al ritmo de este escaneo de {0} por cada 1,000 portales"],
+  ["Scan stopped", "Analyse arrêtée", "Escaneo detenido"],
+  ["Scan finished", "Analyse terminée", "Escaneo terminado"],
+  ["This scan", "Cette analyse", "Este escaneo"],
+  ["{#0} boards ·", "{0} sites ·", "{0} portales ·"],
+  ["Main candidates, {#0} new", "candidats principaux, {0} nouveaux", "candidatos principales, {0} nuevos"],
+  ["{0} · {1} boards. These platforms carry on in the next scan, where they stopped, so the platforms that finished start over without waiting.", "{0} · {1} sites. Ces plateformes reprennent à la prochaine analyse là où elles se sont arrêtées, pour que les plateformes terminées recommencent sans attendre.", "{0} · {1} portales. Estas plataformas siguen en el próximo escaneo donde se detuvieron, para que las que terminaron empiecen de nuevo sin esperar."],
+
+  // Search view: results tables and Why chips
+  ["Done", "Terminé", "Hecho"],
+  ["Match", "Score", "Coincidencia"],
+  ["Age", "Âge", "Antigüedad"],
+  ["Age ▲", "Âge ▲", "Antigüedad ▲"],
+  ["Age ▼", "Âge ▼", "Antigüedad ▼"],
+  ["Match ▲", "Score ▲", "Coincidencia ▲"],
+  ["Match ▼", "Score ▼", "Coincidencia ▼"],
+  ["Company", "Entreprise", "Empresa"],
+  ["Company ▲", "Entreprise ▲", "Empresa ▲"],
+  ["Company ▼", "Entreprise ▼", "Empresa ▼"],
+  ["Role", "Poste", "Puesto"],
+  ["Role ▲", "Poste ▲", "Puesto ▲"],
+  ["Role ▼", "Poste ▼", "Puesto ▼"],
+  ["Location", "Lieu", "Ubicación"],
+  ["Location ▲", "Lieu ▲", "Ubicación ▲"],
+  ["Location ▼", "Lieu ▼", "Ubicación ▼"],
+  ["Salary ▲", "Salaire ▲", "Salario ▲"],
+  ["Salary ▼", "Salaire ▼", "Salario ▼"],
+  ["Why", "Pourquoi", "Por qué"],
+  ["Link", "Lien", "Enlace"],
+  ["Click to sort by {0}", "Cliquez pour trier par {0}", "Haz clic para ordenar por {0}"],
+  ["Apply", "Postuler", "Postularse"],
+  ["New", "Nouveau", "Nueva"],
+  ["unknown", "inconnu", "desconocida"],
+  ["marked done", "marquée terminée", "marcada como hecha"],
+  ["no longer marked done", "n'est plus marquée terminée", "ya no está marcada como hecha"],
+  ["Primary title", "Titre principal", "Título principal"],
+  ["Related title", "Titre connexe", "Título relacionado"],
+  ["Primary", "Principal", "Principal"],
+  ["Related", "Connexe", "Relacionado"],
+  ["No title match", "Aucun titre correspondant", "Sin coincidencia de título"],
+  ["The title isn't on your Primary or Related titles.", "Le titre ne figure ni dans vos titres principaux ni dans vos titres connexes.", "El título no está en tus títulos principales ni relacionados."],
+  ["Primary title: {0}.", "Titre principal : {0}.", "Título principal: {0}."],
+  ["Related title: {0}.", "Titre connexe : {0}.", "Título relacionado: {0}."],
+  ["Seniority word: {0}.", "Mot de niveau : {0}.", "Palabra de nivel: {0}."],
+  ["No seniority", "Pas de niveau", "Sin nivel"],
+  ["No Seniority word in the title.", "Aucun mot de niveau dans le titre.", "No hay palabra de nivel en el título."],
+  ["Evidence {0}/{1}", "Indices {0}/{1}", "Evidencia {0}/{1}"],
+  ["Body evidence: {0}.", "Indices du descriptif : {0}.", "Evidencia en la descripción: {0}."],
+  ["No evidence", "Aucun indice", "Sin evidencia"],
+  ["None of your Body evidence phrases are in the description.", "Aucune de vos expressions d'indices du descriptif ne figure dans le descriptif.", "Ninguna de tus frases de evidencia aparece en la descripción."],
+  ["Missing it cost {#0} points.", "Son absence a coûté {0} points.", "Su ausencia costó {0} puntos."],
+  ["Pay posted", "Salaire affiché", "Sueldo publicado"],
+  ["Posted pay reaches your salary minimum.", "Le salaire affiché atteint votre minimum.", "El sueldo publicado alcanza tu mínimo."],
+  ["Pay not posted", "Salaire non affiché", "Sueldo no publicado"],
+  ["No pay found on the board or in the description. It doesn't count for or against the score.", "Aucun salaire trouvé sur le site ni dans le descriptif. Cela ne compte ni pour ni contre le score.", "No se encontró sueldo en el portal ni en la descripción. No cuenta a favor ni en contra de la puntuación."],
+  ["Pay posted in {0}", "Salaire affiché en {0}", "Sueldo publicado en {0}"],
+  ["Not posted", "Non affiché", "No publicado"],
+  ["From the board's pay field: {0}", "Du champ salaire du site : {0}", "Del campo de sueldo del portal: {0}"],
+  ["Read from the description: {0}", "Lu dans le descriptif : {0}", "Leído en la descripción: {0}"],
+  ["Posted pay: {0}", "Salaire affiché : {0}", "Sueldo publicado: {0}"],
+  ["{#0} short of Main", "{0} sous Principaux", "{0} por debajo de Principales"],
+  ["Main score, held", "Score Principaux, retenue", "Puntuación de Principales, retenida"],
+  ["{#0} points short of Main.", "{0} points sous Principaux.", "{0} puntos por debajo de Principales."],
+  ["{#0} of {#1} evidence phrases", "{0} expressions d'indices sur {1}", "{0} de {1} frases de evidencia"],
+  ["High", "Élevée", "Alta"],
+  ["Medium", "Moyenne", "Media"],
+  ["Low", "Faible", "Baja"],
+  ["US hiring not stated", "Recrutement aux États-Unis non précisé", "Contratación en EE. UU. no indicada"],
+  ["Canada hiring not stated", "Recrutement au Canada non précisé", "Contratación en Canadá no indicada"],
+  ["Mexico hiring not stated", "Recrutement au Mexique non précisé", "Contratación en México no indicada"],
+  ["Scores as a Main candidate, but the location is unclear.", "Obtient le score d'un candidat principal, mais le lieu est incertain.", "Puntúa como candidato principal, pero la ubicación no es clara."],
+  ["Scores as a Main candidate, but the posting doesn't say it hires in {0}.", "Obtient le score d'un candidat principal, mais l'offre ne dit pas qu'elle recrute {0}.", "Puntúa como candidato principal, pero la oferta no dice que contrate en {0}."],
+  ["Titles to sort from the Review Queue", "Titres à trier dans la file à revoir", "Títulos que ordenar de la cola de revisión"],
+  ["Add to Related titles", "Ajouter aux titres connexes", "Agregar a títulos relacionados"],
+  ["Exclude", "Exclure", "Excluir"],
+  ["Excluded. Run Search to apply.", "Exclu. Lancez la recherche pour appliquer.", "Excluido. Pulsa Buscar para aplicarlo."],
+  ["Added to Related titles. Run Search to apply.", "Ajouté aux titres connexes. Lancez la recherche pour appliquer.", "Agregado a títulos relacionados. Pulsa Buscar para aplicarlo."],
+
+  // Analytics
+  ["Latest scan", "Dernière analyse", "Último escaneo"],
+  ["Run a search to see what was checked, what matched and what was set aside.", "Lancez une recherche pour voir ce qui a été vérifié, ce qui correspond et ce qui a été mis de côté.", "Haz una búsqueda para ver qué se revisó, qué coincidió y qué se dejó de lado."],
+  ["Boards checked", "Sites vérifiés", "Portales revisados"],
+  ["of {#0}", "sur {0}", "de {0}"],
+  ["Boards that answered", "Sites qui ont répondu", "Portales que respondieron"],
+  ["Postings fetched", "Offres récupérées", "Ofertas obtenidas"],
+  ["Descriptions read", "Descriptifs lus", "Descripciones leídas"],
+  ["Matched", "Correspondances", "Coincidencias"],
+  ["In your date range", "Dans votre période", "En tu periodo"],
+  ["Title hits", "Titres correspondants", "Coincidencias de título"],
+  ["Passed screens and scored", "Filtres passés et notées", "Pasaron los filtros y se puntuaron"],
+  ["Main candidates", "Candidats principaux", "Candidatos principales"],
+  ["Review queue", "File à revoir", "Cola de revisión"],
+  ["Pay found, Main + Review", "Salaire trouvé, Principaux + À revoir", "Sueldo encontrado, Principales + Revisión"],
+  ["{#0} of {#1}", "{0} sur {1}", "{0} de {1}"],
+  ["{#0} board pay fields, {#1} descriptions", "{0} champs salaire, {1} descriptifs", "{0} campos de sueldo, {1} descripciones"],
+  ["Set aside", "Mis de côté", "Dejado de lado"],
+  ["Screened out", "Écartées", "Descartadas"],
+  ["Older than your date range", "Plus anciennes que votre période", "Más antiguas que tu periodo"],
+  ["Boards that could not be read", "Sites illisibles", "Portales que no se pudieron leer"],
+  ["Run errors", "Erreurs d'exécution", "Errores de ejecución"],
+  ["Why jobs were screened out", "Pourquoi des offres ont été écartées", "Por qué se descartaron ofertas"],
+  ["No jobs screened out.", "Aucune offre écartée.", "No se descartó ninguna oferta."],
+  ["{#0} other reasons", "{0} autres raisons", "{0} motivos más"],
+  ["No jobs reached Main or Review. {0} of {1} postings were inside your Posted within window{2}.", "Aucune offre n'a atteint Principaux ou À revoir. {0} offres sur {1} étaient dans votre date de publication{2}.", "Ninguna oferta llegó a Principales o Revisión. {0} de {1} ofertas estaban dentro de tu fecha de publicación{2}."],
+  ["To widen the search: {0}.", "Pour élargir la recherche : {0}.", "Para ampliar la búsqueda: {0}."],
+  ["use a 7-day Posted within window", "utilisez une date de publication de 7 jours", "usa una fecha de publicación de 7 días"],
+  ["widen Posted within", "élargissez la date de publication", "amplía la fecha de publicación"],
+  ["lower the salary minimum", "baissez le salaire minimum", "baja el salario mínimo"],
+  ["check the location and exclusion screens below", "vérifiez les filtres de lieu et d'exclusion ci-dessous", "revisa los filtros de ubicación y exclusión de abajo"],
+  ["select more work arrangements", "cochez plus de modes de travail", "marca más modalidades de trabajo"],
+  ["No job descriptions were read, so Body evidence and Body exclusions could not apply.", "Aucun descriptif n'a été lu : Indices du descriptif et Exclusions du descriptif n'ont pas pu s'appliquer.", "No se leyó ninguna descripción, así que Evidencia en la descripción y Exclusiones en la descripción no pudieron aplicarse."],
+  ["Board health", "État des sites", "Estado de los portales"],
+  ["Fetched postings", "Offres récupérées", "Ofertas obtenidas"],
+  ["No postings returned", "Aucune offre renvoyée", "No devolvió ofertas"],
+  ["Missing or renamed board", "Site absent ou renommé", "Portal inexistente o renombrado"],
+  ["Blocked or unavailable source", "Source bloquée ou indisponible", "Fuente bloqueada o no disponible"],
+  ["Rate limited", "Débit limité", "Límite de solicitudes"],
+  ["Himalayas unavailable", "Himalayas indisponible", "Himalayas no disponible"],
+  ["Himalayas needs title keywords", "Himalayas a besoin de mots-clés de titre", "Himalayas necesita palabras clave de título"],
+  ["Timed out", "Délai dépassé", "Tiempo agotado"],
+  ["Other source error", "Autre erreur de source", "Otro error de fuente"],
+  ["Site pacing", "Rythme des sites", "Ritmo de los sitios"],
+  ["{#0} refused today", "{0} refus aujourd'hui", "{0} rechazos hoy"],
+  ["Refused counts requests a site turned away or that timed out. A platform that refuses requests is held to a steady pace below the rate it refused, remembered for 7 days, so it is not pushed into refusing again.", "Refusées compte les requêtes qu'un site a rejetées ou qui ont expiré. Une plateforme qui refuse des requêtes est maintenue à un rythme régulier sous le débit refusé, mémorisé 7 jours, pour ne pas la pousser à refuser de nouveau.", "Rechazadas cuenta las solicitudes que un sitio rechazó o que agotaron el tiempo. Una plataforma que rechaza solicitudes se mantiene a un ritmo estable por debajo del que rechazó, recordado durante 7 días, para no llevarla a rechazar de nuevo."],
+  ["Pace", "Rythme", "Ritmo"],
+  ["Refused this scan", "Refusées dans cette analyse", "Rechazadas en este escaneo"],
+  ["Refused today", "Refusées aujourd'hui", "Rechazadas hoy"],
+  ["Not limited", "Non limité", "Sin límite"],
+  ["Skipped after refusals", "Ignorée après des refus", "Omitida tras rechazos"],
+  ["Easing back, {0}", "Reprise progressive, {0}", "Recuperando el ritmo, {0}"],
+  ["Steady, {0}", "Régulier, {0}", "Estable, {0}"],
+  ["Fixed, {0}", "Fixe, {0}", "Fijo, {0}"],
+  ["Steady next scan, {0}", "Régulier à la prochaine analyse, {0}", "Estable en el próximo escaneo, {0}"],
+  ["Most productive boards", "Sites les plus productifs", "Portales más productivos"],
+  ["Board", "Site", "Portal"],
+  ["Postings", "Offres", "Ofertas"],
+  ["Boards that produce title hits list here after a search.", "Les sites qui donnent des titres correspondants s'affichent ici après une recherche.", "Los portales con coincidencias de título aparecen aquí tras una búsqueda."],
+  ["Grouped by cause from the latest scans. Open a group to see each board and its error. Postings from every other board are unaffected.", "Regroupés par cause d'après les dernières analyses. Ouvrez un groupe pour voir chaque site et son erreur. Les offres de tous les autres sites ne sont pas touchées.", "Agrupados por causa de los últimos escaneos. Abre un grupo para ver cada portal y su error. Las ofertas de los demás portales no se ven afectadas."],
+  ["No source issues so far.", "Aucun problème de source pour l'instant.", "Sin problemas de fuentes hasta ahora."],
+  ["Unexpected errors while reading a board's answer.", "Erreurs inattendues en lisant la réponse d'un site.", "Errores inesperados al leer la respuesta de un portal."],
+  ["The platform has no board at this address (HTTP 404). The company may have moved to another platform or renamed its board.", "La plateforme n'a pas de site à cette adresse (HTTP 404). L'entreprise a peut-être changé de plateforme ou renommé son site.", "La plataforma no tiene un portal en esta dirección (HTTP 404). La empresa pudo cambiar de plataforma o renombrar su portal."],
+  ["The board refused the browser's request, or the request never got an answer (HTTP 400, 401 or 403, or a network failure).", "Le site a refusé la requête du navigateur, ou la requête n'a jamais reçu de réponse (HTTP 400, 401 ou 403, ou une panne réseau).", "El portal rechazó la solicitud del navegador, o la solicitud nunca recibió respuesta (HTTP 400, 401 o 403, o una falla de red)."],
+  ["The platform kept turning requests away (HTTP 429) after the scanner slowed down and retried. These boards are checked again on the next scan.", "La plateforme a continué de refuser les requêtes (HTTP 429) même après ralentissement et nouvelles tentatives. Ces sites sont vérifiés de nouveau à la prochaine analyse.", "La plataforma siguió rechazando solicitudes (HTTP 429) después de que el escáner bajó el ritmo y reintentó. Estos portales se revisan de nuevo en el próximo escaneo."],
+  ["The board took too long to answer.", "Le site a mis trop de temps à répondre.", "El portal tardó demasiado en responder."],
+  ["The Himalayas feed did not answer.", "Le flux Himalayas n'a pas répondu.", "La fuente de Himalayas no respondió."],
+  ["The Himalayas feed is searched by title, so it needs at least one title keyword in Configuration.", "Le flux Himalayas est interrogé par titre : il lui faut au moins un mot-clé de titre dans Configuration.", "La fuente de Himalayas se busca por título, así que necesita al menos una palabra clave de título en Configuración."],
+  ["An error that does not fit the groups above; the message is shown for each board.", "Une erreur qui n'entre dans aucun groupe ci-dessus ; le message est indiqué pour chaque site.", "Un error que no encaja en los grupos de arriba; el mensaje se muestra para cada portal."],
+  ["More detail", "Plus de détails", "Más detalles"],
+  ["Near misses ({#0})", "Presque retenues ({0})", "Casi coincidencias ({0})"],
+  ["Every board checked ({#0})", "Tous les sites vérifiés ({0})", "Todos los portales revisados ({0})"],
+  ["fetched {#0}, analyzed {#1}, stale {#2}, title hits {#3}, role-lane routed {#4}, main {#5}, review {#6}", "{0} récupérées, {1} analysées, {2} trop anciennes, {3} titres correspondants, {4} orientées par poste, {5} principales, {6} à revoir", "{0} obtenidas, {1} analizadas, {2} antiguas, {3} coincidencias de título, {4} dirigidas por puesto, {5} principales, {6} en revisión"],
+  ["Missing or renamed board: {0}", "Site absent ou renommé : {0}", "Portal inexistente o renombrado: {0}"],
+  ["Run log", "Journal d'exécution", "Registro de ejecución"],
+  ["Each scan's messages as they happened, newest at the bottom.", "Les messages de chaque analyse dans l'ordre, les plus récents en bas.", "Los mensajes de cada escaneo en orden, los más recientes abajo."],
+  ["Read", "Lues", "Leídas"],
+  ["Postings read", "Offres lues", "Ofertas leídas"],
+  ["In date range", "Dans la période", "En el periodo"],
+  ["Posted in your date range", "Publiées dans votre période", "Publicadas en tu periodo"],
+  ["Past hard stops", "Après les critères éliminatoires", "Tras los criterios eliminatorios"],
+  ["Past your hard stops", "Passent vos critères éliminatoires", "Pasan tus criterios eliminatorios"],
+  ["Location, salary", "Lieu, salaire", "Ubicación, salario"],
+  ["Fit your location and salary", "Correspondent à votre lieu et salaire", "Encajan con tu ubicación y salario"],
+  ["Scored", "Notées", "Puntuadas"],
+  ["Scored Main or Review", "Notées Principaux ou À revoir", "Puntuadas en Principales o Revisión"],
+  ["Too old", "Trop anciennes", "Muy antiguas"],
+  ["Low score", "Score faible", "Puntuación baja"],
+  ["Posted before your date range", "Publiées avant votre période", "Publicadas antes de tu periodo"],
+  ["Your hard stops", "Vos critères éliminatoires", "Tus criterios eliminatorios"],
+  ["Location or salary", "Lieu ou salaire", "Ubicación o salario"],
+  ["Score below Review", "Score sous À revoir", "Puntuación por debajo de Revisión"],
+);
+// Board health labels, alone and with their counts ("Timed out 3", "Timed out: 3").
+[["Fetched postings", "Offres récupérées", "Ofertas obtenidas"],
+ ["No postings returned", "Aucune offre renvoyée", "No devolvió ofertas"],
+ ["Missing or renamed board", "Site absent ou renommé", "Portal inexistente o renombrado"],
+ ["Blocked or unavailable source", "Source bloquée ou indisponible", "Fuente bloqueada o no disponible"],
+ ["Rate limited", "Débit limité", "Límite de solicitudes"],
+ ["Himalayas unavailable", "Himalayas indisponible", "Himalayas no disponible"],
+ ["Himalayas needs title keywords", "Himalayas a besoin de mots-clés de titre", "Himalayas necesita palabras clave de título"],
+ ["Timed out", "Délai dépassé", "Tiempo agotado"],
+ ["Other source error", "Autre erreur de source", "Otro error de fuente"],
+].forEach(([en, fr, es]) => UI_STRINGS.push([en + " {#0}", fr + " {0}", es + " {0}"], [en + ": {#0}", fr + " : {0}", es + ": {0}"]));
+UI_STRINGS.push(
+  // Screen reasons and labels
+  ["posting not in {0}", "offre pas en {0}", "oferta no está en {0}"],
+  ["posting not in English", "offre pas en anglais", "oferta no está en inglés"],
+  ["posting for a market outside {0} (m/w/d title)", "offre pour un marché hors de {0} (titre m/w/d)", "oferta para un mercado fuera de {0} (título m/w/d)"],
+  ["US hiring eligibility unverified", "admissibilité au recrutement aux États-Unis non vérifiée", "elegibilidad de contratación en EE. UU. sin verificar"],
+  ["US hiring explicitly excluded", "recrutement aux États-Unis explicitement exclu", "contratación en EE. UU. excluida explícitamente"],
+  ["non-US hiring region in title", "région de recrutement hors États-Unis dans le titre", "región de contratación fuera de EE. UU. en el título"],
+  ["non-US residency required", "résidence hors États-Unis exigée", "se exige residencia fuera de EE. UU."],
+  ["non-US job location", "lieu du poste hors États-Unis", "ubicación del puesto fuera de EE. UU."],
+  ["non-US regional job board without US location", "site d'emploi régional hors États-Unis sans lieu aux États-Unis", "portal regional fuera de EE. UU. sin ubicación en EE. UU."],
+  ["Canada hiring eligibility unverified", "admissibilité au recrutement au Canada non vérifiée", "elegibilidad de contratación en Canadá sin verificar"],
+  ["Canada hiring explicitly excluded", "recrutement au Canada explicitement exclu", "contratación en Canadá excluida explícitamente"],
+  ["hiring region outside Canada in title", "région de recrutement hors du Canada dans le titre", "región de contratación fuera de Canadá en el título"],
+  ["residency outside Canada required", "résidence hors du Canada exigée", "se exige residencia fuera de Canadá"],
+  ["non-Canada job location", "lieu du poste hors du Canada", "ubicación del puesto fuera de Canadá"],
+  ["US-only role", "poste réservé aux États-Unis", "puesto solo para EE. UU."],
+  ["non-Canada regional job board without a Canadian location", "site d'emploi régional hors Canada sans lieu canadien", "portal regional fuera de Canadá sin ubicación canadiense"],
+  ["Mexico hiring eligibility unverified", "admissibilité au recrutement au Mexique non vérifiée", "elegibilidad de contratación en México sin verificar"],
+  ["Mexico hiring explicitly excluded", "recrutement au Mexique explicitement exclu", "contratación en México excluida explícitamente"],
+  ["hiring region outside Mexico in title", "région de recrutement hors du Mexique dans le titre", "región de contratación fuera de México en el título"],
+  ["residency outside Mexico required", "résidence hors du Mexique exigée", "se exige residencia fuera de México"],
+  ["non-Mexico job location", "lieu du poste hors du Mexique", "ubicación del puesto fuera de México"],
+  ["non-Mexico regional job board without a Mexican location", "site d'emploi régional hors Mexique sans lieu mexicain", "portal regional fuera de México sin ubicación mexicana"],
+  ["US eligibility unverified", "admissibilité aux États-Unis non vérifiée", "elegibilidad en EE. UU. sin verificar"],
+  ["Canada eligibility unverified", "admissibilité au Canada non vérifiée", "elegibilidad en Canadá sin verificar"],
+  ["Mexico eligibility unverified", "admissibilité au Mexique non vérifiée", "elegibilidad en México sin verificar"],
+  ["requires {0} time zone working hours", "exige de travailler aux heures du fuseau {0}", "exige trabajar en el horario de la zona {0}"],
+  ["required non-US working hours", "horaires hors États-Unis exigés", "se exige horario fuera de EE. UU."],
+  ["required overseas working hours", "horaires d'outre-mer exigés", "se exige horario de otro continente"],
+  ["title exclude: {0}", "titre exclu : {0}", "título excluido: {0}"],
+  ["employer exclude: {0}", "employeur exclu : {0}", "empleador excluido: {0}"],
+  ["title/function hard stop", "critère éliminatoire de titre ou de fonction", "criterio eliminatorio de título o función"],
+  ["title risk: {0}", "risque lié au titre : {0}", "riesgo del título: {0}"],
+  ["body exclude: {0}", "exclusion du descriptif : {0}", "exclusión en la descripción: {0}"],
+  ["work arrangement or metro mismatch", "mode de travail ou région non correspondants", "modalidad o área metropolitana no coincide"],
+  ["location unclear", "lieu incertain", "ubicación poco clara"],
+  ["salary range required", "fourchette de salaire exigée", "se exige rango salarial"],
+  ["posted salary range is below the selected minimum", "la fourchette affichée est sous le minimum choisi", "el rango publicado está por debajo del mínimo elegido"],
+  ["pay posted in {0}", "salaire affiché en {0}", "sueldo publicado en {0}"],
+  ["compensation unknown", "rémunération inconnue", "remuneración desconocida"],
+  ["primary title: {0}", "titre principal : {0}", "título principal: {0}"],
+  ["related title: {0}", "titre connexe : {0}", "título relacionado: {0}"],
+  ["body evidence: {0}", "indices du descriptif : {0}", "evidencia en la descripción: {0}"],
+  ["posted salary meets minimum", "le salaire affiché atteint le minimum", "el salario publicado alcanza el mínimo"],
+  ["below the Review queue score", "sous le score de la file à revoir", "por debajo de la puntuación de la cola de revisión"],
+  ["meets the Main candidate score", "atteint le score des candidats principaux", "alcanza la puntuación de candidato principal"],
+  ["title not on your lists", "titre absent de vos listes", "título fuera de tus listas"],
+  ["related title, not primary", "titre connexe, pas principal", "título relacionado, no principal"],
+  ["no seniority word", "aucun mot de niveau", "sin palabra de nivel"],
+  ["hybrid schedule", "horaire hybride", "horario híbrido"],
+  ["onsite role", "poste sur place", "puesto presencial"],
+  ["fully remote", "entièrement en télétravail", "totalmente remoto"],
+  ["Review: close match", "À revoir : correspondance proche", "Revisión: coincidencia cercana"],
+  ["Review: other role", "À revoir : autre poste", "Revisión: otro puesto"],
+  ["Board pay field", "Champ salaire du site", "Campo de sueldo del portal"],
+  ["Description", "Descriptif", "Descripción"],
+  ["Stopped", "Arrêtée", "Detenido"],
+  ["unknown error", "erreur inconnue", "error desconocido"],
+  ["unsupported source", "source non prise en charge", "fuente no admitida"],
+  ["Himalayas search unavailable", "Recherche Himalayas indisponible", "Búsqueda de Himalayas no disponible"],
+  ["Remotive search unavailable", "Recherche Remotive indisponible", "Búsqueda de Remotive no disponible"],
+  ["Arbeitnow unavailable", "Arbeitnow indisponible", "Arbeitnow no disponible"],
+  ["Salary: {0}", "Salaire : {0}", "Salario: {0}"],
+  ["ADP source format: adp|career-center id|Company", "Format de source ADP : adp|id-portail-carrières|Entreprise", "Formato de fuente ADP: adp|id-del-portal|Empresa"],
+  ["Error:", "Erreur :", "Error:"],
+  ["Warning:", "Avertissement :", "Advertencia:"],
+  ["Note:", "Remarque :", "Nota:"],
+
+  // Configuration summary
+  ["Posted in the last day", "Publiées le dernier jour", "Publicadas en el último día"],
+  ["Posted in the last {0}", "Publiées dans les {0} derniers", "Publicadas en los últimos {0}"],
+  ["Posted in the last {#0} days", "Publiées dans les {0} derniers jours", "Publicadas en los últimos {0} días"],
+  ["Posted in the last {#0} hours", "Publiées dans les {0} dernières heures", "Publicadas en las últimas {0} horas"],
+  ["Posted in the last 1 hour", "Publiées dans la dernière heure", "Publicadas en la última hora"],
+  ["No work arrangement selected", "Aucun mode de travail choisi", "Ninguna modalidad elegida"],
+  ["No work arrangements selected", "Aucun mode de travail choisi", "Ninguna modalidad elegida"],
+  ["Excludes jobs requiring {0} time-zone hours", "Exclut les offres exigeant les heures des fuseaux {0}", "Excluye ofertas que exigen el horario de las zonas {0}"],
+  ["Excludes {0}-hours jobs", "Exclut les offres aux heures {0}", "Excluye ofertas con horario {0}"],
+  ["Posted salary required", "Salaire affiché exigé", "Se exige salario publicado"],
+  ["selected salary {0}", "salaire choisi {0}", "salario elegido {0}"],
+  ["Min {0}", "Min. {0}", "Mín. {0}"],
+
+  // Status messages and dialogs
+  ["Settings changed in another tab. Reload this page to see them.", "Les réglages ont changé dans un autre onglet. Rechargez cette page pour les voir.", "La configuración cambió en otra pestaña. Vuelve a cargar esta página para verla."],
+  ["A profile was saved in another tab. Reload this page to use it.", "Un profil a été enregistré dans un autre onglet. Rechargez cette page pour l'utiliser.", "Se guardó un perfil en otra pestaña. Vuelve a cargar esta página para usarlo."],
+  ["Profiles changed in another tab. Reload this page to see them.", "Les profils ont changé dans un autre onglet. Rechargez cette page pour les voir.", "Los perfiles cambiaron en otra pestaña. Vuelve a cargar esta página para verlos."],
+  ["Settings could not be saved in this browser: {0}", "Impossible d'enregistrer les réglages dans ce navigateur : {0}", "No se pudo guardar la configuración en este navegador: {0}"],
+  ["Saved profiles could not be read. The browser's stored data was kept.", "Impossible de lire les profils enregistrés. Les données du navigateur ont été conservées.", "No se pudieron leer los perfiles guardados. Se conservaron los datos del navegador."],
+  ["Saved settings could not be read. The browser's stored data was kept.", "Impossible de lire les réglages enregistrés. Les données du navigateur ont été conservées.", "No se pudo leer la configuración guardada. Se conservaron los datos del navegador."],
+  ["Stopping the scan.", "Arrêt de l'analyse.", "Deteniendo el escaneo."],
+  ["Stop requested: finishing up and keeping results collected so far.", "Arrêt demandé : fin en cours, les résultats déjà trouvés sont conservés.", "Detención solicitada: terminando y conservando los resultados obtenidos."],
+  ["Search view. Search started.", "Vue Recherche. Recherche lancée.", "Vista Búsqueda. Búsqueda iniciada."],
+  ["Search failed: {0}", "Échec de la recherche : {0}", "La búsqueda falló: {0}"],
+  ["Search failed", "Échec de la recherche", "La búsqueda falló"],
+  ["Scan ended. Run Search is ready.", "Analyse terminée. Lancer la recherche est prêt.", "Escaneo terminado. Buscar está listo."],
+  ["Run complete", "Exécution terminée", "Ejecución completa"],
+  ["Run complete; the rest continue in the next scan", "Exécution terminée ; le reste continue à la prochaine analyse", "Ejecución completa; el resto sigue en el próximo escaneo"],
+  ["Done", "Terminé", "Hecho"],
+  ["{#0} postings read.", "{0} offres lues.", "{0} ofertas leídas."],
+  ["Add at least one title to Primary or Related titles to run a search.", "Ajoutez au moins un titre aux titres principaux ou connexes pour lancer une recherche.", "Agrega al menos un título a los títulos principales o relacionados para buscar."],
+  ["Select at least one work arrangement. With none selected, every job is screened out.", "Choisissez au moins un mode de travail. Sans aucun, toutes les offres sont écartées.", "Elige al menos una modalidad de trabajo. Sin ninguna, se descartan todas las ofertas."],
+  ["Add at least one source to run a search.", "Ajoutez au moins une source pour lancer une recherche.", "Agrega al menos una fuente para buscar."],
+  ["Switch on at least one platform in Sources to run a search.", "Activez au moins une plateforme dans Sources pour lancer une recherche.", "Activa al menos una plataforma en Fuentes para buscar."],
+  ["Continuous Scan was on when this scanner last closed, so it is back on.", "L'analyse continue était activée à la dernière fermeture : elle est réactivée.", "El escaneo continuo estaba activado la última vez que se cerró, así que se reactivó."],
+  ["Continuous Scan is on ({0}). The next scan starts when this one finishes. Keep this tab open and awake.", "L'analyse continue est activée ({0}). La prochaine analyse commence à la fin de celle-ci. Gardez cet onglet ouvert et actif.", "El escaneo continuo está activado ({0}). El próximo escaneo empieza cuando termine este. Mantén esta pestaña abierta y activa."],
+  ["Continuous Scan is on. Scan hours end at {0}, so the next scan starts at {1}.", "L'analyse continue est activée. Les heures d'analyse finissent à {0} : la prochaine commence à {1}.", "El escaneo continuo está activado. El horario termina a las {0}, así que el próximo escaneo empieza a las {1}."],
+  ["Continuous Scan is on ({0}). Next scan at {1}. Keep this tab open and awake.", "L'analyse continue est activée ({0}). Prochaine analyse à {1}. Gardez cet onglet ouvert et actif.", "El escaneo continuo está activado ({0}). Próximo escaneo a las {1}. Mantén esta pestaña abierta y activa."],
+  ["Continuous Scan stopped. Check titles and sources in Configuration.", "Analyse continue arrêtée. Vérifiez les titres et les sources dans Configuration.", "Escaneo continuo detenido. Revisa los títulos y las fuentes en Configuración."],
+  ["Stop the current scan and turn off Continuous Scan before resetting settings.", "Arrêtez l'analyse en cours et désactivez l'analyse continue avant de réinitialiser les réglages.", "Detén el escaneo actual y desactiva el escaneo continuo antes de restablecer la configuración."],
+  ["Reset the current search settings to the scanner defaults? This replaces the current keywords, filters, and source list.", "Rétablir les réglages de recherche par défaut ? Cela remplace les mots-clés, filtres et liste de sources actuels.", "¿Restablecer la configuración de búsqueda predeterminada? Esto reemplaza las palabras clave, los filtros y la lista de fuentes actuales."],
+  ["Settings reset to defaults.", "Réglages rétablis par défaut.", "Configuración restablecida a los valores predeterminados."],
+  ["Restore the default source list? Sources you added or removed will be lost.", "Rétablir la liste de sources par défaut ? Les sources ajoutées ou retirées seront perdues.", "¿Restablecer la lista de fuentes predeterminada? Se perderán las fuentes que agregaste o quitaste."],
+  ["Default source list restored.", "Liste de sources par défaut rétablie.", "Lista de fuentes predeterminada restablecida."],
+  ["Exported {#0} job to CSV.", "{0} offre exportée en CSV.", "Se exportó {0} oferta a CSV."],
+  ["Exported {#0} jobs to CSV.", "{0} offres exportées en CSV.", "Se exportaron {0} ofertas a CSV."],
+  ["Exported {#0} job to CSV; {#1} marked Done was left out.", "{0} offre exportée en CSV ; {1} marquée Terminé a été exclue.", "Se exportó {0} oferta a CSV; se omitió {1} marcada como Hecho."],
+  ["Exported {#0} jobs to CSV; {#1} marked Done was left out.", "{0} offres exportées en CSV ; {1} marquée Terminé a été exclue.", "Se exportaron {0} ofertas a CSV; se omitió {1} marcada como Hecho."],
+  ["Exported {#0} jobs to CSV; {#1} marked Done were left out.", "{0} offres exportées en CSV ; {1} marquées Terminé ont été exclues.", "Se exportaron {0} ofertas a CSV; se omitieron {1} marcadas como Hecho."],
+  ["Exported {#0} job to CSV; {#1} marked Done were left out.", "{0} offre exportée en CSV ; {1} marquées Terminé ont été exclues.", "Se exportó {0} oferta a CSV; se omitieron {1} marcadas como Hecho."],
+  ["New name for {0}", "Nouveau nom pour {0}", "Nuevo nombre para {0}"],
+  ["Name for the new profile", "Nom du nouveau profil", "Nombre del nuevo perfil"],
+  ["Stop the current scan and turn off Continuous Scan before switching profiles.", "Arrêtez l'analyse en cours et désactivez l'analyse continue avant de changer de profil.", "Detén el escaneo actual y desactiva el escaneo continuo antes de cambiar de perfil."],
+  ["Save your current settings before switching profiles. Check the settings message below.", "Enregistrez vos réglages actuels avant de changer de profil. Consultez le message sur les réglages ci-dessous.", "Guarda tu configuración actual antes de cambiar de perfil. Revisa el mensaje de configuración de abajo."],
+  ["{0} loaded. Run Search to refresh results.", "{0} chargé. Lancez la recherche pour actualiser les résultats.", "{0} cargado. Pulsa Buscar para actualizar los resultados."],
+  ["A profile already uses that name. Choose a different name.", "Un profil porte déjà ce nom. Choisissez un autre nom.", "Ya hay un perfil con ese nombre. Elige otro nombre."],
+  ["Enter a name for the new profile.", "Saisissez un nom pour le nouveau profil.", "Escribe un nombre para el nuevo perfil."],
+  ["Enter a name for the profile.", "Saisissez un nom pour le profil.", "Escribe un nombre para el perfil."],
+  ["Profile could not be saved. {0}", "Impossible d'enregistrer le profil. {0}", "No se pudo guardar el perfil. {0}"],
+  ["Profile could not be saved.", "Impossible d'enregistrer le profil.", "No se pudo guardar el perfil."],
+  ["Your latest change has not been saved yet. Check the settings message below, then try again.", "Votre dernière modification n'est pas encore enregistrée. Consultez le message sur les réglages ci-dessous, puis réessayez.", "Tu último cambio aún no se ha guardado. Revisa el mensaje de configuración de abajo y vuelve a intentarlo."],
+  ["Backup saved as {0}. Keep it somewhere you back up, such as Documents or a synced folder.", "Sauvegarde enregistrée sous {0}. Gardez-la dans un endroit sauvegardé, comme Documents ou un dossier synchronisé.", "Respaldo guardado como {0}. Guárdalo en un lugar respaldado, como Documentos o una carpeta sincronizada."],
+  ["Backup downloaded as {0}. Move it from your Downloads folder to somewhere you keep files, such as Documents.", "Sauvegarde téléchargée sous {0}. Déplacez-la du dossier Téléchargements vers un endroit où vous gardez vos fichiers, comme Documents.", "Respaldo descargado como {0}. Muévelo de tu carpeta Descargas a un lugar donde guardes tus archivos, como Documentos."],
+  ["{0} is not a Job Boards Scanner backup file. Nothing was changed.", "{0} n'est pas un fichier de sauvegarde de Job Boards Scanner. Rien n'a été modifié.", "{0} no es un archivo de respaldo de Job Boards Scanner. No se cambió nada."],
+  ["The backup could not be restored. {0}", "Impossible de restaurer la sauvegarde. {0}", "No se pudo restaurar el respaldo. {0}"],
+  ["{#0} profile restored ({1})", "{0} profil restauré ({1})", "{0} perfil restaurado ({1})"],
+  ["{#0} profiles restored ({1})", "{0} profils restaurés ({1})", "{0} perfiles restaurados ({1})"],
+  ["{#0} Done mark added", "{0} marque Terminé ajoutée", "{0} marca de Hecho agregada"],
+  ["{#0} Done marks added", "{0} marques Terminé ajoutées", "{0} marcas de Hecho agregadas"],
+  ["{1} is loaded and opens by default; your earlier settings are saved as “Settings before restore”.", "{1} est chargé et s'ouvre par défaut ; vos réglages précédents sont enregistrés sous « Réglages avant restauration ».", "{1} está cargado y se abre por defecto; tu configuración anterior se guardó como «Configuración antes de restaurar»."],
+  ["Choose one from the Search profile menu to use it.", "Choisissez-en un dans le menu Profil de recherche pour l'utiliser.", "Elige uno en el menú Perfil de búsqueda para usarlo."],
+  ["The profiles in this backup are already here.", "Les profils de cette sauvegarde sont déjà ici.", "Los perfiles de este respaldo ya están aquí."],
+  ["Everything in this backup is already here. Nothing was changed.", "Tout le contenu de cette sauvegarde est déjà ici. Rien n'a été modifié.", "Todo lo de este respaldo ya está aquí. No se cambió nada."],
+  ["Profile could not be loaded. {0}", "Impossible de charger le profil. {0}", "No se pudo cargar el perfil. {0}"],
+  ["{0} example loaded with your location, salary and sources. Run Search to refresh results.", "Exemple {0} chargé avec votre lieu, votre salaire et vos sources. Lancez la recherche pour actualiser les résultats.", "Ejemplo {0} cargado con tu ubicación, salario y fuentes. Pulsa Buscar para actualizar los resultados."],
+  ["Profile renamed to {0}.", "Profil renommé en {0}.", "Perfil renombrado a {0}."],
+  ["Profile could not be renamed. {0}", "Impossible de renommer le profil. {0}", "No se pudo cambiar el nombre del perfil. {0}"],
+  ["Saved as {0}. Edits now save to {1}.", "Enregistré sous {0}. Les modifications sont maintenant enregistrées dans {1}.", "Guardado como {0}. Los cambios ahora se guardan en {1}."],
+  ["{0} will open by default.", "{0} s'ouvrira par défaut.", "{0} se abrirá por defecto."],
+  ["Default profile could not be changed. {0}", "Impossible de changer le profil par défaut. {0}", "No se pudo cambiar el perfil predeterminado. {0}"],
+  ["Start the {0} example over? Your changes to it are replaced with the original example.", "Recommencer l'exemple {0} ? Vos modifications sont remplacées par l'exemple d'origine.", "¿Reiniciar el ejemplo {0}? Tus cambios se reemplazan por el ejemplo original."],
+  ["{0} example restored to the original.", "Exemple {0} rétabli à l'original.", "Ejemplo {0} restablecido al original."],
+  ["Delete the saved profile “{0}”?", "Supprimer le profil enregistré « {0} » ?", "¿Eliminar el perfil guardado «{0}»?"],
+  ["{0} deleted. {1} is loaded.", "{0} supprimé. {1} est chargé.", "{0} eliminado. {1} está cargado."],
+  ["Profile could not be changed. {0}", "Impossible de modifier le profil. {0}", "No se pudo cambiar el perfil. {0}"],
+  ["Restored {#0} jobs found earlier in this tab. The next search with the same settings keeps and updates them.", "{0} offres trouvées plus tôt dans cet onglet ont été restaurées. La prochaine recherche avec les mêmes réglages les garde et les met à jour.", "Se restauraron {0} ofertas encontradas antes en esta pestaña. La próxima búsqueda con la misma configuración las conserva y las actualiza."],
+
+  // Run log
+  ["Job Boards Scanner: location {0}, age {1}, {2}", "Job Boards Scanner : lieu {0}, ancienneté {1}, {2}", "Job Boards Scanner: ubicación {0}, antigüedad {1}, {2}"],
+  ["{0}, salary range required", "{0}, fourchette de salaire exigée", "{0}, se exige rango salarial"],
+  ["{#0} boards continue in the next scan", "{0} sites continuent à la prochaine analyse", "{0} portales siguen en el próximo escaneo"],
+  ["no salary minimum", "aucun salaire minimum", "sin salario mínimo"],
+  ["Continuous Scan repeat: checking jobs posted in the last {#0} minutes (since the previous search started, plus its length). Boards carried over from an earlier scan look back to their own last check.", "Reprise de l'analyse continue : vérification des offres publiées dans les {0} dernières minutes (depuis le début de la recherche précédente, plus sa durée). Les sites reportés d'une analyse précédente remontent à leur propre dernière vérification.", "Repetición del escaneo continuo: revisando ofertas publicadas en los últimos {0} minutos (desde que empezó la búsqueda anterior, más su duración). Los portales que vienen de un escaneo anterior revisan desde su propia última revisión."],
+  ["Keeping {#0} earlier results; a job found again updates its earlier record.", "{0} résultats précédents conservés ; une offre retrouvée met à jour son enregistrement.", "Se conservan {0} resultados anteriores; una oferta encontrada de nuevo actualiza su registro."],
+  ["Settings changed since the last search, so this search rescans the full {0} window and replaces the {1} earlier results. Done marks stay.", "Les réglages ont changé depuis la dernière recherche : celle-ci analyse de nouveau toute la période de {0} et remplace les {1} résultats précédents. Les marques Terminé restent.", "La configuración cambió desde la última búsqueda, así que esta vuelve a escanear todo el periodo de {0} y reemplaza los {1} resultados anteriores. Las marcas de Hecho se conservan."],
+  ["Sources: {0}.", "Sources : {0}.", "Fuentes: {0}."],
+  ["Not checked this scan, to stay within each site's API terms: {0}.", "Non vérifiés dans cette analyse, pour respecter les conditions d'API de chaque site : {0}.", "Sin revisar en este escaneo, para respetar los términos de API de cada sitio: {0}."],
+  ["Starting run", "Démarrage de l'exécution", "Iniciando la ejecución"],
+  ["Connections: tuned automatically, up to {#0} at once and {#1} on one job-board platform.", "Connexions : ajustées automatiquement, jusqu'à {0} à la fois et {1} par plateforme.", "Conexiones: ajustadas automáticamente, hasta {0} a la vez y {1} por plataforma."],
+  ["Connections now {0}: {1}.", "Connexions maintenant {0} : {1}.", "Conexiones ahora {0}: {1}."],
+  ["Checking {0}", "Vérification de {0}", "Revisando {0}"],
+  ["Completed {0}", "{0} terminé", "{0} completado"],
+  ["Connections peaked at {#0} at once.", "Pic de connexions : {0} à la fois.", "Máximo de conexiones: {0} a la vez."],
+  ["Done: main {#0}, review {#1}, screened out {#2}, source issues {#3}, run errors {#4}", "Terminé : {0} principales, {1} à revoir, {2} écartées, {3} problèmes de source, {4} erreurs d'exécution", "Hecho: {0} principales, {1} en revisión, {2} descartadas, {3} problemas de fuentes, {4} errores de ejecución"],
+  ["Stopped after {#0} of {#1} sources: {2}", "Arrêtée après {0} sources sur {1} : {2}", "Detenido tras {0} de {1} fuentes: {2}"],
+  ["Stopped after {#0} of {#1} sources", "Arrêtée après {0} sources sur {1}", "Detenido tras {0} de {1} fuentes"],
+  ["{#0} boards timed out or were rate limited. If this repeats, lower Maximum parallel connections in Configuration > Sources.", "{0} sites ont expiré ou ont été limités en débit. Si cela se répète, baissez Connexions parallèles maximales dans Configuration > Sources.", "{0} portales agotaron el tiempo o limitaron las solicitudes. Si se repite, baja Conexiones paralelas máximas en Configuración > Fuentes."],
+  ["{0}: fetched {#1}, analyzed {#2}, title hits {#3}, role-lane routed {#4}, main {#5}, review {#6}", "{0} : {1} récupérées, {2} analysées, {3} titres correspondants, {4} orientées par poste, {5} principales, {6} à revoir", "{0}: {1} obtenidas, {2} analizadas, {3} coincidencias de título, {4} dirigidas por puesto, {5} principales, {6} en revisión"],
+  ["{0}: Missing or renamed board ({1})", "{0} : site absent ou renommé ({1})", "{0}: portal inexistente o renombrado ({1})"],
+  ["HTTP 429 (skipped: the platform kept refusing requests)", "HTTP 429 (ignoré : la plateforme a continué de refuser les requêtes)", "HTTP 429 (omitido: la plataforma siguió rechazando solicitudes)"],
+  ["{0} kept refusing requests for about three minutes, so its other {1} boards continue in the next scan, where they were left.", "{0} a refusé les requêtes pendant environ trois minutes : ses {1} autres sites continuent à la prochaine analyse, là où ils se sont arrêtés.", "{0} siguió rechazando solicitudes durante unos tres minutos, así que sus otros {1} portales siguen en el próximo escaneo donde se quedaron."],
+  ["{0} kept refusing requests for about three minutes, so its remaining {1} boards are skipped this scan. The next scan tries them again.", "{0} a refusé les requêtes pendant environ trois minutes : ses {1} sites restants sont ignorés dans cette analyse. La prochaine analyse les réessaie.", "{0} siguió rechazando solicitudes durante unos tres minutos, así que sus {1} portales restantes se omiten en este escaneo. El próximo escaneo los intenta de nuevo."],
+  ["{0} was still working when other platforms had finished, so its other {1} boards continue in the next scan, starting at {2}, and the finished platforms start over without waiting. Each looks back to its own last check.", "{0} travaillait encore quand les autres plateformes avaient fini : ses {1} autres sites continuent à la prochaine analyse, à partir de {2}, et les plateformes terminées recommencent sans attendre. Chacune remonte à sa propre dernière vérification.", "{0} seguía trabajando cuando las otras plataformas terminaron, así que sus otros {1} portales siguen en el próximo escaneo, empezando por {2}, y las plataformas terminadas empiezan de nuevo sin esperar. Cada una revisa desde su propia última revisión."],
+
+  // Feedback
+  ["Send feedback", "Envoyer un commentaire", "Enviar comentarios"],
+  ["Report a bug, suggest a feature, or ask a question about the scanner.", "Signalez un bogue, proposez une fonction ou posez une question sur l'outil.", "Informa un error, sugiere una función o haz una pregunta sobre el escáner."],
+  ["Type", "Type", "Tipo"],
+  ["Bug report", "Signalement de bogue", "Informe de error"],
+  ["Feature request", "Demande de fonction", "Solicitud de función"],
+  ["Question", "Question", "Pregunta"],
+  ["Your email", "Votre courriel", "Tu correo"],
+  ["(optional, for a reply)", "(facultatif, pour une réponse)", "(opcional, para responderte)"],
+  ["Message", "Message", "Mensaje"],
+  ["What happened and what you expected, or what you'd like the scanner to do.", "Ce qui s'est passé et ce que vous attendiez, ou ce que vous aimeriez que l'outil fasse.", "Qué pasó y qué esperabas, o qué te gustaría que hiciera el escáner."],
+  ["Include run details: browser, the number of sources, location, posting age, connection maximum and the last run's totals. Your keywords and job results are never sent.", "Inclure les détails d'exécution : navigateur, nombre de sources, lieu, ancienneté des offres, maximum de connexions et totaux de la dernière exécution. Vos mots-clés et résultats ne sont jamais envoyés.", "Incluir detalles de ejecución: navegador, número de fuentes, ubicación, antigüedad de las ofertas, máximo de conexiones y totales de la última ejecución. Tus palabras clave y resultados nunca se envían."],
+  ["Messages are relayed to Marco Policani, who maintains the scanner. No email address is published on this page.", "Les messages sont transmis à Marco Policani, qui maintient l'outil. Aucune adresse courriel n'est publiée sur cette page.", "Los mensajes se envían a Marco Policani, quien mantiene el escáner. Esta página no publica ninguna dirección de correo."],
+  ["Send", "Envoyer", "Enviar"],
+  ["Sending…", "Envoi…", "Enviando…"],
+  ["Please write a message first.", "Écrivez d'abord un message.", "Escribe un mensaje primero."],
+  ["That email address doesn't look right. Fix it or leave it blank.", "Cette adresse courriel ne semble pas valide. Corrigez-la ou laissez le champ vide.", "Ese correo no parece correcto. Corrígelo o déjalo en blanco."],
+  ["Thanks, your feedback was sent.", "Merci, votre commentaire a été envoyé.", "Gracias, tus comentarios se enviaron."],
+  ["Your feedback could not be sent ({0}). Please try again in a few minutes.", "Votre commentaire n'a pas pu être envoyé ({0}). Réessayez dans quelques minutes.", "No se pudieron enviar tus comentarios ({0}). Inténtalo de nuevo en unos minutos."],
+
+  // Example search profiles and their groups
+  ["Product, program and project management", "Gestion de produit, de programme et de projet", "Gestión de producto, programas y proyectos"],
+  ["Software development", "Développement logiciel", "Desarrollo de software"],
+  ["Data, cybersecurity and IT", "Données, cybersécurité et TI", "Datos, ciberseguridad y TI"],
+  ["C-suite and executive leadership", "Haute direction", "Alta dirección"],
+  ["Recruiting and human resources", "Recrutement et ressources humaines", "Reclutamiento y recursos humanos"],
+  ["Legal and compliance", "Juridique et conformité", "Legal y cumplimiento"],
+  ["Sales and customer operations", "Ventes et opérations clients", "Ventas y operaciones con clientes"],
+  ["Marketing and communications", "Marketing et communication", "Marketing y comunicación"],
+  ["Technology Program Management", "Gestion de programmes technologiques", "Gestión de programas de tecnología"],
+  ["Product Management", "Gestion de produit", "Gestión de producto"],
+  ["Project Management", "Gestion de projet", "Gestión de proyectos"],
+  ["Portfolio Management and PMO", "Gestion de portefeuille et PMO", "Gestión de portafolio y PMO"],
+  ["Agile Delivery", "Livraison agile", "Entrega ágil"],
+  ["Software Engineering", "Génie logiciel", "Ingeniería de software"],
+  ["Frontend Development", "Développement frontend", "Desarrollo frontend"],
+  ["Backend Development", "Développement backend", "Desarrollo backend"],
+  ["Full Stack Development", "Développement full stack", "Desarrollo full stack"],
+  ["Mobile Development", "Développement mobile", "Desarrollo móvil"],
+  ["Platform Engineering and SRE", "Ingénierie de plateforme et SRE", "Ingeniería de plataformas y SRE"],
+  ["Quality Engineering and Test Automation", "Ingénierie qualité et automatisation des tests", "Ingeniería de calidad y automatización de pruebas"],
+  ["AI and Machine Learning Engineering", "Ingénierie IA et apprentissage automatique", "Ingeniería de IA y aprendizaje automático"],
+  ["Data and Analytics", "Données et analytique", "Datos y analítica"],
+  ["Data Engineering", "Ingénierie des données", "Ingeniería de datos"],
+  ["Cybersecurity", "Cybersécurité", "Ciberseguridad"],
+  ["IT Infrastructure and Administration", "Infrastructure et administration TI", "Infraestructura y administración de TI"],
+  ["IT Service Desk", "Centre de services TI", "Mesa de servicio de TI"],
+  ["IT Leadership", "Direction TI", "Dirección de TI"],
+  ["Chief Executive Officer", "Président-directeur général", "Director general (CEO)"],
+  ["Chief Operating Officer", "Directeur des opérations", "Director de operaciones (COO)"],
+  ["Chief Financial Officer", "Directeur financier", "Director financiero (CFO)"],
+  ["Chief Technology Officer", "Directeur de la technologie", "Director de tecnología (CTO)"],
+  ["Chief Information Officer", "Directeur des systèmes d'information", "Director de sistemas (CIO)"],
+  ["Chief Information Security Officer", "Responsable de la sécurité de l'information", "Director de seguridad de la información (CISO)"],
+  ["Chief Marketing Officer", "Directeur marketing", "Director de marketing (CMO)"],
+  ["Technical Recruiting", "Recrutement technique", "Reclutamiento técnico"],
+  ["Talent Acquisition Leadership", "Direction de l'acquisition de talents", "Dirección de adquisición de talento"],
+  ["HR Executive and Chief People Officer", "Direction RH et Chief People Officer", "Dirección de RR. HH. y Chief People Officer"],
+  ["Human Resources Business Partner", "Partenaire d'affaires RH", "Socio de negocio de RR. HH."],
+  ["In-House Counsel", "Juriste d'entreprise", "Abogado interno"],
+  ["Legal Operations", "Opérations juridiques", "Operaciones legales"],
+  ["Privacy and Compliance", "Confidentialité et conformité", "Privacidad y cumplimiento"],
+  ["B2B Sales and Account Executive", "Ventes B2B et chargé de comptes", "Ventas B2B y ejecutivo de cuentas"],
+  ["Sales Leadership", "Direction des ventes", "Dirección de ventas"],
+  ["Sales Engineering", "Ingénierie commerciale", "Ingeniería de ventas"],
+  ["Customer Success", "Succès client", "Éxito del cliente"],
+  ["Technical and Customer Support", "Soutien technique et client", "Soporte técnico y al cliente"],
+  ["Product Marketing", "Marketing produit", "Marketing de producto"],
+  ["Growth and Demand Generation", "Croissance et génération de la demande", "Crecimiento y generación de demanda"],
+  ["Brand and Communications", "Marque et communication", "Marca y comunicación"],
+);
+// Interface language: English is the source text. French and Spanish translate the page as it
+// renders, from UI_STRINGS. Job data, place names and your own list entries stay as written.
+// In a key, {0} matches any text and {#0} matches a number; a matched piece is translated too when
+// it is itself a known string (a setting name, a country).
+const UI_LANG_KEY = "jobBoardsScannerLang";
+const UI_LANG = (() => {
+  try { const v = localStorage.getItem(UI_LANG_KEY); if (v === "en" || v === "fr" || v === "es") return v; } catch (e) { /* default below */ }
+  const n = String(navigator.language || "").slice(0, 2).toLowerCase();
+  return n === "fr" || n === "es" ? n : "en";
+})();
+const UI_SKIP = "script, style, svg, textarea, code, [translate='no'], .chip-text, #regionGrid, #log";
+const UI_ATTRS = ["title", "aria-label", "placeholder", "label"];
+const UI_INLINE = new Set(["B", "STRONG", "I", "EM", "CODE", "BR", "A", "KBD", "SMALL"]);
+const uiNorm = s => String(s).replace(/\s+/g, " ").trim();
+const uiDict = new Map(), uiHtml = new Map(), uiPatterns = [], uiCache = new Map(), uiSet = new WeakMap();
+function uiLoad() {
+  const col = UI_LANG === "fr" ? 1 : 2;
+  for (const row of UI_STRINGS) {
+    const en = uiNorm(row[0]), out = row[col];
+    if (!out) continue;
+    if (/<[a-z]/i.test(en)) { uiHtml.set(en, out); continue; }
+    if (!/\{#?\d\}/.test(en)) { uiDict.set(en, out); continue; }
+    const order = [];
+    const body = en.split(/(\{#?\d\})/).map(part => {
+      const m = /^\{(#?)(\d)\}$/.exec(part);
+      if (!m) return part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      order.push(Number(m[2]));
+      return m[1] ? "([\\d.,]+)" : "(.*?)";
+    }).join("");
+    uiPatterns.push({ rx: new RegExp("^" + body + "$"), order, out, weight: en.replace(/\{#?\d\}/g, "").length });
+  }
+  uiPatterns.sort((a, b) => b.weight - a.weight);
+}
+function uiLookup(s) {
+  const hit = uiDict.get(s);
+  if (hit !== undefined) return hit;
+  const c = s.charAt(0);
+  if (c !== c.toLowerCase()) {
+    const low = uiDict.get(c.toLowerCase() + s.slice(1));
+    if (low !== undefined) return low.charAt(0).toUpperCase() + low.slice(1);
+  }
+  return undefined;
+}
+function uiPattern(s, depth) {
+  for (const p of uiPatterns) {
+    const m = p.rx.exec(s);
+    if (!m) continue;
+    const vals = {};
+    p.order.forEach((n, i) => {
+      const v = m[i + 1] || "";
+      vals[n] = depth < 2 && /[A-Za-z]{2}/.test(v) ? (uiTranslate(v, depth + 1) ?? v) : v;
+    });
+    return p.out.replace(/\{(\d)\}/g, (_, n) => vals[n] ?? "");
+  }
+  const c = s.charAt(0);
+  if (depth === 0 && c !== c.toLowerCase()) {
+    const low = uiPattern(c.toLowerCase() + s.slice(1), 1);
+    if (low !== undefined) return low.charAt(0).toUpperCase() + low.slice(1);
+  }
+  return undefined;
+}
+// Whole string, then a pattern, then its sentences or " · " parts one at a time.
+function uiTranslate(s, depth = 0) {
+  const hit = uiLookup(s) ?? uiPattern(s, depth);
+  if (hit !== undefined || depth > 1) return hit;
+  for (const sep of [/((?<=[.!?])\s+)/, /( · )/, /(; )/, /(, )/]) {
+    const parts = s.split(sep);
+    if (parts.length < 3) continue;
+    let any = false, all = true;
+    const out = parts.map((part, i) => {
+      if (i % 2 || !/[A-Za-z]{2}/.test(part)) return part;
+      const t = uiTranslate(part, depth + 1);
+      if (t === undefined) { all = false; return part; }
+      any = true;
+      return t;
+    });
+    // Sentences may keep an untranslated one; list parts must all translate.
+    if (all || (any && sep.source.includes("?<="))) return out.join("");
+  }
+  return undefined;
+}
+// Clock times: 24-hour in French, a. m. and p. m. in Spanish.
+function uiTime(s) {
+  return s.replace(/\b(\d{1,2})(?::(\d{2}))?\s?(AM|PM)\b/g, (_, h, m, ap) => {
+    if (UI_LANG === "es") return `${h}${m ? ":" + m : ""} ${ap === "AM" ? "a. m." : "p. m."}`;
+    const hh = Number(h) % 12 + (ap === "PM" ? 12 : 0);
+    return m ? `${hh} h ${m}` : `${hh} h`;
+  });
+}
+function uiText(s) {
+  if (UI_LANG === "en" || typeof s !== "string" || !/[A-Za-z]{2}/.test(s)) return s;
+  if (s.includes("\n") && /\n\s*\S[^\n]*\n/.test(s.trim() + "\n")) return s.split("\n").map(uiText).join("\n");
+  if (/\d\s?[AP]M\b/.test(s)) s = uiTime(s);
+  const key = uiNorm(s);
+  let out = uiCache.get(key);
+  if (out === undefined) {
+    out = uiTranslate(key) ?? null;
+    if (uiCache.size > 4000) uiCache.clear();
+    uiCache.set(key, out);
+  }
+  if (out === null) return s;
+  return s.match(/^\s*/)[0] + out + s.match(/\s*$/)[0];
+}
+const uiSkip = el => !el || el.closest(UI_SKIP)
+  || (el.tagName === "OPTION" && el.parentElement?.id === "metroPreset" && el.value && el.value !== "custom");
+function uiAttr(el, name) {
+  const v = el.getAttribute(name);
+  if (!v || uiSkip(el)) return;
+  const t = uiText(v);
+  if (t !== v) el.setAttribute(name, t);
+}
+function uiNode(node) {
+  if (node.nodeType === 3) {
+    const v = node.nodeValue;
+    if (uiSet.get(node) === v || uiSkip(node.parentElement)) return;
+    const t = uiText(v);
+    if (t !== v) { node.nodeValue = t; uiSet.set(node, t); }
+    return;
+  }
+  if (node.nodeType !== 1 || uiSkip(node)) return;
+  for (const name of UI_ATTRS) if (node.hasAttribute(name)) uiAttr(node, name);
+  if (uiHtml.size && node.firstChild && [...node.children].every(k => UI_INLINE.has(k.tagName) && !k.id)) {
+    const out = uiHtml.get(uiNorm(node.innerHTML));
+    if (out !== undefined) { node.innerHTML = out; return; }
+  }
+  for (const child of [...node.childNodes]) uiNode(child);
+}
+function uiStart() {
+  document.documentElement.lang = UI_LANG;
+  const pick = $("langSelect");
+  if (pick) {
+    pick.value = UI_LANG;
+    pick.addEventListener("change", () => {
+      try { localStorage.setItem(UI_LANG_KEY, pick.value); } catch (e) { /* this visit only */ }
+      location.reload();
+    });
+  }
+  if (UI_LANG === "en") return;
+  uiLoad();
+  // Messages shown in browser dialogs. (The dashboard canvas translates in its own fit and wrap.)
+  for (const name of ["alert", "confirm", "prompt"]) {
+    const native = window[name];
+    window[name] = (message, ...rest) => native.call(window, uiText(String(message ?? "")), ...rest);
+  }
+  uiNode(document.body);
+  new MutationObserver(records => {
+    for (const r of records) {
+      if (r.type === "characterData") uiNode(r.target);
+      else if (r.type === "attributes") { if (!uiSkip(r.target)) uiAttr(r.target, r.attributeName); }
+      else r.addedNodes.forEach(uiNode);
+    }
+  }).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: UI_ATTRS });
+}
+
 // Location gate hook. Every posting passes here; the location settings do the filtering.
 function screenCandidateLocation(job, text) { return { decision: "PASS_LOCATION_GATE", reasons: [], evidence: [] }; }
 
@@ -8008,7 +9047,7 @@ function flushLog() {
   if (follow) el.scrollTop = el.scrollHeight;
 }
 function log(msg) {
-  logPending.push(String(msg));
+  logPending.push(uiText(String(msg)));
   if (!logTimer) logTimer = setTimeout(flushLog, 200);
 }
 function clearLog() {
@@ -8181,6 +9220,12 @@ function syncLocationUi(changedId = "") {
   if (metro && metro !== "custom" && !$("metroCities").value.trim()) {
     $("metroCities").value = metroPresetCities(metro).join("\n");
   }
+  // States and metro areas limit hybrid and onsite roles only; remote-only searches switch them off.
+  const placesApply = $("locHybrid").checked || $("locOnsite").checked;
+  $("placeFields").classList.toggle("is-inactive", !placesApply);
+  $("placeOffNote").hidden = placesApply || nation === "other";
+  ["regionEditBtn", "regionClearBtn", "metroPreset", "metroEditBtn", "metroCities"].forEach(id => { if ($(id)) $(id).disabled = !placesApply; });
+  $("regionGrid").querySelectorAll("input").forEach(box => { box.disabled = !placesApply; });
 }
 // Labels that name the country: time zones, the overseas-hours option, the salary currency.
 function syncNationLabels(nation) {
@@ -10260,7 +11305,7 @@ const scanDash = (() => {
     return (h ? `${h}:${String(m).padStart(2, "0")}` : `${m}`) + `:${String(sec).padStart(2, "0")}`;
   };
   const timeOfDay = ms => new Date(ms).toLocaleTimeString([], { hour:"numeric", minute:"2-digit" });
-  const set = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
+  const set = (el, text) => { if (el && el.textContent !== text && el.textContent !== uiText(text)) el.textContent = text; };
   const html = (el, markup) => { if (el && el.innerHTML !== markup) el.innerHTML = markup; };
   const dayStart = (ms = Date.now()) => new Date(ms).setHours(0, 0, 0, 0);
   const name = p => PLATFORM_NAMES[p] || p.charAt(0).toUpperCase() + p.slice(1);
@@ -10341,12 +11386,14 @@ const scanDash = (() => {
       for (let i = pops.length - 1; i >= 0; i--) { pops[i].a += dt; if (pops[i].a > 0.9) pops.splice(i, 1); }
     }
     function fit(text, max) {
+      text = uiText(text);
       if (cx.measureText(text).width <= max) return text;
       let s = text;
       while (s.length > 1 && cx.measureText(s + "…").width > max) s = s.slice(0, -1);
       return s + "…";
     }
     function wrap(text, x, y, max) {
+      text = uiText(text);
       let line = "", yy = y;
       for (const word of text.split(" ")) {
         const trial = line ? line + " " + word : word;
@@ -10415,8 +11462,9 @@ const scanDash = (() => {
       cx.fillStyle = C.green; cx.font = `800 ${narrow ? 20 : 24}px system-ui,-apple-system,Segoe UI,sans-serif`;
       cx.fillText(fit(fmt(Math.max(0, c.main - inflight)), r * 1.8), bx, y0 + (narrow ? 7 : 8));
       cx.font = "12px system-ui,-apple-system,Segoe UI,sans-serif"; cx.fillStyle = C.ink;
-      cx.fillText("Main", bx, y0 + r + 16); cx.fillText("candidates", bx, y0 + r + 30);
-      cx.fillStyle = C.muted; cx.fillText(`Review ${fmt(c.review)}`, bx, y0 + r + 52);
+      const [mainLine1, mainLine2 = ""] = uiText("Main candidates").split(" ");
+      cx.fillText(mainLine1, bx, y0 + r + 16); cx.fillText(mainLine2, bx, y0 + r + 30);
+      cx.fillStyle = C.muted; cx.fillText(uiText(`Review ${fmt(c.review)}`), bx, y0 + r + 52);
       cx.textAlign = "left";
     }
     function frame(now) {
@@ -10737,7 +11785,7 @@ const scanDash = (() => {
       els.dDotsKey.classList.toggle("is-cover", Boolean(cov));
       const first = els.dDotsKey.firstElementChild;
       const text = cov ? "Each dot is 1% of your boards:" : "Each dot is 1% of this scan's boards:";
-      if (first.textContent !== text) first.textContent = text;
+      if (first.textContent !== text && first.textContent !== uiText(text)) first.textContent = text;
       const span = els.dDotsKey.querySelector(".cover-only");
       if (cov && span && span.textContent !== ` ${cov.span}`) span.textContent = ` ${cov.span}`;
     }
@@ -11043,11 +12091,11 @@ function unlockAudio() {
     const context = alertAudio;
     if (context.state === "running") {
       updateSoundButton();
-      if ($("soundStatus").textContent === SOUND_NEEDS_CLICK) $("soundStatus").textContent = "";
+      if ($("soundStatus").textContent === uiText(SOUND_NEEDS_CLICK)) $("soundStatus").textContent = "";
       return;
     }
     context.resume().then(() => {
-      if (context === alertAudio && $("soundStatus").textContent === SOUND_NEEDS_CLICK) $("soundStatus").textContent = "";
+      if (context === alertAudio && $("soundStatus").textContent === uiText(SOUND_NEEDS_CLICK)) $("soundStatus").textContent = "";
     }).catch(() => {});
   } catch {
     $("soundStatus").textContent = "This browser could not start sound for this tab.";
@@ -11656,9 +12704,9 @@ function renderTable(list, title, target, emptyText) {
     <td class="done-cell"><label><input type="checkbox" data-done-key="${esc(resultKey(r))}" data-label="${esc(`${r.title} at ${r.company}`)}"${isDone(r) ? " checked" : ""}>Done</label></td>
     <td class="nowrap">${matchCell(r, target)}</td>
     <td class="nowrap">${esc(formatAge(r.posted) || "unknown")}<br><span class="hint">${esc(String(r.posted || "").slice(0, 10))}</span></td>
-    <td><b>${esc(r.company)}</b><br><span class="hint">${FEED_RULES[r.source] ? `via <a href="${esc(r.sourceUrl || (/^https?:/i.test(r.url || "") && r.source !== "himalayas" ? r.url : FEED_RULES[r.source].site))}" target="_blank" rel="noreferrer">${esc(FEED_RULES[r.source].name)}</a>` : esc(r.source)}</span></td>
-    <td>${esc(r.title)}${target === "mainResults" && state.newMain.has(resultKey(r)) ? '<span class="tag new-match">New</span>' : ""}</td>
-    <td>${esc(remoteLabel(r.remote))}<br><span class="hint">${esc(r.location || "")}</span></td>
+    <td><b translate="no">${esc(r.company)}</b><br><span class="hint">${FEED_RULES[r.source] ? `via <a href="${esc(r.sourceUrl || (/^https?:/i.test(r.url || "") && r.source !== "himalayas" ? r.url : FEED_RULES[r.source].site))}" target="_blank" rel="noreferrer">${esc(FEED_RULES[r.source].name)}</a>` : esc(r.source)}</span></td>
+    <td><span translate="no">${esc(r.title)}</span>${target === "mainResults" && state.newMain.has(resultKey(r)) ? '<span class="tag new-match">New</span>' : ""}</td>
+    <td>${esc(remoteLabel(r.remote))}<br><span class="hint" translate="no">${esc(r.location || "")}</span></td>
     <td class="nowrap">${salaryCell(r)}</td>
     <td class="why-cell">${whyChips(r)}</td>
     <td><a href="${esc(r.url)}" target="_blank" rel="noreferrer">Apply</a></td>
@@ -12809,7 +13857,7 @@ function scheduleContinuousSearch() {
   clearTimeout(continuousTimer);
   noteContinuousScan();
   const status = $("continuousStatus");
-  const say = message => { if (status.textContent !== message) status.textContent = message; };
+  const say = message => { if (status.textContent !== message && status.textContent !== uiText(message)) status.textContent = message; };
   $("continuousBtn").setAttribute("aria-pressed", String(continuousSearch));
   $("continuousState").textContent = continuousSearch ? ": On" : ": Off";
   if (!continuousSearch) return;
@@ -13514,7 +14562,7 @@ function init() {
   // remains one thin row; the first click or key press unlocks audio on its own.
   for (const id of ["continuousStatus"]) {
     const el = $(id);
-    const mark = () => el.classList.toggle("needs-action", /\b(?:click|check)\b|could not/i.test(el.textContent));
+    const mark = () => el.classList.toggle("needs-action", /\b(?:click|check)\b|could not|cliquez|vérifiez|impossible|haz clic|revisa|no se pudo/i.test(el.textContent));
     new MutationObserver(mark).observe(el, { childList: true, characterData: true, subtree: true });
   }
   $("soundBtn").addEventListener("click", toggleSoundAlerts);
@@ -13563,6 +14611,7 @@ function init() {
   setInterval(() => { if (continuousSearch) noteContinuousScan(); }, CONTINUOUS_BEAT_MS);
   resumeContinuousScan();
 }
+uiStart();
 init();
 </script>
 </body>
