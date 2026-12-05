@@ -2521,15 +2521,21 @@ UI_STRINGS.push(
   ["Growth and Demand Generation", "Croissance et génération de la demande", "Crecimiento y generación de demanda"],
   ["Brand and Communications", "Marque et communication", "Marca y comunicación"],
 );
-// Interface language: English is the source text. French and Spanish translate the page as it
-// renders, from UI_STRINGS. Job data, place names and your own list entries stay as written.
+// Interface language: English is the source text and the default until a language is chosen in the
+// header menu or by a link (?lang=fr or ?lang=es, remembered like a menu choice). French and Spanish
+// translate the page as it renders, from UI_STRINGS. Job data, place names and your own list entries stay as written.
 // In a key, {0} matches any text and {#0} matches a number; a matched piece is translated too when
 // it is itself a known string (a setting name, a country).
 const UI_LANG_KEY = "jobBoardsScannerLang";
 const UI_LANG = (() => {
-  try { const v = localStorage.getItem(UI_LANG_KEY); if (v === "en" || v === "fr" || v === "es") return v; } catch (e) { /* default below */ }
-  const n = String(navigator.language || "").slice(0, 2).toLowerCase();
-  return n === "fr" || n === "es" ? n : "en";
+  const ok = v => v === "en" || v === "fr" || v === "es";
+  const asked = String(new URLSearchParams(location.search).get("lang") || "").toLowerCase();
+  try {
+    if (ok(asked)) localStorage.setItem(UI_LANG_KEY, asked);
+    const v = localStorage.getItem(UI_LANG_KEY);
+    if (ok(v)) return v;
+  } catch (e) { /* storage blocked: this visit only */ }
+  return ok(asked) ? asked : "en";
 })();
 const UI_SKIP = "script, style, svg, textarea, code, [translate='no'], .chip-text, #regionGrid, #log";
 const UI_ATTRS = ["title", "aria-label", "placeholder", "label"];
@@ -14515,6 +14521,23 @@ async function sendFeedback(event) {
 function hasRoleTitles() {
   return Boolean(lines("titleStrong").length || lines("titleModerate").length);
 }
+// A shared link can choose the Country (?country=us, ca, mx or other), saved as if the switch were
+// clicked; ?lang= was read with the page language. Both then leave the address bar, so a reload or
+// a bookmark doesn't undo a later choice.
+function applyLinkChoices() {
+  const params = new URLSearchParams(location.search);
+  const nation = String(params.get("country") || "").toLowerCase();
+  const radio = $({ us: "nationUs", ca: "nationCa", mx: "nationMx", other: "nationOther" }[nation] || "");
+  if (radio && !radio.checked) {
+    radio.checked = true;
+    radio.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  if (!params.has("country") && !params.has("lang")) return;
+  params.delete("country");
+  params.delete("lang");
+  const query = params.toString();
+  history.replaceState(history.state, "", location.pathname + (query ? `?${query}` : "") + location.hash);
+}
 function init() {
   populateCompFloorOptions();
   populateScanHourOptions();
@@ -14600,6 +14623,7 @@ function init() {
   initProfileControls();
   initThemePicker();
   scanDash.init();
+  applyLinkChoices();
   // Every visit opens Search, ready to run with the loaded profile. Configuration opens only
   // when there are no titles to search for.
   const configured = hasRoleTitles();
