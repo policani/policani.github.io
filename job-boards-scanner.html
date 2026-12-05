@@ -1454,7 +1454,6 @@
   .toolbar button[aria-pressed="true"] { background:var(--enabled); border-color:var(--enabled-line); color:var(--button-ink); }
   .toolbar button[aria-pressed="true"]:hover:not(:disabled) { background:var(--enabled-hover); }
   .toolbar button[aria-pressed="true"]::before { background:currentColor; border-color:currentColor; }
-  .toolbar #soundBtn.sound-blocked { background:var(--amber-soft); border-color:var(--amber-line); color:var(--amber); }
   .toolbar button.is-running, .toolbar button.is-running:disabled { opacity:1; background:var(--running); border-color:var(--running-line); color:var(--button-ink); cursor:progress; }
   .toolbar button.is-running::before { background:var(--running-dot); border-color:var(--running-dot); animation:run-pulse 1.2s ease-in-out infinite; }
   .toolbar #stopBtn:disabled:not(.is-busy) { opacity:var(--stop-idle-opacity); border-color:var(--stop-idle-line); background:var(--stop-idle-bg); color:var(--stop-idle-ink); }
@@ -1483,12 +1482,19 @@
   /* Routine status (next scan, last chime) is for screen readers only; the dashboard shows it.
      A Continuous Scan line that asks you to act (fix a setting) stays visible; sound lines never do. */
   .scan-status:not(.needs-action) { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
-  .tabs { display:flex; gap:2px; flex:0 1 auto; align-items:stretch; }
+  .tabs, .tab-list { display:flex; gap:2px; flex:0 1 auto; align-items:stretch; }
   .tabs button { background:transparent; border:0; border-bottom:3px solid transparent; border-radius:0; color:var(--muted); padding:13px 11px 10px; font-size:13px; }
   .tabs button:hover { color:var(--accent-strong); background:var(--tab-hover); }
   .tabs button.tab-icon { display:inline-flex; align-items:center; padding-left:12px; padding-right:12px; }
   .tabs button[aria-selected="true"] { background:var(--tab-selected); color:var(--accent-strong); border-bottom-color:var(--accent-strong); }
   .tabs button:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+  /* Sound Alerts: a speaker beside the tab icons. Waves in green when on, an X when off, and
+     amber waves while the browser still needs a click on the page before it can chime. */
+  .tabs .sound-toggle .snd-mute { display:none; }
+  .tabs .sound-toggle[aria-pressed="true"] { color:var(--green); background:var(--green-soft); }
+  .tabs .sound-toggle[aria-pressed="false"]:not(.sound-blocked) .snd-waves { display:none; }
+  .tabs .sound-toggle[aria-pressed="false"]:not(.sound-blocked) .snd-mute { display:inline; }
+  .tabs .sound-toggle.sound-blocked { color:var(--amber); background:var(--amber-soft); }
   .config-view[hidden], .results-view[hidden], .analytics-view[hidden] { display:none; }
   .results-view .card + .card, .results-view > .card { margin-top:0; margin-bottom:14px; }
   .count { font-weight:600; color:var(--muted); }
@@ -1681,18 +1687,20 @@
   <div class="brand">
     <h1>Job Boards Scanner</h1>
   </div>
-  <nav class="tabs" role="tablist" aria-label="View">
+  <div class="tabs">
+  <nav class="tab-list" role="tablist" aria-label="View">
     <button type="button" role="tab" id="tabSearch" aria-selected="true" aria-controls="resultsView">Search</button>
     <button type="button" role="tab" id="tabAnalytics" aria-selected="false" aria-controls="analyticsView" tabindex="-1">Analytics</button>
     <button type="button" role="tab" id="tabConfig" class="tab-icon" aria-selected="false" aria-controls="configView" tabindex="-1" title="Configuration"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6A.5.5 0 0 0 14 2h-4a.5.5 0 0 0-.5.4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.7c0 .2.2.4.5.4h4c.2 0 .4-.2.5-.4l.4-2.7a7.4 7.4 0 0 0 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6L19.4 13zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg><span class="sr-only">Configuration</span></button>
     <button type="button" role="tab" id="tabFeedback" class="tab-icon" aria-selected="false" aria-controls="feedbackView" tabindex="-1" title="Feedback"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.5 6h17v12h-17z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.8 6.3 12 13l8.2-6.7"/></svg><span class="sr-only">Feedback</span></button>
   </nav>
+  <button type="button" class="tab-icon sound-toggle" id="soundBtn" aria-pressed="false" aria-describedby="soundHelp" title="Sound Alerts: Off. Click to turn them on."><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" d="M3.5 9.3h3.6L11.6 5.6v12.8l-4.5-3.7H3.5z"/><g class="snd-waves" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14.8 9.2a4 4 0 0 1 0 5.6"/><path d="M17.6 6.5a7.8 7.8 0 0 1 0 11"/></g><g class="snd-mute" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></g></svg><span class="sr-only">Sound Alerts</span></button>
+  </div>
   <div class="toolbar">
     <label class="toolbar-age" for="ageDaysTop">Posted within</label>
     <select id="ageDaysTop" class="toolbar-age-select" title="Same setting as Posted within in Configuration"></select>
     <button id="runBtn">Run Search</button>
     <button type="button" class="secondary" id="continuousBtn" aria-pressed="false" aria-describedby="continuousHelp">Continuous Scan<span id="continuousState" aria-hidden="true">: Off</span></button>
-    <button type="button" class="secondary" id="soundBtn" aria-pressed="false" aria-describedby="soundHelp">Sound Alerts<span id="soundState" aria-hidden="true">: Off</span></button>
     <button class="warn" id="stopBtn" disabled>Stop</button>
     <button class="secondary" id="csvBtn" title="Download Main Candidates and the Review Queue as a CSV file. Jobs marked Done are left out.">Export</button>
     <div class="toolbar-theme">
@@ -2300,6 +2308,8 @@ const UI_STRINGS = [
   [": On", " : activé", ": activado"],
   [": Click page", " : cliquez sur la page", ": haz clic en la página"],
   ["Sound Alerts", "Alertes sonores", "Alertas sonoras"],
+  ["Sound Alerts: On. Click to turn them off.", "Alertes sonores : activées. Cliquez pour les désactiver.", "Alertas sonoras: activadas. Haz clic para desactivarlas."],
+  ["Sound Alerts: Off. Click to turn them on.", "Alertes sonores : désactivées. Cliquez pour les activer.", "Alertas sonoras: desactivadas. Haz clic para activarlas."],
   ["Stop", "Arrêter", "Detener"],
   ["Export", "Exporter", "Exportar"],
   ["Download Main Candidates and the Review Queue as a CSV file. Jobs marked Done are left out.", "Télécharge les candidats principaux et la file à revoir dans un fichier CSV. Les offres marquées Terminé sont exclues.", "Descarga los candidatos principales y la cola de revisión en un archivo CSV. Las ofertas marcadas como Hecho se omiten."],
@@ -13039,8 +13049,8 @@ function updateSoundButton() {
   const blocked = soundBlocked();
   $("soundBtn").setAttribute("aria-pressed", String(soundWanted && !blocked));
   $("soundBtn").classList.toggle("sound-blocked", blocked);
-  $("soundBtn").title = blocked ? "The browser keeps this tab silent until you click the page. Click anywhere to let Sound Alerts play." : "";
-  $("soundState").textContent = !soundWanted ? ": Off" : blocked ? ": Click page" : ": On";
+  $("soundBtn").title = blocked ? "The browser keeps this tab silent until you click the page. Click anywhere to let Sound Alerts play."
+    : soundWanted ? "Sound Alerts: On. Click to turn them off." : "Sound Alerts: Off. Click to turn them on.";
 }
 function closeAudio() {
   const context = alertAudio;
@@ -15614,7 +15624,7 @@ function init() {
   $("tabAnalytics").addEventListener("click", () => setView("analytics"));
   $("tabConfig").addEventListener("click", () => setView("config"));
   $("tabFeedback").addEventListener("click", () => setView("feedback"));
-  document.querySelector(".tabs").addEventListener("keydown", e => {
+  document.querySelector(".tab-list").addEventListener("keydown", e => {
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
     e.preventDefault();
     // Arrow keys move between the tabs.
