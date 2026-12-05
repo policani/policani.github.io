@@ -1512,7 +1512,7 @@
           <dt>Most job boards</dt><dd><code>greenhouse|company-slug</code> <span>also ashby, lever, recruitee, workable, breezy, bamboohr, personio, rippling</span></dd>
           <dt>SmartRecruiters</dt><dd><code>smartrecruiters|CompanySlug</code></dd>
           <dt>ADP</dt><dd><code>adp|career-center-id|Company</code> <span>the <code>cid</code> in a workforcenow.adp.com career center address</span></dd>
-          <dt>Remote-job feeds</dt><dd><code>himalayas|remote-keyword-discovery</code> <code>remotive|remote-keyword-discovery</code> <code>arbeitnow|remote-board</code> <code>jobicy|remote-board</code></dd>
+          <dt>Remote-job feeds</dt><dd><code>remotive|remote-keyword-discovery</code> <code>arbeitnow|remote-board</code> <code>jobicy|remote-board</code> <code>getonbrd|title-search</code></dd>
           <dt>Comments</dt><dd>Lines starting with <code>#</code> are ignored.</dd>
         </dl>
         <textarea id="sourceList" class="cfg-source-list" aria-describedby="sourceList-help sourcesRequired"></textarea>
@@ -2328,6 +2328,11 @@ UI_STRINGS.push(
   ["unknown error", "erreur inconnue", "error desconocido"],
   ["unsupported source", "source non prise en charge", "fuente no admitida"],
   ["Himalayas search unavailable", "Recherche Himalayas indisponible", "Búsqueda de Himalayas no disponible"],
+  ["Get on Board unavailable", "Get on Board indisponible", "Get on Board no disponible"],
+  ["Get on Board needs title keywords", "Get on Board a besoin de mots-clés de titre", "Get on Board necesita palabras clave de título"],
+  ["Get on Board did not answer.", "Get on Board n'a pas répondu.", "Get on Board no respondió."],
+  ["Get on Board is searched by title, so it needs at least one title keyword in Configuration.", "Get on Board est interrogé par titre : il lui faut au moins un mot-clé de titre dans Configuration.", "Get on Board se busca por título, así que necesita al menos una palabra clave de título en Configuración."],
+  ["Himalayas is left out: its job feed can't be read from a web page. Remove the himalayas line in Configuration > Sources to stop this note.", "Himalayas est laissé de côté : son flux d'offres ne peut pas être lu depuis une page web. Supprimez la ligne himalayas dans Configuration > Sources pour ne plus voir cette note.", "Himalayas queda fuera: su fuente de ofertas no se puede leer desde una página web. Quita la línea himalayas en Configuración > Fuentes para dejar de ver esta nota."],
   ["Remotive search unavailable", "Recherche Remotive indisponible", "Búsqueda de Remotive no disponible"],
   ["Arbeitnow unavailable", "Arbeitnow indisponible", "Arbeitnow no disponible"],
   ["Salary: {0}", "Salaire : {0}", "Salario: {0}"],
@@ -2422,7 +2427,10 @@ UI_STRINGS.push(
   ["Delete the saved profile “{0}”?", "Supprimer le profil enregistré « {0} » ?", "¿Eliminar el perfil guardado «{0}»?"],
   ["{0} deleted. {1} is loaded.", "{0} supprimé. {1} est chargé.", "{0} eliminado. {1} está cargado."],
   ["Profile could not be changed. {0}", "Impossible de modifier le profil. {0}", "No se pudo cambiar el perfil. {0}"],
-  ["Restored {#0} jobs found earlier in this tab. The next search with the same settings keeps and updates them.", "{0} offres trouvées plus tôt dans cet onglet ont été restaurées. La prochaine recherche avec les mêmes réglages les garde et les met à jour.", "Se restauraron {0} ofertas encontradas antes en esta pestaña. La próxima búsqueda con la misma configuración las conserva y las actualiza."],
+  ["Restored 1 job found earlier. The next search with the same settings keeps and updates it.", "1 offre trouvée plus tôt a été restaurée. La prochaine recherche avec les mêmes réglages la garde et la met à jour.", "Se restauró 1 oferta encontrada antes. La próxima búsqueda con la misma configuración la conserva y la actualiza."],
+  ["Restored {#0} jobs found earlier. The next search with the same settings keeps and updates them.", "{0} offres trouvées plus tôt ont été restaurées. La prochaine recherche avec les mêmes réglages les garde et les met à jour.", "Se restauraron {0} ofertas encontradas antes. La próxima búsqueda con la misma configuración las conserva y las actualiza."],
+  ["1 platform continues where the last scan stopped, so its boards not yet checked come first.", "1 plateforme reprend là où la dernière analyse s'est arrêtée : ses sites pas encore vérifiés passent en premier.", "1 plataforma sigue donde se detuvo el último escaneo: sus portales aún sin revisar van primero."],
+  ["{#0} platforms continue where the last scan stopped, so their boards not yet checked come first.", "{0} plateformes reprennent là où la dernière analyse s'est arrêtée : leurs sites pas encore vérifiés passent en premier.", "{0} plataformas siguen donde se detuvo el último escaneo: sus portales aún sin revisar van primero."],
 
   // Run log
   ["Job Boards Scanner: location {0}, age {1}, {2}", "Job Boards Scanner : lieu {0}, ancienneté {1}, {2}", "Job Boards Scanner: ubicación {0}, antigüedad {1}, {2}"],
@@ -2715,7 +2723,7 @@ const PLATFORM_CONNECTION_CAP = { workable: 4, rippling: 3, adp: 4 };
 // listed take no sign-in (some offer an optional profile, as Greenhouse does). "code": a one-time
 // code by email or text, no password. "account": the employer's site asks for an account first.
 // "feed": a job feed whose postings link to each employer's own application.
-const PLATFORM_APPLY = { adp: "code", himalayas: "feed", remotive: "feed", arbeitnow: "feed", jobicy: "feed" };
+const PLATFORM_APPLY = { adp: "code", himalayas: "feed", remotive: "feed", arbeitnow: "feed", jobicy: "feed", getonbrd: "account" };
 const APPLY_GROUPS = [
   ["none", "No sign-in to apply"],
   ["code", "One-time code to apply"],
@@ -2783,14 +2791,21 @@ const ROLL_MIN_BOARDS = 30;
 // Job feeds that cover many companies ask for few checks (their API terms, November 2026):
 // Remotive at most 4 a day, with jobs shown 24 hours after posting; Himalayas refreshes its data
 // every hour or two; Jobicy at most once an hour, away from minute :00, with a 3-hour delay;
-// Arbeitnow states no limit, so once an hour. A scan skips a feed checked too recently instead of
+// Arbeitnow states no limit, so once an hour. Get on Board (terms 7.1, version 1.3, November 2026) lets
+// apps use its no-key API with each job credited and linked to its Get on Board page, applications
+// sent there, posted details unchanged, a refresh at least every 24 hours and jobs it no longer
+// lists removed; it states no number for its rate limit, so once an hour, one search at a time. A scan skips a feed checked too recently instead of
 // waiting for it, and the next check looks back to the last one plus the feed's delay.
 const FEED_RULES = {
   remotive: { every: 6 * HOUR_MS, delay: 24 * HOUR_MS, site: "https://remotive.com", name: "Remotive" },
   himalayas: { every: 2 * HOUR_MS, delay: 0, site: "https://himalayas.app", name: "Himalayas" },
   jobicy: { every: HOUR_MS, delay: 3 * HOUR_MS, site: "https://jobicy.com", name: "Jobicy", awayFromTopOfHour: true },
   arbeitnow: { every: HOUR_MS, delay: 0, site: "https://www.arbeitnow.com", name: "Arbeitnow" },
+  getonbrd: { every: HOUR_MS, delay: 0, site: "https://www.getonbrd.com", name: "Get on Board" },
 };
+// platform -> the job addresses its last complete check returned. Rows from that platform the check
+// did not return are dropped from earlier results (Get on Board's terms ask for this).
+const feedListed = new Map();
 // When a feed may be checked again, or 0 when it may be checked now.
 function feedWaitUntil(src, now = Date.now()) {
   const rule = FEED_RULES[src.platform];
@@ -2802,7 +2817,14 @@ function feedWaitUntil(src, now = Date.now()) {
   if (rule.awayFromTopOfHour && (minute === 59 || minute === 0)) return now + (minute === 59 ? 120000 : 60000);
   return 0;
 }
-const rollFrom = new Map();       // platform -> board the next scan starts that platform with
+// platform -> board the next scan starts that platform with. Saved while a scan runs and when it
+// ends or stops (2026-12-05), so a reopened scanner continues each platform where it stopped instead
+// of starting every platform over at the top of its list, which left the end of long lists unchecked.
+const rollFrom = new Map();
+// Himalayas lets no web page read its job API (it sends no cross-site header; checked 2026-12-05),
+// so a web page leaves out a himalayas line kept from an older source list instead of reporting it
+// unavailable on every scan. A browser extension can read it.
+const PAGE_CANNOT_READ = /^(?:chrome|moz)-extension:$/.test(location.protocol) ? new Set() : new Set(["himalayas"]);
 // board -> when this tab last started a completed check of it. A board's look-back reaches to this
 // tab's own last check, since only this tab's results hold what that check found.
 const boardCheckedAt = new Map();
@@ -2811,11 +2833,12 @@ const boardKey = src => `${src.platform}|${src.slug}`.toLowerCase();
 // reloaded or reopened scanner still knows which boards were checked in the last hour (the coverage
 // bar) and when each job feed may be asked again under its terms. Times older than the longest feed
 // interval are dropped. since() is when this browser's record began: until it is an hour old, the
-// coverage bar can only count checks since then.
+// coverage bar can only count checks since then. The same store keeps where each platform stopped
+// (roll) and the jobs found (found), so closing the tab or restarting the browser loses neither.
 const BOARD_CHECKS_KEEP_MS = 6 * HOUR_MS;
 const BOARD_CHECKS_SAVE_MS = 60 * 1000;
 const boardChecks = (() => {
-  const saved = new Map();
+  const saved = new Map(), stored = {};
   let since = Date.now(), db = null, dirty = false, savedAt = 0;
   const request = req => new Promise((resolve, reject) => { req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error); });
   const loaded = (async () => {
@@ -2823,7 +2846,10 @@ const boardChecks = (() => {
       const open = indexedDB.open(`${STORAGE_KEY}:boardChecks`, 1);
       open.onupgradeneeded = () => open.result.createObjectStore("kv");
       db = await request(open);
-      const record = await request(db.transaction("kv").objectStore("kv").get("checks"));
+      const store = db.transaction("kv").objectStore("kv");
+      const [record, roll, found] = await Promise.all(["checks", "roll", "found"].map(key => request(store.get(key))));
+      stored.found = found;
+      if (roll?.from instanceof Map) for (const [platform, key] of roll.from) if (!rollFrom.has(platform)) rollFrom.set(platform, key);
       if (record?.checks instanceof Map) {
         const keep = Date.now() - BOARD_CHECKS_KEEP_MS;
         for (const [key, at] of record.checks) if (at >= keep) saved.set(key, at);
@@ -2861,8 +2887,20 @@ const boardChecks = (() => {
     changed() { dirty = true; save(); },
     lastAt: key => boardCheckedAt.get(key) ?? saved.get(key),
     since: () => since,
+    get: key => stored[key],
+    // onFail runs when the browser refuses the record, such as when its storage is full.
+    put(key, value, onFail) {
+      stored[key] = value;
+      if (!db) return onFail?.();
+      try {
+        const tx = db.transaction("kv", "readwrite");
+        tx.objectStore("kv").put(value, key);
+        if (onFail) tx.onabort = tx.onerror = () => onFail();
+      } catch { onFail?.(); }
+    },
   };
 })();
+function saveRoll() { boardChecks.put("roll", { savedAt: Date.now(), from: new Map(rollFrom) }); }
 // Each rolled platform's boards, in list order, starting at the board where the last scan stopped.
 // Other platforms' boards keep their places.
 function rotateRolled(sources) {
@@ -8334,10 +8372,10 @@ const DEFAULT_SOURCE_LIST = [
   ...PERSONIO_SOURCE_SLUGS.map(slug => `personio|${slug}`),
   ...RIPPLING_SOURCE_SLUGS.map(slug => `rippling|${slug}`),
   ...ADP_SOURCE_LINES.map(line => `adp|${line}`),
-  "himalayas|remote-keyword-discovery",
   "remotive|remote-keyword-discovery",
   "arbeitnow|remote-board",
-  "jobicy|remote-board"
+  "jobicy|remote-board",
+  "getonbrd|title-search"
 ];
 // Former default sources (employer moved boards, was acquired, or was listed twice).
 // They are removed from saved source lists on load. Maintained with the catalog.
@@ -9294,7 +9332,7 @@ function writeRegions(codes) {
   $(info.inputId).dispatchEvent(new Event("change", { bubbles: true }));
 }
 function isExpectedSourceIssue(message) {
-  return /HTTP (400|401|403|404|429)|Failed to fetch|NetworkError|Load failed|Himalayas (search unavailable|needs title keywords)/i.test(String(message || ""));
+  return /HTTP (400|401|403|404|429)|Failed to fetch|NetworkError|Load failed|(?:Himalayas (?:search unavailable|needs title keywords)|Get on Board (?:unavailable|needs title keywords))/i.test(String(message || ""));
 }
 function sourceIssueCount() {
   return state.sourceRuns.filter(r => r.status === "unavailable" || (r.status !== "ok" && isExpectedSourceIssue(r.error))).length;
@@ -11263,6 +11301,57 @@ async function fetchArbeitnow(criteria) {
   if (failures === pages && !jobs.length) throw new Error("Arbeitnow unavailable");
   return jobs;
 }
+// Get on Board: one search per Primary or Related title (at most 20), one request at a time. Pay is
+// posted in US dollars a month and is shown as posted; the salary minimum compares it by the year.
+// Some city names arrive encoded twice ("Ciudad de MÃ©xico"); they are read back once.
+function gobText(text) {
+  if (!/[ÃÂ]/.test(text)) return text;
+  try { return decodeURIComponent(escape(text)); } catch { return text; }
+}
+const GOB_MODALITY = { fully_remote: "remote", remote_local: "remote", hybrid: "hybrid", no_remote: "onsite" };
+async function fetchGetOnBoard(criteria) {
+  const jobs = [], listed = new Set(), seen = new Set();
+  const queries = himalayasQueries(criteria);
+  if (!queries.length) throw new Error("Get on Board needs title keywords");
+  let failures = 0;
+  for (const query of queries) {
+    for (let page = 1, pages = 1; page <= Math.min(pages, 3); page++) {
+      if (jobs.length || failures || page > 1) await new Promise(resolve => setTimeout(resolve, 500));
+      let data;
+      try {
+        data = await fetchJson(`https://www.getonbrd.com/api/v0/search/jobs?query=${encodeURIComponent(query)}&per_page=100&page=${page}&expand=${encodeURIComponent('["company","location_cities"]')}`, 15000);
+      } catch (error) {
+        if (/HTTP 429/.test(error.message)) throw error;
+        failures++;
+        break;
+      }
+      pages = Number(data.meta?.total_pages) || 1;
+      for (const j of data.data || []) {
+        const a = j.attributes || {};
+        const url = j.links?.public_url || (j.id ? `https://www.getonbrd.com/jobs/${j.id}` : "");
+        if (!url) continue;
+        listed.add(url);
+        if (seen.has(url)) continue;
+        seen.add(url);
+        const company = a.company?.data?.attributes?.name || "Unknown";
+        const countries = (a.countries || []).filter(c => c && !/^remote$/i.test(c));
+        const cities = (a.location_cities?.data || []).map(c => c.attributes?.name && `${gobText(c.attributes.name)}, ${c.attributes.country || ""}`.replace(/, $/, "")).filter(Boolean);
+        const remote = GOB_MODALITY[a.remote_modality] || (a.remote ? "remote" : "unclear");
+        const location = remote === "remote" ? ["Remote", countries.join(", ")].filter(Boolean).join(" - ") : (cities.length ? cities.join("; ") : countries.join(", "));
+        const body = words([a.description, a.functions, a.desirable, a.benefits].filter(Boolean).join(" "));
+        const posted = a.published_at ? new Date(a.published_at * 1000).toISOString() : "";
+        const low = Number(a.min_salary) || 0, high = Number(a.max_salary) || 0;
+        const asPosted = low && high && low !== high ? `${low} - ${high} USD/month` : `${low || high} USD/month`;
+        const comp = low || high ? { ...payRange(low, high, "month", "USD", asPosted), asPosted } : null;
+        const job = baseJob(company, a.title || "", "getonbrd", url, location, posted, body, comp, remote === "unclear" ? himalayasRemoteClass(location, body) : remote);
+        jobs.push({ ...job, sourceUrl: url });
+      }
+    }
+  }
+  if (failures === queries.length && !jobs.length) throw new Error("Get on Board unavailable");
+  if (!failures) feedListed.set("getonbrd", listed);
+  return jobs;
+}
 async function fetchJobicy(criteria) {
   const jobs = [];
   const seen = new Set();
@@ -11297,6 +11386,7 @@ async function fetchSource(src, criteria, settings = {}) {
   if (src.platform === "remotive") return fetchRemotive();
   if (src.platform === "arbeitnow") return fetchArbeitnow(criteria);
   if (src.platform === "jobicy") return fetchJobicy(criteria);
+  if (src.platform === "getonbrd") return fetchGetOnBoard(criteria);
   throw new Error("unsupported source");
 }
 // Scan dashboard: the filter flow (every posting the scan reads and the check that stopped it),
@@ -11304,7 +11394,7 @@ async function fetchSource(src, criteria, settings = {}) {
 // the scan already keeps. The flow animates only while a scan runs and the tab is visible, at
 // about 30 frames a second, with at most 600 dots on screen, so it adds no real load.
 // Colors come from the page's own palette. Today's scans are kept for this browser tab
-// (sessionStorage), like found jobs.
+// (sessionStorage).
 const scanDash = (() => {
   const TODAY_KEY = `${STORAGE_KEY}:scansToday`;
   let run = null, peakRate = 0, scans = [];
@@ -12227,8 +12317,11 @@ async function runScout(criteria, interactive, followUp = null) {
   loadMainMatchHistory();
   state.stats.totalSources = criteria.sources.length;
   // A settings change rescans everything, feeds included, since earlier results are replaced.
-  const waiting = settingsChanged ? [] : criteria.sources.map(src => [src, feedWaitUntil(src)]).filter(([, until]) => until);
-  const sources = rotateRolled(waiting.length ? criteria.sources.filter(src => !feedWaitUntil(src)) : criteria.sources);
+  const readable = criteria.sources.filter(src => !PAGE_CANNOT_READ.has(src.platform));
+  const unreadable = criteria.sources.length - readable.length;
+  const waiting = settingsChanged ? [] : readable.map(src => [src, feedWaitUntil(src)]).filter(([, until]) => until);
+  const sources = rotateRolled(waiting.length ? readable.filter(src => !feedWaitUntil(src)) : readable);
+  const continuing = new Set(sources.filter(src => rollFrom.get(src.platform) === boardKey(src)).map(src => src.platform)).size;
   state.stats.totalSources = sources.length;
   log(`Job Boards Scanner: location ${locationSummary(settings)}, age ${ageLabel(chosenAge)}, ${settings.compFloor ? `selected salary ${money(settings.compFloor)}` : "no salary minimum"}${settings.requireSalaryRange ? ", salary range required" : ""}`);
   if (followUp && ageDays < chosenAge) {
@@ -12237,6 +12330,8 @@ async function runScout(criteria, interactive, followUp = null) {
   if (keepEarlier) log(`Keeping ${earlierCount} earlier results; a job found again updates its earlier record.`);
   else if (settingsChanged && earlierCount) log(`Settings changed since the last search, so this search rescans the full ${ageLabel(chosenAge)} window and replaces the ${earlierCount} earlier results. Done marks stay.`);
   log(`Sources: ${sources.length}.`);
+  if (unreadable) log("Himalayas is left out: its job feed can't be read from a web page. Remove the himalayas line in Configuration > Sources to stop this note.");
+  if (continuing) log(`${continuing} ${continuing === 1 ? "platform continues" : "platforms continue"} where the last scan stopped, so ${continuing === 1 ? "its" : "their"} boards not yet checked come first.`);
   if (waiting.length) log(`Not checked this scan, to stay within each site's API terms: ${waiting.map(([src, until]) => `${FEED_RULES[src.platform].name} (next after ${new Date(until).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })})`).join(", ")}.`);
   updateProgress(0, sources.length, "Starting run");
 
@@ -12257,6 +12352,20 @@ async function runScout(criteria, interactive, followUp = null) {
     return days === ageDays ? settings : { ...settings, ageDays: days };
   };
   activeQueue = queue;
+  // Boards handed out and not yet checked. After Stop, or when the tab closes mid-scan, each platform
+  // continues at its earliest such board, so a board cut off is not skipped.
+  const unfinished = new Set();
+  const noteRoll = () => {
+    const at = queue.resumeAt();
+    for (const src of unfinished) {
+      const prior = at.get(src.platform);
+      if (!prior || sources.indexOf(src) < sources.indexOf(prior)) at.set(src.platform, src);
+    }
+    for (const platform of new Set(sources.map(src => src.platform))) rollFrom.delete(platform);
+    for (const [platform, src] of at) rollFrom.set(platform, boardKey(src));
+    saveRoll();
+  };
+  const rollTimer = setInterval(noteRoll, 60 * 1000);
   log(`Connections: tuned automatically, up to ${workerCount} at once and ${queue.cap} on one job-board platform.`);
   scanDash.start(sources, workerCount);
   // Page lag: how late a 250 ms timer fires. Hidden tabs slow timers on purpose, so they are skipped.
@@ -12282,6 +12391,7 @@ async function runScout(criteria, interactive, followUp = null) {
     while (!stopSignal.aborted) {
       const src = await queue.take();
       if (!src) break;
+      unfinished.add(src);
       const label = `${src.platform}/${src.slug}`;
       state.stats.sourcesAttempted++;
       updateProgress(completed, sources.length, `Checking ${label}`);
@@ -12295,6 +12405,7 @@ async function runScout(criteria, interactive, followUp = null) {
       } finally { queue.release(src); }
       // A source cut off by Stop is incomplete, not broken: drop it rather than log an error.
       if (stopSignal.aborted) break;
+      unfinished.delete(src);
       const failure = result.sourceRun?.status === "ok" ? "" : String(result.sourceRun?.error || "");
       const refused = !queue.gaveUp(src.platform) && /HTTP (?:429|502|503|504)|timed? ?out|timeout/i.test(failure)
         || (!queue.gaveUp(src.platform) && /Failed to fetch|NetworkError|Load failed/i.test(failure) && queue.trusted(src.platform));
@@ -12330,15 +12441,16 @@ async function runScout(criteria, interactive, followUp = null) {
     throw error;
   } finally {
     clearInterval(lagTimer);
+    clearInterval(rollTimer);
     lastQueueStatus = queue.status();
     activeQueue = null;
   }
   // Rolled platforms resume where they stopped; a platform that finished its pass starts over.
+  // After Stop, every platform continues where the stopped scan left it.
   const rolled = stopSignal.aborted ? [] : queue.rolled();
+  noteRoll();
   if (!stopSignal.aborted) {
-    for (const platform of new Set(sources.map(src => src.platform))) rollFrom.delete(platform);
     for (const r of rolled) {
-      rollFrom.set(r.platform, boardKey(r.from));
       scanDash.rolled(r.platform, r.count);
       log(`${PLATFORM_NAMES[r.platform] || r.platform} was still working when other platforms had finished, so its other ${r.count.toLocaleString()} boards continue in the next scan, starting at ${r.from.slug}, and the finished platforms start over without waiting. Each looks back to its own last check.`);
     }
@@ -12362,11 +12474,15 @@ async function runScout(criteria, interactive, followUp = null) {
   render(true);
   saveFoundJobs(true);
 }
-// Found jobs last for this browser tab (sessionStorage), like Done marks: a reload keeps them, and
-// closing the tab clears them. Saved with the settings fingerprint, so the next search with the
-// same settings keeps and updates them. If the tab's storage fills up, descriptions are left out.
+// Found jobs outlive the tab (2026-12-05): they are kept with the board check times in this
+// browser's IndexedDB, so closing the tab or restarting the browser keeps them, as it keeps Done
+// marks. Saved with the settings fingerprint, so the next search with the same settings keeps and
+// updates them. If storage fills up, descriptions are left out. Jobs older than Posted within are
+// dropped when restored. Results saved for one tab only (FOUND_JOBS_KEY, before this change) are
+// read once if nothing else is saved.
 const FOUND_JOBS_KEY = `${STORAGE_KEY}:foundThisSession`;
 let foundJobsSavedAt = 0;
+let foundJobsRestored = Promise.resolve();
 function textFingerprint(text) {
   let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
   for (let i = 0; i < text.length; i++) {
@@ -12382,26 +12498,25 @@ function saveFoundJobs(force = false) {
   foundJobsSavedAt = now;
   const { main, review } = visibleCandidates();
   const pack = jobs => JSON.stringify({ scope: state.searchScope || "", savedAt: now, main: jobs(main), review: jobs(review) });
-  try {
-    sessionStorage.setItem(FOUND_JOBS_KEY, pack(list => list));
-  } catch {
-    try {
-      sessionStorage.setItem(FOUND_JOBS_KEY, pack(list => list.map(job => ({ ...job, body: "" }))));
-    } catch {
-      // Too large even without descriptions: results stay on the page until it reloads.
-    }
-  }
+  // Too large even without descriptions: results stay on the page until it closes.
+  boardChecks.put("found", pack(list => list), () => boardChecks.put("found", pack(list => list.map(job => ({ ...job, body: "" })))));
 }
 function restoreFoundJobs() {
   try {
-    const saved = JSON.parse(sessionStorage.getItem(FOUND_JOBS_KEY) || "null");
+    let text = boardChecks.get("found");
+    if (typeof text !== "string") {
+      try { text = sessionStorage.getItem(FOUND_JOBS_KEY); sessionStorage.removeItem(FOUND_JOBS_KEY); } catch { text = null; }
+    }
+    const saved = JSON.parse(text || "null");
     if (!saved || !Array.isArray(saved.main) || !Array.isArray(saved.review)) return 0;
     // Restored jobs pass the current location screens again, so a scanner update that screens out
-    // more jobs (abroad, not in English) also clears them from results found before it.
-    let keep = () => true;
+    // more jobs (abroad, not in English) also clears them from results found before it. Jobs now
+    // older than Posted within are dropped.
+    const chosenAge = Number($("ageDays").value) || 30;
+    let keep = job => isFresh(job.posted, chosenAge);
     try {
       const settings = currentLocationSettings();
-      keep = job => !locationScreenReason(job, settings);
+      keep = job => isFresh(job.posted, chosenAge) && !locationScreenReason(job, settings);
     } catch {}
     state.main = saved.main.filter(keep);
     state.review = saved.review.filter(keep);
@@ -12426,10 +12541,12 @@ function visibleCandidates() {
   const { main, review, previousCandidates } = state;
   if (!previousCandidates) return { main, review };
   // A job this search found again, or now screens out, replaces its earlier record.
+  // A job a feed no longer lists is dropped.
   const freshKeys = new Set([...main, ...review, ...state.suppressed].map(resultKey));
+  const keep = job => !freshKeys.has(resultKey(job)) && !(feedListed.has(job.source) && !feedListed.get(job.source).has(job.url));
   return {
-    main: [...main, ...previousCandidates.main.filter(job => !freshKeys.has(resultKey(job)))],
-    review: [...review, ...previousCandidates.review.filter(job => !freshKeys.has(resultKey(job)))]
+    main: [...main, ...previousCandidates.main.filter(keep)],
+    review: [...review, ...previousCandidates.review.filter(keep)]
   };
 }
 // One Review Queue. Under the default Match sort, close matches (the title matched a Primary or
@@ -12605,7 +12722,7 @@ function salaryCell(r) {
   const c = r.comp;
   if (!(c?.low && c?.high)) return '<span class="hint">Not posted</span>';
   const cur = String(c.currency || "USD").toUpperCase();
-  const amount = cur === "USD" ? (c.low === c.high ? money(c.high) : `${money(c.low)}\u2013${money(c.high)}`) : cur;
+  const amount = c.asPosted || (cur === "USD" ? (c.low === c.high ? money(c.high) : `${money(c.low)}\u2013${money(c.high)}`) : cur);
   const from = c.from === "field" ? "From the board's pay field" : c.from === "description" ? "Read from the description" : "Posted pay";
   return `<span title="${esc(`${from}: ${c.display || amount}`)}">${esc(amount)}</span>`;
 }
@@ -12768,6 +12885,8 @@ function classifySourceRun(run) {
   if (/HTTP 429/i.test(run.error || "")) return "Rate limited";
   if (/Himalayas search unavailable/i.test(run.error || "")) return "Himalayas unavailable";
   if (/Himalayas needs title keywords/i.test(run.error || "")) return "Himalayas needs title keywords";
+  if (/Get on Board unavailable/i.test(run.error || "")) return "Get on Board unavailable";
+  if (/Get on Board needs title keywords/i.test(run.error || "")) return "Get on Board needs title keywords";
   if (/timed out|timeout|aborted/i.test(run.error || "")) return "Timed out";
   return "Other source error";
 }
@@ -12788,6 +12907,8 @@ const ISSUE_HELP = {
   "Timed out": "The board took too long to answer.",
   "Himalayas unavailable": "The Himalayas feed did not answer.",
   "Himalayas needs title keywords": "The Himalayas feed is searched by title, so it needs at least one title keyword in Configuration.",
+  "Get on Board unavailable": "Get on Board did not answer.",
+  "Get on Board needs title keywords": "Get on Board is searched by title, so it needs at least one title keyword in Configuration.",
   "Other source error": "An error that does not fit the groups above; the message is shown for each board.",
 };
 function sourceIssuesHtml() {
@@ -13115,7 +13236,7 @@ let sourceEditorOpen = false;
 let defaultSourceKeys = null;
 const lastAlertState = {};
 const CHIP_FIELDS = ["titleStrong", "titleModerate", "seniorityTerms", "bodyEvidence", "titleExclude", "bodyExclude", "employerExclude"];
-const PLATFORM_NAMES = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", smartrecruiters: "SmartRecruiters", recruitee: "Recruitee", workable: "Workable", breezy: "Breezy HR", bamboohr: "BambooHR", personio: "Personio", rippling: "Rippling", adp: "ADP", himalayas: "Himalayas", remotive: "Remotive", arbeitnow: "Arbeitnow", jobicy: "Jobicy" };
+const PLATFORM_NAMES = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", smartrecruiters: "SmartRecruiters", recruitee: "Recruitee", workable: "Workable", breezy: "Breezy HR", bamboohr: "BambooHR", personio: "Personio", rippling: "Rippling", adp: "ADP", himalayas: "Himalayas", remotive: "Remotive", arbeitnow: "Arbeitnow", jobicy: "Jobicy", getonbrd: "Get on Board" };
 const ICON_CHECK = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ICON_X = '<svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true" focusable="false"><path d="M2 2l6 6M8 2L2 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 const ALERT_ICONS = {
@@ -13449,6 +13570,18 @@ function platformQueue(sources, connections, signal, canRoll = () => false) {
     scanDash.rolled(platform, count);
     return count;
   }
+  // Where each platform continues: a rolled platform at its first board not reached, a platform
+  // still working at its first board not yet handed out. A finished platform is left out.
+  function resumeAt() {
+    const at = new Map(rolled.map(r => [r.platform, r.from]));
+    for (const [platform, l] of lists) {
+      if (at.has(platform) || l.next >= l.items.length) continue;
+      let start = l.items[l.next];
+      for (let k = l.next; k < l.items.length; k++) if (l.items[k] > l.handed) { start = l.items[k]; break; }
+      at.set(platform, sources[start]);
+    }
+    return at;
+  }
   function maybeRoll() {
     if (!canRoll()) return;
     const open = [...lists].filter(([p, l]) => l.next < l.items.length && !tune.get(p).gaveUp);
@@ -13690,7 +13823,7 @@ function platformQueue(sources, connections, signal, canRoll = () => false) {
     }
     return out;
   }
-  return { cap, take, release, success, retry, pushback, pageLag, snapshot, status, trusted, gaveUp, refusedOnce, mayRoll, cycleEndsIn, rolled: () => rolled };
+  return { cap, take, release, success, retry, pushback, pageLag, snapshot, status, trusted, gaveUp, refusedOnce, mayRoll, cycleEndsIn, rolled: () => rolled, resumeAt };
 }
 function currentConnections() {
   const n = Math.round(scoreInput("connections", SOURCE_CONCURRENCY));
@@ -13912,6 +14045,7 @@ async function startSearch(mode = "manual") {
   await nextPaint();
   // Saved check times decide which job feeds are due, so the first scan after opening waits for them.
   await boardChecks.ready;
+  await foundJobsRestored;
   let criteria;
   try { criteria = validateRunInputs(!scheduled); } finally { runStarting = false; }
   if (!criteria) {
@@ -14633,9 +14767,14 @@ function init() {
   const configured = hasRoleTitles();
   $("cfgStart").hidden = configured;
   setView(configured ? "search" : "config");
-  const restored = restoreFoundJobs();
   render();
-  if (restored) log(`Restored ${restored} jobs found earlier in this tab. The next search with the same settings keeps and updates them.`);
+  // Jobs found before the page closed come back once the saved records load; a search waits for them.
+  foundJobsRestored = boardChecks.ready.then(() => {
+    if (runController || state.main.length || state.review.length) return;
+    const restored = restoreFoundJobs();
+    render();
+    if (restored) log(restored === 1 ? "Restored 1 job found earlier. The next search with the same settings keeps and updates it." : `Restored ${restored} jobs found earlier. The next search with the same settings keeps and updates them.`);
+  });
   setInterval(() => { if (continuousSearch) noteContinuousScan(); }, CONTINUOUS_BEAT_MS);
   resumeContinuousScan();
 }
