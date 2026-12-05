@@ -1488,13 +1488,11 @@
   .tabs button.tab-icon { display:inline-flex; align-items:center; padding-left:12px; padding-right:12px; }
   .tabs button[aria-selected="true"] { background:var(--tab-selected); color:var(--accent-strong); border-bottom-color:var(--accent-strong); }
   .tabs button:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
-  /* Sound Alerts: a speaker beside the tab icons. Waves in green when on, an X when off, and
-     amber waves while the browser still needs a click on the page before it can chime. */
+  /* Sound Alerts: a speaker beside the tab icons. Waves on soft green when on (the default), an X when muted. */
   .tabs .sound-toggle .snd-mute { display:none; }
   .tabs .sound-toggle[aria-pressed="true"] { color:var(--green); background:var(--green-soft); }
-  .tabs .sound-toggle[aria-pressed="false"]:not(.sound-blocked) .snd-waves { display:none; }
-  .tabs .sound-toggle[aria-pressed="false"]:not(.sound-blocked) .snd-mute { display:inline; }
-  .tabs .sound-toggle.sound-blocked { color:var(--amber); background:var(--amber-soft); }
+  .tabs .sound-toggle[aria-pressed="false"] .snd-waves { display:none; }
+  .tabs .sound-toggle[aria-pressed="false"] .snd-mute { display:inline; }
   .config-view[hidden], .results-view[hidden], .analytics-view[hidden] { display:none; }
   .results-view .card + .card, .results-view > .card { margin-top:0; margin-bottom:14px; }
   .count { font-weight:600; color:var(--muted); }
@@ -13047,8 +13045,9 @@ function soundBlocked() {
 }
 function updateSoundButton() {
   const blocked = soundBlocked();
-  $("soundBtn").setAttribute("aria-pressed", String(soundWanted && !blocked));
-  $("soundBtn").classList.toggle("sound-blocked", blocked);
+  // The icon shows the setting: on unless muted. Until the page is clicked the browser keeps the
+  // tab silent; the tooltip and the status line say so.
+  $("soundBtn").setAttribute("aria-pressed", String(soundWanted));
   $("soundBtn").title = blocked ? "The browser keeps this tab silent until you click the page. Click anywhere to let Sound Alerts play."
     : soundWanted ? "Sound Alerts: On. Click to turn them off." : "Sound Alerts: Off. Click to turn them on.";
 }
