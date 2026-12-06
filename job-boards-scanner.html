@@ -1406,6 +1406,9 @@
   .toolbar #continuousBtn.is-running:not(:disabled) { cursor:pointer; }
   .toolbar #continuousBtn[aria-pressed="true"] .scan-glass circle { fill:currentColor; fill-opacity:.65; }
   .toolbar #continuousBtn.is-running .scan-glass { animation:scan-look 1.6s ease-in-out infinite; }
+  /* A play triangle beside the magnifying glass says a click starts scanning (2026-12-06). */
+  .toolbar #continuousBtn { gap:3px; }
+  .toolbar #continuousBtn .scan-play { flex:none; margin-left:-1px; }
   @keyframes scan-look { 0%, 100% { transform:translate(0, 0); } 25% { transform:translate(-1.5px, -1px); } 50% { transform:translate(0, -2px); } 75% { transform:translate(1.5px, -1px); } }
   @keyframes run-pulse { 50% { opacity:.2; } }
   /* Busy (Starting, Stopping): a sweep along the button's bottom edge. It animates transform only, so
@@ -1640,7 +1643,7 @@
     <div class="tb-group tb-scan">
     <label class="sr-only" for="ageDaysTop">Posted within</label>
     <span class="age-field"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></svg><select id="ageDaysTop" class="toolbar-age-select" title="Same setting as Posted within in Configuration"></select></span>
-    <button type="button" class="icon-btn" id="continuousBtn" aria-pressed="false" aria-describedby="continuousHelp" title="Continuous Scan: Off. Click to scan now and keep scanning during your scan hours."><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><g class="scan-glass" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></g></svg><span class="sr-only">Continuous Scan</span></button>
+    <button type="button" class="icon-btn" id="continuousBtn" aria-pressed="false" aria-describedby="continuousHelp" title="Continuous Scan: Off. Click to scan now and keep scanning during your scan hours."><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><g class="scan-glass" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></g></svg><svg class="scan-play" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="sr-only">Continuous Scan</span></button>
     <button type="button" class="warn icon-btn" id="stopBtn" disabled title="Stop the scan"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg><span class="sr-only">Stop</span></button>
     </div>
     <span class="tb-sep" aria-hidden="true"></span>
