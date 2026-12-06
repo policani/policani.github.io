@@ -1094,7 +1094,6 @@
   .dash-tile > span, .dash-tile > small { grid-column:1 / -1; }
   /* Mini line for the whole scan so far, at the tile's inside right. */
   .dash-spark { grid-column:2; grid-row:2; align-self:end; width:100%; height:30px; margin-bottom:3px; overflow:visible; color:var(--accent); }
-  .dash-tile.main .dash-spark { color:var(--green); }
   .dash-spark .line { fill:none; stroke:currentColor; stroke-width:1.75; stroke-linejoin:round; stroke-linecap:round; vector-effect:non-scaling-stroke; }
   .dash-spark .fill { fill:currentColor; opacity:.14; stroke:none; }
   /* The two all-time tiles draw one point per day; this names the line's unit. */
@@ -2165,8 +2164,8 @@
     <section class="dash" id="scanDash" aria-label="Scan dashboard">
       <div class="dash-card">
         <div class="dash-head">
-          <h3>Every posting the scan reads, and where it stops</h3>
-          <p><span id="flowDotColor">Teal</span> dots are postings moving through your filters. Each pile is what one check removed. Green dots are Main candidates.</p>
+          <h3>This scan: every posting it reads, and where it stops</h3>
+          <p><span id="flowDotColor">Teal</span> dots are postings moving through your filters. Each pile is what one check removed. Green dots are Main candidates. It starts over with each scan; the totals below keep adding up.</p>
         </div>
         <canvas class="dash-flow" id="dFlow" aria-hidden="true"></canvas>
         <p class="sr-only" id="dFlowText"></p>
@@ -2180,11 +2179,11 @@
           </div>
         </div>
         <div class="dash-beat">
-          <div class="dash-tile" title="Every job board the scanner has checked in this browser, kept through refreshes, closing the browser and restarts. Clearing this site's data in the browser resets it. The line shows boards checked each day for the last 30 days; today's point keeps rising until midnight."><svg class="dash-spark" id="dBoardsSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards checked, all time<em class="dash-spark-key">per day</em></span><b id="dBoards">&ndash;</b><small id="dBoardsSub">Click the magnifying glass to start</small></div>
           <div class="dash-tile" title="Every job posting the scanner has read from those boards in this browser, including postings older than Posted within, kept through refreshes and restarts. The line shows postings read each day for the last 30 days; today's point keeps rising until midnight."><svg class="dash-spark" id="dJobsSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Jobs checked, all time<em class="dash-spark-key">per day</em></span><b id="dJobs">&ndash;</b><small id="dJobsSub"></small></div>
-          <div class="dash-tile"><svg class="dash-spark" id="dRateSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards per minute</span><b id="dRate">&ndash;</b><small id="dRateSub"></small></div>
+          <div class="dash-tile" title="Every job board the scanner has checked in this browser, kept through refreshes, closing the browser and restarts. Clearing this site's data in the browser resets it. The line shows boards checked each day for the last 30 days; today's point keeps rising until midnight."><svg class="dash-spark" id="dBoardsSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards checked, all time<em class="dash-spark-key">per day</em></span><b id="dBoards">&ndash;</b><small id="dBoardsSub">Click the magnifying glass to start</small></div>
+          <div class="dash-tile" title="Job postings the scanner has read in this browser since midnight, including postings older than Posted within. The line shows postings read each hour today."><svg class="dash-spark" id="dTodaySpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Jobs checked today<em class="dash-spark-key">per hour</em></span><b id="dToday">&ndash;</b><small id="dTodaySub"></small></div>
           <div class="dash-tile"><svg class="dash-spark" id="dHourSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards per hour</span><b id="dHour">&ndash;</b><small id="dHourSub"></small></div>
-          <div class="dash-tile main"><svg class="dash-spark" id="dMainSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Main candidates total</span><b id="dMain">0</b><small id="dMainSub"></small></div>
+          <div class="dash-tile"><svg class="dash-spark" id="dRateSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards per minute</span><b id="dRate">&ndash;</b><small id="dRateSub"></small></div>
           <div class="dash-tile"><svg class="dash-spark" id="dNextSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Time to next scan</span><b id="dNext">&ndash;</b><small id="dNextSub"></small></div>
         </div>
       </div>
@@ -2618,7 +2617,7 @@ UI_STRINGS.push(
   // Search view: dashboard
   ["Scan dashboard", "Tableau de bord de l'analyse", "Panel del escaneo"],
   ["Run progress", "Progression", "Progreso"],
-  ["Every posting the scan reads, and where it stops", "Chaque offre lue par l'analyse, et où elle s'arrête", "Cada oferta que lee el escaneo y dónde se detiene"],
+  ["This scan: every posting it reads, and where it stops", "Cette analyse : chaque offre lue, et où elle s'arrête", "Este escaneo: cada oferta que lee y dónde se detiene"],
   ["Blue", "Les points bleus", "Los puntos azules"],
   ["Teal", "Les points turquoise", "Los puntos turquesa"],
   ["Cream", "Les points crème", "Los puntos crema"],
@@ -2630,7 +2629,7 @@ UI_STRINGS.push(
   ["Rose", "Les points roses", "Los puntos rosa"],
   ["Taupe", "Les points taupe", "Los puntos topo"],
   ["Rust", "Les points rouille", "Los puntos óxido"],
-  ["dots are postings moving through your filters. Each pile is what one check removed. Green dots are Main candidates.", "sont les offres qui traversent vos filtres. Chaque pile est ce qu'une vérification a retiré. Les points verts sont les candidats principaux.", "son las ofertas que pasan por tus filtros. Cada montón es lo que quitó una revisión. Los puntos verdes son candidatos principales."],
+  ["dots are postings moving through your filters. Each pile is what one check removed. Green dots are Main candidates. It starts over with each scan; the totals below keep adding up.", "sont les offres qui traversent vos filtres. Chaque pile est ce qu'une vérification a retiré. Les points verts sont les candidats principaux. Il repart de zéro à chaque analyse ; les totaux ci-dessous continuent de s'additionner.", "son las ofertas que pasan por tus filtros. Cada montón es lo que quitó una revisión. Los puntos verdes son candidatos principales. Empieza de cero en cada escaneo; los totales de abajo siguen sumando."],
   ["Idle", "En attente", "Inactivo"],
   ["since {0}, kept after restarts", "depuis le {0}, conservé après les redémarrages", "desde {0}, se conserva tras reiniciar"],
   ["Boards checked, all time", "Sites vérifiés, au total", "Portales revisados, en total"],
@@ -2645,7 +2644,10 @@ UI_STRINGS.push(
   ["Click the magnifying glass to start", "Cliquez sur la loupe pour commencer", "Haz clic en la lupa para empezar"],
   ["Boards per minute", "Sites par minute", "Portales por minuto"],
   ["Boards per hour", "Sites par heure", "Portales por hora"],
-  ["Main candidates total", "Total des candidats principaux", "Total de candidatos principales"],
+  ["Jobs checked today", "Offres vérifiées aujourd'hui", "Ofertas revisadas hoy"],
+  ["Job postings the scanner has read in this browser since midnight, including postings older than Posted within. The line shows postings read each hour today.", "Les offres que l'outil a lues dans ce navigateur depuis minuit, y compris celles plus anciennes que la date de publication choisie. La ligne montre les offres lues chaque heure aujourd'hui.", "Las ofertas que el escáner ha leído en este navegador desde la medianoche, incluidas las anteriores a tu plazo de publicación. La línea muestra las ofertas leídas cada hora hoy."],
+  ["per hour", "par heure", "por hora"],
+  ["{#0} yesterday", "{0} hier", "{0} ayer"],
   ["Time to next scan", "Avant la prochaine analyse", "Para el próximo escaneo"],
   ["Continuous Scan is off", "L'analyse continue est désactivée", "El escaneo continuo está desactivado"],
   ["warming up", "démarrage", "calentando"],
@@ -12729,7 +12731,7 @@ const scanDash = (() => {
   // for the last 30 days), and per minute for Boards per hour. Every check counts, including boards
   // a platform turned away. The total also counts the job postings read (jobs, jobsSince, jobDays).
   const SESSION_KEY = `${STORAGE_KEY}:checkedThisSession`, TOTAL_KEY = `${STORAGE_KEY}:checkedTotal`;
-  let session = { since:0, n:0, scans:0 }, total = { since:0, n:0, days:{}, jobs:0, jobsSince:0, jobDays:{} }, countsSavedAt = 0;
+  let session = { since:0, n:0, scans:0 }, total = { since:0, n:0, days:{}, jobs:0, jobsSince:0, jobDays:{}, jobHours:{} }, countsSavedAt = 0;
   const perMinute = new Map(); // minute number -> boards checked in it
   const dayKey = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   function loadCounts() {
@@ -12737,6 +12739,7 @@ const scanDash = (() => {
     try { total = { ...total, ...JSON.parse(localStorage.getItem(TOTAL_KEY) || "{}") }; } catch {}
     if (!total.days || typeof total.days !== "object") total.days = {};
     if (!total.jobDays || typeof total.jobDays !== "object") total.jobDays = {};
+    if (!total.jobHours || typeof total.jobHours !== "object") total.jobHours = {};
     total.jobs = Number(total.jobs) || 0;
   }
   function saveCounts(force) {
@@ -12745,6 +12748,9 @@ const scanDash = (() => {
     countsSavedAt = now;
     const keep = dayKey(now - 30 * DAY_MS);
     for (const days of [total.days, total.jobDays]) for (const day of Object.keys(days)) if (day < keep) delete days[day];
+    // Postings read each hour, for Jobs checked today: today and yesterday only.
+    const hoursFrom = dayKey(now - DAY_MS);
+    for (const hour of Object.keys(total.jobHours)) if (hour < hoursFrom) delete total.jobHours[hour];
     try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch {}
     try { localStorage.setItem(TOTAL_KEY, JSON.stringify(total)); } catch {}
   }
@@ -12758,6 +12764,8 @@ const scanDash = (() => {
     const day = dayKey(now);
     total.days[day] = (total.days[day] || 0) + 1;
     total.jobDays[day] = (total.jobDays[day] || 0) + jobs;
+    const hour = `${day} ${String(new Date(now).getHours()).padStart(2, "0")}`;
+    total.jobHours[hour] = (total.jobHours[hour] || 0) + jobs;
     const minute = Math.floor(now / 60000);
     perMinute.set(minute, (perMinute.get(minute) || 0) + 1);
   }
@@ -12774,7 +12782,7 @@ const scanDash = (() => {
   function init() {
     loadCounts();
     window.addEventListener("pagehide", () => saveCounts(true));
-    ["dFlowText", "dLeftBig", "dLeftList", "dDots", "dDotsKey", "dPlat", "dBoards", "dBoardsSub", "dJobs", "dJobsSub", "dRate", "dRateSub", "dHour", "dHourSub", "dMain", "dMainSub", "dNext", "dNextSub", ...Object.values(SPARKS), "dBoardsSpark", "dJobsSpark"]
+    ["dFlowText", "dLeftBig", "dLeftList", "dDots", "dDotsKey", "dPlat", "dBoards", "dBoardsSub", "dJobs", "dJobsSub", "dRate", "dRateSub", "dHour", "dHourSub", "dToday", "dTodaySub", "dNext", "dNextSub", ...Object.values(SPARKS), "dBoardsSpark", "dJobsSpark", "dTodaySpark"]
       .forEach(id => { els[id] = $(id); });
     if (!els.dPlat) return;
     try { scans = JSON.parse(sessionStorage.getItem(TODAY_KEY) || "[]").filter(s => s && s.start >= dayStart()); } catch { scans = []; }
@@ -12810,7 +12818,7 @@ const scanDash = (() => {
     const prev = state.previousCandidates;
     run = { startedAt:Date.now(), endedAt:0, total:sources.length, maxConnections, done:0, lastAnswerAt:0, recent:[], platforms,
       prevKeys:new Set(prev ? [...prev.main, ...prev.review].map(resultKey) : []), stopped:false, newMain:0, newReview:0, main:0, review:0,
-      spark:{ every:5000, at:0, rate:[], hour:[], main:[], next:[] } };
+      spark:{ every:5000, at:0, rate:[], hour:[], next:[] } };
     peakRate = 0;
     session.scans = (session.scans || 0) + 1;
     if (!session.since) session.since = run.startedAt;
@@ -13017,7 +13025,8 @@ const scanDash = (() => {
     if (done.length) lines.push(`<tr class="dash-plat-done"><td colspan="5"><span class="st-done">✓ Done</span> ${done.map(x => `${esc(name(x.key))} <b>${fmt(x.p.main)}</b>`).join(" · ")}</td></tr>`);
     html(els.dPlat, lines.join(""));
   }
-  // The six totals. eta: this scan's time left (NaN while unknown or between scans).
+  // The six tiles: jobs and boards checked all time, jobs checked today, boards per hour and per
+  // minute, and time to next scan. eta: this scan's time left (NaN while unknown or between scans).
   function totals(now, r, eta) {
     const live = Boolean(run && !run.endedAt);
     saveCounts(false);
@@ -13041,8 +13050,6 @@ const scanDash = (() => {
     const hour = perHour(now);
     set(els.dHour, hour.n ? fmt(hour.n) : "–");
     set(els.dHourSub, !hour.n ? "" : hour.projected ? "at the pace so far" : "last 60 minutes");
-    set(els.dMain, fmt(state.main.length));
-    set(els.dMainSub, run ? `${fmt(live ? newCounts().newMain : run.newMain)} new this scan` : "");
     // Time to next scan: under Continuous Scan the next one follows this one (never sooner than
     // CONTINUOUS_MIN_CYCLE_MS after this one started) inside scan hours.
     const next = nextScanAt();
@@ -13060,7 +13067,7 @@ const scanDash = (() => {
     } else sub = continuousSearch ? "" : "Continuous Scan is off";
     set(els.dNext, Number.isFinite(wait) ? clock(wait) : live && continuousSearch ? "estimating" : "–");
     set(els.dNextSub, sub);
-    if (live) sampleSparks(now, { rate:r, hour:hour.n, main:state.main.length, next:Number.isFinite(wait) ? wait : null });
+    if (live) sampleSparks(now, { rate:r, hour:hour.n, next:Number.isFinite(wait) ? wait : null });
     // Both all-time tiles: one point per day for the last 30 days.
     const perDay = counts => {
       const days = [];
@@ -13074,10 +13081,19 @@ const scanDash = (() => {
     const boardDays = perDay(total.days), jobDays = perDay(total.jobDays);
     drawLine(els.dBoardsSpark, boardDays, boardDays[0]?.[0] || now, now, false);
     drawLine(els.dJobsSpark, jobDays, jobDays[0]?.[0] || now, now, false);
+    // Jobs checked today: since midnight, one point per hour so far.
+    const today = dayKey(now), yesterday = dayKey(now - DAY_MS), midnight = new Date(now).setHours(0, 0, 0, 0);
+    const todayN = total.jobDays[today] || 0, yesterdayN = total.jobDays[yesterday];
+    set(els.dToday, total.jobsSince ? big(todayN) : "–");
+    els.dToday.title = todayN >= 1e6 ? fmt(todayN) : "";
+    set(els.dTodaySub, yesterdayN !== undefined ? `${fmt(yesterdayN)} yesterday` : "");
+    const hours = [];
+    for (let h = 0; h <= new Date(now).getHours(); h++) hours.push([midnight + h * HOUR_MS, total.jobHours[`${today} ${String(h).padStart(2, "0")}`] || 0]);
+    drawLine(els.dTodaySpark, hours, midnight, now, false);
   }
   // Tile sparklines: one point every 5 s for the whole scan. Past 240 points every other point is
   // dropped and the spacing doubles, so a long scan keeps its full shape at the same cost.
-  const SPARKS = { rate:"dRateSpark", hour:"dHourSpark", main:"dMainSpark", next:"dNextSpark" };
+  const SPARKS = { rate:"dRateSpark", hour:"dHourSpark", next:"dNextSpark" };
   function sampleSparks(now, values) {
     const sp = run.spark;
     if (now - sp.at < sp.every) return;
@@ -13102,8 +13118,7 @@ const scanDash = (() => {
     fill.setAttribute("d", `${d} V40 H${X(pts[0][0])} Z`);
   }
   function drawSparks(now) {
-    // Main candidates change in steps; the others are continuous.
-    for (const key in SPARKS) drawLine(els[SPARKS[key]], run?.spark?.[key] || [], run?.startedAt || now, (run?.endedAt || now), key === "main");
+    for (const key in SPARKS) drawLine(els[SPARKS[key]], run?.spark?.[key] || [], run?.startedAt || now, (run?.endedAt || now), false);
   }
   function rolled(platform, count) {
     const p = run?.platforms.get(platform);
