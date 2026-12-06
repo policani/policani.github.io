@@ -2852,6 +2852,21 @@ UI_STRINGS.push(
   ["Himalayas needs title keywords", "Himalayas a besoin de mots-clés de titre", "Himalayas necesita palabras clave de título"],
   ["Timed out", "Délai dépassé", "Tiempo agotado"],
   ["Other source error", "Autre erreur de source", "Otro error de fuente"],
+  ["How often boards are checked", "Fréquence de vérification des sites", "Frecuencia de revisión de los portales"],
+  ["A full pass checks every board on a platform once. It can carry over to the next scan, and a pass still going when Continuous Scan hours end finishes the next day. Longest unchecked is the board that has waited longest since its last check; this browser keeps check times for 48 hours.", "Un passage complet vérifie une fois chaque site d'une plateforme. Il peut se poursuivre à l'analyse suivante, et un passage encore en cours à la fin des heures d'analyse continue se termine le lendemain. Plus longue attente : le site qui attend depuis le plus longtemps sa dernière vérification ; ce navigateur garde les heures de vérification 48 heures.", "Una pasada completa revisa una vez cada portal de una plataforma. Puede continuar en el siguiente escaneo, y una pasada que sigue en curso al terminar el horario del escaneo continuo termina al día siguiente. Mayor espera: el portal que lleva más tiempo sin revisarse; este navegador guarda las horas de revisión durante 48 horas."],
+  ["Boards", "Sites", "Portales"],
+  ["Last full pass", "Dernier passage complet", "Última pasada completa"],
+  ["Checked in last 2 h", "Vérifiés ces 2 dernières h", "Revisados en las últimas 2 h"],
+  ["Longest unchecked", "Plus longue attente", "Mayor espera"],
+  ["None finished yet", "Aucun terminé pour l'instant", "Ninguna terminada aún"],
+  ["Length not known", "Durée inconnue", "Duración desconocida"],
+  ["In progress", "En cours", "En curso"],
+  ["In progress, started {0}", "En cours, commencé {0}", "En curso, iniciada {0}"],
+  ["{0}, ended {1}", "{0}, terminé {1}", "{0}, terminada {1}"],
+  ["{#0} not checked in {1}", "{0} non vérifiés depuis {1}", "{0} sin revisar en {1}"],
+  ["{#0} days", "{0} jours", "{0} días"],
+  ["Job details reused", "Détails d'offres réutilisés", "Detalles de ofertas reutilizados"],
+  ["{#0} downloaded", "{0} téléchargés", "{0} descargados"],
   ["Site pacing", "Rythme des sites", "Ritmo de los sitios"],
   ["{#0} refused today", "{0} refus aujourd'hui", "{0} rechazos hoy"],
   ["Refused counts requests a site turned away or that timed out. A platform that refuses requests is held to a steady pace below the rate it refused, remembered for 7 days, so it is not pushed into refusing again.", "Refusées compte les requêtes qu'un site a rejetées ou qui ont expiré. Une plateforme qui refuse des requêtes est maintenue à un rythme régulier sous le débit refusé, mémorisé 7 jours, pour ne pas la pousser à refuser de nouveau.", "Rechazadas cuenta las solicitudes que un sitio rechazó o que agotaron el tiempo. Una plataforma que rechaza solicitudes se mantiene a un ritmo estable por debajo del que rechazó, recordado durante 7 días, para no llevarla a rechazar de nuevo."],
@@ -3485,7 +3500,8 @@ const boardKey = src => `${src.platform}|${src.slug}`.toLowerCase();
 // interval are dropped. since() is when this browser's record began: until it is an hour old, the
 // coverage bar can only count checks since then. The same store keeps where each platform stopped
 // (roll) and the jobs found (found), so closing the tab or restarting the browser loses neither.
-const BOARD_CHECKS_KEEP_MS = 6 * HOUR_MS;
+// Kept 48 hours (6 until 2026-12-06), so Analytics can say how long ago every board was checked.
+const BOARD_CHECKS_KEEP_MS = 48 * HOUR_MS;
 const BOARD_CHECKS_SAVE_MS = 60 * 1000;
 const boardChecks = (() => {
   const saved = new Map(), stored = {};
@@ -3497,8 +3513,9 @@ const boardChecks = (() => {
       open.onupgradeneeded = () => open.result.createObjectStore("kv");
       db = await request(open);
       const store = db.transaction("kv").objectStore("kv");
-      const [record, roll, found] = await Promise.all(["checks", "roll", "found"].map(key => request(store.get(key))));
+      const [record, roll, found, passes] = await Promise.all(["checks", "roll", "found", "passes"].map(key => request(store.get(key))));
       stored.found = found;
+      stored.passes = passes;
       if (roll?.from instanceof Map) for (const [platform, key] of roll.from) if (!rollFrom.has(platform)) rollFrom.set(platform, key);
       if (record?.checks instanceof Map) {
         const keep = Date.now() - BOARD_CHECKS_KEEP_MS;
@@ -3555,6 +3572,85 @@ const boardChecks = (() => {
   };
 })();
 function saveRoll() { boardChecks.put("roll", { savedAt: Date.now(), from: new Map(rollFrom) }); }
+// Job descriptions outlive the check that read them (2026-12-06). Greenhouse, SmartRecruiters,
+// Rippling and ADP need one request per job for its description, and every check used to download
+// the description of every job inside Posted within again, most of them unchanged: about two thirds
+// of all requests in a full pass. Each description read is kept in this browser's IndexedDB,
+// compressed, with the job's edit stamp, and a later check reuses it:
+// - Greenhouse until the job's updated_at changes;
+// - SmartRecruiters and ADP, whose lists give no edit stamp, for a day (a re-released job reads again);
+// - Rippling for good, as before (a job's date never changes); it now survives a reload too.
+// A board's records for jobs no longer on its list, or outside Posted within, are dropped at its
+// next check, and any record untouched for DETAIL_KEEP_DAYS is swept, so the store holds about the
+// jobs inside the window. JOB_DETAILS_VERSION changes when what is kept changes (words()).
+const JOB_DETAILS_VERSION = 1;
+const DETAIL_REFRESH_MS = 24 * HOUR_MS;
+const DETAIL_KEEP_DAYS = 31;
+const jobDetails = (() => {
+  let db = null;
+  const request = req => new Promise((resolve, reject) => { req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error); });
+  const opened = (async () => {
+    try {
+      if (typeof indexedDB === "undefined") return;
+      const open = indexedDB.open(`${STORAGE_KEY}:jobDetails`, JOB_DETAILS_VERSION);
+      open.onupgradeneeded = () => {
+        const base = open.result;
+        if (base.objectStoreNames.contains("d")) base.deleteObjectStore("d");
+        base.createObjectStore("d").createIndex("at", "at");
+      };
+      db = await request(open);
+      // Records untouched for DETAIL_KEEP_DAYS belong to boards no longer checked.
+      const tx = db.transaction("d", "readwrite");
+      const old = tx.objectStore("d").index("at").openKeyCursor(IDBKeyRange.upperBound(Date.now() - DETAIL_KEEP_DAYS * 24 * HOUR_MS));
+      old.onsuccess = () => { const c = old.result; if (c) { tx.objectStore("d").delete(c.primaryKey); c.continue(); } };
+    } catch { db = null; /* no storage: every check downloads descriptions, as before */ }
+  })();
+  const ready = Promise.race([opened, new Promise(resolve => setTimeout(resolve, 3000))]);
+  const zip = typeof CompressionStream === "function" && typeof DecompressionStream === "function";
+  const pack = async text => !text || !zip ? text || "" : new Response(new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer();
+  const unpack = async v => typeof v === "string" ? v : new Response(new Blob([v]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+  // One board's kept descriptions: get() returns a kept record when its stamp still matches (and,
+  // with maxAge, it is recent enough), set() queues a new one, close(keep) writes them and drops
+  // records for jobs not in keep.
+  async function board(platform, slug) {
+    await ready;
+    const prefix = `${platform}|${String(slug).toLowerCase()}|`;
+    const found = new Map(), writes = new Map();
+    if (db) {
+      try {
+        const store = db.transaction("d").objectStore("d");
+        const range = IDBKeyRange.bound(prefix, prefix + "\uffff");
+        const [keys, values] = await Promise.all([request(store.getAllKeys(range)), request(store.getAll(range))]);
+        keys.forEach((key, i) => found.set(key.slice(prefix.length), values[i]));
+      } catch { /* read nothing: this check downloads what it needs */ }
+    }
+    return {
+      async get(id, stamp = "", maxAge = 0) {
+        const rec = found.get(String(id));
+        if (!rec || rec.u !== String(stamp) || (maxAge && Date.now() - rec.at > maxAge)) return null;
+        try { return { ...rec, body: await unpack(rec.z) }; } catch { return null; }
+      },
+      set(id, stamp, data) { writes.set(String(id), { ...data, u: String(stamp || "") }); },
+      async close(keep) {
+        if (!db || (!writes.size && !keep)) return;
+        const at = Date.now();
+        const rows = await Promise.all([...writes].map(async ([id, { body, ...rest }]) => [id, { ...rest, at, z: await pack(body || "") }]));
+        try {
+          const tx = db.transaction("d", "readwrite"), store = tx.objectStore("d");
+          for (const [id, rec] of rows) store.put(rec, prefix + id);
+          if (keep) for (const id of found.keys()) if (!keep.has(id) && !writes.has(id)) store.delete(prefix + id);
+          await new Promise(resolve => { tx.oncomplete = tx.onabort = tx.onerror = () => resolve(); });
+        } catch { /* storage full or closed: the next check downloads these again */ }
+      },
+    };
+  }
+  async function count() {
+    await ready;
+    if (!db) return null;
+    try { return await request(db.transaction("d").objectStore("d").count()); } catch { return null; }
+  }
+  return { board, count, ready };
+})();
 // Each rolled platform's boards, in list order, starting at the board where the last scan stopped.
 // Other platforms' boards keep their places.
 function rotateRolled(sources) {
@@ -11704,37 +11800,61 @@ function greenhouseUrl(slug, j) {
 }
 function greenhouseJob(slug, j, ageDays) {
   const posted = String(j.first_published || j.updated_at || "");
-  const body = bodyWanted(posted, ageDays) ? words(j.content || "") : "";
+  // keptBody: the description already reduced to words, read now or kept from an earlier check.
+  const body = bodyWanted(posted, ageDays) ? j.keptBody ?? words(j.content || "") : "";
   const comp = greenhouseComp(j.pay_input_ranges) || parseComp(body);
   const remote = remoteClass(j.location?.name, body);
   return baseJob(slug, j.title || "", "greenhouse", greenhouseUrl(slug, j), j.location?.name || "", posted, body, comp, remote, j.company_name);
 }
 async function fetchGreenhouse(slug, ageDays) {
   const base = `https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(slug)}/jobs`;
-  const fetchFull = async () => ((await ghFetchJson(`${base}?content=true&pay_transparency=true`)).jobs || []).map(j => greenhouseJob(slug, j, ageDays));
+  const kept = await jobDetails.board("greenhouse", slug);
+  const isFreshJob = j => isFresh(String(j.first_published || j.updated_at || ""), ageDays);
+  // The full download (every description at once) is kept like single descriptions.
+  const fetchFull = async () => {
+    const raw = (await ghFetchJson(`${base}?content=true&pay_transparency=true`)).jobs || [];
+    state.stats.detailsFetched += raw.length ? 1 : 0;
+    const jobs = raw.map(j => {
+      const job = greenhouseJob(slug, j, ageDays);
+      if (job.body) kept.set(j.id, j.updated_at, { body: job.body, pay: j.pay_input_ranges || null });
+      return job;
+    });
+    await kept.close(ageDays > 0 ? new Set(raw.filter(isFreshJob).map(j => String(j.id))) : null);
+    return jobs;
+  };
   if (!(ageDays > 0)) return fetchFull();
   const list = (await ghFetchJson(base)).jobs || [];
-  const fresh = list.filter(j => isFresh(String(j.first_published || j.updated_at || ""), ageDays));
-  if (fresh.length > GH_DETAIL_LIMIT) return fetchFull();
+  const fresh = list.filter(isFreshJob);
   const details = new Map();
+  for (const j of fresh) {
+    const hit = await kept.get(j.id, j.updated_at);
+    if (hit) details.set(j.id, { ...j, keptBody: hit.body, pay_input_ranges: hit.pay });
+  }
+  state.stats.detailsReused += details.size;
+  const missing = fresh.filter(j => !details.has(j.id));
+  if (missing.length > GH_DETAIL_LIMIT) return fetchFull();
   try {
     let next = 0;
     const pull = async () => {
-      while (next < fresh.length) {
-        const j = fresh[next++];
-        details.set(j.id, await ghFetchJson(`${base}/${encodeURIComponent(j.id)}?pay_transparency=true`));
+      while (next < missing.length) {
+        const j = missing[next++];
+        const d = await ghFetchJson(`${base}/${encodeURIComponent(j.id)}?pay_transparency=true`);
+        state.stats.detailsFetched++;
+        // The single-job endpoint omits first_published; keep the list's value.
+        const job = { ...d, first_published: d.first_published || j.first_published };
+        details.set(j.id, job);
+        const body = words(d.content || "");
+        if (body) kept.set(j.id, j.updated_at, { body, pay: d.pay_input_ranges || null });
+        job.keptBody = body;
       }
     };
-    await Promise.all(Array.from({ length: Math.min(GH_DETAIL_CONCURRENCY, fresh.length) }, pull));
+    await Promise.all(Array.from({ length: Math.min(GH_DETAIL_CONCURRENCY, missing.length) }, pull));
   } catch (e) {
     if (runController?.signal.aborted) throw e;
     return fetchFull();
   }
-  // The single-job endpoint omits first_published; keep the list's value.
-  return list.map(j => {
-    const d = details.get(j.id);
-    return greenhouseJob(slug, d ? { ...d, first_published: d.first_published || j.first_published } : j, ageDays);
-  });
+  await kept.close(new Set(fresh.map(j => String(j.id))));
+  return list.map(j => greenhouseJob(slug, details.get(j.id) || j, ageDays));
 }
 // Ashby keeps the pay range in components: summaryComponents spans every tier, and each tier lists
 // its own. Only the Salary component carries the range (equity and bonus are flags). Hourly,
@@ -11855,22 +11975,38 @@ async function fetchSmartRecruiters(slug, ageDays, criteria = null) {
   const fresh = entries.filter(j => !(ageDays > 0) || isFresh(j.releasedDate || j.updatedAt, ageDays));
   const titled = j => Boolean(criteria) && [criteria.titleStrong, criteria.titleModerate, criteria.seniorityTerms]
     .some(list => hasAnyTitle(j.name || "", list || []).length);
-  const wanted = fresh.length <= SR_DETAIL_LIMIT ? fresh
-    : [...fresh.filter(titled), ...fresh.filter(j => !titled(j))].slice(0, SR_DETAIL_LIMIT);
+  // The list gives no edit stamp, so a kept description is read again after a day, or at once when
+  // the job is re-released.
+  const kept = await jobDetails.board("smartrecruiters", slug);
+  const stamp = j => `${j.releasedDate || ""}|${j.jobAdId || ""}`;
+  for (const j of fresh) {
+    const hit = await kept.get(j.id, stamp(j), DETAIL_REFRESH_MS);
+    if (!hit) continue;
+    bodies.set(j.id, hit.body);
+    if (hit.pay) pays.set(j.id, srComp(hit.pay));
+  }
+  state.stats.detailsReused += bodies.size;
+  const missing = fresh.filter(j => !bodies.has(j.id));
+  const wanted = missing.length <= SR_DETAIL_LIMIT ? missing
+    : [...missing.filter(titled), ...missing.filter(j => !titled(j))].slice(0, SR_DETAIL_LIMIT);
   let next = 0;
   const pull = async () => {
     while (next < wanted.length) {
       const j = wanted[next++];
       try {
         const detail = await fetchJson(`${base}/${encodeURIComponent(j.id)}`, 10000);
+        state.stats.detailsFetched++;
         // Descriptions sit in jobAd.sections; older answers had them at the top level.
         const s = detail.jobAd?.sections || detail;
-        bodies.set(j.id, words([s.companyDescription?.text, s.jobDescription?.text, s.qualifications?.text, s.additionalInformation?.text].filter(Boolean).join(" ")));
+        const body = words([s.companyDescription?.text, s.jobDescription?.text, s.qualifications?.text, s.additionalInformation?.text].filter(Boolean).join(" "));
+        bodies.set(j.id, body);
         if (detail.compensation) pays.set(j.id, srComp(detail.compensation));
+        kept.set(j.id, stamp(j), { body, pay: detail.compensation || null });
       } catch {}
     }
   };
   await Promise.all(Array.from({ length: Math.min(SR_DETAIL_CONCURRENCY, wanted.length) }, pull));
+  await kept.close(new Set(fresh.map(j => String(j.id))));
   return entries.map(j => {
     const body = bodies.get(j.id) || "";
     const posted = String(j.releasedDate || j.updatedAt || "");
@@ -12028,6 +12164,18 @@ async function fetchRippling(slug, ageDays, criteria = null) {
   const list = [...jobs.values()];
   const titled = j => Boolean(criteria) && [criteria.titleStrong, criteria.titleModerate, criteria.seniorityTerms]
     .some(terms => hasAnyTitle(j.title, terms || []).length);
+  // Records kept from earlier checks, including before a reload, fill this tab's memory first.
+  const kept = await jobDetails.board("rippling", slug);
+  for (const j of list) {
+    if (ripplingSeen.has(j.id)) continue;
+    const hit = await kept.get(j.id);
+    if (!hit) continue;
+    const entry = { posted: hit.posted || "", company: hit.company || "" };
+    if (hit.hasBody) { entry.body = hit.body; entry.comp = ripplingComp(hit.pay) || parseComp(hit.body); }
+    if (ripplingSeen.size >= RIPPLING_CACHE_MAX) ripplingSeen.clear();
+    ripplingSeen.set(j.id, entry);
+    state.stats.detailsReused++;
+  }
   // A page is needed for a job with no known date, or for a dated job inside the window whose
   // description this tab has not kept.
   const needs = list.filter(j => {
@@ -12041,6 +12189,7 @@ async function fetchRippling(slug, ageDays, criteria = null) {
       const j = queue[next++];
       try {
         const d = await fetchJson(`https://api.rippling.com/platform/api/ats/v1/board/${board}/jobs/${encodeURIComponent(j.id)}`, 15000);
+        state.stats.detailsFetched++;
         const posted = String(d.createdOn || "");
         const entry = { posted, company: String(d.companyName || "").trim() };
         if (bodyWanted(posted, ageDays)) {
@@ -12049,6 +12198,7 @@ async function fetchRippling(slug, ageDays, criteria = null) {
         }
         if (ripplingSeen.size >= RIPPLING_CACHE_MAX) ripplingSeen.clear();
         ripplingSeen.set(j.id, entry);
+        kept.set(j.id, "", { posted, company: entry.company, hasBody: entry.body !== undefined, body: entry.body || "", pay: entry.body !== undefined ? d.payRangeDetails || null : null });
       } catch (e) {
         // A refusal is the board's answer, so the scan paces Rippling and checks the board again.
         if (/HTTP 429|HTTP 50[234]/.test(e?.message || "")) refused = e;
@@ -12056,6 +12206,7 @@ async function fetchRippling(slug, ageDays, criteria = null) {
     }
   };
   await Promise.all(Array.from({ length: Math.min(RIPPLING_DETAIL_CONCURRENCY, queue.length) }, pull));
+  await kept.close(new Set(list.map(j => String(j.id))));
   if (refused) throw refused;
   return list.filter(j => ripplingSeen.has(j.id)).map(j => {
     const seen = ripplingSeen.get(j.id);
@@ -12128,6 +12279,16 @@ async function fetchAdp(src, criteria, ageDays) {
   const key = j => `${cid}|${j.itemID}`;
   const titled = j => Boolean(criteria) && [criteria.titleStrong, criteria.titleModerate, criteria.seniorityTerms]
     .some(terms => hasAnyTitle(j.requisitionTitle, terms || []).length);
+  // Descriptions kept from earlier checks (for a day: the list gives no edit stamp) fill this tab's memory first.
+  const kept = await jobDetails.board("adp", cid);
+  for (const { j } of listed) {
+    if (!titled(j) || adpSeen.has(key(j))) continue;
+    const hit = await kept.get(j.itemID, "", DETAIL_REFRESH_MS);
+    if (!hit) continue;
+    if (adpSeen.size >= ADP_CACHE_MAX) adpSeen.clear();
+    adpSeen.set(key(j), { body: hit.body, comp: (hit.pay && adpComp(hit.pay)) || parseComp(hit.body) });
+    state.stats.detailsReused++;
+  }
   const queue = listed.filter(x => titled(x.j) && !adpSeen.has(key(x.j))).slice(0, ADP_DETAIL_LIMIT);
   let next = 0, refused = null;
   const pull = async () => {
@@ -12135,9 +12296,11 @@ async function fetchAdp(src, criteria, ageDays) {
       const { j } = queue[next++];
       try {
         const d = await fetchJson(`${ADP_API}/${encodeURIComponent(j.itemID)}?${adpQuery(cid, cc)}`, 15000);
+        state.stats.detailsFetched++;
         const body = words(d.requisitionDescription || "");
         if (adpSeen.size >= ADP_CACHE_MAX) adpSeen.clear();
         adpSeen.set(key(j), { body, comp: adpComp(d) || parseComp(body) });
+        kept.set(j.itemID, "", { body, pay: { payGradeRange: d.payGradeRange || null, customFieldGroup: { codeFields: d.customFieldGroup?.codeFields || [] } } });
       } catch (e) {
         if (runController?.signal.aborted) throw e;
         // A refusal is the site's answer, so the scan paces ADP and checks the center again.
@@ -12146,6 +12309,7 @@ async function fetchAdp(src, criteria, ageDays) {
     }
   };
   await Promise.all(Array.from({ length: Math.min(ADP_DETAIL_CONCURRENCY, queue.length) }, pull));
+  await kept.close(new Set(listed.map(({ j }) => String(j.itemID))));
   if (refused) throw refused;
   return listed.map(({ j, posted }) => {
     const seen = adpSeen.get(key(j));
@@ -12969,6 +13133,8 @@ function resetState() {
     titleMatched: 0,
     titleRouted: 0,
     bodyHydrated: 0,
+    detailsReused: 0,
+    detailsFetched: 0,
     stale: 0,
     main: 0,
     review: 0,
@@ -13307,7 +13473,9 @@ async function runScout(criteria, interactive) {
   const unreadable = criteria.sources.length - readable.length;
   const waiting = readable.map(src => [src, feedWaitUntil(src)]).filter(([, until]) => until);
   const sources = rotateRolled(waiting.length ? readable.filter(src => !feedWaitUntil(src)) : readable);
-  const continuing = new Set(sources.filter(src => rollFrom.get(src.platform) === boardKey(src)).map(src => src.platform)).size;
+  const continuingPlatforms = new Set(sources.filter(src => rollFrom.get(src.platform) === boardKey(src)).map(src => src.platform));
+  const continuing = continuingPlatforms.size;
+  notePassStarts(sources, continuingPlatforms);
   state.stats.totalSources = sources.length;
   log(`Job Boards Scanner: location ${locationSummary(settings)}, age ${ageLabel(chosenAge)}, ${settings.compFloor ? `selected salary ${money(settings.compFloor)}` : "no salary minimum"}${settings.requireSalaryRange ? ", salary range required" : ""}`);
   if (settingsChanged && screened.checked) log(`Settings changed since the last search: the ${screened.checked} earlier results were checked again with the new settings. ${keptCount} qualify and stay listed while this search runs; ${screened.held.length} are set aside and come back if a later change lets them through. Done marks stay.`);
@@ -13427,6 +13595,7 @@ async function runScout(criteria, interactive) {
   // After Stop, every platform continues where the stopped scan left it.
   const rolled = stopSignal.aborted ? [] : queue.rolled();
   noteRoll();
+  if (!stopSignal.aborted) notePassEnds(sources, rolled, lastQueueStatus);
   if (!stopSignal.aborted) {
     for (const r of rolled) {
       scanDash.rolled(r.platform, r.count);
@@ -14004,6 +14173,7 @@ function renderDiagnostics() {
         ${row("Boards that answered", fmt(s.sourcesSucceeded), pct(s.sourcesSucceeded, s.sourcesAttempted))}
         ${row("Postings fetched", fmt(s.fetched))}
         ${row("Descriptions read", fmt(s.bodyHydrated))}
+        ${s.detailsReused || s.detailsFetched ? row("Job details reused", fmt(s.detailsReused), `${fmt(s.detailsFetched)} downloaded`) : ""}
       </section>
       <section class="an-card tone-line-green" aria-labelledby="anMatched">
         <h3 class="an-h" id="anMatched">Matched</h3>
@@ -14034,6 +14204,7 @@ function renderDiagnostics() {
         ${bars(healthList.map(([k, runs]) => [k, runs.length, healthTone(k)]), "quiet")}
       </section>
     </div>
+    ${checkCadenceHtml()}
     ${sitePacingHtml()}
     <section class="an-card" aria-labelledby="anBest">
       <h3 class="an-h" id="anBest">Most productive boards</h3>
@@ -14045,8 +14216,76 @@ function renderDiagnostics() {
       ${nearMisses ? `<details class="report-details" data-k="near"><summary>Near misses (${esc(nearMisses.match(/source-row/g)?.length || 0)})</summary>${nearMisses}</details>` : ""}
       ${allSourceDetails ? `<details class="report-details" data-k="sources"><summary>Every board checked (${fmt(state.sourceRuns.length)})</summary>${allSourceDetails}</details>` : ""}
     </section>` : ""}`
-    : `<div class="an-head"><h3 class="an-title">Latest scan</h3></div><section class="an-card"><p class="an-empty">Run a search to see what was checked, what matched and what was set aside.</p></section>`;
+    : `<div class="an-head"><h3 class="an-title">Latest scan</h3></div><section class="an-card"><p class="an-empty">Run a search to see what was checked, what matched and what was set aside.</p></section>${checkCadenceHtml()}`;
   for (const d of $("diagnostics").querySelectorAll("details[data-k]")) if (openSections.has(d.dataset.k)) d.open = true;
+}
+// Full passes (2026-12-06). A pass is one check of every board on a platform. It can span scans: a
+// platform still working when the others finish continues in the next scan, and a pass that runs
+// past Continuous Scan hours resumes the next day. Kept with the board check times: per platform,
+// when the current pass began (start), and when the last one ended and how long it took. A pass
+// begun before this record existed has no known start (partial), so its length is not shown.
+function notePassStarts(sources, continuingPlatforms) {
+  const passes = { ...(boardChecks.get("passes") || {}) }, now = Date.now();
+  for (const platform of new Set(sources.map(src => src.platform))) {
+    if (FEED_RULES[platform] || passes[platform]?.start) continue;
+    passes[platform] = { ...passes[platform], start: now, partial: continuingPlatforms.has(platform) };
+  }
+  boardChecks.put("passes", passes);
+}
+function notePassEnds(sources, rolled, status) {
+  const passes = { ...(boardChecks.get("passes") || {}) }, now = Date.now();
+  const carried = new Set(rolled.map(r => r.platform));
+  for (const platform of new Set(sources.map(src => src.platform))) {
+    const pass = passes[platform];
+    // A platform skipped after refusals did not really check its boards: its pass goes on.
+    if (FEED_RULES[platform] || carried.has(platform) || !pass?.start || status?.get(platform)?.gaveUp) continue;
+    passes[platform] = { ended: now, took: pass.partial ? pass.took ?? null : now - pass.start };
+  }
+  boardChecks.put("passes", passes);
+}
+function spanText(ms) {
+  const min = Math.max(1, Math.round(ms / 60000));
+  if (min < 60) return `${min} min`;
+  const h = Math.floor(min / 60), m = min % 60;
+  if (h < 48) return m ? `${h} h ${m} min` : `${h} h`;
+  return `${Math.round(h / 24)} days`;
+}
+// Analytics > How often boards are checked: per platform, the last full pass, how many boards were
+// checked in the last 2 hours, and the longest any board has gone unchecked (from the kept check
+// times, 48 hours back). The board list is parsed again only when it changes.
+let checkedSources = { text: null, list: [] };
+function checkCadenceHtml() {
+  const text = $("sourceList")?.value || "";
+  if (text !== checkedSources.text) checkedSources = { text, list: parseSources(text).filter(src => !FEED_RULES[src.platform] && !PAGE_CANNOT_READ.has(src.platform)) };
+  const off = platformsOff();
+  const list = checkedSources.list.filter(src => !off.has(src.platform));
+  if (!list.length) return "";
+  const now = Date.now(), recent = now - 2 * HOUR_MS, from = boardChecks.since();
+  const passes = boardChecks.get("passes") || {};
+  const at = t => new Date(t).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
+  const by = new Map();
+  for (const src of list) {
+    const row = by.get(src.platform) || by.set(src.platform, { boards: 0, recent: 0, unchecked: 0, oldest: Infinity }).get(src.platform);
+    row.boards++;
+    const last = boardChecks.lastAt(boardKey(src));
+    if (last === undefined) row.unchecked++;
+    else { if (last >= recent) row.recent++; row.oldest = Math.min(row.oldest, last); }
+  }
+  const fmt = n => Number(n || 0).toLocaleString();
+  const record = spanText(now - from);
+  const rows = [...by].sort((a, b) => b[1].boards - a[1].boards).map(([platform, r]) => {
+    const pass = passes[platform] || {};
+    const last = pass.ended ? `${pass.took ? spanText(pass.took) : "Length not known"}, ended ${at(pass.ended)}` : "None finished yet";
+    const going = pass.start ? `${pass.partial ? "In progress" : `In progress, started ${at(pass.start)}`}` : "";
+    const oldest = r.unchecked ? `${fmt(r.unchecked)} not checked in ${now - from < 48 * HOUR_MS ? record : "48 h"}` : spanText(now - r.oldest);
+    return `<tr><td>${esc(PLATFORM_NAMES[platform] || platform)}</td><td>${fmt(r.boards)}</td><td>${esc(last)}${going ? `<br><span class="hint">${esc(going)}</span>` : ""}</td><td>${fmt(r.recent)} <span class="hint">${esc(`(${Math.round(r.recent / r.boards * 100)}%)`)}</span></td><td class="${r.unchecked ? "is-warn" : ""}">${esc(oldest)}</td></tr>`;
+  }).join("");
+  return `<section class="an-card" aria-labelledby="anCadence">
+      <h3 class="an-h" id="anCadence">How often boards are checked</h3>
+      <p class="hint">A full pass checks every board on a platform once. It can carry over to the next scan, and a pass still going when Continuous Scan hours end finishes the next day. Longest unchecked is the board that has waited longest since its last check; this browser keeps check times for 48 hours.</p>
+      <table class="an-table"><thead><tr><th scope="col">Platform</th><th scope="col">Boards</th><th scope="col">Last full pass</th><th scope="col">Checked in last 2 h</th><th scope="col">Longest unchecked</th></tr></thead>
+      <tbody>${rows}</tbody></table>
+    </section>`;
 }
 // Analytics > Site pacing: each platform's pace and how often it refused requests, this scan and
 // today. Refusals near zero mean the scanner is staying under every site's limit.
