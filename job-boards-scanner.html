@@ -1459,9 +1459,13 @@
   .toolbar #stopBtn:disabled:not(.is-busy) { opacity:var(--stop-idle-opacity); border-color:var(--stop-idle-line); background:var(--stop-idle-bg); color:var(--stop-idle-ink); }
   .toolbar #stopBtn:not(:disabled), .toolbar #stopBtn.is-busy { background:var(--stop); border-color:var(--stop-line); color:var(--button-ink); }
   .toolbar #stopBtn:hover:not(:disabled) { background:var(--stop-hover); }
-  /* Each label state fits the same width, so the toolbar never shifts as a scan starts or stops. */
-  .toolbar #runBtn { min-width:8.9em; text-align:center; }
-  .toolbar #stopBtn { min-width:7.3em; text-align:center; }
+  /* Continuous Scan (the magnifying glass) and Stop are icon buttons; their tooltips say what a click does. */
+  .toolbar button.icon-btn { display:inline-flex; align-items:center; justify-content:center; padding:5px 9px; line-height:0; }
+  .toolbar button.icon-btn::before { display:none; }
+  .toolbar #continuousBtn.is-running:not(:disabled) { cursor:pointer; }
+  .toolbar #continuousBtn[aria-pressed="true"] .scan-glass circle { fill:currentColor; fill-opacity:.65; }
+  .toolbar #continuousBtn.is-running .scan-glass { animation:scan-look 1.6s ease-in-out infinite; }
+  @keyframes scan-look { 0%, 100% { transform:translate(0, 0); } 25% { transform:translate(-1.5px, -1px); } 50% { transform:translate(0, -2px); } 75% { transform:translate(1.5px, -1px); } }
   @keyframes run-pulse { 50% { opacity:.2; } }
   /* Busy (Starting, Stopping): a sweep along the button's bottom edge. It animates transform only, so
      the browser keeps it moving even while the page is busy starting or wrapping up a scan. */
@@ -1469,12 +1473,12 @@
   .toolbar button.is-busy:disabled { opacity:1; }
   .toolbar button.is-busy::after { content:""; position:absolute; left:0; bottom:0; width:45%; height:3px; border-radius:2px; background:currentColor; opacity:.9; animation:busy-sweep 1.1s cubic-bezier(.45,0,.25,1) infinite; will-change:transform; }
   @keyframes busy-sweep { from { transform:translateX(-105%); } to { transform:translateX(230%); } }
-  /* Ready: when Run Search can be pressed again, a green ring pulses out from it twice. */
+  /* Ready: when a scan ends, a green ring pulses out from the magnifying glass twice. */
   .toolbar button.is-ready { position:relative; }
   .toolbar button.is-ready::after { content:""; position:absolute; inset:-3px; border:2px solid var(--green); border-radius:inherit; opacity:0; pointer-events:none; animation:ready-ring .8s ease-out 2; }
   @keyframes ready-ring { from { opacity:1; transform:scale(.97); } to { opacity:0; transform:scale(1.14); } }
   @media (prefers-reduced-motion: reduce) {
-    .toolbar button.is-running::before, .toolbar button.is-ready::after { animation:none; }
+    .toolbar button.is-running::before, .toolbar button.is-ready::after, .toolbar #continuousBtn.is-running .scan-glass { animation:none; }
     .toolbar button.is-busy::after { animation:none; width:100%; opacity:.45; }
   }
   .scan-status { flex:1 1 100%; margin:0 0 7px; color:var(--muted); font-size:12px; }
@@ -1688,7 +1692,7 @@
   <div class="tabs">
   <nav class="tab-list" role="tablist" aria-label="View">
     <button type="button" role="tab" id="tabSearch" aria-selected="true" aria-controls="resultsView">Search</button>
-    <button type="button" role="tab" id="tabAnalytics" aria-selected="false" aria-controls="analyticsView" tabindex="-1">Analytics</button>
+    <button type="button" role="tab" id="tabAnalytics" class="tab-icon" aria-selected="false" aria-controls="analyticsView" tabindex="-1" title="Analytics"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 4v16h16"/><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M8.5 16.5v-4M12.5 16.5v-8M16.5 16.5v-6"/></svg><span class="sr-only">Analytics</span></button>
     <button type="button" role="tab" id="tabConfig" class="tab-icon" aria-selected="false" aria-controls="configView" tabindex="-1" title="Configuration"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6A.5.5 0 0 0 14 2h-4a.5.5 0 0 0-.5.4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.7c0 .2.2.4.5.4h4c.2 0 .4-.2.5-.4l.4-2.7a7.4 7.4 0 0 0 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6L19.4 13zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg><span class="sr-only">Configuration</span></button>
     <button type="button" role="tab" id="tabFeedback" class="tab-icon" aria-selected="false" aria-controls="feedbackView" tabindex="-1" title="Feedback"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.5 6h17v12h-17z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.8 6.3 12 13l8.2-6.7"/></svg><span class="sr-only">Feedback</span></button>
   </nav>
@@ -1697,9 +1701,8 @@
   <div class="toolbar">
     <label class="toolbar-age" for="ageDaysTop">Posted within</label>
     <select id="ageDaysTop" class="toolbar-age-select" title="Same setting as Posted within in Configuration"></select>
-    <button id="runBtn">Run Search</button>
-    <button type="button" class="secondary" id="continuousBtn" aria-pressed="false" aria-describedby="continuousHelp">Continuous Scan<span id="continuousState" aria-hidden="true">: Off</span></button>
-    <button class="warn" id="stopBtn" disabled>Stop</button>
+    <button type="button" class="icon-btn" id="continuousBtn" aria-pressed="false" aria-describedby="continuousHelp" title="Continuous Scan: Off. Click to scan now and keep scanning during your scan hours."><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><g class="scan-glass" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></g></svg><span class="sr-only">Continuous Scan</span></button>
+    <button type="button" class="warn icon-btn" id="stopBtn" disabled title="Stop the scan"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg><span class="sr-only">Stop</span></button>
     <button class="secondary" id="csvBtn" title="Download Main Candidates and the Review Queue as a CSV file. Jobs marked Done are left out.">Export</button>
     <div class="toolbar-theme">
       <label for="themeSelect">Theme</label>
@@ -1742,8 +1745,8 @@
   <div class="cfg-top">
     <div class="cfg-top-text">
       <h2 class="cfg-page-title">Configuration</h2>
-      <p class="cfg-intro">Settings save automatically in this browser. Run Search uses them and switches to the Search view.</p>
-      <p class="cfg-start" id="cfgStart" hidden><b>Start here.</b> Add at least one Primary or Related title below, adjust your filters, then click Run Search.</p>
+      <p class="cfg-intro">Settings save automatically in this browser. Continuous Scan uses them and switches to the Search view.</p>
+      <p class="cfg-start" id="cfgStart" hidden><b>Start here.</b> Add at least one Primary or Related title below, adjust your filters, then click the magnifying glass to start Continuous Scan.</p>
     </div>
   </div>
   <section class="cfg-section cfg-profiles" id="profilePanel" aria-labelledby="profileTitle">
@@ -2159,7 +2162,7 @@
         </div>
         <div class="cfg-field cfg-scan-hours">
           <label class="cfg-label" for="scanFrom">Continuous Scan hours</label>
-          <p class="cfg-lead" id="scanHours-help">Continuous Scan repeats only between these times each day, by this computer's clock, so it never keeps scanning overnight by accident. Turning it on outside these hours still runs one scan right away; the next one waits for the start time. A scan still running at the end time finishes, and Run Search works at any time. Choose the same time twice to scan around the clock.</p>
+          <p class="cfg-lead" id="scanHours-help">Continuous Scan repeats only between these times each day, by this computer's clock, so it never keeps scanning overnight by accident. Turning it on outside these hours still runs one scan right away; the next one waits for the start time. A scan still running at the end time finishes. Choose the same time twice to scan around the clock.</p>
           <div class="cfg-pct"><select id="scanFrom" aria-describedby="scanHours-help"></select> to <select id="scanUntil" aria-label="Continuous Scan hours, end time" aria-describedby="scanHours-help"></select></div>
         </div>
       </div>
@@ -2192,7 +2195,7 @@
           </div>
         </div>
         <div class="dash-beat">
-          <div class="dash-tile" title="Every job board the scanner has checked in this browser, kept through refreshes, closing the browser and restarts. Clearing this site's data in the browser resets it. The line shows boards checked each day for the last 30 days; today's point keeps rising until midnight."><svg class="dash-spark" id="dBoardsSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards checked, all time<em class="dash-spark-key">per day</em></span><b id="dBoards">&ndash;</b><small id="dBoardsSub">Run Search to start</small></div>
+          <div class="dash-tile" title="Every job board the scanner has checked in this browser, kept through refreshes, closing the browser and restarts. Clearing this site's data in the browser resets it. The line shows boards checked each day for the last 30 days; today's point keeps rising until midnight."><svg class="dash-spark" id="dBoardsSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards checked, all time<em class="dash-spark-key">per day</em></span><b id="dBoards">&ndash;</b><small id="dBoardsSub">Click the magnifying glass to start</small></div>
           <div class="dash-tile" title="Every job posting the scanner has read from those boards in this browser, including postings older than Posted within, kept through refreshes and restarts. The line shows postings read each day for the last 30 days; today's point keeps rising until midnight."><svg class="dash-spark" id="dJobsSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Jobs checked, all time<em class="dash-spark-key">per day</em></span><b id="dJobs">&ndash;</b><small id="dJobsSub"></small></div>
           <div class="dash-tile"><svg class="dash-spark" id="dRateSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards per minute</span><b id="dRate">&ndash;</b><small id="dRateSub"></small></div>
           <div class="dash-tile"><svg class="dash-spark" id="dHourSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards per hour</span><b id="dHour">&ndash;</b><small id="dHourSub"></small></div>
@@ -2297,11 +2300,16 @@ const UI_STRINGS = [
   ["7 days", "7 jours", "7 días"],
   ["14 days", "14 jours", "14 días"],
   ["30 days", "30 jours", "30 días"],
-  ["Run Search", "Lancer la recherche", "Buscar"],
   ["Starting…", "Démarrage…", "Iniciando…"],
   ["Searching…", "Recherche…", "Buscando…"],
   ["Stopping…", "Arrêt…", "Deteniendo…"],
   ["Continuous Scan", "Analyse continue", "Escaneo continuo"],
+  ["Continuous Scan: Off. Click to scan now and keep scanning during your scan hours.", "Analyse continue : désactivée. Cliquez pour analyser maintenant et continuer pendant vos heures d'analyse.", "Escaneo continuo: desactivado. Haz clic para escanear ahora y seguir escaneando en tu horario de escaneo."],
+  ["Continuous Scan: On. Click to turn it off.", "Analyse continue : activée. Cliquez pour la désactiver.", "Escaneo continuo: activado. Haz clic para desactivarlo."],
+  ["Continuous Scan: On, searching now. Click to turn it off; this scan still finishes.", "Analyse continue : activée, recherche en cours. Cliquez pour la désactiver ; cette analyse se termine quand même.", "Escaneo continuo: activado, buscando ahora. Haz clic para desactivarlo; este escaneo termina igualmente."],
+  ["Searching now. Continuous Scan is off, so this is the last scan. Click to keep scanning.", "Recherche en cours. L'analyse continue est désactivée : c'est la dernière analyse. Cliquez pour continuer à analyser.", "Buscando ahora. El escaneo continuo está desactivado, así que este es el último escaneo. Haz clic para seguir escaneando."],
+  ["Continuous Scan is starting…", "L'analyse continue démarre…", "El escaneo continuo está iniciando…"],
+  ["Stop the scan", "Arrêter l'analyse", "Detener el escaneo"],
   [": Off", " : désactivé", ": desactivado"],
   [": On", " : activé", ": activado"],
   [": Click page", " : cliquez sur la page", ": haz clic en la página"],
@@ -2344,7 +2352,7 @@ const UI_STRINGS = [
   ["Could not play the chime in this tab. Click the page to try again.", "Impossible de jouer le carillon dans cet onglet. Cliquez sur la page pour réessayer.", "No se pudo reproducir el tono en esta pestaña. Haz clic en la página para intentarlo de nuevo."],
 
   // Configuration: profiles
-  ["Settings save automatically in this browser. Run Search uses them and switches to the Search view.", "Les réglages sont enregistrés automatiquement dans ce navigateur. Lancer la recherche les utilise et passe à la vue Recherche.", "La configuración se guarda automáticamente en este navegador. Buscar la usa y cambia a la vista Búsqueda."],
+  ["Settings save automatically in this browser. Continuous Scan uses them and switches to the Search view.", "Les réglages sont enregistrés automatiquement dans ce navigateur. L'analyse continue les utilise et passe à la vue Recherche.", "La configuración se guarda automáticamente en este navegador. El escaneo continuo la usa y cambia a la vista Búsqueda."],
   ["Search profile", "Profil de recherche", "Perfil de búsqueda"],
   ["My search (default)", "Ma recherche (par défaut)", "Mi búsqueda (predeterminada)"],
   ["My search", "Ma recherche", "Mi búsqueda"],
@@ -2585,15 +2593,15 @@ const UI_STRINGS = [
    "El máximo de portales que tu navegador revisa a la vez, de 1 a 32. El escáner ajusta el número real mientras trabaja: agrega conexiones cuando los portales responden rápido y reduce cuando uno se vuelve lento o rechaza solicitudes, o cuando esta página empieza a trabarse. Ninguna plataforma recibe más de 8 a la vez. Baja el máximo en una conexión lenta, compartida o por VPN, o en un teléfono o una laptop antigua."],
   ["Continuous Scan hours", "Heures de l'analyse continue", "Horario del escaneo continuo"],
   ["Continuous Scan hours, end time", "Heures de l'analyse continue, heure de fin", "Horario del escaneo continuo, hora de fin"],
-  ["Continuous Scan repeats only between these times each day, by this computer's clock, so it never keeps scanning overnight by accident. Turning it on outside these hours still runs one scan right away; the next one waits for the start time. A scan still running at the end time finishes, and Run Search works at any time. Choose the same time twice to scan around the clock.",
-   "L'analyse continue ne se répète qu'entre ces heures chaque jour, selon l'horloge de cet ordinateur, pour ne jamais continuer la nuit par accident. L'activer en dehors de ces heures lance quand même une analyse tout de suite ; la suivante attend l'heure de début. Une analyse encore en cours à l'heure de fin se termine, et Lancer la recherche fonctionne à toute heure. Choisissez deux fois la même heure pour analyser 24 h sur 24.",
-   "El escaneo continuo solo se repite entre estas horas cada día, según el reloj de esta computadora, para que nunca siga escaneando de noche por accidente. Activarlo fuera de este horario igual hace un escaneo de inmediato; el siguiente espera la hora de inicio. Un escaneo que sigue en curso a la hora de fin termina, y Buscar funciona a cualquier hora. Elige la misma hora dos veces para escanear todo el día."],
+  ["Continuous Scan repeats only between these times each day, by this computer's clock, so it never keeps scanning overnight by accident. Turning it on outside these hours still runs one scan right away; the next one waits for the start time. A scan still running at the end time finishes. Choose the same time twice to scan around the clock.",
+   "L'analyse continue ne se répète qu'entre ces heures chaque jour, selon l'horloge de cet ordinateur, pour ne jamais continuer la nuit par accident. L'activer en dehors de ces heures lance quand même une analyse tout de suite ; la suivante attend l'heure de début. Une analyse encore en cours à l'heure de fin se termine. Choisissez deux fois la même heure pour analyser 24 h sur 24.",
+   "El escaneo continuo solo se repite entre estas horas cada día, según el reloj de esta computadora, para que nunca siga escaneando de noche por accidente. Activarlo fuera de este horario igual hace un escaneo de inmediato; el siguiente espera la hora de inicio. Un escaneo que sigue en curso a la hora de fin termina. Elige la misma hora dos veces para escanear todo el día."],
   ["to", "à", "a"],
   ["around the clock", "24 h sur 24", "todo el día"],
   ["Reset all settings…", "Réinitialiser tous les réglages…", "Restablecer toda la configuración…"],
   // Help popovers: a bold lead, then the explanation
   ["Start here.", "Commencez ici.", "Empieza aquí."],
-  ["Add at least one Primary or Related title below, adjust your filters, then click Run Search.", "Ajoutez au moins un titre principal ou connexe ci-dessous, ajustez vos filtres, puis cliquez sur Lancer la recherche.", "Agrega al menos un título principal o relacionado abajo, ajusta tus filtros y luego haz clic en Buscar."],
+  ["Add at least one Primary or Related title below, adjust your filters, then click the magnifying glass to start Continuous Scan.", "Ajoutez au moins un titre principal ou connexe ci-dessous, ajustez vos filtres, puis cliquez sur la loupe pour lancer l'analyse continue.", "Agrega al menos un título principal o relacionado abajo, ajusta tus filtros y luego haz clic en la lupa para iniciar el escaneo continuo."],
   ["Primary titles.", "Titres principaux.", "Títulos principales."],
   ["Use one title keyword or phrase per entry. Multi-word phrases can also match titles with a short word gap, such as AI Manager matching AI Program Manager. Quotation marks are not required.", "Un mot-clé ou une expression de titre par entrée. Les expressions de plusieurs mots peuvent aussi correspondre avec un court écart, comme AI Manager pour AI Program Manager. Les guillemets ne sont pas nécessaires.", "Una palabra clave o frase de título por entrada. Las frases de varias palabras también pueden coincidir con un pequeño espacio entre palabras, como AI Manager con AI Program Manager. No hacen falta comillas."],
   ["Related titles.", "Titres connexes.", "Títulos relacionados."],
@@ -2653,7 +2661,7 @@ UI_STRINGS.push(
   ["Every job posting the scanner has read from those boards in this browser, including postings older than Posted within, kept through refreshes and restarts. The line shows postings read each day for the last 30 days; today's point keeps rising until midnight.",
    "Chaque offre lue sur ces sites dans ce navigateur, y compris les offres plus anciennes que la date de publication, conservée malgré les actualisations et les redémarrages. La courbe montre les offres lues chaque jour sur les 30 derniers jours ; le point d'aujourd'hui monte jusqu'à minuit.",
    "Cada oferta que el escáner leyó de esos portales en este navegador, incluidas las más antiguas que la fecha de publicación, conservada al recargar y reiniciar. La línea muestra las ofertas leídas cada día en los últimos 30 días; el punto de hoy sigue subiendo hasta la medianoche."],
-  ["Run Search to start", "Lancez la recherche pour commencer", "Pulsa Buscar para empezar"],
+  ["Click the magnifying glass to start", "Cliquez sur la loupe pour commencer", "Haz clic en la lupa para empezar"],
   ["Boards per minute", "Sites par minute", "Portales por minuto"],
   ["Boards per hour", "Sites par heure", "Portales por hora"],
   ["Main candidates total", "Total des candidats principaux", "Total de candidatos principales"],
@@ -2812,8 +2820,8 @@ UI_STRINGS.push(
   ["Titles to sort from the Review Queue", "Titres à trier dans la file à revoir", "Títulos que ordenar de la cola de revisión"],
   ["Add to Related titles", "Ajouter aux titres connexes", "Agregar a títulos relacionados"],
   ["Exclude", "Exclure", "Excluir"],
-  ["Excluded. Run Search to apply.", "Exclu. Lancez la recherche pour appliquer.", "Excluido. Pulsa Buscar para aplicarlo."],
-  ["Added to Related titles. Run Search to apply.", "Ajouté aux titres connexes. Lancez la recherche pour appliquer.", "Agregado a títulos relacionados. Pulsa Buscar para aplicarlo."],
+  ["Excluded. Applies from the next scan.", "Exclu. S'applique dès la prochaine analyse.", "Excluido. Se aplica desde el próximo escaneo."],
+  ["Added to Related titles. Applies from the next scan.", "Ajouté aux titres connexes. S'applique dès la prochaine analyse.", "Agregado a títulos relacionados. Se aplica desde el próximo escaneo."],
 
   // Analytics
   ["Latest scan", "Dernière analyse", "Último escaneo"],
@@ -3019,7 +3027,8 @@ UI_STRINGS.push(
   ["Search view. Search started.", "Vue Recherche. Recherche lancée.", "Vista Búsqueda. Búsqueda iniciada."],
   ["Search failed: {0}", "Échec de la recherche : {0}", "La búsqueda falló: {0}"],
   ["Search failed", "Échec de la recherche", "La búsqueda falló"],
-  ["Scan ended. Run Search is ready.", "Analyse terminée. Lancer la recherche est prêt.", "Escaneo terminado. Buscar está listo."],
+  ["Scan ended. Continuous Scan is still on.", "Analyse terminée. L'analyse continue reste activée.", "Escaneo terminado. El escaneo continuo sigue activado."],
+  ["Scan ended.", "Analyse terminée.", "Escaneo terminado."],
   ["Run complete", "Exécution terminée", "Ejecución completa"],
   ["Run complete; the rest continue in the next scan", "Exécution terminée ; le reste continue à la prochaine analyse", "Ejecución completa; el resto sigue en el próximo escaneo"],
   ["Done", "Terminé", "Hecho"],
@@ -3048,7 +3057,7 @@ UI_STRINGS.push(
   ["Name for the new profile", "Nom du nouveau profil", "Nombre del nuevo perfil"],
   ["Stop the current scan and turn off Continuous Scan before switching profiles.", "Arrêtez l'analyse en cours et désactivez l'analyse continue avant de changer de profil.", "Detén el escaneo actual y desactiva el escaneo continuo antes de cambiar de perfil."],
   ["Save your current settings before switching profiles. Check the settings message below.", "Enregistrez vos réglages actuels avant de changer de profil. Consultez le message sur les réglages ci-dessous.", "Guarda tu configuración actual antes de cambiar de perfil. Revisa el mensaje de configuración de abajo."],
-  ["{0} loaded. Run Search to refresh results.", "{0} chargé. Lancez la recherche pour actualiser les résultats.", "{0} cargado. Pulsa Buscar para actualizar los resultados."],
+  ["{0} loaded. The next scan refreshes results.", "{0} chargé. La prochaine analyse actualise les résultats.", "{0} cargado. El próximo escaneo actualiza los resultados."],
   ["A profile already uses that name. Choose a different name.", "Un profil porte déjà ce nom. Choisissez un autre nom.", "Ya hay un perfil con ese nombre. Elige otro nombre."],
   ["Enter a name for the new profile.", "Saisissez un nom pour le nouveau profil.", "Escribe un nombre para el nuevo perfil."],
   ["Enter a name for the profile.", "Saisissez un nom pour le profil.", "Escribe un nombre para el perfil."],
@@ -3068,7 +3077,7 @@ UI_STRINGS.push(
   ["The profiles in this backup are already here.", "Les profils de cette sauvegarde sont déjà ici.", "Los perfiles de este respaldo ya están aquí."],
   ["Everything in this backup is already here. Nothing was changed.", "Tout le contenu de cette sauvegarde est déjà ici. Rien n'a été modifié.", "Todo lo de este respaldo ya está aquí. No se cambió nada."],
   ["Profile could not be loaded. {0}", "Impossible de charger le profil. {0}", "No se pudo cargar el perfil. {0}"],
-  ["{0} example loaded with your location, salary and sources. Run Search to refresh results.", "Exemple {0} chargé avec votre lieu, votre salaire et vos sources. Lancez la recherche pour actualiser les résultats.", "Ejemplo {0} cargado con tu ubicación, salario y fuentes. Pulsa Buscar para actualizar los resultados."],
+  ["{0} example loaded with your location, salary and sources. The next scan refreshes results.", "Exemple {0} chargé avec votre lieu, votre salaire et vos sources. La prochaine analyse actualise les résultats.", "Ejemplo {0} cargado con tu ubicación, salario y fuentes. El próximo escaneo actualiza los resultados."],
   ["Profile renamed to {0}.", "Profil renommé en {0}.", "Perfil renombrado a {0}."],
   ["Profile could not be renamed. {0}", "Impossible de renommer le profil. {0}", "No se pudo cambiar el nombre del perfil. {0}"],
   ["Saved as {0}. Edits now save to {1}.", "Enregistré sous {0}. Les modifications sont maintenant enregistrées dans {1}.", "Guardado como {0}. Los cambios ahora se guardan en {1}."],
@@ -3589,27 +3598,42 @@ function requestSignal(timeout) {
   const timer = AbortSignal.timeout(timeout);
   return runController ? AbortSignal.any([timer, runController.signal]) : timer;
 }
-// Run Search reads "Starting..." until the first board answers, then "Searching..."; Stop is solid
-// while it can stop a scan and reads "Stopping..." until the scan has wrapped up. When the scan ends,
-// Run Search pulses to show it can be pressed again.
-let runStarting = false, readyTimer = 0;
+// The magnifying glass is Continuous Scan. It is filled while Continuous Scan is on, shows a moving bar
+// along its bottom edge until the first board answers, then searches in a small loop while a scan runs.
+// Clicking it while a scan runs turns Continuous Scan off or back on; the scan itself keeps going.
+// Stop is solid while it can stop a scan and shows the moving bar until the scan has wrapped up.
+// When a scan ends, the magnifying glass pulses green.
+let runStarting = false, readyTimer = 0, scanPhase = "";
+function updateScanButton() {
+  const scan = $("continuousBtn");
+  scan.setAttribute("aria-pressed", String(continuousSearch));
+  scan.title = scanPhase === "stopping" ? "Stopping\u2026"
+    : scanPhase === "starting" ? "Continuous Scan is starting\u2026"
+    : scanPhase === "running" ? (continuousSearch
+      ? "Continuous Scan: On, searching now. Click to turn it off; this scan still finishes."
+      : "Searching now. Continuous Scan is off, so this is the last scan. Click to keep scanning.")
+    : continuousSearch ? "Continuous Scan: On. Click to turn it off."
+    : "Continuous Scan: Off. Click to scan now and keep scanning during your scan hours.";
+}
 function setRunButtons(running, phase = "") {
-  const run = $("runBtn"), stop = $("stopBtn");
-  run.disabled = running;
-  run.classList.toggle("is-running", running);
-  run.classList.toggle("is-busy", phase === "starting");
-  run.classList.remove("is-ready");
-  run.textContent = phase === "starting" ? "Starting\u2026" : running ? "Searching\u2026" : "Run Search";
-  run.setAttribute("aria-busy", String(phase === "starting"));
+  const scan = $("continuousBtn"), stop = $("stopBtn");
+  scanPhase = phase === "starting" || phase === "stopping" ? phase : running ? "running" : "";
+  scan.disabled = phase === "stopping";
+  scan.classList.toggle("is-running", running);
+  scan.classList.toggle("is-busy", phase === "starting");
+  scan.classList.remove("is-ready");
+  scan.setAttribute("aria-busy", String(phase === "starting"));
+  updateScanButton();
   stop.disabled = !running || phase === "stopping" || (phase === "starting" && !runController);
   stop.classList.toggle("is-busy", phase === "stopping");
   stop.setAttribute("aria-busy", String(phase === "stopping"));
-  stop.textContent = phase === "stopping" ? "Stopping\u2026" : "Stop";
+  stop.title = phase === "stopping" ? "Stopping\u2026" : "Stop the scan";
+  stop.querySelector(".sr-only").textContent = phase === "stopping" ? "Stopping\u2026" : "Stop";
   clearTimeout(readyTimer);
   if (phase === "ready") {
-    void run.offsetWidth;
-    run.classList.add("is-ready");
-    readyTimer = setTimeout(() => run.classList.remove("is-ready"), 1800);
+    void scan.offsetWidth;
+    scan.classList.add("is-ready");
+    readyTimer = setTimeout(() => scan.classList.remove("is-ready"), 1800);
   }
   fitTopbar();
 }
@@ -12784,7 +12808,7 @@ const scanDash = (() => {
     els.dBoards.title = total.n >= 1e6 ? fmt(total.n) : "";
     els.dJobs.title = total.jobs >= 1e6 ? fmt(total.jobs) : "";
     set(els.dBoards, total.n ? big(total.n) : "–");
-    set(els.dBoardsSub, total.since ? since(total.since) : "Run Search to start");
+    set(els.dBoardsSub, total.since ? since(total.since) : "Click the magnifying glass to start");
     set(els.dJobs, total.jobsSince ? big(total.jobs) : "–");
     set(els.dJobsSub, total.jobsSince ? since(total.jobsSince) : "");
     if (!run) {
@@ -13028,8 +13052,8 @@ function trackMainMatches(jobs) {
   return foundNew;
 }
 // Sound Alerts are on by default and the choice is remembered in this browser. Browsers allow
-// sound only after a click or key press on the page, so the first one (Run Search, Continuous
-// Scan, anything) unlocks it. Only new Main Candidates chime; the Review Queue never does.
+// sound only after a click or key press on the page, so the first one (the magnifying glass or
+// anything else) unlocks it. Only new Main Candidates chime; the Review Queue never does.
 const SOUND_PREF_KEY = `${STORAGE_KEY}:soundAlerts`;
 const SOUND_NEEDS_CLICK = "Sound Alerts are on. Click anywhere on the page so the browser lets them play.";
 let soundWanted = true;
@@ -13155,7 +13179,7 @@ function playAlertChime(context) {
 // Those runs look back about an hour instead of the Posted within window: an hour, stretched
 // to cover the time since the previous run started plus that run's length, so a job posted
 // between two runs is never missed.
-// Every search (Run Search, Continuous Scan, after Stop) keeps earlier results while the settings are
+// Every search (the first, each Continuous Scan repeat, after Stop) keeps earlier results while the settings are
 // unchanged; a job found again replaces its earlier record (same company, title and location),
 // so it is listed once. Changing the settings starts the lists over.
 async function runScout(criteria, interactive, followUp = null) {
@@ -13213,7 +13237,6 @@ async function runScout(criteria, interactive, followUp = null) {
   runController = new AbortController();
   const stopSignal = runController.signal;
   setRunButtons(true, "starting");
-  if (interactive && (document.activeElement === document.body || document.activeElement === $("runBtn"))) $("stopBtn").focus();
   let completed = 0;
   const workerCount = Math.min(currentConnections(), sources.length);
   const queue = platformQueue(sources, workerCount, stopSignal, () => continuousSearch);
@@ -13519,7 +13542,7 @@ function coachAct(button) {
   const exclude = Boolean(button.dataset.coachExclude);
   const pageY = window.scrollY;
   addChips(exclude ? "titleExclude" : "titleModerate", [phrase]);
-  coachAdded.set(phrase, exclude ? "Excluded. Run Search to apply." : "Added to Related titles. Run Search to apply.");
+  coachAdded.set(phrase, exclude ? "Excluded. Applies from the next scan." : "Added to Related titles. Applies from the next scan.");
   renderCoachPanel(splitReview(visibleCandidates().review).other);
   window.scrollTo(window.scrollX, pageY);
   const next = $("coachPanel").querySelector(".coach-btn");
@@ -14759,7 +14782,7 @@ function refreshConfigWidgets() {
   refreshConfigDerived(false);
 }
 
-// Run Search checks the required settings before switching views, so a blocked run
+// Starting a scan checks the required settings before switching views, so a blocked run
 // keeps the previous results and shows the problem where it can be fixed.
 function validateRunInputs(interactive) {
   if (interactive) CHIP_FIELDS.forEach(commitEntry);
@@ -14876,8 +14899,7 @@ function scheduleContinuousSearch() {
   noteContinuousScan();
   const status = $("continuousStatus");
   const say = message => { if (status.textContent !== message && status.textContent !== uiText(message)) status.textContent = message; };
-  $("continuousBtn").setAttribute("aria-pressed", String(continuousSearch));
-  $("continuousState").textContent = continuousSearch ? ": On" : ": Off";
+  updateScanButton();
   if (!continuousSearch) return;
   if (runController) {
     say(inScanHours(Date.now() + CONTINUOUS_GAP_MS)
@@ -14901,7 +14923,7 @@ function toggleContinuousSearch() {
   }
   // Turning it on always starts a scan now. Scan hours only keep it from repeating outside them,
   // so it never keeps scanning overnight by accident.
-  if (!runController) {
+  if (!runController && !runStarting) {
     startSearch("start-continuous");
     return;
   }
@@ -14915,6 +14937,7 @@ async function startSearch(mode = "manual") {
     scheduleContinuousSearch();
     return;
   }
+  if (mode === "start-continuous") continuousSearch = true;
   runStarting = true;
   setRunButtons(true, "starting");
   await nextPaint();
@@ -14924,19 +14947,16 @@ async function startSearch(mode = "manual") {
   let criteria;
   try { criteria = validateRunInputs(!scheduled); } finally { runStarting = false; }
   if (!criteria) {
+    if (scheduled || mode === "start-continuous") continuousSearch = false;
     setRunButtons(false);
-    if (scheduled) {
-      continuousSearch = false;
-      scheduleContinuousSearch();
-      $("continuousStatus").textContent = "Continuous Scan stopped. Check titles and sources in Configuration.";
-    }
+    scheduleContinuousSearch();
+    if (scheduled) $("continuousStatus").textContent = "Continuous Scan stopped. Check titles and sources in Configuration.";
     return;
   }
   if (!scheduled) {
     setView("search");
     announce("Search view. Search started.");
   }
-  if (mode === "start-continuous") continuousSearch = true;
   const followUp = scheduled && lastSearchStartedAt ? { previousStart: lastSearchStartedAt, previousDuration: lastSearchDurationMs } : null;
   lastSearchStartedAt = Date.now();
   try {
@@ -14955,8 +14975,8 @@ async function startSearch(mode = "manual") {
     scanDash.finish(true);
     runController = null;
     setRunButtons(false, "ready");
-    if (!scheduled) announce("Scan ended. Run Search is ready.");
-    if (!scheduled && (document.activeElement === document.body || document.activeElement === $("stopBtn"))) $("runBtn").focus();
+    if (!scheduled) announce(continuousSearch ? "Scan ended. Continuous Scan is still on." : "Scan ended.");
+    if (document.activeElement === $("stopBtn") || (!scheduled && document.activeElement === document.body)) $("continuousBtn").focus();
     scheduleContinuousSearch();
   }
 }
@@ -15083,7 +15103,7 @@ function canLoadProfile() {
   }
   return true;
 }
-function loadProfile(profile, message = `${profile.name} loaded. Run Search to refresh results.`) {
+function loadProfile(profile, message = `${profile.name} loaded. The next scan refreshes results.`) {
   activeProfileId = profile.id;
   cancelPendingSave();
   criteriaSaveFailed = false;
@@ -15313,7 +15333,7 @@ function initProfileControls() {
       if (!template) return revert();
       const profile = createProfile(availableProfileName(template.name), exampleSettings(template), template.name);
       if (!profile) return revert();
-      loadProfile(profile, `${template.name} example loaded with your location, salary and sources. Run Search to refresh results.`);
+      loadProfile(profile, `${template.name} example loaded with your location, salary and sources. The next scan refreshes results.`);
       return;
     }
     const profile = profileById(value);
@@ -15577,7 +15597,6 @@ function init() {
   $("ageDays").addEventListener("change", syncAgeMirror);
   fitTopbar();
   window.addEventListener("resize", fitTopbar);
-  $("runBtn").addEventListener("click", () => startSearch());
   $("continuousBtn").addEventListener("click", toggleContinuousSearch);
   $("hideDone").checked = hideDone;
   $("hideDone").addEventListener("change", e => {
