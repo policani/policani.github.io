@@ -1104,7 +1104,6 @@
     box-shadow:var(--shadow);
   }
   .card + .card { margin-top:14px; }
-  .feedback-card h2 { margin:0; }
   .feedback-card form { margin-top:6px; max-width:760px; }
   .feedback-card label { display:block; font-size:.8125rem; font-weight:600; margin:10px 0 4px; }
   .feedback-card input[type="email"], .feedback-card select, .feedback-card textarea { width:100%; }
@@ -1152,7 +1151,8 @@
   .dash { display:grid; gap:14px; }
   .dash-card { background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:14px; box-shadow:var(--shadow); min-width:0; }
   .dash-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; margin-bottom:10px; }
-  .dash-head h2 { margin:0; }
+  :where(.dash-head, .an-head) h3 { font-size:12px; margin:0 0 10px; text-transform:uppercase; letter-spacing:.06em; color:var(--accent-strong); }
+  .dash-head h3 { margin:0; }
   .dash-head p { flex:1 1 100%; margin:0; font-size:13px; }
   .dash-count { font-size:13px; color:var(--ink); font-variant-numeric:tabular-nums; }
   .dash-flow { display:block; width:100%; height:270px; }
@@ -1404,9 +1404,6 @@
   .summary { margin:2px 0 0; font-size:12px; overflow-wrap:anywhere; }
   .toolbar { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-left:auto; padding:7px 0; }
   .toolbar button { padding:6px 11px; font-size:13px; }
-  .toolbar .toolbar-theme { display:flex; align-items:center; gap:6px; }
-  .toolbar .toolbar-theme label { margin:0; color:var(--muted); }
-  .toolbar .toolbar-theme select { width:auto; padding:5px 8px; }
   /* Theme menu: four squares per option show the page, card, accent and button colors. Browsers with
      customizable selects (Chrome, Edge) draw them; others ignore the markup and show the plain list. */
   #themeSelect, #themeSelect::picker(select) { appearance:base-select; }
@@ -1414,9 +1411,8 @@
   #themeSelect::picker(select) { margin-top:4px; padding:4px; border:1px solid var(--control-line); border-radius:7px; background:var(--paper); color:var(--ink); box-shadow:0 8px 22px rgba(0, 0, 0, .28); }
   #themeSelect option { display:flex; align-items:center; gap:8px; padding:5px 10px 5px 8px; border-radius:5px; background:transparent; color:var(--ink); white-space:nowrap; cursor:pointer; }
   #themeSelect option:hover, #themeSelect option:focus-visible { background:var(--accent-soft); outline:none; }
+  #themeSelect option:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
   #themeSelect option:checked { font-weight:700; }
-  #themeSelect > button { all:unset; display:inline-flex; align-items:center; color:inherit; font:inherit; cursor:pointer; }
-  #themeSelect selectedcontent .theme-swatches { display:none; } /* the closed menu keeps its toolbar width */
   .theme-swatches { display:inline-flex; gap:2px; flex:none; }
   .theme-swatches i { width:12px; height:12px; border-radius:2px; box-shadow:inset 0 0 0 1px rgba(128, 128, 128, .55); }
   .theme-swatches i:nth-child(1) { background:var(--s1); }
@@ -1441,11 +1437,9 @@
   .sw-rose-cocoa { --s1:#E8B6B8; --s2:#FFF8F7; --s3:#5B4A42; --s4:#271f1c; }
   .sw-linen-taupe { --s1:#DED2D0; --s2:#FAF4F6; --s3:#6c5743; --s4:#7d6249; }
   .sw-espresso-cream { --s1:#E4DBD2; --s2:#FBF4EC; --s3:#632405; --s4:#421602; }
-  .toolbar .toolbar-age { margin:0; color:var(--muted); font-size:12px; white-space:nowrap; }
-  .toolbar .toolbar-age-select { width:auto; padding:5px 8px; margin-right:4px; }
   /* The header stays one thin row (see fitTopbar): when the toolbar would wrap, the title goes first,
      then the Posted within label. Both stay available to screen readers; the menu keeps its tooltip. */
-  .topbar.fit-brand .brand, .topbar.fit-label .toolbar-age, .topbar.fit-label .toolbar-theme label { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+  .topbar.fit-brand .brand { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
   /* Toggles show a dot: hollow when off, filled when on. A running search and an available Stop are solid. */
   .toolbar button[aria-pressed]::before, .toolbar button.is-running::before {
     content:""; display:inline-block; width:8px; height:8px; margin-right:7px; border-radius:50%;
@@ -1461,6 +1455,59 @@
   .toolbar #stopBtn:hover:not(:disabled) { background:var(--stop-hover); }
   /* Continuous Scan (the magnifying glass) and Stop are icon buttons; their tooltips say what a click does. */
   .toolbar button.icon-btn { display:inline-flex; align-items:center; justify-content:center; padding:5px 9px; line-height:0; }
+  /* Header groups (2026-12-05): scan (Posted within, Continuous Scan, Stop) | Export | preferences
+     (Sound Alerts, Theme, Language). Controls share one 30px height; quiet icons have no fill at rest,
+     so nothing outside the tabs reads as selected. */
+  .toolbar { gap:6px; flex-wrap:nowrap; }
+  .tb-group { display:flex; align-items:center; gap:4px; }
+  .tb-scan { gap:6px; }
+  .tb-sep { flex:none; align-self:center; width:1px; height:20px; margin:0 6px; background:var(--muted); opacity:.35; }
+  .toolbar button.icon-btn { height:30px; min-width:34px; padding:0 8px; gap:4px; }
+  .toolbar select { height:30px; font-size:13px; }
+  .age-field { position:relative; display:inline-flex; align-items:center; }
+  .age-field > svg { position:absolute; left:8px; pointer-events:none; color:var(--muted); }
+  .toolbar .toolbar-age-select { width:auto; padding:0 8px 0 28px; margin:0; }
+  .toolbar button.icon-quiet { background:transparent; border-color:transparent; color:var(--muted); }
+  .toolbar button.icon-quiet:hover:not(:disabled) { background:var(--accent-soft); border-color:transparent; color:var(--accent-strong); }
+  .toolbar button.icon-quiet[aria-pressed="true"] { background:transparent; border-color:transparent; color:var(--accent-strong); }
+  .toolbar button.icon-quiet[aria-pressed="true"]:hover:not(:disabled) { background:var(--accent-soft); }
+  .toolbar button.icon-quiet:disabled, .toolbar button.icon-quiet[aria-disabled="true"] { opacity:.55; background:transparent; cursor:default; }
+  .sound-toggle .snd-mute { display:none; }
+  .sound-toggle[aria-pressed="false"] .snd-waves { display:none; }
+  .sound-toggle[aria-pressed="false"] .snd-mute { display:inline; }
+  /* Theme and Language stay native selects (keyboard, Escape, touch pickers), drawn as icon buttons where
+     the browser supports customizable selects; elsewhere they show as plain selects. */
+  .tb-prefs select { width:auto; padding:0 8px; border-color:transparent; background:transparent; color:var(--muted); cursor:pointer; }
+  .tb-prefs select:hover { background:var(--accent-soft); color:var(--accent-strong); }
+  #langSelect, #langSelect::picker(select) { appearance:base-select; }
+  .tb-prefs select::picker-icon { display:none; }
+  .tb-prefs select > button { all:unset; display:inline-flex; align-items:center; gap:4px; line-height:0; color:inherit; cursor:pointer; }
+  .lang-code { display:inline-block; min-width:2.4ch; text-align:center; font-size:12px; font-weight:700; letter-spacing:.04em; line-height:1; }
+  #langSelect::picker(select) { margin-top:4px; padding:4px; border:1px solid var(--control-line); border-radius:7px; background:var(--paper); color:var(--ink); box-shadow:0 8px 22px rgba(0, 0, 0, .28); }
+  #langSelect option { padding:5px 10px; border-radius:5px; background:transparent; color:var(--ink); cursor:pointer; }
+  #langSelect option:hover { background:var(--accent-soft); }
+  #langSelect option:focus-visible { background:var(--accent-soft); outline:2px solid var(--accent); outline-offset:-2px; }
+  #langSelect option:checked { font-weight:700; }
+  #langSelect option::checkmark, #themeSelect option::checkmark { display:none; }
+  @supports not (appearance:base-select) { .tb-prefs select { max-width:10rem; border-color:var(--control-line); } }
+  /* A visible tooltip for keyboard focus, where the browser shows no title tooltip. */
+  .focus-tip { position:fixed; z-index:20; max-width:280px; padding:5px 8px; border-radius:5px; background:var(--ink); color:var(--paper); font-size:12px; line-height:1.35; pointer-events:none; box-shadow:0 4px 12px rgba(0, 0, 0, .25); }
+  html { scroll-padding-top:56px; }
+  /* Below 720px: two rows. Tabs and preferences on top; Posted within, scan, Stop and Export below. */
+  @media (max-width:719px) {
+    .topbar { display:grid; grid-template-columns:auto 1fr auto; column-gap:8px; grid-template-areas:"tabs . prefs" "scan scan export"; }
+    .topbar .brand { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+    .toolbar { display:contents; }
+    .tabs { grid-area:tabs; }
+    .tb-prefs { grid-area:prefs; align-self:center; }
+    .tb-sep { display:none; }
+    .tb-scan { grid-area:scan; padding:6px 0; border-top:1px solid var(--line); }
+    .tb-scan .age-field { flex:1 1 auto; }
+    .tb-scan .age-field select { width:100%; }
+    #csvBtn { grid-area:export; align-self:center; justify-self:end; }
+    .topbar .scan-status { grid-column:1 / -1; }
+    html { scroll-padding-top:100px; }
+  }
   .toolbar button.icon-btn::before { display:none; }
   .toolbar #continuousBtn.is-running:not(:disabled) { cursor:pointer; }
   .toolbar #continuousBtn[aria-pressed="true"] .scan-glass circle { fill:currentColor; fill-opacity:.65; }
@@ -1487,24 +1534,18 @@
      A Continuous Scan line that asks you to act (fix a setting) stays visible; sound lines never do. */
   .scan-status:not(.needs-action) { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
   .tabs, .tab-list { display:flex; gap:2px; flex:0 1 auto; align-items:stretch; }
-  .tabs button { background:transparent; border:0; border-bottom:3px solid transparent; border-radius:0; color:var(--muted); padding:13px 11px 10px; font-size:13px; }
+  /* View tabs: four icons, one selected style (2026-12-05 header pass). Nothing else in the header uses it. */
+  .tabs button { display:inline-flex; align-items:center; justify-content:center; min-width:44px; padding:0 13px; line-height:0;
+    background:transparent; border:0; border-top:3px solid transparent; border-bottom:3px solid transparent; border-radius:0; color:var(--muted); font-size:13px; }
   .tabs button:hover { color:var(--accent-strong); background:var(--tab-hover); }
-  .tabs button.tab-icon { display:inline-flex; align-items:center; padding-left:12px; padding-right:12px; }
   .tabs button[aria-selected="true"] { background:var(--tab-selected); color:var(--accent-strong); border-bottom-color:var(--accent-strong); }
   .tabs button:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
-  /* Sound Alerts: a speaker beside the tab icons. Waves on soft green when on (the default), an X when muted. */
-  .tabs .sound-toggle .snd-mute { display:none; }
-  .tabs .sound-toggle[aria-pressed="true"] { color:var(--green); background:var(--green-soft); }
-  .tabs .sound-toggle[aria-pressed="false"] .snd-waves { display:none; }
-  .tabs .sound-toggle[aria-pressed="false"] .snd-mute { display:inline; }
   .config-view[hidden], .results-view[hidden], .analytics-view[hidden] { display:none; }
   .results-view .card + .card, .results-view > .card { margin-top:0; margin-bottom:14px; }
   .count { font-weight:600; color:var(--muted); }
   @media (max-width:900px) {
     body { padding:16px; }
     .topbar { margin:-16px -16px 14px; padding:0 16px; }
-    .tabs { order:5; flex:1 1 100%; margin:0 -16px; padding:0 16px; border-top:1px solid var(--line); overflow-x:auto; }
-    .tabs button { padding:9px 11px 7px; }
   }
   @media (max-width:1100px) {
     .grid { grid-template-columns:minmax(0,1fr); }
@@ -1531,6 +1572,10 @@
   .cfg-top-text { flex:1 1 300px; min-width:0; }
   .config-view .cfg-page-title { font-size:1.125rem; font-weight:600; line-height:1.25; color:var(--ink); text-transform:none; letter-spacing:0; margin:0 0 4px; }
   .cfg-intro { font-size:.8125rem; line-height:1.45; color:var(--muted); max-width:72ch; }
+  /* Every view opens with the same title row (2026-12-05), so the icon tabs' view is always named. */
+  .view-head { margin:0 0 12px; }
+  .view-title { font-size:1.125rem; font-weight:600; line-height:1.25; color:var(--ink); text-transform:none; letter-spacing:0; margin:0 0 4px; }
+  .view-intro { font-size:.8125rem; line-height:1.45; color:var(--muted); max-width:72ch; margin:0; }
   .cfg-status { min-height:1.6em; margin:8px 0 10px; font-size:.75rem; line-height:1.5; color:var(--ink); display:flex; align-items:flex-start; gap:6px; }
   .cfg-status.is-saved { color:var(--muted); }
   .cfg-status svg { color:var(--green); flex:none; margin-top:2px; }
@@ -1690,24 +1735,28 @@
     <h1>Job Boards Scanner</h1>
   </div>
   <div class="tabs">
-  <nav class="tab-list" role="tablist" aria-label="View">
-    <button type="button" role="tab" id="tabSearch" aria-selected="true" aria-controls="resultsView">Search</button>
+  <div class="tab-list" role="tablist" aria-label="View">
+    <button type="button" role="tab" id="tabSearch" class="tab-icon" aria-selected="true" aria-controls="resultsView" title="Search"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M9.5 6.5h11M9.5 12h11M9.5 17.5h11"/><g fill="currentColor"><circle cx="4.8" cy="6.5" r="1.4"/><circle cx="4.8" cy="12" r="1.4"/><circle cx="4.8" cy="17.5" r="1.4"/></g></svg><span class="sr-only">Search</span></button>
     <button type="button" role="tab" id="tabAnalytics" class="tab-icon" aria-selected="false" aria-controls="analyticsView" tabindex="-1" title="Analytics"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 4v16h16"/><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M8.5 16.5v-4M12.5 16.5v-8M16.5 16.5v-6"/></svg><span class="sr-only">Analytics</span></button>
     <button type="button" role="tab" id="tabConfig" class="tab-icon" aria-selected="false" aria-controls="configView" tabindex="-1" title="Configuration"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6A.5.5 0 0 0 14 2h-4a.5.5 0 0 0-.5.4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.7c0 .2.2.4.5.4h4c.2 0 .4-.2.5-.4l.4-2.7a7.4 7.4 0 0 0 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6L19.4 13zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg><span class="sr-only">Configuration</span></button>
     <button type="button" role="tab" id="tabFeedback" class="tab-icon" aria-selected="false" aria-controls="feedbackView" tabindex="-1" title="Feedback"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.5 6h17v12h-17z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.8 6.3 12 13l8.2-6.7"/></svg><span class="sr-only">Feedback</span></button>
-  </nav>
-  <button type="button" class="tab-icon sound-toggle" id="soundBtn" aria-pressed="false" aria-describedby="soundHelp" title="Sound Alerts: Off. Click to turn them on."><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" d="M3.5 9.3h3.6L11.6 5.6v12.8l-4.5-3.7H3.5z"/><g class="snd-waves" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14.8 9.2a4 4 0 0 1 0 5.6"/><path d="M17.6 6.5a7.8 7.8 0 0 1 0 11"/></g><g class="snd-mute" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></g></svg><span class="sr-only">Sound Alerts</span></button>
+  </div>
   </div>
   <div class="toolbar">
-    <label class="toolbar-age" for="ageDaysTop">Posted within</label>
-    <select id="ageDaysTop" class="toolbar-age-select" title="Same setting as Posted within in Configuration"></select>
+    <div class="tb-group tb-scan">
+    <label class="sr-only" for="ageDaysTop">Posted within</label>
+    <span class="age-field"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></svg><select id="ageDaysTop" class="toolbar-age-select" title="Same setting as Posted within in Configuration"></select></span>
     <button type="button" class="icon-btn" id="continuousBtn" aria-pressed="false" aria-describedby="continuousHelp" title="Continuous Scan: Off. Click to scan now and keep scanning during your scan hours."><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><g class="scan-glass" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></g></svg><span class="sr-only">Continuous Scan</span></button>
     <button type="button" class="warn icon-btn" id="stopBtn" disabled title="Stop the scan"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg><span class="sr-only">Stop</span></button>
-    <button class="secondary" id="csvBtn" title="Download Main Candidates and the Review Queue as a CSV file. Jobs marked Done are left out.">Export</button>
-    <div class="toolbar-theme">
-      <label for="themeSelect">Theme</label>
-      <select id="themeSelect">
-        <button><selectedcontent></selectedcontent></button>
+    </div>
+    <span class="tb-sep" aria-hidden="true"></span>
+    <button type="button" class="secondary icon-btn icon-quiet" id="csvBtn" title="Download Main Candidates and the Review Queue as a CSV file. Jobs marked Done are left out."><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 15.5v3A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-3"/></g></svg><span class="sr-only">Export</span></button>
+    <span class="tb-sep" aria-hidden="true"></span>
+    <div class="tb-group tb-prefs">
+    <button type="button" class="icon-btn icon-quiet sound-toggle" id="soundBtn" aria-pressed="false" aria-describedby="soundHelp" title="Sound Alerts: Off. Click to turn them on."><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" d="M3.5 9.3h3.6L11.6 5.6v12.8l-4.5-3.7H3.5z"/><g class="snd-waves" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14.8 9.2a4 4 0 0 1 0 5.6"/><path d="M17.6 6.5a7.8 7.8 0 0 1 0 11"/></g><g class="snd-mute" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></g></svg><span class="sr-only">Sound Alerts</span></button>
+      <label class="sr-only" for="themeSelect">Theme</label>
+      <select id="themeSelect" title="Theme">
+        <button><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 3.5a8.5 8.5 0 0 0 0 17c1.2 0 1.9-.8 1.9-1.8 0-.5-.2-.9-.5-1.3-.3-.3-.5-.8-.5-1.2 0-1 .8-1.8 1.8-1.8h2.1a4.7 4.7 0 0 0 4.7-4.7C21.5 6.9 17.3 3.5 12 3.5z"/><g fill="currentColor"><circle cx="7.6" cy="12.2" r="1.3"/><circle cx="9" cy="7.9" r="1.3"/><circle cx="13.4" cy="6.9" r="1.3"/><circle cx="17" cy="9.6" r="1.3"/></g></svg></button>
         <option value="light" data-flow-color="Blue"><span class="theme-swatches sw-light" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Classic Day</option>
         <option value="dark" data-flow-color="Blue"><span class="theme-swatches sw-dark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Classic Night</option>
         <option value="warm-gray" data-flow-color="Teal"><span class="theme-swatches sw-warm-gray" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Warm Gray</option>
@@ -1728,7 +1777,8 @@
         <option value="espresso-cream" data-flow-color="Rust"><span class="theme-swatches sw-espresso-cream" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Espresso &amp; Cream</option>
       </select>
       <label class="sr-only" for="langSelect">Language</label>
-      <select id="langSelect" translate="no">
+      <select id="langSelect" translate="no" title="Language">
+        <button><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5a13 13 0 0 1 3.4 8.5 13 13 0 0 1-3.4 8.5 13 13 0 0 1-3.4-8.5A13 13 0 0 1 12 3.5z"/></g></svg><span class="lang-code" aria-hidden="true">EN</span></button>
         <option value="en" lang="en">English</option>
         <option value="fr" lang="fr">Français</option>
         <option value="es" lang="es">Español</option>
@@ -1744,8 +1794,8 @@
 <section class="config-view" id="configView" role="tabpanel" aria-labelledby="tabConfig" hidden>
   <div class="cfg-top">
     <div class="cfg-top-text">
-      <h2 class="cfg-page-title">Configuration</h2>
-      <p class="cfg-intro">Settings save automatically in this browser. Continuous Scan uses them and switches to the Search view.</p>
+      <h2 class="cfg-page-title view-title">Configuration</h2>
+      <p class="cfg-intro view-intro">Settings save automatically in this browser. Continuous Scan uses them and switches to the Search view.</p>
       <p class="cfg-start" id="cfgStart" hidden><b>Start here.</b> Add at least one Primary or Related title below, adjust your filters, then click the magnifying glass to start Continuous Scan.</p>
     </div>
   </div>
@@ -2177,10 +2227,11 @@
 <div class="sr-only" id="cfgAnnounce" aria-live="polite" aria-atomic="true"></div>
 
 <main class="results-view" id="resultsView" role="tabpanel" aria-labelledby="tabSearch">
+  <div class="view-head"><h2 class="view-title">Search</h2></div>
     <section class="dash" id="scanDash" aria-label="Scan dashboard">
       <div class="dash-card">
         <div class="dash-head">
-          <h2>Every posting the scan reads, and where it stops</h2>
+          <h3>Every posting the scan reads, and where it stops</h3>
           <p><span id="flowDotColor">Teal</span> dots are postings moving through your filters. Each pile is what one check removed. Green dots are Main candidates.</p>
         </div>
         <canvas class="dash-flow" id="dFlow" aria-hidden="true"></canvas>
@@ -2215,10 +2266,11 @@
 </main>
 
 <section class="analytics-view" id="analyticsView" role="tabpanel" aria-labelledby="tabAnalytics" hidden>
+  <div class="view-head"><h2 class="view-title">Analytics</h2></div>
   <div class="dash-pair">
     <div class="dash-card">
       <div class="dash-head">
-        <h2>What's left</h2>
+        <h3>What's left</h3>
         <p>Boards this scan hasn't checked yet, and what they're likely to add.</p>
       </div>
       <b class="dash-big" id="dLeftBig">No scan yet</b>
@@ -2228,7 +2280,7 @@
     </div>
     <div class="dash-card">
       <div class="dash-head">
-        <h2>Platforms</h2>
+        <h3>Platforms</h3>
         <p>Each job-board platform's progress. Finished platforms share the last line, with their Main candidates.</p>
       </div>
       <table class="dash-plat">
@@ -2246,9 +2298,8 @@
 </section>
 
 <section class="feedback-view" id="feedbackView" role="tabpanel" aria-labelledby="tabFeedback" hidden>
+  <div class="view-head"><h2 class="view-title">Feedback</h2><p class="view-intro">Report a bug, suggest a feature, or ask a question about the scanner.</p></div>
   <div class="card feedback-card" id="feedbackBox">
-    <h2>Send feedback</h2>
-    <p class="hint">Report a bug, suggest a feature, or ask a question about the scanner.</p>
     <p class="hint" id="feedbackEnglish" hidden>Please write in English; messages are read in English only.</p>
     <form id="feedbackForm" novalidate>
       <div class="feedback-grid">
@@ -2937,6 +2988,9 @@ UI_STRINGS.push(
   ["non-US hiring region in title", "région de recrutement hors États-Unis dans le titre", "región de contratación fuera de EE. UU. en el título"],
   ["non-US residency required", "résidence hors États-Unis exigée", "se exige residencia fuera de EE. UU."],
   ["non-US job location", "lieu du poste hors États-Unis", "ubicación del puesto fuera de EE. UU."],
+  ["pay posted in another currency, US hiring not stated", "salaire affiché dans une autre devise, recrutement aux États-Unis non précisé", "sueldo publicado en otra moneda, contratación en EE. UU. no indicada"],
+  ["pay posted in another currency, Canada hiring not stated", "salaire affiché dans une autre devise, recrutement au Canada non précisé", "sueldo publicado en otra moneda, contratación en Canadá no indicada"],
+  ["pay posted in another currency, Mexico hiring not stated", "salaire affiché dans une autre devise, recrutement au Mexique non précisé", "sueldo publicado en otra moneda, contratación en México no indicada"],
   ["non-US regional job board without US location", "site d'emploi régional hors États-Unis sans lieu aux États-Unis", "portal regional fuera de EE. UU. sin ubicación en EE. UU."],
   ["Canada hiring eligibility unverified", "admissibilité au recrutement au Canada non vérifiée", "elegibilidad de contratación en Canadá sin verificar"],
   ["Canada hiring explicitly excluded", "recrutement au Canada explicitement exclu", "contratación en Canadá excluida explícitamente"],
@@ -3329,6 +3383,8 @@ function uiStart() {
   const pick = $("langSelect");
   if (pick) {
     pick.value = UI_LANG;
+    pick.querySelector(".lang-code")?.replaceChildren(UI_LANG.toUpperCase());
+    pick.title = `${uiText("Language")}: ${pick.selectedOptions[0]?.textContent.trim() || ""}`;
     pick.addEventListener("change", () => {
       try { localStorage.setItem(UI_LANG_KEY, pick.value); } catch (e) { /* this visit only */ }
       location.reload();
@@ -10541,19 +10597,16 @@ function syncAgeMirror() {
   }
   mirror.value = source.value;
 }
-// Keeps the header one row on desktop widths: tabs beside the title, buttons on the right.
-// If the buttons would wrap, hide the title, then the toolbar's Posted within label.
-// Below 900px the tabs move to their own row by design, so nothing is hidden there.
+// Keeps the header one row on desktop widths: tabs beside the title, buttons on the right. If the
+// buttons would wrap, the title gives way. Below 720px the header is two rows by design (CSS).
 function fitTopbar() {
   const bar = document.querySelector(".topbar"), tabs = bar?.querySelector(".tabs"), tools = bar?.querySelector(".toolbar");
   if (!tabs || !tools) return;
-  bar.classList.remove("fit-brand", "fit-label");
-  if (matchMedia("(max-width:900px)").matches) return;
+  bar.classList.remove("fit-brand");
+  if (matchMedia("(max-width:719px)").matches) return;
   const wrapped = () => tools.getBoundingClientRect().top > tabs.getBoundingClientRect().top + 4;
   if (wrapped()) bar.classList.add("fit-brand");
-  if (wrapped()) bar.classList.add("fit-label");
-  // Too narrow for one row either way: keep the title rather than hide it for nothing.
-  if (wrapped()) bar.classList.remove("fit-brand", "fit-label");
+  if (wrapped()) bar.classList.remove("fit-brand");
 }
 function currentCriteria() {
   return {
@@ -11202,8 +11255,9 @@ function usEligibilityReason(job, langs = NATION_LANGUAGES.us) {
   if (/\b(?:cannot hire|can not hire|not hiring) (?:candidates )?(?:in|from) (?:the )?(?:united states|usa|u\.?s\.?)\b|\b(?:united states|usa|u\.?s\.?) (?:candidates )?(?:are )?not eligible\b/i.test(text)) return "US hiring explicitly excluded";
   if (titleNamesNonUsRegion(job.title)) return "non-US hiring region in title";
   const restrictedAbroad = body.split(/[.!?;\n]+/).some(clause =>
-    /\b(?:must|need to|required to) (?:be based|be located|reside|live)\b/i.test(clause) &&
-    NON_US_LOCATION_RX.test(norm(clause)) && !/\bunited states\b|\bUSA?\b|\bU\.S\./.test(clause));
+    (/\b(?:must|need to|required to) (?:be based|be located|reside|live)\b/i.test(clause)
+      || /\bopen (?:only )?to (?:candidates|applicants|people|those)(?: who are)? (?:based|located|residing|living)\b/i.test(clause)) &&
+    NON_US_LOCATION_RX.test(norm(clause)) && !/\bunited states\b/i.test(clause) && !/\bUSA?\b|\bU\.S\./.test(clause));
   if (restrictedAbroad) return "non-US residency required";
   if (isUsLocation(loc)) return "";
   if (NON_US_LOCATION_RX.test(norm(loc)) || locationCountryVerdict(loc) === "non-us") return "non-US job location";
@@ -11215,7 +11269,7 @@ function usEligibilityReason(job, langs = NATION_LANGUAGES.us) {
   if (/\b(worldwide|world wide|globally|anywhere in the world|global remote)\b/i.test(loc) || /^\s*anywhere\s*$/i.test(loc)) return "";
   // Only role-specific remote eligibility can supplement sparse location metadata. A US
   // residency requirement counts too, including "continental", "contiguous" and "lower 48".
-  if (/\b(?:remote (?:from|within|in|across|anywhere in) |work remotely (?:from|within|in) |(?:this role|this position) is open to (?:candidates (?:in|from) )?|(?:must|need to|required to) (?:currently )?(?:reside|live|be based|be located)(?: anywhere)? (?:in|within) )(?:the )?(?:(?:continental|contiguous|mainland) )?(?:united states|usa|u\.?s\.?)(?=[\s,;:.!?)]|$)/i.test(body)) return "";
+  if (/\b(?:remote (?:from|within|in|across|anywhere in) |work remotely (?:from|within|in) |(?:this role|this position) is open to (?:candidates (?:in|from) )?|open (?:only )?to (?:candidates|applicants|people|those)(?: who are)? (?:based |located |residing |living )?(?:in|from|within) |(?:must|need to|required to) (?:currently )?(?:reside|live|be based|be located)(?: anywhere)? (?:in|within) )(?:the )?(?:(?:continental|contiguous|mainland) )?(?:united states|usa|u\.?s\.?)(?=[\s,;:.!?)]|$)/i.test(body)) return "";
   if (/\b(?:remote|reside|live|based|located|open to candidates)\b[^.!?;\n]{0,40}\b(?:lower|contiguous) 48\b/i.test(body)) return "";
   return US_UNVERIFIED;
 }
@@ -11370,8 +11424,18 @@ function locationScreenReason(job, settings) {
   const langs = postingLanguages(settings);
   const why = nation === "us" ? usEligibilityReason(job, langs) : nation === "ca" ? caEligibilityReason(job, langs) : mxEligibilityReason(job, langs);
   if (why && ![US_UNVERIFIED, CA_UNVERIFIED, MX_UNVERIFIED].includes(why)) return why;
+  // A job that doesn't say it hires in the searched country and posts pay only in another
+  // country's currency (a Canadian salary in a US search) is that country's job. US dollars don't
+  // count against a Canada or Mexico search: employers abroad often post pay in US dollars.
+  if (why && foreignPayCurrency(job, nation)) return PAY_ABROAD_REASON[nation];
   // The posting's own language counts wherever the job is located.
   return nonEnglishPostingReason(job, nation, langs);
+}
+const PAY_ABROAD_REASON = { us: "pay posted in another currency, US hiring not stated", ca: "pay posted in another currency, Canada hiring not stated", mx: "pay posted in another currency, Mexico hiring not stated" };
+function foreignPayCurrency(job, nation) {
+  const currency = String(job.comp?.currency || "").toUpperCase(), home = NATIONS[nation]?.currency;
+  if (!currency || !home || currency === home) return false;
+  return !(home !== "USD" && currency === "USD");
 }
 // Aggregators often list a role as just "Remote" and put the hiring region in the
 // title ("Engagement Manager - EMEA"). A title that names a non-US region, with no
@@ -11706,10 +11770,16 @@ async function fetchAshby(slug, ageDays) {
     const posted = String(j.publishedAt || "");
     const body = bodyWanted(posted, ageDays) ? words(j.descriptionHtml || j.descriptionPlain || j.description || "") : "";
     const comp = ashbyComp(j.compensation) || parseComp(body);
-    const country = j.address?.postalAddress?.addressCountry;
+    const postal = j.address?.postalAddress || {};
+    const country = postal.addressCountry;
     const rawLocation = String(j.location || "").trim();
+    // Some employers name a location after themselves or an office ("Sherpa", "HQ"). When the
+    // label names no known place, the posting's own address stands in for it.
+    const named = rawLocation && (isUsLocation(rawLocation) || locationCountryParts(rawLocation).some(Boolean));
+    const address = [postal.addressLocality, postal.addressRegion, country].map(x => String(x || "").trim()).filter(Boolean).join(", ");
     const location = country && (!rawLocation || /^remote$/i.test(rawLocation))
-      ? [rawLocation, country].filter(Boolean).join(", ") : rawLocation;
+      ? [rawLocation, country].filter(Boolean).join(", ")
+      : country && !named && address ? address : rawLocation;
     const workplace = j.workplaceType || (j.isRemote === true ? "remote" : "");
     const remote = remoteClass(location, body, workplace);
     return baseJob(company, j.title || "", "ashby", j.applyUrl || j.jobUrl || "", location, posted, body, comp, remote);
@@ -13732,7 +13802,7 @@ function renderTable(list, title, target, emptyText) {
   const extra = [RESULT_NOTES[target] || ""];
   if (target === "mainResults" && state.newMain.size) extra.push(`${state.newMain.size} new this scan`);
   if (doneCount) extra.push(`${doneCount} done${hideDone ? ", hidden" : ""}`);
-  const heading = `<div class="dash-head"><h2>${esc(title)}</h2><b class="dash-count">${list.length.toLocaleString()}</b><p>${esc(extra.filter(Boolean).join(" \u00b7 "))}</p></div>`;
+  const heading = `<div class="dash-head"><h3>${esc(title)}</h3><b class="dash-count">${list.length.toLocaleString()}</b><p>${esc(extra.filter(Boolean).join(" \u00b7 "))}</p></div>`;
   const html = shown.length
     ? `${heading}<div class="table-scroll"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`
     : `${heading}<div class="empty">${esc(emptyText)}</div>`;
@@ -13884,7 +13954,7 @@ function renderDiagnostics() {
 
   const openSections = new Set([...$("diagnostics").querySelectorAll("details[open]")].map(d => d.dataset.k));
   $("diagnostics").innerHTML = s.sourcesAttempted ? `
-    <div class="an-head"><h2 class="an-title">Latest scan</h2><span class="an-sub">${esc(status)}</span></div>
+    <div class="an-head"><h3 class="an-title">Latest scan</h3><span class="an-sub">${esc(status)}</span></div>
     <div class="an-groups">
       <section class="an-card tone-line-accent" aria-labelledby="anChecked">
         <h3 class="an-h" id="anChecked">Checked</h3>
@@ -13933,7 +14003,7 @@ function renderDiagnostics() {
       ${nearMisses ? `<details class="report-details" data-k="near"><summary>Near misses (${esc(nearMisses.match(/source-row/g)?.length || 0)})</summary>${nearMisses}</details>` : ""}
       ${allSourceDetails ? `<details class="report-details" data-k="sources"><summary>Every board checked (${fmt(state.sourceRuns.length)})</summary>${allSourceDetails}</details>` : ""}
     </section>` : ""}`
-    : `<div class="an-head"><h2 class="an-title">Latest scan</h2></div><section class="an-card"><p class="an-empty">Run a search to see what was checked, what matched and what was set aside.</p></section>`;
+    : `<div class="an-head"><h3 class="an-title">Latest scan</h3></div><section class="an-card"><p class="an-empty">Run a search to see what was checked, what matched and what was set aside.</p></section>`;
   for (const d of $("diagnostics").querySelectorAll("details[data-k]")) if (openSections.has(d.dataset.k)) d.open = true;
 }
 // Analytics > Site pacing: each platform's pace and how often it refused requests, this scan and
@@ -13979,6 +14049,8 @@ function render(full = true) {
   state.stats.suppressed = state.suppressed.length;
   const { main, review } = visibleCandidates();
   $("resultsTools").hidden = !(main.length + review.length);
+  // Export stays focusable with nothing to export, so its tooltip still says what it does.
+  $("csvBtn").setAttribute("aria-disabled", String(!(main.length + review.length)));
   renderTable(main, "Main Candidates", "mainResults", "No main candidates under the current filters.");
   renderCoachPanel(splitReview(review).other);
   renderTable(review, "Review Queue", "reviewResults", "No review candidates under the current filters.");
@@ -13995,6 +14067,7 @@ function csvCell(v) {
 // Exports what is still to work: Main Candidates, then Review close matches, then other roles.
 // Jobs marked Done are left out.
 function exportCsv() {
+  if ($("csvBtn").getAttribute("aria-disabled") === "true") return;
   const { main, review } = visibleCandidates();
   const { close, other } = splitReview(review);
   const all = [...main, ...close, ...other];
@@ -14038,12 +14111,44 @@ function exportCsv() {
   a.remove();
   URL.revokeObjectURL(url);
 }
+// Header icons name themselves in a title tooltip, which browsers show on hover only. Keyboard focus
+// gets a visible copy below the control; Escape or leaving the control hides it.
+function initFocusTips() {
+  const header = document.querySelector(".topbar");
+  if (!header) return;
+  const tip = document.createElement("div");
+  tip.className = "focus-tip";
+  tip.hidden = true;
+  tip.setAttribute("aria-hidden", "true");
+  document.body.append(tip);
+  let target = null;
+  const hide = () => { tip.hidden = true; target = null; };
+  const show = el => {
+    const text = el.getAttribute("title");
+    if (!text) return hide();
+    target = el;
+    tip.textContent = text;
+    tip.hidden = false;
+    const r = el.getBoundingClientRect(), w = tip.offsetWidth;
+    tip.style.left = `${Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`;
+    tip.style.top = `${r.bottom + 6}px`;
+  };
+  header.addEventListener("focusin", e => {
+    const el = e.target.closest("[title]");
+    if (el && header.contains(el) && el.matches(":focus-visible")) show(el); else hide();
+  });
+  header.addEventListener("focusout", hide);
+  header.addEventListener("pointerdown", hide);
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && target) hide(); });
+  new MutationObserver(() => { if (target) show(target); }).observe(header, { subtree: true, attributeFilter: ["title"] });
+}
 // The head script applies the saved theme before the page first paints; this keeps the picker in step.
 const THEME_KEY = "jobBoardsScannerTheme";
 function initThemePicker() {
   const picker = $("themeSelect");
   const apply = () => {
     document.documentElement.dataset.theme = picker.value;
+    picker.title = `${uiText("Theme")}: ${picker.selectedOptions[0]?.textContent.trim() || ""}`;
     $("flowDotColor").textContent = picker.selectedOptions[0].dataset.flowColor;
     scanDash.retheme();
   };
@@ -15639,6 +15744,7 @@ function init() {
   initConfigWidgets();
   initProfileControls();
   initThemePicker();
+  initFocusTips();
   scanDash.init();
   applyLinkChoices();
   // Every visit opens Search, ready to run with the loaded profile. Configuration opens only
