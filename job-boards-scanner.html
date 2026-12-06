@@ -3044,7 +3044,7 @@ UI_STRINGS.push(
   ["{#0} boards continue in the next scan", "{0} sites continuent à la prochaine analyse", "{0} portales siguen en el próximo escaneo"],
   ["no salary minimum", "aucun salaire minimum", "sin salario mínimo"],
   ["Keeping {#0} earlier results; a job found again updates its earlier record.", "{0} résultats précédents conservés ; une offre retrouvée met à jour son enregistrement.", "Se conservan {0} resultados anteriores; una oferta encontrada de nuevo actualiza su registro."],
-  ["Settings changed since the last search: the {0} earlier results were checked again with the new settings, and {1} still qualify and stay listed while this search runs. Done marks stay.", "Les réglages ont changé depuis la dernière recherche : les {0} résultats précédents ont été vérifiés de nouveau avec les nouveaux réglages, et {1} restent retenus et affichés pendant cette recherche. Les marques Terminé restent.", "La configuración cambió desde la última búsqueda: los {0} resultados anteriores se revisaron de nuevo con la nueva configuración, y {1} siguen calificando y se mantienen en la lista mientras corre esta búsqueda. Las marcas de Hecho se conservan."],
+  ["Settings changed since the last search: the {0} earlier results were checked again with the new settings. {1} qualify and stay listed while this search runs; {2} are set aside and come back if a later change lets them through. Done marks stay.", "Les réglages ont changé depuis la dernière recherche : les {0} résultats précédents ont été vérifiés de nouveau avec les nouveaux réglages. {1} restent retenus et affichés pendant cette recherche ; {2} sont mis de côté et reviennent si un changement ultérieur les laisse passer. Les marques Terminé restent.", "La configuración cambió desde la última búsqueda: los {0} resultados anteriores se revisaron de nuevo con la nueva configuración. {1} califican y se mantienen en la lista mientras corre esta búsqueda; {2} quedan apartados y vuelven si un cambio posterior los deja pasar. Las marcas de Hecho se conservan."],
   ["Sources: {0}.", "Sources : {0}.", "Fuentes: {0}."],
   ["Not checked this scan, to stay within each site's API terms: {0}.", "Non vérifiés dans cette analyse, pour respecter les conditions d'API de chaque site : {0}.", "Sin revisar en este escaneo, para respetar los términos de API de cada sitio: {0}."],
   ["Starting run", "Démarrage de l'exécution", "Iniciando la ejecución"],
@@ -3555,13 +3555,16 @@ let runStarting = false, readyTimer = 0, scanPhase = "";
 function updateScanButton() {
   const scan = $("continuousBtn");
   scan.setAttribute("aria-pressed", String(continuousSearch));
-  scan.title = scanPhase === "stopping" ? "Stopping\u2026"
+  // Rewriting the same tooltip text (or its French or Spanish copy) hides an open tooltip, so only a
+  // change is set.
+  const title = scanPhase === "stopping" ? "Stopping\u2026"
     : scanPhase === "starting" ? "Continuous Scan is starting\u2026"
     : scanPhase === "running" ? (continuousSearch
       ? "Continuous Scan: On, searching now. Click to turn it off; this scan still finishes."
       : "Searching now. Continuous Scan is off, so this is the last scan. Click to keep scanning.")
     : continuousSearch ? "Continuous Scan: On. Click to turn it off."
     : "Continuous Scan: Off. Click to scan now and keep scanning during your scan hours.";
+  if (scan.title !== title && scan.title !== uiText(title)) scan.title = title;
 }
 function setRunButtons(running, phase = "") {
   const scan = $("continuousBtn"), stop = $("stopBtn");
@@ -3575,7 +3578,8 @@ function setRunButtons(running, phase = "") {
   stop.disabled = !running || phase === "stopping" || (phase === "starting" && !runController);
   stop.classList.toggle("is-busy", phase === "stopping");
   stop.setAttribute("aria-busy", String(phase === "stopping"));
-  stop.title = phase === "stopping" ? "Stopping\u2026" : "Stop the scan";
+  const stopTitle = phase === "stopping" ? "Stopping\u2026" : "Stop the scan";
+  if (stop.title !== stopTitle && stop.title !== uiText(stopTitle)) stop.title = stopTitle;
   stop.querySelector(".sr-only").textContent = phase === "stopping" ? "Stopping\u2026" : "Stop";
   clearTimeout(readyTimer);
   if (phase === "ready") {
@@ -13140,19 +13144,30 @@ function playAlertChime(context) {
 // Earlier results after a settings change: each job is screened and scored again with the new
 // settings and lands in Main, Review or out, as a fresh find would. Jobs past Posted within leave.
 const ANALYSIS_FIELDS = ["bucket", "stop", "reason", "titleMatch", "risks", "signals", "gates", "parts", "score", "confidence"];
-function rescreenEarlier(earlier, settings, criteria, chosenAge) {
-  const kept = { main: [], review: [] };
+// Earlier results a settings change screens out are held, not dropped (2026-12-06): a later change
+// that lets them through again, such as a wider Posted within, brings them back without a new scan.
+// Results leave only when marked Done, when their posting is older than the longest Posted within
+// choice (HELD_MAX_DAYS), or past HELD_MAX held jobs.
+const HELD_MAX = 3000;
+const HELD_MAX_DAYS = 30;
+function rescreenEarlier(earlier, held, settings, criteria, chosenAge) {
+  const kept = { main: [], review: [] }, aside = [];
   const scratch = {};
-  for (const prior of [...earlier.main, ...earlier.review]) {
-    if (!isFresh(prior.posted, chosenAge)) continue;
+  const seen = new Set();
+  for (const prior of [...earlier.main, ...earlier.review, ...held]) {
+    const key = resultKey(prior);
+    if (seen.has(key) || !isFresh(prior.posted, HELD_MAX_DAYS)) continue;
+    seen.add(key);
+    if (!isFresh(prior.posted, chosenAge)) { aside.push(prior); continue; }
     const job = { ...prior };
     for (const field of ANALYSIS_FIELDS) delete job[field];
     let q;
     try { q = analyzeJob(job, settings, criteria, scratch); } catch { q = prior; }
     if (q.bucket === "main") kept.main.push(q);
     else if (q.bucket === "review") kept.review.push(q);
+    else aside.push(prior);
   }
-  return kept;
+  return { kept, held: aside.slice(0, HELD_MAX), checked: seen.size };
 }
 // Every scan, Continuous Scan repeats included, checks the full Posted within window on every board
 // (2026-12-05). Repeats used to look back only to the previous scan or the board's own last check,
@@ -13181,7 +13196,12 @@ async function runScout(criteria, interactive) {
   const earlier = visibleCandidates();
   const earlierCount = earlier.main.length + earlier.review.length;
   const settingsChanged = Boolean(state.searchScope) && searchScope !== state.searchScope;
-  const kept = settingsChanged && earlierCount ? rescreenEarlier(earlier, settings, criteria, chosenAge) : earlier;
+  const held = state.heldCandidates || [];
+  const screened = settingsChanged && (earlierCount || held.length)
+    ? rescreenEarlier(earlier, held, settings, criteria, chosenAge)
+    : { kept: earlier, held, checked: earlierCount };
+  const kept = screened.kept;
+  state.heldCandidates = screened.held;
   const keptCount = kept.main.length + kept.review.length;
   state.previousCandidates = keptCount ? kept : null;
   state.searchScope = searchScope;
@@ -13199,7 +13219,7 @@ async function runScout(criteria, interactive) {
   const continuing = new Set(sources.filter(src => rollFrom.get(src.platform) === boardKey(src)).map(src => src.platform)).size;
   state.stats.totalSources = sources.length;
   log(`Job Boards Scanner: location ${locationSummary(settings)}, age ${ageLabel(chosenAge)}, ${settings.compFloor ? `selected salary ${money(settings.compFloor)}` : "no salary minimum"}${settings.requireSalaryRange ? ", salary range required" : ""}`);
-  if (settingsChanged && earlierCount) log(`Settings changed since the last search: the ${earlierCount} earlier results were checked again with the new settings, and ${keptCount} still qualify and stay listed while this search runs. Done marks stay.`);
+  if (settingsChanged && screened.checked) log(`Settings changed since the last search: the ${screened.checked} earlier results were checked again with the new settings. ${keptCount} qualify and stay listed while this search runs; ${screened.held.length} are set aside and come back if a later change lets them through. Done marks stay.`);
   else if (keepEarlier) log(`Keeping ${earlierCount} earlier results; a job found again updates its earlier record.`);
   log(`Sources: ${sources.length}.`);
   if (unreadable) log("Himalayas is left out: its job feed can't be read from a web page. Remove the himalayas line in Configuration > Sources to stop this note.");
@@ -13344,8 +13364,8 @@ async function runScout(criteria, interactive) {
 // Found jobs outlive the tab (2026-12-05): they are kept with the board check times in this
 // browser's IndexedDB, so closing the tab or restarting the browser keeps them, as it keeps Done
 // marks. Saved with the settings fingerprint, so the next search with the same settings keeps and
-// updates them. If storage fills up, descriptions are left out. Jobs older than Posted within are
-// dropped when restored. Results saved for one tab only (FOUND_JOBS_KEY, before this change) are
+// updates them. If storage fills up, descriptions are left out. Jobs older than Posted within, or now
+// screened out, are held when restored, as a settings change holds them (rescreenEarlier). Results saved for one tab only (FOUND_JOBS_KEY, before this change) are
 // read once if nothing else is saved.
 const FOUND_JOBS_KEY = `${STORAGE_KEY}:foundThisSession`;
 let foundJobsSavedAt = 0;
@@ -13364,7 +13384,7 @@ function saveFoundJobs(force = false) {
   if (!force && now - foundJobsSavedAt < 60000) return;
   foundJobsSavedAt = now;
   const { main, review } = visibleCandidates();
-  const pack = jobs => JSON.stringify({ scope: state.searchScope || "", savedAt: now, main: jobs(main), review: jobs(review) });
+  const pack = jobs => JSON.stringify({ scope: state.searchScope || "", savedAt: now, main: jobs(main), review: jobs(review), held: jobs(state.heldCandidates || []) });
   // Too large even without descriptions: results stay on the page until it closes.
   boardChecks.put("found", pack(list => list), () => boardChecks.put("found", pack(list => list.map(job => ({ ...job, body: "" })))));
 }
@@ -13385,8 +13405,12 @@ function restoreFoundJobs() {
       const settings = currentLocationSettings();
       keep = job => isFresh(job.posted, chosenAge) && !locationScreenReason(job, settings);
     } catch {}
-    state.main = saved.main.filter(keep);
-    state.review = saved.review.filter(keep);
+    // Jobs these screens set aside are held, like a settings change's, so they can come back.
+    const held = Array.isArray(saved.held) ? [...saved.held] : [];
+    const sort = list => list.filter(job => keep(job) || (held.push(job), false));
+    state.main = sort(saved.main);
+    state.review = sort(saved.review);
+    state.heldCandidates = held.filter(job => isFresh(job.posted, HELD_MAX_DAYS)).slice(0, HELD_MAX);
     state.searchScope = saved.scope || "";
     return state.main.length + state.review.length;
   } catch {
