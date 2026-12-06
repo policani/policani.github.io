@@ -3041,7 +3041,7 @@ UI_STRINGS.push(
   ["{#0} boards continue in the next scan", "{0} sites continuent à la prochaine analyse", "{0} portales siguen en el próximo escaneo"],
   ["no salary minimum", "aucun salaire minimum", "sin salario mínimo"],
   ["Keeping {#0} earlier results; a job found again updates its earlier record.", "{0} résultats précédents conservés ; une offre retrouvée met à jour son enregistrement.", "Se conservan {0} resultados anteriores; una oferta encontrada de nuevo actualiza su registro."],
-  ["Settings changed since the last search, so this search rescans the full {0} window and replaces the {1} earlier results. Done marks stay.", "Les réglages ont changé depuis la dernière recherche : celle-ci analyse de nouveau toute la période de {0} et remplace les {1} résultats précédents. Les marques Terminé restent.", "La configuración cambió desde la última búsqueda, así que esta vuelve a escanear todo el periodo de {0} y reemplaza los {1} resultados anteriores. Las marcas de Hecho se conservan."],
+  ["Settings changed since the last search: the {0} earlier results were checked again with the new settings, and {1} still qualify and stay listed while this search runs. Done marks stay.", "Les réglages ont changé depuis la dernière recherche : les {0} résultats précédents ont été vérifiés de nouveau avec les nouveaux réglages, et {1} restent retenus et affichés pendant cette recherche. Les marques Terminé restent.", "La configuración cambió desde la última búsqueda: los {0} resultados anteriores se revisaron de nuevo con la nueva configuración, y {1} siguen calificando y se mantienen en la lista mientras corre esta búsqueda. Las marcas de Hecho se conservan."],
   ["Sources: {0}.", "Sources : {0}.", "Fuentes: {0}."],
   ["Not checked this scan, to stay within each site's API terms: {0}.", "Non vérifiés dans cette analyse, pour respecter les conditions d'API de chaque site : {0}.", "Sin revisar en este escaneo, para respetar los términos de API de cada sitio: {0}."],
   ["Starting run", "Démarrage de l'exécution", "Iniciando la ejecución"],
@@ -3462,6 +3462,9 @@ const boardChecks = (() => {
   })();
   // A scan waits for the saved times, at most 3 seconds.
   const ready = Promise.race([loaded, new Promise(resolve => setTimeout(resolve, 3000))]);
+  // Found jobs wait for the saved records themselves (at most 15 seconds): a page busy starting up
+  // can pass 3 seconds before they load, and restoring nothing then lost every job found earlier.
+  const restorable = Promise.race([loaded, new Promise(resolve => setTimeout(resolve, 15000))]);
   // Merged with what is stored, so two open scanner tabs do not erase each other's checks.
   function save(force = false) {
     if (!db || (!dirty && !force) || (!force && Date.now() - savedAt < BOARD_CHECKS_SAVE_MS)) return;
@@ -3486,6 +3489,7 @@ const boardChecks = (() => {
   document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
   return {
     ready,
+    restorable,
     save,
     changed() { dirty = true; save(); },
     lastAt: key => boardCheckedAt.get(key) ?? saved.get(key),
@@ -13130,6 +13134,23 @@ function playAlertChime(context) {
     tone.onended = () => { tone.disconnect(); envelope.disconnect(); };
   }
 }
+// Earlier results after a settings change: each job is screened and scored again with the new
+// settings and lands in Main, Review or out, as a fresh find would. Jobs past Posted within leave.
+const ANALYSIS_FIELDS = ["bucket", "stop", "reason", "titleMatch", "risks", "signals", "gates", "parts", "score", "confidence"];
+function rescreenEarlier(earlier, settings, criteria, chosenAge) {
+  const kept = { main: [], review: [] };
+  const scratch = {};
+  for (const prior of [...earlier.main, ...earlier.review]) {
+    if (!isFresh(prior.posted, chosenAge)) continue;
+    const job = { ...prior };
+    for (const field of ANALYSIS_FIELDS) delete job[field];
+    let q;
+    try { q = analyzeJob(job, settings, criteria, scratch); } catch { q = prior; }
+    if (q.bucket === "main") kept.main.push(q);
+    else if (q.bucket === "review") kept.review.push(q);
+  }
+  return kept;
+}
 // Every scan, Continuous Scan repeats included, checks the full Posted within window on every board
 // (2026-12-05). Repeats used to look back only to the previous scan or the board's own last check,
 // judged by each job's posted date. Jobs often reach a board's list later than that date (JazzHR,
@@ -13138,7 +13159,10 @@ function playAlertChime(context) {
 // skipped until a reload ran a full-window scan, then showed up days old on boards already checked.
 // Every search (the first, each Continuous Scan repeat, after Stop) keeps earlier results while the settings are
 // unchanged; a job found again replaces its earlier record (same company, title and location),
-// so it is listed once. Changing the settings starts the lists over.
+// so it is listed once. Changing the settings keeps them too (2026-12-06): earlier results are
+// screened and scored again under the new settings, so only jobs the new settings rule out leave.
+// They used to be thrown away, and a keyword typed in during a long scan emptied both lists when
+// the next Continuous Scan repeat started.
 async function runScout(criteria, interactive) {
   const chosenAge = Number($("ageDays").value);
   const ageDays = chosenAge;
@@ -13154,23 +13178,26 @@ async function runScout(criteria, interactive) {
   const earlier = visibleCandidates();
   const earlierCount = earlier.main.length + earlier.review.length;
   const settingsChanged = Boolean(state.searchScope) && searchScope !== state.searchScope;
-  state.previousCandidates = settingsChanged || !earlierCount ? null : earlier;
+  const kept = settingsChanged && earlierCount ? rescreenEarlier(earlier, settings, criteria, chosenAge) : earlier;
+  const keptCount = kept.main.length + kept.review.length;
+  state.previousCandidates = keptCount ? kept : null;
   state.searchScope = searchScope;
   const keepEarlier = Boolean(state.previousCandidates);
   resetState();
   coachAdded = new Map();
   loadMainMatchHistory();
   state.stats.totalSources = criteria.sources.length;
-  // A settings change rescans everything, feeds included, since earlier results are replaced.
+  // Job feeds keep their own schedule even after a settings change: their earlier jobs stay listed,
+  // checked again with the new settings, until the feed's next allowed check.
   const readable = criteria.sources.filter(src => !PAGE_CANNOT_READ.has(src.platform));
   const unreadable = criteria.sources.length - readable.length;
-  const waiting = settingsChanged ? [] : readable.map(src => [src, feedWaitUntil(src)]).filter(([, until]) => until);
+  const waiting = readable.map(src => [src, feedWaitUntil(src)]).filter(([, until]) => until);
   const sources = rotateRolled(waiting.length ? readable.filter(src => !feedWaitUntil(src)) : readable);
   const continuing = new Set(sources.filter(src => rollFrom.get(src.platform) === boardKey(src)).map(src => src.platform)).size;
   state.stats.totalSources = sources.length;
   log(`Job Boards Scanner: location ${locationSummary(settings)}, age ${ageLabel(chosenAge)}, ${settings.compFloor ? `selected salary ${money(settings.compFloor)}` : "no salary minimum"}${settings.requireSalaryRange ? ", salary range required" : ""}`);
-  if (keepEarlier) log(`Keeping ${earlierCount} earlier results; a job found again updates its earlier record.`);
-  else if (settingsChanged && earlierCount) log(`Settings changed since the last search, so this search rescans the full ${ageLabel(chosenAge)} window and replaces the ${earlierCount} earlier results. Done marks stay.`);
+  if (settingsChanged && earlierCount) log(`Settings changed since the last search: the ${earlierCount} earlier results were checked again with the new settings, and ${keptCount} still qualify and stay listed while this search runs. Done marks stay.`);
+  else if (keepEarlier) log(`Keeping ${earlierCount} earlier results; a job found again updates its earlier record.`);
   log(`Sources: ${sources.length}.`);
   if (unreadable) log("Himalayas is left out: its job feed can't be read from a web page. Remove the himalayas line in Configuration > Sources to stop this note.");
   if (continuing) log(`${continuing} ${continuing === 1 ? "platform continues" : "platforms continue"} where the last scan stopped, so ${continuing === 1 ? "its" : "their"} boards not yet checked come first.`);
@@ -15642,7 +15669,7 @@ function init() {
   setView(configured ? "search" : "config");
   render();
   // Jobs found before the page closed come back once the saved records load; a search waits for them.
-  foundJobsRestored = boardChecks.ready.then(() => {
+  foundJobsRestored = boardChecks.restorable.then(() => {
     if (runController || state.main.length || state.review.length) return;
     const restored = restoreFoundJobs();
     render();
