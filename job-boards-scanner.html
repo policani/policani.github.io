@@ -1735,7 +1735,7 @@
       </select>
     </div>
   </div>
-  <p class="sr-only" id="continuousHelp">Turning Continuous Scan on starts a search now using your Posted within window, then starts the next scan 30 seconds after each one finishes (and at least 15 minutes after it started), repeating only during your Continuous Scan hours (set in Configuration), while this tab is open and awake. Each repeat checks jobs posted since the previous scan started. Turning it off lets a scan already in progress finish.</p>
+  <p class="sr-only" id="continuousHelp">Turning Continuous Scan on starts a search now using your Posted within window, then starts the next scan 30 seconds after each one finishes (and at least 15 minutes after it started), repeating only during your Continuous Scan hours (set in Configuration), while this tab is open and awake. Each repeat checks your whole Posted within window again, so a job an employer lists late, under an earlier posting date, is still found. Turning it off lets a scan already in progress finish.</p>
   <p class="sr-only" id="soundHelp">On by default. New Main Candidates chime in any search mode; the Review Queue does not. Turning alerts on plays a test chime.</p>
   <p class="scan-status" id="soundStatus" role="status"></p>
   <p class="scan-status" id="continuousStatus" role="status"></p>
@@ -2339,9 +2339,9 @@ const UI_STRINGS = [
   ["Rose & Cocoa", "Rose et cacao", "Rosa y cacao"],
   ["Linen & Taupe", "Lin et taupe", "Lino y topo"],
   ["Espresso & Cream", "Expresso et crème", "Espresso y crema"],
-  ["Turning Continuous Scan on starts a search now using your Posted within window, then starts the next scan 30 seconds after each one finishes (and at least 15 minutes after it started), repeating only during your Continuous Scan hours (set in Configuration), while this tab is open and awake. Each repeat checks jobs posted since the previous scan started. Turning it off lets a scan already in progress finish.",
-   "Activer l'analyse continue lance une recherche maintenant avec votre date de publication, puis lance l'analyse suivante 30 secondes après la fin de chacune (et au moins 15 minutes après son début), uniquement pendant vos heures d'analyse continue (réglées dans Configuration), tant que cet onglet reste ouvert et actif. Chaque reprise vérifie les offres publiées depuis le début de l'analyse précédente. La désactiver laisse finir une analyse déjà en cours.",
-   "Activar el escaneo continuo inicia una búsqueda ahora con tu fecha de publicación y luego inicia el siguiente escaneo 30 segundos después de que termine cada uno (y al menos 15 minutos después de que empezó), solo durante tu horario de escaneo continuo (definido en Configuración), mientras esta pestaña esté abierta y activa. Cada repetición revisa las ofertas publicadas desde que empezó el escaneo anterior. Desactivarlo deja terminar un escaneo en curso."],
+  ["Turning Continuous Scan on starts a search now using your Posted within window, then starts the next scan 30 seconds after each one finishes (and at least 15 minutes after it started), repeating only during your Continuous Scan hours (set in Configuration), while this tab is open and awake. Each repeat checks your whole Posted within window again, so a job an employer lists late, under an earlier posting date, is still found. Turning it off lets a scan already in progress finish.",
+   "Activer l'analyse continue lance une recherche maintenant avec votre date de publication, puis lance l'analyse suivante 30 secondes après la fin de chacune (et au moins 15 minutes après son début), uniquement pendant vos heures d'analyse continue (réglées dans Configuration), tant que cet onglet reste ouvert et actif. Chaque reprise vérifie de nouveau toute votre date de publication, pour trouver aussi une offre mise en ligne tard sous une date de publication antérieure. La désactiver laisse finir une analyse déjà en cours.",
+   "Activar el escaneo continuo inicia una búsqueda ahora con tu fecha de publicación y luego inicia el siguiente escaneo 30 segundos después de que termine cada uno (y al menos 15 minutos después de que empezó), solo durante tu horario de escaneo continuo (definido en Configuración), mientras esta pestaña esté abierta y activa. Cada repetición vuelve a revisar toda tu fecha de publicación, para encontrar también una oferta publicada tarde con una fecha de publicación anterior. Desactivarlo deja terminar un escaneo en curso."],
   ["On by default. New Main Candidates chime in any search mode; the Review Queue does not. Turning alerts on plays a test chime.",
    "Activées par défaut. Les nouveaux candidats principaux déclenchent un carillon dans tous les modes de recherche ; la file à revoir, non. Activer les alertes joue un carillon d'essai.",
    "Activadas por defecto. Los nuevos candidatos principales suenan en cualquier modo de búsqueda; la cola de revisión no. Al activar las alertas suena un tono de prueba."],
@@ -2693,7 +2693,7 @@ UI_STRINGS.push(
   ["None planned. Turn on Continuous Scan to scan back to back, {0}.", "Aucune prévue. Activez l'analyse continue pour enchaîner les analyses, {0}.", "Ninguno previsto. Activa el escaneo continuo para escanear seguido, {0}."],
   ["Starts 30 seconds after this one ends, and at least 15 minutes after it started (Continuous Scan).", "Commence 30 secondes après la fin de celle-ci, et au moins 15 minutes après son début (analyse continue).", "Empieza 30 segundos después de que termine este, y al menos 15 minutos después de que empezó (escaneo continuo)."],
   ["Scan hours end at {0}, so the next one starts at {1}.", "Les heures d'analyse finissent à {0} : la prochaine commence à {1}.", "El horario de escaneo termina a las {0}, así que el siguiente empieza a las {1}."],
-  ["In {0}, at {1}. Repeats check only postings added since the previous scan began.", "Dans {0}, à {1}. Les reprises ne vérifient que les offres ajoutées depuis le début de l'analyse précédente.", "En {0}, a las {1}. Las repeticiones solo revisan ofertas agregadas desde que empezó el escaneo anterior."],
+  ["In {0}, at {1}. Each repeat checks your whole Posted within window.", "Dans {0}, à {1}. Chaque reprise vérifie toute votre date de publication.", "En {0}, a las {1}. Cada repetición revisa toda tu fecha de publicación."],
   ["Today", "Aujourd'hui", "Hoy"],
   ["{#0} scan · {#1} boards ·", "{0} analyse · {1} sites ·", "{0} escaneo · {1} portales ·"],
   ["{#0} scans · {#1} boards ·", "{0} analyses · {1} sites ·", "{0} escaneos · {1} portales ·"],
@@ -3098,7 +3098,6 @@ UI_STRINGS.push(
   ["{0}, salary range required", "{0}, fourchette de salaire exigée", "{0}, se exige rango salarial"],
   ["{#0} boards continue in the next scan", "{0} sites continuent à la prochaine analyse", "{0} portales siguen en el próximo escaneo"],
   ["no salary minimum", "aucun salaire minimum", "sin salario mínimo"],
-  ["Continuous Scan repeat: checking jobs posted in the last {#0} minutes (since the previous search started, plus its length). Boards carried over from an earlier scan look back to their own last check.", "Reprise de l'analyse continue : vérification des offres publiées dans les {0} dernières minutes (depuis le début de la recherche précédente, plus sa durée). Les sites reportés d'une analyse précédente remontent à leur propre dernière vérification.", "Repetición del escaneo continuo: revisando ofertas publicadas en los últimos {0} minutos (desde que empezó la búsqueda anterior, más su duración). Los portales que vienen de un escaneo anterior revisan desde su propia última revisión."],
   ["Keeping {#0} earlier results; a job found again updates its earlier record.", "{0} résultats précédents conservés ; une offre retrouvée met à jour son enregistrement.", "Se conservan {0} resultados anteriores; una oferta encontrada de nuevo actualiza su registro."],
   ["Settings changed since the last search, so this search rescans the full {0} window and replaces the {1} earlier results. Done marks stay.", "Les réglages ont changé depuis la dernière recherche : celle-ci analyse de nouveau toute la période de {0} et remplace les {1} résultats précédents. Les marques Terminé restent.", "La configuración cambió desde la última búsqueda, así que esta vuelve a escanear todo el periodo de {0} y reemplaza los {1} resultados anteriores. Las marcas de Hecho se conservan."],
   ["Sources: {0}.", "Sources : {0}.", "Fuentes: {0}."],
@@ -3446,8 +3445,8 @@ let continuousTimer;
 // with ROLL_MIN_BOARDS or more left continues in the next scan where it stopped, so each platform
 // works through its own boards at its own pace across scans, and every board is still checked once
 // per pass through its platform, never sooner than 15 minutes apart. A platform that turns requests
-// away rolls once only such platforms are left. Each board's look-back reaches to its own last
-// check, so a board carried over misses nothing.
+// away rolls once only such platforms are left. Every check looks back over the full Posted within
+// window, so a board carried over misses nothing.
 const ROLL_MIN_BOARDS = 30;
 // Job feeds that cover many companies ask for few checks (their API terms, November 2026):
 // Remotive at most 4 a day, with jobs shown 24 hours after posting; Himalayas refreshes its data
@@ -3486,8 +3485,7 @@ const rollFrom = new Map();
 // so a web page leaves out a himalayas line kept from an older source list instead of reporting it
 // unavailable on every scan. A browser extension can read it.
 const PAGE_CANNOT_READ = /^(?:chrome|moz)-extension:$/.test(location.protocol) ? new Set() : new Set(["himalayas"]);
-// board -> when this tab last started a completed check of it. A board's look-back reaches to this
-// tab's own last check, since only this tab's results hold what that check found.
+// board -> when this tab last started a completed check of it (the coverage bar and job-feed timing).
 const boardCheckedAt = new Map();
 const boardKey = src => `${src.platform}|${src.slug}`.toLowerCase();
 // Board check times outlive the tab (2026-12-05). They are kept in this browser's IndexedDB, so a
@@ -3583,7 +3581,6 @@ function rotateRolled(sources) {
 }
 let lastSearchEndedAt = 0;
 let lastSearchStartedAt = 0;
-let lastSearchDurationMs = 0;
 let alertAudio = null;
 let lastChimeAt = -Infinity;
 // Set by a build that can play the chime without a click on the page (the browser extension):
@@ -12717,7 +12714,7 @@ const scanDash = (() => {
       ? (!continuousSearch ? "None planned: Continuous Scan is off."
         : inScanHours(now + CONTINUOUS_GAP_MS) ? "Starts 30 seconds after this one ends, and at least 15 minutes after it started (Continuous Scan)."
         : `Scan hours end at ${timeOfDay(scanHoursEnd(now))}, so the next one starts at ${whenLabel(nextInScanHours(now + CONTINUOUS_GAP_MS))}.`)
-      : next ? `In ${clock(Math.max(0, next - now))}, at ${whenLabel(next)}. Repeats check only postings added since the previous scan began.`
+      : next ? `In ${clock(Math.max(0, next - now))}, at ${whenLabel(next)}. Each repeat checks your whole Posted within window.`
       : `None planned. Turn on Continuous Scan to scan back to back, ${scanHoursLabel()}.`;
     const todayText = all.length ? `${fmt(all.length)} scan${all.length === 1 ? "" : "s"} · ${fmt(all.reduce((n, sc) => n + sc.boards, 0))} boards · <span class="g">${fmt(all.reduce((n, sc) => n + sc.newMain, 0))}</span> new Main` : "No scans yet";
     const row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
@@ -13175,21 +13172,18 @@ function playAlertChime(context) {
     tone.onended = () => { tone.disconnect(); envelope.disconnect(); };
   }
 }
-// followUp: { previousStart, previousDuration } for the second and later Continuous Scan runs.
-// Those runs look back about an hour instead of the Posted within window: an hour, stretched
-// to cover the time since the previous run started plus that run's length, so a job posted
-// between two runs is never missed.
+// Every scan, Continuous Scan repeats included, checks the full Posted within window on every board
+// (2026-12-05). Repeats used to look back only to the previous scan or the board's own last check,
+// judged by each job's posted date. Jobs often reach a board's list later than that date (JazzHR,
+// Lever and Rippling date a job when it is created, not published; capped job-page reads and the
+// JazzHR employer backlog bring the rest of a board's jobs in later checks), so those jobs were
+// skipped until a reload ran a full-window scan, then showed up days old on boards already checked.
 // Every search (the first, each Continuous Scan repeat, after Stop) keeps earlier results while the settings are
 // unchanged; a job found again replaces its earlier record (same company, title and location),
 // so it is listed once. Changing the settings starts the lists over.
-async function runScout(criteria, interactive, followUp = null) {
+async function runScout(criteria, interactive) {
   const chosenAge = Number($("ageDays").value);
-  let ageDays = chosenAge;
-  if (followUp) {
-    const sincePrevious = Date.now() - followUp.previousStart;
-    const windowMs = Math.max(HOUR_MS, sincePrevious + followUp.previousDuration + 5 * 60 * 1000);
-    ageDays = Math.min(chosenAge, windowMs / DAY_MS);
-  }
+  const ageDays = chosenAge;
   const settings = {
     ageDays,
     ...currentLocationSettings(),
@@ -13202,12 +13196,6 @@ async function runScout(criteria, interactive, followUp = null) {
   const earlier = visibleCandidates();
   const earlierCount = earlier.main.length + earlier.review.length;
   const settingsChanged = Boolean(state.searchScope) && searchScope !== state.searchScope;
-  // New settings rescore everything, so a Continuous Scan repeat checks the full Posted within window
-  // instead of the last hour; otherwise jobs found earlier would not come back.
-  if (settingsChanged && ageDays < chosenAge) {
-    ageDays = chosenAge;
-    settings.ageDays = chosenAge;
-  }
   state.previousCandidates = settingsChanged || !earlierCount ? null : earlier;
   state.searchScope = searchScope;
   const keepEarlier = Boolean(state.previousCandidates);
@@ -13223,9 +13211,6 @@ async function runScout(criteria, interactive, followUp = null) {
   const continuing = new Set(sources.filter(src => rollFrom.get(src.platform) === boardKey(src)).map(src => src.platform)).size;
   state.stats.totalSources = sources.length;
   log(`Job Boards Scanner: location ${locationSummary(settings)}, age ${ageLabel(chosenAge)}, ${settings.compFloor ? `selected salary ${money(settings.compFloor)}` : "no salary minimum"}${settings.requireSalaryRange ? ", salary range required" : ""}`);
-  if (followUp && ageDays < chosenAge) {
-    log(`Continuous Scan repeat: checking jobs posted in the last ${Math.round(ageDays * 24 * 60)} minutes (since the previous search started, plus its length). Boards carried over from an earlier scan look back to their own last check.`);
-  }
   if (keepEarlier) log(`Keeping ${earlierCount} earlier results; a job found again updates its earlier record.`);
   else if (settingsChanged && earlierCount) log(`Settings changed since the last search, so this search rescans the full ${ageLabel(chosenAge)} window and replaces the ${earlierCount} earlier results. Done marks stay.`);
   log(`Sources: ${sources.length}.`);
@@ -13240,14 +13225,10 @@ async function runScout(criteria, interactive, followUp = null) {
   let completed = 0;
   const workerCount = Math.min(currentConnections(), sources.length);
   const queue = platformQueue(sources, workerCount, stopSignal, () => continuousSearch);
-  // A board's look-back: this run's window, stretched back to the board's own last check, never
-  // past Posted within. A board this tab has not checked yet gets the full Posted within window.
+  // A board's look-back is the full Posted within window on every scan (see runScout). Kept as a
+  // function so a build can stretch it for platforms that date jobs by the day.
   const boardSettings = src => {
-    if (ageDays >= chosenAge) return settings;
-    const last = boardCheckedAt.get(boardKey(src));
-    const delay = FEED_RULES[src.platform]?.delay || 0;
-    const days = last === undefined ? chosenAge : Math.min(chosenAge, Math.max(ageDays, (Date.now() - last + delay + 5 * 60 * 1000) / DAY_MS));
-    return days === ageDays ? settings : { ...settings, ageDays: days };
+    return settings;
   };
   activeQueue = queue;
   // Boards handed out and not yet checked. After Stop, or when the tab closes mid-scan, each platform
@@ -14459,7 +14440,7 @@ function platformQueue(sources, connections, signal, canRoll = () => false) {
   function rollPlatform(platform) {
     const l = lists.get(platform);
     // Resume at the first board this scan never reached; refused boards waiting for a retry are
-    // checked on the next pass, with a look-back to their own last check.
+    // checked on the next pass, over the full Posted within window.
     const rest = l.items.slice(l.next);
     const start = rest.find(index => index > l.handed) ?? rest[0];
     const count = new Set(rest).size;
@@ -14957,10 +14938,9 @@ async function startSearch(mode = "manual") {
     setView("search");
     announce("Search view. Search started.");
   }
-  const followUp = scheduled && lastSearchStartedAt ? { previousStart: lastSearchStartedAt, previousDuration: lastSearchDurationMs } : null;
   lastSearchStartedAt = Date.now();
   try {
-    const run = runScout(criteria, !scheduled, followUp);
+    const run = runScout(criteria, !scheduled);
     scheduleContinuousSearch();
     await run;
   } catch (error) {
@@ -14970,7 +14950,6 @@ async function startSearch(mode = "manual") {
     updateProgress(state.sourceRuns.length, criteria.sources.length, "Search failed");
   } finally {
     lastSearchEndedAt = Date.now();
-    lastSearchDurationMs = lastSearchEndedAt - lastSearchStartedAt;
     boardChecks.save(true);
     scanDash.finish(true);
     runController = null;
