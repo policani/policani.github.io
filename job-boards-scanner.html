@@ -10228,8 +10228,13 @@ function hasAny(text, terms) {
   const t = termNorm(text);
   return terms.filter(term => term && t.includes(termNorm(term)));
 }
+// Job titles shorten Senior to "Sr" or "Sr.", so titles and title terms read it as the word:
+// "Senior" matches "Sr. Program Manager" and "Sr Manager" matches "Senior Manager".
+function titleNorm(s) {
+  return termNorm(s).replace(/(?<![^ ])sr(?![^ ])/g, "senior");
+}
 function titleTokens(s) {
-  return termNorm(s).split(/\s+/).filter(Boolean);
+  return titleNorm(s).split(/\s+/).filter(Boolean);
 }
 function hasOrderedTitleTokens(textTokens, termTokens, maxGap = 3) {
   if (termTokens.length < 2) return false;
@@ -10257,10 +10262,10 @@ function hasOrderedTitleTokens(textTokens, termTokens, maxGap = 3) {
   return false;
 }
 function hasAnyTitle(text, terms) {
-  const t = termNorm(text);
+  const t = titleNorm(text);
   const tokens = titleTokens(text);
   return terms.filter(term => {
-    const q = termNorm(term);
+    const q = titleNorm(term);
     if (!q) return false;
     return t.includes(q) || hasOrderedTitleTokens(tokens, titleTokens(term));
   });
@@ -11493,7 +11498,8 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
     (job.companyName ? employerExcludeHit(job.companyName, criteria.employerExclude) : "");
   if (employerHit) return finish("suppressed", "employer exclude: " + employerHit);
 
-  const excludeHits = hasAny(title, criteria.titleExclude);
+  const titleWords = titleNorm(title);
+  const excludeHits = criteria.titleExclude.filter(term => term && titleWords.includes(titleNorm(term)));
   const hardTitleExclude = hardTitleExcludeReason(title, excludeHits);
   if (hardTitleExclude || titleHardRegex(title)) return finish("suppressed", hardTitleExclude || "title/function hard stop");
   if (excludeHits.length) risks.push("title risk: " + excludeHits[0]);
