@@ -1254,6 +1254,37 @@
   tr.is-done > td { background:var(--done-bg); }
   tr.is-done > td:not(.done-cell) { color:var(--done-ink); opacity:var(--done-opacity); }
   .empty { padding:22px; text-align:center; color:var(--muted); background:var(--paper); border:1px solid var(--line); border-radius:8px; }
+  /* Main Candidates and the Review Queue in a space narrower than the full table (a phone, a tablet,
+     a half-width window): each job is a card, with the score on the left and company, role, place,
+     pay, age and Why beside it, so nothing scrolls sideways. The column headers become a row of
+     sort buttons. Sized by the space the results have, not the window. */
+  .result-card .table-scroll { container:results / inline-size; }
+  @container results (max-width:1060px) {
+    .result-card table, .result-card thead, .result-card tbody { display:block; }
+    .result-card thead tr { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:8px 10px; background:var(--raised); border-bottom:1px solid var(--divider); }
+    .result-card thead th { padding:4px 9px; border:1px solid var(--line); border-radius:6px; }
+    .result-card thead th:nth-child(1), .result-card thead th:nth-child(8), .result-card thead th:nth-child(9) { display:none; }
+    .result-card tbody tr { display:grid; grid-template-columns:62px minmax(0, 1fr) auto auto; grid-template-areas:"match company done link" "match role role role" "match loc pay age" "match why why why"; gap:3px 12px; align-items:baseline; padding:10px 12px; border-bottom:1px solid var(--divider); }
+    .result-card tbody tr:last-child { border-bottom:0; }
+    .result-card tbody td { display:block; padding:0; border:0; min-width:0; }
+    .result-card td.c-match { grid-area:match; align-self:start; }
+    .result-card td.c-company { grid-area:company; }
+    .result-card td.c-done { grid-area:done; justify-self:end; }
+    .result-card td.c-link { grid-area:link; justify-self:end; font-weight:700; }
+    .result-card td.c-role { grid-area:role; font-size:14.5px; font-weight:600; color:var(--ink); }
+    .result-card td.c-loc { grid-area:loc; }
+    .result-card td.c-pay { grid-area:pay; }
+    .result-card td.c-age { grid-area:age; justify-self:end; }
+    .result-card td.c-why { grid-area:why; min-width:0; padding-top:4px; }
+    .result-card td.c-company br, .result-card td.c-loc br, .result-card td.c-age br { display:none; }
+    .result-card td.c-company .hint, .result-card td.c-loc .hint { margin-left:6px; }
+    .result-card td.c-age .hint { display:none; }
+    .result-card tr.is-done { background:var(--done-bg); }
+  }
+  @container results (max-width:560px) {
+    .result-card tbody tr { grid-template-columns:52px minmax(0, 1fr) auto; grid-template-areas:"match company link" "match role role" "match loc loc" "match pay age" "match why why" "match done done"; }
+    .result-card td.c-done { justify-self:start; padding-top:2px; }
+  }
   .diag-grid { display:grid; grid-template-columns:repeat(3,minmax(120px,1fr)); gap:8px; }
   .diag-item { border:1px solid var(--diagnostic-line); border-radius:8px; padding:8px; background:var(--diagnostic-bg); }
   .diag-item b { display:block; color:var(--accent-strong); }
@@ -1409,6 +1440,9 @@
   /* A play triangle beside the magnifying glass says a click starts scanning (2026-12-06). */
   .toolbar #continuousBtn { gap:3px; }
   .toolbar #continuousBtn .scan-play { flex:none; margin-left:-1px; }
+  /* Icons inside header buttons and tabs take no pointer events, so the pointer is always over the
+     button itself: its tooltip shows anywhere on it, even while the magnifying glass moves. */
+  .topbar button svg, .topbar .tab-icon svg { pointer-events:none; }
   @keyframes scan-look { 0%, 100% { transform:translate(0, 0); } 25% { transform:translate(-1.5px, -1px); } 50% { transform:translate(0, -2px); } 75% { transform:translate(1.5px, -1px); } }
   @keyframes run-pulse { 50% { opacity:.2; } }
   /* Busy (Starting, Stopping): a sweep along the button's bottom edge. It animates transform only, so
