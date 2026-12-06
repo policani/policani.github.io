@@ -10674,7 +10674,10 @@ function payRange(min, max, period = "year", currency = "USD", display = "", fro
 // (benefits, funding, revenue, budgets), are checked around each figure.
 const PAY_CONTEXT_RX = /\b(?:salary|salaries|compensation|pay|wages?|earnings|ote|on[- ]target|base|rate|range|annual(?:ly)?|hourly|starting at|up to)\b/i;
 const PAY_OTHER_MONEY_RX = /\b(?:stipends?|allowances?|reimburs\w*|one[- ]time|signing|sign[- ]on|referral|relocation|401\s*\(?k\)?|hsa|fsa|deductibles?|premiums?|revenue|arr|raised|funding|series [a-f]|valuation|budgets?|invest\w*|assets|spend\w*|per (?:employee|ee|family|person))\b/i;
-const PAY_OTHER_AFTER_RX = /^[^.]{0,12}?(?:stipends?|allowances?|one[- ]time|signing|sign[- ]on|referral|relocation|revenue|arr|funding|valuation|budgets?|per (?:employee|ee|family|person))/i;
+// Add-on money (stipend, signing bonus) does not count after a "+" that adds it to the figure
+// ("$125,000 + sign-on bonus"); words that describe the figure itself (ARR, funding) always do.
+// Neither counts when the word starts the next label ("$180,000-235,000 Signing Bonus: $10,000").
+const PAY_OTHER_AFTER_RX = /^(?:[^.+]{0,12}?\b(?:stipends?|allowances?|one[- ]time|signing|sign[- ]on|referral|relocation)|[^.]{0,12}?\b(?:revenue|arr|funding|valuation|budgets?|per (?:employee|ee|family|person)))\b(?![^.:$]{0,15}:)/i;
 const PAY_FOREIGN_BEFORE_RX = /(?:[£€¥₹]|\b(?:cad|aud|nzd|gbp|eur|inr|sgd|chf|mxn|brl|huf|pln)\b|\b[ca]\$)\s*$/i;
 const PAY_FOREIGN_AFTER_RX = /^\s*(?:cad|aud|nzd|gbp|eur|inr|sgd|chf|mxn|brl|huf|pln)\b/i;
 // In a Canada search, Canadian dollars are the home currency and US dollars are kept as posted.
@@ -10695,7 +10698,7 @@ function payCurrencyOf(cur, after = "") {
   if (/^\s*(?:MXN\b|pesos?\b|M\.\s?N\.|MN\b)/i.test(after)) return "MXN";
   return "";
 }
-const PAY_SCALE_AFTER_RX = /^\s*(?:million|billion|mm|bn|[mb])\b|^\s*\+?\s*(?:%|percent|employees|people|customers|users|members|clients|locations|stores|countries|hours|years|months|days)\b/i;
+const PAY_SCALE_AFTER_RX = /^\s*(?:million|billion|mm|bn|[mb])\b|^\s*\+?\s*(?:%|(?:percent|employees|people|customers|users|members|clients|accounts|locations|stores|countries|hours|years|months|days|pounds|lbs)\b)/i;
 const PAY_AMOUNT = String.raw`(US\$|USD\s*\$?|CA\$|C\$|CAD\s*\$?|MX\$|MXN\s*\$?|\$)?\s?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s?(k\b|thousand\b)?`;
 const PAY_RANGE_RX = new RegExp(`(?<![\\w,.$])${PAY_AMOUNT}(\\s*(?:-|\\bto\\b|\\bthrough\\b|\\band\\b)\\s*|\\s+(?=US\\$|USD|CA\\$|C\\$|CAD|MX\\$|MXN|\\$))${PAY_AMOUNT}`, "gi");
 // Spanish ranges also read "de $30,000 a $40,000" and "hasta".
@@ -10734,11 +10737,13 @@ function parseComp(text) {
   const otherDollar = currency => Boolean(currency) && currency !== home && currency !== "USD";
   const payContext = s => PAY_CONTEXT_RX.test(s) || (home === "MXN" && PAY_CONTEXT_ES_RX.test(s));
   const maxPay = home === "MXN" ? 15000000 : 1500000;
-  const keep = (lowRaw, highRaw, period, display, context, single, currency = "") => {
+  // marked: the figures carry a currency ("$", "USD"), which makes them more surely pay than bare
+  // numbers beside pay words.
+  const keep = (lowRaw, highRaw, period, display, context, single, currency = "", marked = true) => {
     const per = PAY_PER_YEAR[period || "year"];
     const low = Math.round(lowRaw * per), high = Math.round(highRaw * per);
     if (!(low >= 15000 && high <= maxPay && high >= low)) return false;
-    found.push({ low, high, display: display.replace(/\s+/g, " ").trim(), currency: currency || home, period: "year", from: "description", context, single });
+    found.push({ low, high, display: display.replace(/\s+/g, " ").trim(), currency: currency || home, period: "year", from: "description", context, single, marked });
     return true;
   };
   // A figure pair that is not a range ("Region 1 $150,000") gives up its second figure, so the scan
@@ -10757,20 +10762,27 @@ function parseComp(text) {
     const currency = payCurrencyOf(cur1) || payCurrencyOf(cur2) || payCurrencyOf("", after);
     if (notPay(before, after) || otherDollar(currency)) { taken.push([m.index, m.index + m[0].length]); return "taken"; }
     const context = payContext(before.slice(-60));
-    if (!cur1 && !cur2 && !currency && !context) return "skip";
+    const marked = Boolean(cur1 || cur2 || currency);
+    if (!marked && !context) return "skip";
+    // Bare numbers with a leading zero are codes, not pay: Colorado's pay law "SB 19-085" sits
+    // right beside "compensation range" in many postings.
+    if (!marked && (/^0\d/.test(num1) || /^0\d/.test(num2))) return "skip";
     let a = Number(num1.replace(/,/g, "")), b = Number(num2.replace(/,/g, ""));
     const kA = Boolean(k1) || (Boolean(k2) && a < 1000), kB = Boolean(k2) || (Boolean(k1) && b < 1000);
     if (kA) a *= 1000;
     if (kB) b *= 1000;
     let period = payPeriodNear(before, after);
     if (Math.max(a, b) < 1000) {
+      // Bare small figures (no currency) count only with a pay period beside them: "10-15" or
+      // "40-60" near "pay" or "base" is as likely a percentage, accounts or a section number.
+      if (!marked && !period) return "skip";
       if (period === "hour" || (!period && Math.max(a, b) <= 250 && context)) period = "hour";
       else if ((!period || period === "year") && context && Math.min(a, b) >= 30) { a *= 1000; b *= 1000; period = "year"; }
       else return "skip";
     }
     // A range's ends are within 5x of each other; anything wider is two unrelated numbers.
     if (Math.max(a, b) > 5 * Math.min(a, b)) return "skip";
-    if (!keep(Math.min(a, b), Math.max(a, b), period || "year", m[0], context, false, currency)) return "skip";
+    if (!keep(Math.min(a, b), Math.max(a, b), period || "year", m[0], context, false, currency, marked)) return "skip";
     taken.push([m.index, m.index + m[0].length]);
     return "kept";
   }
@@ -10787,9 +10799,10 @@ function parseComp(text) {
     keep(n, n, period || "year", lead + m[0], true, true, currency);
   }
   if (!found.length) return null;
-  // A range beats a single figure, a figure next to pay words beats a bare one, then the highest.
-  found.sort((x, y) => (x.single - y.single) || (y.context - x.context) || (y.high - x.high));
-  const { context, single, ...best } = found[0];
+  // A range beats a single figure, figures with a currency beat bare ones, a figure next to pay
+  // words beats one without, then the highest.
+  found.sort((x, y) => (x.single - y.single) || (y.marked - x.marked) || (y.context - x.context) || (y.high - x.high));
+  const { context, single, marked, ...best } = found[0];
   return best;
 }
 function remoteClass(location, body, workplaceType = "") {
