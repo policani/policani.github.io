@@ -1252,6 +1252,8 @@
   .results-tools input, .done-cell input { width:auto; margin:0; }
   .done-cell label { display:inline-flex; gap:5px; align-items:center; margin:0; font-size:12px; color:var(--accent-strong); white-space:nowrap; cursor:pointer; }
   tr.is-done > td { background:var(--done-bg); }
+  tr.fold-row > td { padding:10px 12px; background:var(--raised); }
+  .fold-btn { margin-right:10px; padding:6px 12px; font-size:13px; }
   tr.is-done > td:not(.done-cell) { color:var(--done-ink); opacity:var(--done-opacity); }
   .empty { padding:22px; text-align:center; color:var(--muted); background:var(--paper); border:1px solid var(--line); border-radius:8px; }
   /* Main Candidates and the Review Queue in a space narrower than the full table (a phone, a tablet,
@@ -1280,6 +1282,9 @@
     .result-card td.c-company .hint, .result-card td.c-loc .hint { margin-left:6px; }
     .result-card td.c-age .hint { display:none; }
     .result-card tr.is-done { background:var(--done-bg); }
+    .result-card tbody tr.fold-row { display:block; padding:0; background:var(--raised); }
+    .result-card tbody tr.fold-row td { display:block; padding:10px 12px; }
+    .result-card .fold-btn { margin:0 10px 4px 0; }
   }
   @container results (max-width:560px) {
     .result-card tbody tr { grid-template-columns:52px minmax(0, 1fr) auto; grid-template-areas:"match company link" "match role role" "match loc loc" "match pay age" "match why why" "match done done"; }
@@ -2658,6 +2663,11 @@ UI_STRINGS.push(
   ["No main candidates under the current filters.", "Aucun candidat principal avec les filtres actuels.", "No hay candidatos principales con los filtros actuales."],
   ["Review Queue", "File à revoir", "Cola de revisión"],
   ["Below your Main score, or a Main score held back by location. Green: scored. Dashed: missed (hover for points). Amber: holds a job from Main", "Sous votre score Principaux, ou un score Principaux retenu à cause du lieu. Vert : obtenu. Pointillé : manqué (survolez pour les points). Ambre : retient une offre hors de Principaux", "Por debajo de tu puntuación de Principales, o una puntuación de Principales retenida por la ubicación. Verde: obtenido. Punteado: faltante (pasa el cursor para ver los puntos). Ámbar: impide que una oferta llegue a Principales"],
+  ["Show {#0} roles found on descriptions alone", "Afficher {0} postes trouvés par la description seule", "Mostrar {0} puestos encontrados solo por la descripción"],
+  ["Hide {#0} roles found on descriptions alone", "Masquer {0} postes trouvés par la description seule", "Ocultar {0} puestos encontrados solo por la descripción"],
+  ["Show 1 role found on descriptions alone", "Afficher 1 poste trouvé par la description seule", "Mostrar 1 puesto encontrado solo por la descripción"],
+  ["Hide 1 role found on descriptions alone", "Masquer 1 poste trouvé par la description seule", "Ocultar 1 puesto encontrado solo por la descripción"],
+  ["Titles on neither your Primary nor Related titles, here because description words matched.", "Titres absents de vos titres principaux et connexes, présents parce que des mots de la description correspondent.", "Títulos que no están en tus títulos principales ni relacionados, aquí porque coincidieron palabras de la descripción."],
   ["No review candidates under the current filters.", "Aucune offre à revoir avec les filtres actuels.", "No hay ofertas en revisión con los filtros actuales."],
   ["Every job here is marked done. Clear Hide done jobs to see them.", "Toutes les offres ici sont marquées terminées. Décochez Masquer les offres terminées pour les voir.", "Todas las ofertas aquí están marcadas como hechas. Desmarca Ocultar ofertas hechas para verlas."],
   ["What's left", "Ce qui reste", "Lo que falta"],
@@ -13521,8 +13531,8 @@ function visibleCandidates() {
     review: [...review, ...previousCandidates.review.filter(keep)]
   };
 }
-// One Review Queue. Under the default Match sort, close matches (the title matched a Primary or
-// Related title) list first, then other roles (title on neither list, here on description phrases).
+// One Review Queue. Close matches (the title matched a Primary or Related title) are listed; other
+// roles (title on neither list, here on description phrases) fold into one row below them that opens in place.
 // Recurring words from those other titles sit in a panel between Main Candidates and the Review
 // Queue, to add as titles or exclude. Rows saved before titleMatch existed fall back to signals.
 function reviewTitleMatched(job) {
@@ -13721,6 +13731,7 @@ function pruneDone(now = Date.now()) {
 }
 const doneJobs = new Map(); // job key -> when it was marked (ms)
 let hideDone = false;
+let reviewFoldOpen = false; // Review Queue roles found on descriptions alone: folded until opened.
 function loadDone() {
   doneJobs.clear();
   try {
@@ -13793,13 +13804,15 @@ function renderTable(list, title, target, emptyText) {
   const isDone = r => doneJobs.has(resultKey(r));
   const doneCount = list.filter(isDone).length;
   const shown = hideDone ? list.filter(r => !isDone(r)) : list;
-  let sortedAll = sortRows(shown, sort.key, sort.dir);
-  // Review Queue, best match first: title matches above roles found on descriptions alone.
-  if (target === "reviewResults" && sort.key === "match" && sort.dir === "desc")
-    sortedAll = [...sortedAll.filter(reviewTitleMatched), ...sortedAll.filter(r => !reviewTitleMatched(r))];
-  const sorted = [...sortedAll.filter(r => !isDone(r)), ...sortedAll.filter(isDone)];
+  const sortedAll = sortRows(shown, sort.key, sort.dir);
+  const ordered = rows => [...rows.filter(r => !isDone(r)), ...rows.filter(isDone)];
+  // Review Queue: title matches are listed; roles found on descriptions alone fold into one row at
+  // the bottom that opens in place, in the same sort. Titles to sort still reads every one of them.
+  const isReview = target === "reviewResults";
+  const { close, other: folded } = isReview ? splitReview(sortedAll) : { close: sortedAll, other: [] };
+  const sorted = ordered(close);
   if (list.length && !shown.length) emptyText = "Every job here is marked done. Clear Hide done jobs to see them.";
-  const rows = sorted.map(r => `<tr${isDone(r) ? ' class="is-done"' : ""}>
+  const rowHtml = r => `<tr${isDone(r) ? ' class="is-done"' : ""}>
     <td class="done-cell c-done"><label><input type="checkbox" data-done-key="${esc(resultKey(r))}" data-label="${esc(`${r.title} at ${companyLabel(r)}`)}"${isDone(r) ? " checked" : ""}>Done</label></td>
     <td class="nowrap c-match">${matchCell(r, target)}</td>
     <td class="nowrap c-age">${esc(formatAge(r.posted) || "unknown")}<br><span class="hint">${esc(String(r.posted || "").slice(0, 10))}</span></td>
@@ -13809,7 +13822,13 @@ function renderTable(list, title, target, emptyText) {
     <td class="nowrap c-pay">${salaryCell(r)}</td>
     <td class="why-cell c-why">${whyChips(r)}</td>
     <td class="c-link"><a href="${esc(r.url)}" target="_blank" rel="noreferrer">Apply</a></td>
-  </tr>`).join("");
+  </tr>`;
+  let rows = sorted.map(rowHtml).join("");
+  if (folded.length) {
+    const label = `${reviewFoldOpen ? "Hide" : "Show"} ${folded.length.toLocaleString()} ${folded.length === 1 ? "role" : "roles"} found on descriptions alone`;
+    rows += `<tr class="fold-row"><td colspan="9"><button type="button" class="secondary fold-btn" data-fold-review aria-expanded="${reviewFoldOpen}">${esc(label)}</button><span class="hint">Titles on neither your Primary nor Related titles, here because description words matched.</span></td></tr>`;
+    if (reviewFoldOpen) rows += ordered(folded).map(rowHtml).join("");
+  }
   const head = [
     '<th scope="col">Done</th>',
     sortHeader("Match", "match", target),
@@ -15716,6 +15735,14 @@ function init() {
   $("coachPanel").addEventListener("click", e => {
     const button = e.target.closest("[data-coach-add], [data-coach-exclude]");
     if (button) coachAct(button);
+  });
+  $("reviewResults").addEventListener("click", e => {
+    if (!e.target.closest("[data-fold-review]")) return;
+    reviewFoldOpen = !reviewFoldOpen;
+    const pageY = window.scrollY;
+    rerenderResultTables();
+    window.scrollTo(window.scrollX, pageY);
+    $("reviewResults").querySelector("[data-fold-review]")?.focus({ preventScroll: true });
   });
   for (const target of RESULT_TARGETS) {
     $(target).addEventListener("change", e => {
