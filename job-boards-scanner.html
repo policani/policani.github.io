@@ -1337,7 +1337,8 @@
   .brand { flex:none; display:flex; align-items:center; }
   .brand h1 { font-size:18px; white-space:nowrap; }
   .summary { margin:2px 0 0; font-size:12px; overflow-wrap:anywhere; }
-  .toolbar { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-left:auto; padding:7px 0; }
+  .toolbar { display:flex; gap:6px; flex-wrap:wrap; align-items:center; padding:7px 0; }
+  .topbar .tabs { margin-left:auto; }
   .toolbar button { padding:6px 11px; font-size:13px; }
   /* Theme menu: four squares per option show the page, card, accent and button colors. Browsers with
      customizable selects (Chrome, Edge) draw them; others ignore the markup and show the plain list. */
@@ -1428,6 +1429,7 @@
     .topbar { display:grid; grid-template-columns:minmax(0, 1fr); gap:0; }
     .topbar .brand { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
     .toolbar { flex-wrap:wrap; margin:0; padding:6px 0; }
+    .topbar .tabs { margin-left:0; }
     .tab-list { flex-wrap:wrap; }
     .tb-sep { display:none; }
     .tabs button { padding-inline:8px; }
@@ -1439,8 +1441,13 @@
     .toolbar { gap:4px; }
     .tb-scan { gap:4px; max-width:100%; flex-wrap:wrap; }
     .toolbar button.icon-btn { padding-inline:5px; }
+    .toolbar #continuousBtn .scan-play { display:none; }
     .toolbar .toolbar-age-select { max-width:96px; padding-right:4px; }
     html { scroll-padding-top:130px; }
+  }
+  @media (max-width:360px) {
+    .toolbar .tb-scan svg { display:none; }
+    .toolbar .toolbar-age-select { max-width:84px; padding-left:6px; }
   }
   .toolbar button.icon-btn::before { display:none; }
   .toolbar #continuousBtn.is-running:not(:disabled) { cursor:pointer; }
@@ -1681,14 +1688,6 @@
   <div class="brand">
     <h1>Job Boards Scanner</h1>
   </div>
-  <div class="tabs">
-  <div class="tab-list" role="tablist" aria-label="View">
-    <button type="button" role="tab" id="tabSearch" class="tab-icon" aria-selected="true" aria-controls="resultsView" title="Search"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M9.5 6.5h11M9.5 12h11M9.5 17.5h11"/><g fill="currentColor"><circle cx="4.8" cy="6.5" r="1.4"/><circle cx="4.8" cy="12" r="1.4"/><circle cx="4.8" cy="17.5" r="1.4"/></g></svg><span>Search</span></button>
-    <button type="button" role="tab" id="tabAnalytics" class="tab-icon" aria-selected="false" aria-controls="analyticsView" tabindex="-1" title="Analytics"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 4v16h16"/><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M8.5 16.5v-4M12.5 16.5v-8M16.5 16.5v-6"/></svg><span>Analytics</span></button>
-    <button type="button" role="tab" id="tabConfig" class="tab-icon" aria-selected="false" aria-controls="configView" tabindex="-1" title="Configuration"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6A.5.5 0 0 0 14 2h-4a.5.5 0 0 0-.5.4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.7c0 .2.2.4.5.4h4c.2 0 .4-.2.5-.4l.4-2.7a7.4 7.4 0 0 0 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6L19.4 13zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg><span>Configuration</span></button>
-    <button type="button" role="tab" id="tabFeedback" class="tab-icon" aria-selected="false" aria-controls="feedbackView" tabindex="-1" title="Feedback"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.5 6h17v12h-17z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.8 6.3 12 13l8.2-6.7"/></svg><span>Feedback</span></button>
-  </div>
-  </div>
   <div class="toolbar">
     <div class="tb-group tb-scan">
     <label class="sr-only" for="ageDaysTop">Posted within</label>
@@ -1729,6 +1728,14 @@
         <option value="es" lang="es">Español</option>
       </select>
     </div>
+  </div>
+  <div class="tabs">
+  <div class="tab-list" role="tablist" aria-label="View">
+    <button type="button" role="tab" id="tabSearch" class="tab-icon" aria-selected="true" aria-controls="resultsView" title="Search"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M9.5 6.5h11M9.5 12h11M9.5 17.5h11"/><g fill="currentColor"><circle cx="4.8" cy="6.5" r="1.4"/><circle cx="4.8" cy="12" r="1.4"/><circle cx="4.8" cy="17.5" r="1.4"/></g></svg><span>Search</span></button>
+    <button type="button" role="tab" id="tabAnalytics" class="tab-icon" aria-selected="false" aria-controls="analyticsView" tabindex="-1" title="Analytics"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 4v16h16"/><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M8.5 16.5v-4M12.5 16.5v-8M16.5 16.5v-6"/></svg><span>Analytics</span></button>
+    <button type="button" role="tab" id="tabConfig" class="tab-icon" aria-selected="false" aria-controls="configView" tabindex="-1" title="Configuration"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6A.5.5 0 0 0 14 2h-4a.5.5 0 0 0-.5.4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.7c0 .2.2.4.5.4h4c.2 0 .4-.2.5-.4l.4-2.7a7.4 7.4 0 0 0 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6L19.4 13zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg><span>Configuration</span></button>
+    <button type="button" role="tab" id="tabFeedback" class="tab-icon" aria-selected="false" aria-controls="feedbackView" tabindex="-1" title="Feedback"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.5 6h17v12h-17z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.8 6.3 12 13l8.2-6.7"/></svg><span>Feedback</span></button>
+  </div>
   </div>
   <p class="sr-only" id="continuousHelp">Turning Continuous Scan on starts a search now using your Posted within window, then starts the next scan 30 seconds after each one finishes (and at least 15 minutes after it started), repeating only during your Continuous Scan hours (set in Configuration), while this tab is open and awake. Each repeat checks your whole Posted within window again, so a job an employer lists late, under an earlier posting date, is still found. Turning it off lets a scan already in progress finish.</p>
   <p class="sr-only" id="soundHelp">On by default. New Main Candidates chime in any search mode; the Review Queue does not. Turning alerts on plays a test chime.</p>
@@ -2288,7 +2295,7 @@
   </div>
 </section>
 
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-06" translate="no">2026-12-06</time><span translate="no">.1</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-06" translate="no">2026-12-06</time><span translate="no">.2</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 
 <script>
@@ -10762,14 +10769,14 @@ function syncAgeMirror() {
   }
   mirror.value = source.value;
 }
-// Keeps the header one row on desktop widths: tabs beside the title, buttons on the right. If the
-// buttons would wrap, the title gives way. Below 720px the header is two rows by design (CSS).
+// Desktop keeps the toolbar ahead of the tabs on one row when possible. Narrower layouts wrap
+// below the scan controls. Give up the brand before wrapping the tabs on desktop.
 function fitTopbar() {
   const bar = document.querySelector(".topbar"), tabs = bar?.querySelector(".tabs"), tools = bar?.querySelector(".toolbar");
   if (!tabs || !tools) return;
   bar.classList.remove("fit-brand");
-  if (matchMedia("(max-width:719px)").matches) return;
-  const wrapped = () => tools.getBoundingClientRect().top > tabs.getBoundingClientRect().top + 4;
+  if (matchMedia("(max-width:899px)").matches) return;
+  const wrapped = () => tabs.getBoundingClientRect().top > tools.getBoundingClientRect().top + 4;
   if (wrapped()) bar.classList.add("fit-brand");
   if (wrapped()) bar.classList.remove("fit-brand");
 }
