@@ -1231,6 +1231,8 @@
   .coach-item { display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; padding:6px 10px; background:var(--paper); border:1px solid var(--line); border-radius:8px; }
   .coach-phrase { font-weight:700; color:var(--ink); margin-right:auto; }
   .coach-btn { padding:4px 9px; font-size:12px; }
+  .dash-head .clear-btn { margin-left:auto; align-self:center; padding:3px 12px; font-size:12px; }
+  button.link-btn { background:none; border:0; padding:0; min-height:0; font:inherit; color:var(--accent-strong); text-decoration:underline; cursor:pointer; }
   .tag {
     display:inline-block;
     margin:0 4px 4px 0;
@@ -2300,7 +2302,7 @@
   </div>
 </section>
 
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-06" translate="no">2026-12-06</time><span translate="no">.4</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-07" translate="no">2026-12-07</time><span translate="no">.1</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 
 <script>
@@ -2723,7 +2725,20 @@ UI_STRINGS.push(
   ["No main candidates under the current filters.", "Aucun candidat principal avec les filtres actuels.", "No hay candidatos principales con los filtros actuales."],
   ["Review Queue", "File à revoir", "Cola de revisión"],
   ["No review candidates under the current filters.", "Aucune offre à revoir avec les filtres actuels.", "No hay ofertas en revisión con los filtros actuales."],
-  ["Every job here is marked done. Clear Hide done jobs to see them.", "Toutes les offres ici sont marquées terminées. Décochez Masquer les offres terminées pour les voir.", "Todas las ofertas aquí están marcadas como hechas. Desmarca Ocultar ofertas hechas para verlas."],
+  ["Clear", "Effacer", "Borrar"],
+  ["Clear {0}", "Effacer {0}", "Borrar {0}"],
+  ["Undo", "Annuler", "Deshacer"],
+  ["Hide every job in this list now. Jobs found later still show up.", "Masque maintenant toutes les offres de cette liste. Les offres trouvées ensuite s'affichent quand même.", "Oculta ahora todas las ofertas de esta lista. Las ofertas encontradas después siguen apareciendo."],
+  ["You cleared this list. Jobs found from now on show up here.", "Vous avez effacé cette liste. Les offres trouvées à partir de maintenant apparaissent ici.", "Borraste esta lista. Las ofertas encontradas a partir de ahora aparecen aquí."],
+  ["Cleared {#0} jobs.", "{0} offres effacées.", "{0} ofertas borradas."],
+  ["Cleared {#0} job.", "{0} offre effacée.", "{0} oferta borrada."],
+  ["{#0} cleared", "{0} effacées", "{0} borradas"],
+  ["1 cleared", "1 effacée", "1 borrada"],
+  ["Cleared {#0} jobs from {1}. Jobs found from now on still show up.", "{0} offres effacées de {1}. Les offres trouvées à partir de maintenant s'affichent quand même.", "{0} ofertas borradas de {1}. Las ofertas encontradas a partir de ahora siguen apareciendo."],
+  ["Cleared {#0} job from {1}. Jobs found from now on still show up.", "{0} offre effacée de {1}. Les offres trouvées à partir de maintenant s'affichent quand même.", "{0} oferta borrada de {1}. Las ofertas encontradas a partir de ahora siguen apareciendo."],
+  ["Restored {#0} jobs to {1}.", "{0} offres rétablies dans {1}.", "{0} ofertas restauradas en {1}."],
+  ["Restored {#0} job to {1}.", "{0} offre rétablie dans {1}.", "{0} oferta restaurada en {1}."],
+  ["Every job here is marked done. Clear Hide done jobs to see them.","Toutes les offres ici sont marquées terminées. Décochez Masquer les offres terminées pour les voir.", "Todas las ofertas aquí están marcadas como hechas. Desmarca Ocultar ofertas hechas para verlas."],
   ["What's left", "Ce qui reste", "Lo que falta"],
   ["Boards this scan hasn't checked yet, and what they're likely to add.", "Les sites que cette analyse n'a pas encore vérifiés, et ce qu'ils devraient ajouter.", "Los portales que este escaneo aún no revisa y lo que probablemente agreguen."],
   ["No scan yet", "Aucune analyse pour l'instant", "Aún no hay escaneo"],
@@ -14223,6 +14238,7 @@ function saveDone() {
 }
 // Another scanner tab in this browser marked or cleared a job: show the same marks here.
 window.addEventListener("storage", e => {
+  if (e.key === CLEARED_KEY) { loadCleared(); render(false); return; }
   if (e.key !== DONE_KEY) return;
   loadDone();
   if ($("hideDone")) $("hideDone").checked = hideDone;
@@ -14249,19 +14265,105 @@ function setDone(key, done, label, box) {
   window.scrollTo(window.scrollX, pageY);
   announce(`${label} ${done ? "marked done" : "no longer marked done"}.`);
 }
+// Clear (2026-12-07) empties Main Candidates or the Review Queue without marking anything Done:
+// Done means applied or passed, and a cleared job may never have been opened. Each list keeps its
+// own record of the jobs cleared from it (same key as Done marks: company, title, place), so a job
+// found again stays out of that list, while a cleared Review job that later scores into Main still
+// shows there. Records last 30 days, the longest Posted within, and stay in this browser only.
+const CLEARED_KEY = `${STORAGE_KEY}:clearedJobs`;
+const CLEARED_KEEP_DAYS = 30;
+const CLEARED_MAX = 20000; // per list
+const CLEAR_UNDO_MS = 30000;
+const CLEAR_LISTS = { mainResults: "main", reviewResults: "review" };
+const CLEAR_TITLES = { main: "Main Candidates", review: "Review Queue" };
+const clearedJobs = { main: new Map(), review: new Map() }; // job key -> when it was cleared (ms)
+let lastClear = null; // { list, keys, until }: the latest Clear, while it can be undone
+function pruneCleared(now = Date.now()) {
+  const oldest = now - CLEARED_KEEP_DAYS * DAY_MS;
+  let removed = 0;
+  for (const marks of Object.values(clearedJobs)) {
+    for (const [key, at] of marks) if (!at || at < oldest) { marks.delete(key); removed++; }
+    if (marks.size > CLEARED_MAX) {
+      [...marks].sort((a, b) => a[1] - b[1]).slice(0, marks.size - CLEARED_MAX).forEach(([key]) => { marks.delete(key); removed++; });
+    }
+  }
+  return removed;
+}
+function loadCleared() {
+  for (const marks of Object.values(clearedJobs)) marks.clear();
+  try {
+    const saved = JSON.parse(localStorage.getItem(CLEARED_KEY) || "null");
+    for (const list of Object.keys(clearedJobs)) {
+      for (const [key, at] of Object.entries(saved?.[list] || {})) clearedJobs[list].set(key, Number(at) || 0);
+    }
+    if (pruneCleared()) saveCleared();
+  } catch {
+    // Without local storage, a Clear lasts until the page reloads.
+  }
+}
+function saveCleared() {
+  pruneCleared();
+  try {
+    localStorage.setItem(CLEARED_KEY, JSON.stringify(Object.fromEntries(Object.entries(clearedJobs).map(([list, marks]) => [list, Object.fromEntries(marks)]))));
+  } catch {
+    // Kept in memory for this page.
+  }
+}
+loadCleared();
+function notCleared(list, jobs) {
+  const marks = clearedJobs[list];
+  return marks?.size ? jobs.filter(job => !marks.has(resultKey(job))) : jobs;
+}
+// The results as shown: found jobs, less the ones cleared from each list.
+function shownCandidates() {
+  const { main, review } = visibleCandidates();
+  return { main: notCleared("main", main), review: notCleared("review", review) };
+}
+function jobCount(n) {
+  return `${n} job${n === 1 ? "" : "s"}`;
+}
+function clearList(target) {
+  const list = CLEAR_LISTS[target];
+  const jobs = notCleared(list, state.tables?.[target]?.list || []);
+  if (!list || !jobs.length) return;
+  const now = Date.now();
+  const keys = [...new Set(jobs.map(resultKey))];
+  for (const key of keys) clearedJobs[list].set(key, now);
+  saveCleared();
+  lastClear = { list, keys, until: now + CLEAR_UNDO_MS };
+  setTimeout(() => { if (lastClear && Date.now() >= lastClear.until) { lastClear = null; rerenderResultTables(); } }, CLEAR_UNDO_MS + 100);
+  render(false);
+  $(target).querySelector("[data-undo-clear]")?.focus({ preventScroll: true });
+  announce(`Cleared ${jobCount(keys.length)} from ${CLEAR_TITLES[list]}. Jobs found from now on still show up.`);
+}
+function undoClear(target) {
+  const list = CLEAR_LISTS[target];
+  if (!lastClear || lastClear.list !== list) return;
+  for (const key of lastClear.keys) clearedJobs[list].delete(key);
+  const n = lastClear.keys.length;
+  lastClear = null;
+  saveCleared();
+  render(false);
+  $(target).querySelector("[data-clear-list]")?.focus({ preventScroll: true });
+  announce(`Restored ${jobCount(n)} to ${CLEAR_TITLES[list]}.`);
+}
 const tableHtml = new Map();
-function renderTable(list, title, target, emptyText) {
+function renderTable(found, title, target, emptyText) {
   state.tables = state.tables || {};
   state.tableSort = state.tableSort || {};
-  state.tables[target] = { list, title, emptyText };
+  state.tables[target] = { list: found, title, emptyText };
   if (!state.tableSort[target]) state.tableSort[target] = { ...DEFAULT_TABLE_SORT };
   const sort = state.tableSort[target];
+  const clearName = CLEAR_LISTS[target];
+  const list = clearName ? notCleared(clearName, found) : found;
+  const clearedCount = found.length - list.length;
   const isDone = r => doneJobs.has(resultKey(r));
   const doneCount = list.filter(isDone).length;
   const shown = hideDone ? list.filter(r => !isDone(r)) : list;
   const sortedAll = sortRows(shown, sort.key, sort.dir);
   const sorted = [...sortedAll.filter(r => !isDone(r)), ...sortedAll.filter(isDone)];
   if (list.length && !shown.length) emptyText = "Every job here is marked done. Clear Hide done jobs to see them.";
+  else if (!list.length && clearedCount) emptyText = "You cleared this list. Jobs found from now on show up here.";
   const rows = sorted.map(r => `<tr data-job="${esc(resultKey(r))}"${isDone(r) ? ' class="is-done"' : ""}>
     <td class="done-cell c-done"><label><input type="checkbox" data-done-key="${esc(resultKey(r))}" data-label="${esc(`${r.title} at ${companyLabel(r)}`)}"${isDone(r) ? " checked" : ""}>Done</label></td>
     <td class="nowrap c-match">${matchCell(r, target)}</td>
@@ -14287,7 +14389,12 @@ function renderTable(list, title, target, emptyText) {
   const sideways = $(target).querySelector(".table-scroll")?.scrollLeft || 0;
   const extra = [RESULT_NOTES[target] || ""];
   if (doneCount) extra.push(`${doneCount} done${hideDone ? ", hidden" : ""}`);
-  const heading = `<div class="dash-head"><h3>${esc(title)}</h3><p>${esc(extra.filter(Boolean).join(" \u00b7 "))}</p></div>`;
+  if (clearedCount) extra.push(`${clearedCount} cleared`);
+  const clearButton = clearName && shown.length
+    ? `<button type="button" class="secondary clear-btn" data-clear-list="${target}" title="Hide every job in this list now. Jobs found later still show up." aria-label="Clear ${esc(title)}">Clear</button>` : "";
+  const undo = clearName && lastClear?.list === clearName && Date.now() < lastClear.until
+    ? `<p class="clear-note">Cleared ${esc(jobCount(lastClear.keys.length))}. <button type="button" class="link-btn" data-undo-clear="${target}">Undo</button></p>` : "";
+  const heading = `<div class="dash-head"><h3>${esc(title)}</h3>${clearButton}<p>${esc(extra.filter(Boolean).join(" \u00b7 "))}</p>${undo}</div>`;
   const html = shown.length
     ? `${heading}<div class="table-scroll"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`
     : `${heading}<div class="empty">${esc(emptyText)}</div>`;
@@ -14628,12 +14735,13 @@ function render(full = true) {
   state.stats.review = state.review.length;
   state.stats.suppressed = state.suppressed.length;
   const { main, review } = visibleCandidates();
-  const hasResults = Boolean(main.length + review.length);
+  const shown = shownCandidates();
+  const hasResults = Boolean(shown.main.length + shown.review.length);
   $("hideDoneTool").hidden = !hasResults;
   $("doneHelp").hidden = !hasResults;
   syncResultsTools();
   // Export stays focusable with nothing to export, so its tooltip still says what it does.
-  $("csvBtn").setAttribute("aria-disabled", String(!(main.length + review.length)));
+  $("csvBtn").setAttribute("aria-disabled", String(!hasResults));
   renderTable(main, "Main Candidates", "mainResults", "No main candidates under the current filters.");
   renderTable(review, "Review Queue", "reviewResults", "No review candidates under the current filters.");
   if (full || Date.now() - diagnosticsAt > 5000) {
@@ -14648,15 +14756,17 @@ function csvCell(v) {
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 // Exports what is still to work: Main Candidates, then Review Queue.
-// Jobs marked Done are left out.
+// Jobs marked Done and jobs cleared from their list are left out.
 let exportStatusTimer;
 function exportCsv() {
   if ($("csvBtn").getAttribute("aria-disabled") === "true") return;
-  const { main, review } = visibleCandidates();
+  const { main, review } = shownCandidates();
   const all = [...main, ...review];
   const rows = all.filter(job => !doneJobs.has(resultKey(job)));
   const skipped = all.length - rows.length;
-  log(`Exported ${rows.length} job${rows.length === 1 ? "" : "s"} to CSV${skipped ? `; ${skipped} marked Done ${skipped === 1 ? "was" : "were"} left out` : ""}.`);
+  const found = visibleCandidates();
+  const cleared = found.main.length + found.review.length - all.length;
+  log(`Exported ${rows.length} job${rows.length === 1 ? "" : "s"} to CSV${skipped ? `; ${skipped} marked Done ${skipped === 1 ? "was" : "were"} left out` : ""}${cleared ? `; ${cleared} cleared ${cleared === 1 ? "was" : "were"} left out` : ""}.`);
   const headers = [
     "Row #", "List", "Company Name", "Job Title", "Company Location", "Location Classification",
     "Salary Range High", "Salary Range Display", "Pay Source", "Full job description text",
@@ -16307,6 +16417,10 @@ function init() {
     $(target).addEventListener("change", e => {
       const box = e.target.closest("[data-done-key]");
       if (box) setDone(box.dataset.doneKey, box.checked, box.dataset.label, box);
+    });
+    $(target).addEventListener("click", e => {
+      if (e.target.closest("[data-clear-list]")) clearList(target);
+      else if (e.target.closest("[data-undo-clear]")) undoClear(target);
     });
   }
   // Sound messages (including the click-to-enable prompt) stay screen-reader only so the header
