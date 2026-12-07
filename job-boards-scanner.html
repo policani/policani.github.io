@@ -11632,11 +11632,13 @@ function locationMatches(job, settings) {
     return wantRemote && countryOk;
   }
 
-  // Office-based roles (hybrid / onsite, or a specific-location role left unclear)
-  // are captured only when an office arrangement is selected, and are restricted
-  // to the selected metro city area(s) when any are set.
-  const officeRole = job.remote === "hybrid" || job.remote === "onsite" || (job.remote === "unclear" && (hasMetro || hasRegions));
-  if (wantOffice && officeRole) {
+  // Hybrid and onsite roles each need their own arrangement checked (Hybrid alone keeps onsite
+  // roles out). A specific-location role left unclear counts when either office arrangement is
+  // checked. All are restricted to the selected metro city area(s) and states when any are set.
+  const officeRole = (job.remote === "hybrid" && selected.includes("hybrid"))
+    || (job.remote === "onsite" && selected.includes("onsite"))
+    || (job.remote === "unclear" && wantOffice && (hasMetro || hasRegions));
+  if (officeRole) {
     return inMetro && countryOk;
   }
 
@@ -13770,14 +13772,15 @@ function restoreFoundJobs() {
     }
     const saved = JSON.parse(text || "null");
     if (!saved || !Array.isArray(saved.main) || !Array.isArray(saved.review)) return 0;
-    // Restored jobs pass the current location screens again, so a scanner update that screens out
-    // more jobs (abroad, not in English) also clears them from results found before it. Jobs now
-    // older than Posted within are dropped.
+    // Restored jobs pass the current location screens and work arrangement again, so a scanner
+    // update that screens out more jobs (abroad, not in English, an onsite role when only Remote and
+    // Hybrid are checked) also clears them from results found before it. Jobs now older than Posted
+    // within are dropped.
     const chosenAge = Number($("ageDays").value) || 30;
     let keep = job => isFresh(job.posted, chosenAge);
     try {
       const settings = currentLocationSettings();
-      keep = job => isFresh(job.posted, chosenAge) && !locationScreenReason(job, settings);
+      keep = job => isFresh(job.posted, chosenAge) && locationMatches(job, settings);
     } catch {}
     // Jobs these screens set aside are held, like a settings change's, so they can come back.
     const held = Array.isArray(saved.held) ? [...saved.held] : [];
