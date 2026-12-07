@@ -2295,7 +2295,7 @@
   </div>
 </section>
 
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-06" translate="no">2026-12-06</time><span translate="no">.2</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-06" translate="no">2026-12-06</time><span translate="no">.3</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 
 <script>
@@ -10495,13 +10495,14 @@ function hasOrderedTitleTokens(textTokens, termTokens, maxGap = 3) {
   }
   return false;
 }
-function hasAnyTitle(text, terms) {
+function hasAnyTitle(text, terms, wholeWords = false) {
   const t = titleNorm(text);
   const tokens = titleTokens(text);
+  const haystack = wholeWords ? ` ${t} ` : t;
   return terms.filter(term => {
     const q = titleNorm(term);
     if (!q) return false;
-    return t.includes(q) || hasOrderedTitleTokens(tokens, titleTokens(term));
+    return haystack.includes(wholeWords ? ` ${q} ` : q) || hasOrderedTitleTokens(tokens, titleTokens(term));
   });
 }
 function hasPhrase(text, term) {
@@ -10566,7 +10567,7 @@ function assertProfileLibraryCurrent() {
 function writeProfileLibrary(next) {
   if (settingsStorageProblem) throw new Error(settingsStorageProblem);
   assertProfileLibraryCurrent();
-  next = { ...next, entries: next.entries.map(compactProfile) };
+  next = { ...next, staffDefaultsUpdated: true, entries: next.entries.map(compactProfile) };
   const raw = JSON.stringify(next);
   if (raw !== profileLibraryRaw) localStorage.setItem(PROFILES_KEY, raw);
   profileLibraryRaw = raw;
@@ -10613,15 +10614,35 @@ function readProfileLibrary(raw) {
   }
   return stored;
 }
+// Early visits saved the starter keywords under "My search" without a template ID.
+// Use its original Primary titles to recognize that profile while preserving edited seniority lists.
+function upgradeTechnologySeniority(settings, template) {
+  const technology = PUBLIC_PROFILE_GROUPS[0][1][0];
+  const terms = value => (Array.isArray(value) ? value : String(value ?? "").split(/\r?\n/))
+    .map(value => String(value).trim()).filter(Boolean);
+  const same = (a, b) => a.length === b.length && a.map(titleNorm).sort().join("\n") === b.map(titleNorm).sort().join("\n");
+  const seniority = terms(settings.seniorityTerms);
+  if (same(seniority, ["Senior", "Lead", "Principal"]) &&
+      (template === technology.name || same(terms(settings.titleStrong), technology.settings.titleStrong))) {
+    return { ...settings, seniorityTerms:[...seniority, "Staff"] };
+  }
+  return settings;
+}
 function loadSearchSettings() {
   try {
     profileLibraryRaw = localStorage.getItem(PROFILES_KEY);
     if (profileLibraryRaw !== null) {
       profileLibrary = readProfileLibrary(profileLibraryRaw);
       activeProfileId = profileLibrary.defaultId;
-      // Profiles saved with every board written out are stored again as their changes, once.
-      if (profileLibrary.entries.some(profile => profile.settings.sourceList != null)) {
-        try { writeProfileLibrary(profileLibrary); } catch { /* kept as saved; tried again next visit */ }
+      const upgrade = !profileLibrary.staffDefaultsUpdated;
+      if (upgrade) {
+        profileLibrary = { ...profileLibrary, entries: profileLibrary.entries.map(profile => ({
+          ...profile, settings:upgradeTechnologySeniority(profile.settings, profile.template)
+        })) };
+      }
+      // This also compacts any source catalog that was saved as a full list.
+      if (upgrade || profileLibrary.entries.some(profile => profile.settings.sourceList != null)) {
+        try { writeProfileLibrary(profileLibrary); } catch { /* retry on the next visit */ }
       }
       return profileWithNewDefaults(profileLibrary.entries.find(profile => profile.id === activeProfileId).settings);
     }
@@ -10652,7 +10673,7 @@ function migrateLegacyCriteria(stored) {
   } else {
     mergeNewDefaultSources(stored);
   }
-  return stored;
+  return upgradeTechnologySeniority(stored);
 }
 // Merge in any newly-added default sources (e.g. aggregators, new companies)
 // so a saved list still picks up sources added in newer versions of the app.
@@ -11733,7 +11754,7 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
   let score = 0;
   const strongTitle = hasAnyTitle(title, criteria.titleStrong);
   const moderateTitle = hasAnyTitle(title, criteria.titleModerate);
-  const seniorTitle = hasAnyTitle(title, criteria.seniorityTerms);
+  const seniorTitle = hasAnyTitle(title, criteria.seniorityTerms, true);
   const bodyEvidenceHits = hasAny(body, criteria.bodyEvidence);
 
   const titleMatch = strongTitle.length ? "primary" : moderateTitle.length ? "related" : "";
@@ -13806,7 +13827,7 @@ async function runScout(criteria, interactive) {
 // screened out, are held when restored, as a settings change holds them (rescreenEarlier). Results saved for one tab only (FOUND_JOBS_KEY, before this change) are
 // read once if nothing else is saved.
 const FOUND_JOBS_KEY = `${STORAGE_KEY}:foundThisSession`;
-const FOUND_JOBS_RULES = 1;
+const FOUND_JOBS_RULES = 2;
 let foundJobsSavedAt = 0;
 let foundJobsRestored = Promise.resolve();
 function textFingerprint(text) {
@@ -13840,12 +13861,18 @@ function restoreFoundJobs() {
     // Hybrid are checked) also clears them from results found before it. Jobs now older than Posted
     // within are dropped.
     const chosenAge = Number($("ageDays").value) || 30;
-    if (saved.rules !== FOUND_JOBS_RULES) {
+    const heldJobs = Array.isArray(saved.held) ? saved.held : [];
+    const seniority = lines("seniorityTerms");
+    const seniorityChanged = saved.rules === 1 && [...saved.main, ...saved.review, ...heldJobs].some(job =>
+      hasAnyTitle(job.title, seniority, true).slice(0, 2).join("\n") !== (job.parts?.level?.words || []).join("\n"));
+    // The first cache migration tightened pay parsing. Later seniority updates keep posted pay.
+    const refreshPay = !saved.rules;
+    if (refreshPay || seniorityChanged) {
       const settings = { ...currentLocationSettings(), ...currentScoring(), compFloor:Number($("compFloor").value), requireSalaryRange:$("requireSalaryRange").checked };
       scanNation = nationOf(settings.locationCountry);
-      const checkPay = list => list.map(job => job.comp?.from === "field" ? job : { ...job, comp:parseComp(job.body) });
+      const checkPay = list => refreshPay ? list.map(job => job.comp?.from === "field" ? job : { ...job, comp:parseComp(job.body) }) : list;
       const { kept, held } = rescreenEarlier({ main:checkPay(saved.main), review:checkPay(saved.review) },
-        checkPay(Array.isArray(saved.held) ? saved.held : []), settings, currentCriteria(), chosenAge);
+        checkPay(heldJobs), settings, currentCriteria(), chosenAge);
       state.main = kept.main;
       state.review = kept.review;
       state.heldCandidates = held;
@@ -13859,7 +13886,7 @@ function restoreFoundJobs() {
       keep = job => isFresh(job.posted, chosenAge) && locationMatches(job, settings);
     } catch {}
     // Jobs these screens set aside are held, like a settings change's, so they can come back.
-    const held = Array.isArray(saved.held) ? [...saved.held] : [];
+    const held = [...heldJobs];
     const sort = list => list.filter(job => keep(job) || (held.push(job), false));
     state.main = sort(saved.main);
     state.review = sort(saved.review);
