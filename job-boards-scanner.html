@@ -1087,8 +1087,13 @@
   .dash-plat-done b { color:var(--ink); font-variant-numeric:tabular-nums; }
   .dash-plat-empty { color:var(--muted); white-space:normal !important; }
   @media (max-width:640px) { .dash-plat th:nth-child(3), .dash-plat td.dash-plat-note { display:none; } }
-  /* The four totals: one strip at the foot of the flow card. */
-  .dash-beat { display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); border:1px solid var(--line); border-radius:8px; }
+  /* Six totals in three cells at the foot of the flow card. Each cell holds a pair that trades
+     places every 5 seconds (rotateDashPairs); the shown tile has .is-shown. */
+  .dash-beat { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); border:1px solid var(--line); border-radius:8px; }
+  .dash-cell { display:grid; min-width:0; }
+  .dash-cell > .dash-tile { grid-area:1 / 1; transition:opacity .35s ease, visibility .35s; }
+  .dash-cell > .dash-tile:not(.is-shown) { opacity:0; visibility:hidden; }
+  @media (prefers-reduced-motion: reduce) { .dash-cell > .dash-tile { transition:none; } }
   .dash-tile { display:grid; grid-template-columns:minmax(0, 1fr) minmax(44px, 40%); column-gap:10px; align-items:center; padding:8px 12px; min-width:0; }
   .dash-tile > :not(svg) { grid-column:1; min-width:0; }
   .dash-tile > span, .dash-tile > small { grid-column:1 / -1; }
@@ -1098,16 +1103,14 @@
   .dash-spark .fill { fill:currentColor; opacity:.14; stroke:none; }
   /* The two all-time tiles draw one point per day; this names the line's unit. */
   .dash-spark-key { margin-left:auto; font-style:normal; font-weight:600; text-transform:none; letter-spacing:0; }
-  .dash-tile + .dash-tile { border-left:1px solid var(--line); }
+  .dash-cell + .dash-cell { border-left:1px solid var(--line); }
   .dash-tile > span { display:flex; flex-wrap:wrap; column-gap:6px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
   .dash-tile b { display:block; margin:2px 0 1px; font-size:21px; font-weight:800; color:var(--accent-strong); font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .dash-tile.main b { color:var(--green); }
   .dash-tile small { display:block; font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  /* Six totals: one row on any full-screen window (tighter type below 1240 px, as on a scaled
-     laptop or 1920 px screen at 150%), two rows of three on a narrow window, three rows of two on a phone. */
-  @media (max-width:1240px) { .dash-tile { padding:7px 9px; column-gap:6px; } .dash-tile > span { font-size:10px; letter-spacing:.03em; } .dash-tile b { font-size:19px; } .dash-tile small { font-size:11px; } }
-  @media (max-width:900px) { .dash-beat { grid-template-columns:repeat(3, minmax(0, 1fr)); } .dash-tile:nth-child(4) { border-left:0; } .dash-tile:nth-child(n+4) { border-top:1px solid var(--line); } }
-  @media (max-width:640px) { .dash-beat { grid-template-columns:repeat(2, minmax(0, 1fr)); } .dash-tile:nth-child(4) { border-left:1px solid var(--line); } .dash-tile:nth-child(odd) { border-left:0; } .dash-tile:nth-child(n+3) { border-top:1px solid var(--line); } }
+  /* Three cells in one row; tighter type on a narrow window, one cell per row on a phone. */
+  @media (max-width:900px) { .dash-tile { padding:7px 9px; column-gap:6px; } .dash-tile > span { font-size:10px; letter-spacing:.03em; } .dash-tile b { font-size:19px; } .dash-tile small { font-size:11px; } }
+  @media (max-width:560px) { .dash-beat { grid-template-columns:minmax(0, 1fr); } .dash-cell + .dash-cell { border-left:0; border-top:1px solid var(--line); } }
   .progress-meta {
     display:flex;
     justify-content:space-between;
@@ -2173,13 +2176,19 @@
             <div class="progress-fill" id="progressFill"></div>
           </div>
         </div>
-        <div class="dash-beat">
-          <div class="dash-tile" title="Every job posting the scanner has read from those boards in this browser, including postings older than Posted within, kept through refreshes and restarts. The line shows postings read each day for the last 30 days; today's point keeps rising until midnight."><svg class="dash-spark" id="dJobsSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Jobs checked, all time<em class="dash-spark-key">per day</em></span><b id="dJobs">&ndash;</b><small id="dJobsSub"></small></div>
-          <div class="dash-tile" title="Every job board the scanner has checked in this browser, kept through refreshes, closing the browser and restarts. Clearing this site's data in the browser resets it. The line shows boards checked each day for the last 30 days; today's point keeps rising until midnight."><svg class="dash-spark" id="dBoardsSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards checked, all time<em class="dash-spark-key">per day</em></span><b id="dBoards">&ndash;</b><small id="dBoardsSub">Click the magnifying glass to start</small></div>
-          <div class="dash-tile" title="Job postings the scanner has read in this browser since midnight, including postings older than Posted within. The line shows postings read each hour today. Below it: jobs that reached Main Candidates or the Review Queue's listed roles for the first time today."><svg class="dash-spark" id="dTodaySpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Jobs checked today<em class="dash-spark-key">per hour</em></span><b id="dToday">&ndash;</b><small id="dTodaySub"></small></div>
-          <div class="dash-tile" title="Boards checked in the last 60 minutes; in your first hour, the pace so far. Beneath it during a scan: boards checked per minute right now."><svg class="dash-spark" id="dHourSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards per hour</span><b id="dHour">&ndash;</b><small id="dHourSub"></small></div>
-          <div class="dash-tile" title="How old a job posting was when the scanner first found it for you: the typical (middle) value across new Main Candidates and listed Review Queue roles from the last 7 days. Lower means you saw jobs sooner after they were posted. Postings dated without a time are left out. Some boards date a refreshed posting as new, which reads early; a job that matches only after you change a setting reads late. The line shows each day's typical value."><svg class="dash-spark" id="dEarlySpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>How early you saw it<em class="dash-spark-key">per day</em></span><b id="dEarly">&ndash;</b><small id="dEarlySub"></small></div>
-          <div class="dash-tile"><svg class="dash-spark" id="dNextSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Time to next scan</span><b id="dNext">&ndash;</b><small id="dNextSub"></small></div>
+        <div class="dash-beat" id="dashBeat">
+          <div class="dash-cell">
+            <div class="dash-tile is-shown" title="Every job posting the scanner has read from those boards in this browser, including postings older than Posted within, kept through refreshes and restarts. The line shows postings read each day for the last 30 days; today's point keeps rising until midnight."><svg class="dash-spark" id="dJobsSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Jobs checked, all time<em class="dash-spark-key">per day</em></span><b id="dJobs">&ndash;</b><small id="dJobsSub"></small></div>
+            <div class="dash-tile" title="Every job board the scanner has checked in this browser, kept through refreshes, closing the browser and restarts. Clearing this site's data in the browser resets it. The line shows boards checked each day for the last 30 days; today's point keeps rising until midnight."><svg class="dash-spark" id="dBoardsSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards checked, all time<em class="dash-spark-key">per day</em></span><b id="dBoards">&ndash;</b><small id="dBoardsSub">Click the magnifying glass to start</small></div>
+          </div>
+          <div class="dash-cell">
+            <div class="dash-tile is-shown" title="Job postings the scanner has read in this browser since midnight, including postings older than Posted within. The line shows postings read each hour today. Below it: jobs that reached Main Candidates or the Review Queue's listed roles for the first time today."><svg class="dash-spark" id="dTodaySpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Jobs checked today<em class="dash-spark-key">per hour</em></span><b id="dToday">&ndash;</b><small id="dTodaySub"></small></div>
+            <div class="dash-tile" title="Boards checked in the last 60 minutes; in your first hour, the pace so far. Beneath it during a scan: boards checked per minute right now."><svg class="dash-spark" id="dHourSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards per hour</span><b id="dHour">&ndash;</b><small id="dHourSub"></small></div>
+          </div>
+          <div class="dash-cell">
+            <div class="dash-tile is-shown" title="How old a job posting was when the scanner first found it for you: the typical (middle) value across new Main Candidates and listed Review Queue roles from the last 7 days. Lower means you saw jobs sooner after they were posted. Postings dated without a time are left out. Some boards date a refreshed posting as new, which reads early; a job that matches only after you change a setting reads late. The line shows each day's typical value."><svg class="dash-spark" id="dEarlySpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>How early you saw it<em class="dash-spark-key">per day</em></span><b id="dEarly">&ndash;</b><small id="dEarlySub"></small></div>
+            <div class="dash-tile"><svg class="dash-spark" id="dNextSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Time to next scan</span><b id="dNext">&ndash;</b><small id="dNextSub"></small></div>
+          </div>
         </div>
       </div>
     </section>
@@ -16035,7 +16044,20 @@ function applyLinkChoices() {
   const query = params.toString();
   history.replaceState(history.state, "", location.pathname + (query ? `?${query}` : "") + location.hash);
 }
+// The dashboard's three cells each show one tile of a pair and switch together every 5 seconds.
+// Hovering or focusing the strip holds the current tiles so a tooltip or value can be read.
+function rotateDashPairs() {
+  const beat = $("dashBeat");
+  if (!beat) return;
+  setInterval(() => {
+    if (document.hidden || beat.matches(":hover, :focus-within")) return;
+    for (const cell of beat.querySelectorAll(".dash-cell")) {
+      for (const tile of cell.children) tile.classList.toggle("is-shown");
+    }
+  }, 5000);
+}
 function init() {
+  rotateDashPairs();
   populateCompFloorOptions();
   populateScanHourOptions();
   populateMetroOptions();
