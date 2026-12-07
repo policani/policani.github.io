@@ -1212,25 +1212,19 @@
   tr:last-child td { border-bottom:0; }
   .score { color:var(--green); font-weight:900; }
   .confidence { font-size:12px; color:var(--muted); }
-  .match-gap { display:block; margin-top:3px; font-size:11.5px; line-height:1.3; color:var(--muted); white-space:normal; }
+  .match-gap { display:block; margin-top:3px; font-size:11.5px; color:var(--muted); }
   .match-gap.is-held { color:var(--amber); }
   .why-cell { min-width:290px; }
   .why-cell .tag { margin:0 3px 3px 0; padding:1px 5px; font-weight:600; white-space:nowrap; }
   .why-cell .tag.why-got { border-color:var(--green-line); background:var(--green-soft); color:var(--green); }
   .why-cell .tag.why-off { border-color:var(--line); background:transparent; color:var(--muted); font-weight:500; }
   .why-cell .tag.why-miss { border-style:dashed; border-color:var(--muted); background:transparent; color:var(--muted); font-weight:500; }
-  .why-detail { display:inline-block; vertical-align:top; border:0; margin:0; padding:0; }
-  .why-detail[open] { display:block; }
-  .why-detail summary { cursor:pointer; list-style:none; min-height:24px; align-content:center; }
-  .why-detail summary::-webkit-details-marker { display:none; }
-  .why-detail summary::after { content:"+"; margin-left:5px; }
-  .why-detail[open] summary::after { content:"−"; }
-  .why-detail p { margin:1px 0 6px; font-size:12px; line-height:1.4; overflow-wrap:anywhere; }
   .coach-panel > .hint { max-width:900px; }
   .coach-list { list-style:none; margin:8px 0 10px; padding:0; display:grid; gap:6px; grid-template-columns:repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
   .coach-item { display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; padding:6px 10px; background:var(--paper); border:1px solid var(--line); border-radius:8px; }
   .coach-phrase { font-weight:700; color:var(--ink); margin-right:auto; }
   .coach-btn { padding:4px 9px; font-size:12px; }
+  .coach-done { opacity:.7; }
   .dash-head .clear-btn { margin-left:auto; align-self:center; padding:3px 12px; font-size:12px; }
   button.link-btn { background:none; border:0; padding:0; min-height:0; font:inherit; color:var(--accent-strong); text-decoration:underline; cursor:pointer; }
   .tag {
@@ -1247,6 +1241,7 @@
   }
   .risk { border-color:var(--amber-line); background:var(--amber-soft); color:var(--amber); }
   .bad { color:var(--red); }
+  .section-title { margin:16px 0 8px; font-weight:900; color:var(--accent-strong); }
   /* Main Candidates and the Review Queue: cards with the same header as the scan dashboard. */
   .result-card { margin-top:14px; }
   .result-card:empty { display:none; }
@@ -1254,11 +1249,9 @@
   .result-card table { border:0; border-radius:0; }
   .result-card .empty { border:0; padding:14px 4px 4px; text-align:left; background:none; }
   .coach-panel { margin-top:14px; background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:14px; box-shadow:var(--shadow); }
+  .coach-panel .section-title { margin:0 0 6px; font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
   .results-tools { display:flex; flex-wrap:wrap; gap:4px 14px; align-items:center; margin:14px 0 0; font-size:13px; }
   .results-tools label { display:inline-flex; gap:6px; align-items:center; margin:0; font-size:13px; color:var(--ink); }
-  .results-tools[hidden], .results-tools [hidden], .coach-panel[hidden], .coach-status:empty { display:none; }
-  .coach-toggle { padding:4px 9px; font-size:12px; }
-  .coach-status { margin:6px 0 0; }
   .results-tools input, .done-cell input { width:auto; margin:0; }
   .done-cell label { display:inline-flex; gap:5px; align-items:center; margin:0; font-size:12px; color:var(--accent-strong); white-space:nowrap; cursor:pointer; }
   tr.is-done > td { background:var(--done-bg); }
@@ -1277,7 +1270,7 @@
     .result-card tbody tr { display:grid; grid-template-columns:62px minmax(0, 1fr) auto auto; grid-template-areas:"match company done link" "match role role role" "match loc pay age" "match why why why"; gap:3px 12px; align-items:baseline; padding:10px 12px; border-bottom:1px solid var(--divider); }
     .result-card tbody tr:last-child { border-bottom:0; }
     .result-card tbody td { display:block; padding:0; border:0; min-width:0; }
-    .result-card td.c-match { grid-area:match; align-self:start; white-space:normal; overflow-wrap:anywhere; }
+    .result-card td.c-match { grid-area:match; align-self:start; }
     .result-card td.c-company { grid-area:company; }
     .result-card td.c-done { grid-area:done; justify-self:end; }
     .result-card td.c-link { grid-area:link; justify-self:end; font-weight:700; }
@@ -1339,8 +1332,7 @@
   .brand { flex:none; display:flex; align-items:center; }
   .brand h1 { font-size:18px; white-space:nowrap; }
   .summary { margin:2px 0 0; font-size:12px; overflow-wrap:anywhere; }
-  .toolbar { display:flex; gap:6px; flex-wrap:wrap; align-items:center; padding:7px 0; }
-  .topbar .tabs { margin-left:auto; }
+  .toolbar { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-left:auto; padding:7px 0; }
   .toolbar button { padding:6px 11px; font-size:13px; }
   /* Theme menu: four squares per option show the page, card, accent and button colors. Browsers with
      customizable selects (Chrome, Edge) draw them; others ignore the markup and show the plain list. */
@@ -1373,7 +1365,8 @@
   .sw-rose-cocoa { --s1:#E8B6B8; --s2:#FFF8F7; --s3:#5B4A42; --s4:#271f1c; }
   .sw-linen-taupe { --s1:#DED2D0; --s2:#FAF4F6; --s3:#6c5743; --s4:#7d6249; }
   .sw-espresso-cream { --s1:#E4DBD2; --s2:#FBF4EC; --s3:#632405; --s4:#421602; }
-  /* Give the labels room before wrapping the desktop toolbar. */
+  /* The header stays one thin row (see fitTopbar): when the toolbar would wrap, the title goes first,
+     then the Posted within label. Both stay available to screen readers; the menu keeps its tooltip. */
   .topbar.fit-brand .brand { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
   /* Toggles show a dot: hollow when off, filled when on. A running search and an available Stop are solid. */
   .toolbar button[aria-pressed]::before, .toolbar button.is-running::before {
@@ -1388,7 +1381,8 @@
   .toolbar #stopBtn:disabled:not(.is-busy) { opacity:var(--stop-idle-opacity); border-color:var(--stop-idle-line); background:var(--stop-idle-bg); color:var(--stop-idle-ink); }
   .toolbar #stopBtn:not(:disabled), .toolbar #stopBtn.is-busy { background:var(--stop); border-color:var(--stop-line); color:var(--button-ink); }
   .toolbar #stopBtn:hover:not(:disabled) { background:var(--stop-hover); }
-  .toolbar button.icon-btn { display:inline-flex; align-items:center; justify-content:center; line-height:1.2; white-space:nowrap; }
+  /* Continuous Scan (the magnifying glass) and Stop are icon buttons; their tooltips say what a click does. */
+  .toolbar button.icon-btn { display:inline-flex; align-items:center; justify-content:center; padding:5px 9px; line-height:0; }
   /* Header groups (2026-12-05): scan (Posted within, Continuous Scan, Stop) | Export | preferences
      (Sound Alerts, Theme, Language). Controls share one 30px height; quiet icons have no fill at rest,
      so nothing outside the tabs reads as selected. */
@@ -1427,36 +1421,27 @@
   /* A visible tooltip for keyboard focus, where the browser shows no title tooltip. */
   .focus-tip { position:fixed; z-index:20; max-width:280px; padding:5px 8px; border-radius:5px; background:var(--ink); color:var(--paper); font-size:12px; line-height:1.35; pointer-events:none; box-shadow:0 4px 12px rgba(0, 0, 0, .25); }
   html { scroll-padding-top:56px; }
-  @media (max-width:899px) {
-    .topbar { display:grid; grid-template-columns:minmax(0, 1fr); gap:0; }
+  /* Below 720px: two rows. Tabs and preferences on top; Posted within, scan, Stop and Export below. */
+  @media (max-width:719px) {
+    .topbar { display:grid; grid-template-columns:auto 1fr auto; column-gap:8px; grid-template-areas:"tabs . prefs" "scan scan export"; }
     .topbar .brand { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
-    .toolbar { flex-wrap:wrap; margin:0; padding:6px 0; }
-    .topbar .tabs { margin-left:0; }
-    .tab-list { flex-wrap:wrap; }
+    .toolbar { display:contents; }
+    .tabs { grid-area:tabs; }
+    .tb-prefs { grid-area:prefs; align-self:center; }
     .tb-sep { display:none; }
-    .tabs button { padding-inline:8px; }
+    .tb-scan { grid-area:scan; padding:6px 0; border-top:1px solid var(--line); }
+    .tb-scan .age-field { flex:1 1 auto; }
+    .tb-scan .age-field select { width:100%; }
+    #csvBtn { grid-area:export; align-self:center; justify-self:end; }
+    .topbar .scan-status { grid-column:1 / -1; }
     html { scroll-padding-top:100px; }
-  }
-  @media (max-width:540px) {
-    .tabs .tab-list { width:100%; }
-    .tabs .tab-list button { flex:1; flex-direction:column; gap:2px; padding:4px 2px; font-size:12px; }
-    .toolbar { gap:4px; }
-    .tb-scan { gap:4px; max-width:100%; flex-wrap:wrap; }
-    .toolbar button.icon-btn { padding-inline:5px; }
-    .toolbar #continuousBtn .scan-play { display:none; }
-    .toolbar .toolbar-age-select { max-width:96px; padding-right:4px; }
-    html { scroll-padding-top:130px; }
-  }
-  @media (max-width:360px) {
-    .toolbar .tb-scan svg { display:none; }
-    .toolbar .toolbar-age-select { max-width:84px; padding-left:6px; }
   }
   .toolbar button.icon-btn::before { display:none; }
   .toolbar #continuousBtn.is-running:not(:disabled) { cursor:pointer; }
   .toolbar #continuousBtn[aria-pressed="true"] .scan-glass circle { fill:currentColor; fill-opacity:.65; }
   .toolbar #continuousBtn.is-running .scan-glass { animation:scan-look 1.6s ease-in-out infinite; }
   /* A play triangle beside the magnifying glass says a click starts scanning (2026-12-06). */
-  .toolbar #continuousBtn { gap:4px; }
+  .toolbar #continuousBtn { gap:3px; }
   .toolbar #continuousBtn .scan-play { flex:none; margin-left:-1px; }
   /* Icons inside header buttons and tabs take no pointer events, so the pointer is always over the
      button itself: its tooltip shows anywhere on it, even while the magnifying glass moves. */
@@ -1483,19 +1468,12 @@
      A Continuous Scan line that asks you to act (fix a setting) stays visible; sound lines never do. */
   .scan-status:not(.needs-action) { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
   .tabs, .tab-list { display:flex; gap:2px; flex:0 1 auto; align-items:stretch; }
-  .tabs button { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-width:44px; padding:0 8px; line-height:1.2;
+  /* View tabs: four icons, one selected style (2026-12-05 header pass). Nothing else in the header uses it. */
+  .tabs button { display:inline-flex; align-items:center; justify-content:center; min-width:44px; padding:0 13px; line-height:0;
     background:transparent; border:0; border-top:3px solid transparent; border-bottom:3px solid transparent; border-radius:0; color:var(--muted); font-size:13px; }
   .tabs button:hover { color:var(--accent-strong); background:var(--tab-hover); }
   .tabs button[aria-selected="true"] { background:var(--tab-selected); color:var(--accent-strong); border-bottom-color:var(--accent-strong); }
   .tabs button:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
-  .dash-stages { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:6px; margin:12px 8px 0; font-size:12px; color:var(--muted); }
-  .dash-stages > div { display:flex; flex-direction:column; justify-content:space-between; }
-  .dash-stages b { display:block; margin-top:2px; color:var(--accent-strong); overflow-wrap:anywhere; }
-  .dashboard-status { margin:8px 0 0; color:var(--ink); font-size:13px; }
-  .dashboard-status:empty { display:none; }
-  .export-status { position:fixed; z-index:6; right:16px; bottom:16px; max-width:calc(100% - 32px); padding:9px 12px; border:1px solid var(--line); border-radius:8px; background:var(--paper); box-shadow:var(--shadow); }
-  .export-status:empty { display:none; }
-  .build-stamp { margin-top:20px; color:var(--muted); font-size:12px; }
   .config-view[hidden], .results-view[hidden], .analytics-view[hidden] { display:none; }
   .results-view .card + .card, .results-view > .card { margin-top:0; margin-bottom:14px; }
   .count { font-weight:600; color:var(--muted); }
@@ -1690,15 +1668,23 @@
   <div class="brand">
     <h1>Job Boards Scanner</h1>
   </div>
+  <div class="tabs">
+  <div class="tab-list" role="tablist" aria-label="View">
+    <button type="button" role="tab" id="tabSearch" class="tab-icon" aria-selected="true" aria-controls="resultsView" title="Search"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M9.5 6.5h11M9.5 12h11M9.5 17.5h11"/><g fill="currentColor"><circle cx="4.8" cy="6.5" r="1.4"/><circle cx="4.8" cy="12" r="1.4"/><circle cx="4.8" cy="17.5" r="1.4"/></g></svg><span class="sr-only">Search</span></button>
+    <button type="button" role="tab" id="tabAnalytics" class="tab-icon" aria-selected="false" aria-controls="analyticsView" tabindex="-1" title="Analytics"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 4v16h16"/><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M8.5 16.5v-4M12.5 16.5v-8M16.5 16.5v-6"/></svg><span class="sr-only">Analytics</span></button>
+    <button type="button" role="tab" id="tabConfig" class="tab-icon" aria-selected="false" aria-controls="configView" tabindex="-1" title="Configuration"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6A.5.5 0 0 0 14 2h-4a.5.5 0 0 0-.5.4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.7c0 .2.2.4.5.4h4c.2 0 .4-.2.5-.4l.4-2.7a7.4 7.4 0 0 0 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6L19.4 13zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg><span class="sr-only">Configuration</span></button>
+    <button type="button" role="tab" id="tabFeedback" class="tab-icon" aria-selected="false" aria-controls="feedbackView" tabindex="-1" title="Feedback"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.5 6h17v12h-17z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.8 6.3 12 13l8.2-6.7"/></svg><span class="sr-only">Feedback</span></button>
+  </div>
+  </div>
   <div class="toolbar">
     <div class="tb-group tb-scan">
     <label class="sr-only" for="ageDaysTop">Posted within</label>
     <span class="age-field"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></svg><select id="ageDaysTop" class="toolbar-age-select" title="Same setting as Posted within in Configuration"></select></span>
-    <button type="button" class="icon-btn" id="continuousBtn" aria-pressed="false" aria-describedby="continuousHelp" title="Continuous Scan: Off. Click to scan now and keep scanning during your scan hours."><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><g class="scan-glass" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></g></svg><svg class="scan-play" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>Continuous Scan</span></button>
-    <button type="button" class="warn icon-btn" id="stopBtn" disabled title="Stop the scan"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg><span>Stop</span></button>
+    <button type="button" class="icon-btn" id="continuousBtn" aria-pressed="false" aria-describedby="continuousHelp" title="Continuous Scan: Off. Click to scan now and keep scanning during your scan hours."><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><g class="scan-glass" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></g></svg><svg class="scan-play" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="sr-only">Continuous Scan</span></button>
+    <button type="button" class="warn icon-btn" id="stopBtn" disabled title="Stop the scan"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg><span class="sr-only">Stop</span></button>
     </div>
     <span class="tb-sep" aria-hidden="true"></span>
-    <button type="button" class="secondary icon-btn icon-quiet" id="csvBtn" title="Download Main Candidates and the Review Queue as a CSV file. Jobs marked Done are left out."><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 15.5v3A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-3"/></g></svg><span>Export</span></button>
+    <button type="button" class="secondary icon-btn icon-quiet" id="csvBtn" title="Download Main Candidates and the Review Queue as a CSV file. Jobs marked Done are left out."><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 15.5v3A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-3"/></g></svg><span class="sr-only">Export</span></button>
     <span class="tb-sep" aria-hidden="true"></span>
     <div class="tb-group tb-prefs">
     <button type="button" class="icon-btn icon-quiet sound-toggle" id="soundBtn" aria-pressed="false" aria-describedby="soundHelp" title="Sound Alerts: Off. Click to turn them on."><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" d="M3.5 9.3h3.6L11.6 5.6v12.8l-4.5-3.7H3.5z"/><g class="snd-waves" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14.8 9.2a4 4 0 0 1 0 5.6"/><path d="M17.6 6.5a7.8 7.8 0 0 1 0 11"/></g><g class="snd-mute" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></g></svg><span class="sr-only">Sound Alerts</span></button>
@@ -1731,14 +1717,6 @@
       </select>
     </div>
   </div>
-  <div class="tabs">
-  <div class="tab-list" role="tablist" aria-label="View">
-    <button type="button" role="tab" id="tabSearch" class="tab-icon" aria-selected="true" aria-controls="resultsView" title="Search"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M9.5 6.5h11M9.5 12h11M9.5 17.5h11"/><g fill="currentColor"><circle cx="4.8" cy="6.5" r="1.4"/><circle cx="4.8" cy="12" r="1.4"/><circle cx="4.8" cy="17.5" r="1.4"/></g></svg><span>Search</span></button>
-    <button type="button" role="tab" id="tabAnalytics" class="tab-icon" aria-selected="false" aria-controls="analyticsView" tabindex="-1" title="Analytics"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 4v16h16"/><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M8.5 16.5v-4M12.5 16.5v-8M16.5 16.5v-6"/></svg><span>Analytics</span></button>
-    <button type="button" role="tab" id="tabConfig" class="tab-icon" aria-selected="false" aria-controls="configView" tabindex="-1" title="Configuration"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6A.5.5 0 0 0 14 2h-4a.5.5 0 0 0-.5.4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.7c0 .2.2.4.5.4h4c.2 0 .4-.2.5-.4l.4-2.7a7.4 7.4 0 0 0 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6L19.4 13zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg><span>Configuration</span></button>
-    <button type="button" role="tab" id="tabFeedback" class="tab-icon" aria-selected="false" aria-controls="feedbackView" tabindex="-1" title="Feedback"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.5 6h17v12h-17z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.8 6.3 12 13l8.2-6.7"/></svg><span>Feedback</span></button>
-  </div>
-  </div>
   <p class="sr-only" id="continuousHelp">Turning Continuous Scan on starts a search now using your Posted within window, then starts the next scan 30 seconds after each one finishes (and at least 15 minutes after it started), repeating only during your Continuous Scan hours (set in Configuration), while this tab is open and awake. Each repeat checks your whole Posted within window again, so a job an employer lists late, under an earlier posting date, is still found. Turning it off lets a scan already in progress finish.</p>
   <p class="sr-only" id="soundHelp">On by default. New Main Candidates chime in any search mode; the Review Queue does not. Turning alerts on plays a test chime.</p>
   <p class="scan-status" id="soundStatus" role="status"></p>
@@ -1750,7 +1728,7 @@
     <div class="cfg-top-text">
       <h2 class="cfg-page-title view-title">Configuration</h2>
       <p class="cfg-intro view-intro">Settings save automatically in this browser. Continuous Scan uses them and switches to the Search view.</p>
-      <p class="cfg-start" id="cfgStart" hidden><b>Start here.</b> Add at least one Primary or Related title below, adjust your filters, then select Continuous Scan.</p>
+      <p class="cfg-start" id="cfgStart" hidden><b>Start here.</b> Add at least one Primary or Related title below, adjust your filters, then click the magnifying glass to start Continuous Scan.</p>
     </div>
   </div>
   <section class="cfg-section cfg-profiles" id="profilePanel" aria-labelledby="profileTitle">
@@ -2089,19 +2067,19 @@
         <div class="cfg-how-body">
           <p><b>Points.</b> Each Role match list has its own point value, set under the list. A title earns the larger of its Primary or Related points, Seniority words earn their points once, and Body evidence earns its points for each matching phrase, up to three. The salary minimum earns its points when a job posts a range that meets it; a job with no posted pay is scored on the other lists alone.</p>
           <p><b>Score.</b> The points a job earns, divided by the points it could earn from the lists you filled in, as a percentage. An empty list adds nothing, so it never counts against a job.</p>
-          <p><b>Routing.</b> Both lists require a Primary or Related title match. Jobs that reach the Main score and have a clear location go to Main Candidates. Jobs that reach the Review score, or have a Main score with an unclear location, go to the Review Queue. Hard stops, Where &amp; when, and Salary screen jobs out before scoring.</p>
+          <p><b>Routing.</b> Jobs at or above the Main candidate score go to Main Candidates, jobs at or above the Review queue score go to the Review Queue, and the rest are screened out. A job whose location is unclear goes to Review even with a Main score. Hard stops, Where &amp; when, and Salary screen jobs out before any scoring.</p>
         </div>
       </details>
       <div class="cfg-alert cfg-alert-warning" id="scoreOrderWarning" hidden></div>
       <div class="cfg-cols cfg-cols-2 cfg-thresholds">
         <div class="cfg-field">
           <label class="cfg-label" for="scoreMain">Main candidate score</label>
-          <p class="cfg-lead" id="scoreMain-help">Title matches at or above this percentage go to Main Candidates when their location is clear.</p>
+          <p class="cfg-lead" id="scoreMain-help">Jobs at or above this percentage go to Main Candidates. Raise it to make Main stricter.</p>
           <div class="cfg-pct"><input type="number" id="scoreMain" min="0" max="100" step="1" inputmode="numeric" aria-describedby="scoreMain-help"><span aria-hidden="true">%</span></div>
         </div>
         <div class="cfg-field">
           <label class="cfg-label" for="scoreReview">Review queue score</label>
-          <p class="cfg-lead" id="scoreReview-help">Title matches at or above this percentage that miss Main go to the Review Queue.</p>
+          <p class="cfg-lead" id="scoreReview-help">Jobs at or above this percentage that miss Main go to the Review Queue. The rest are screened out.</p>
           <div class="cfg-pct"><input type="number" id="scoreReview" min="0" max="100" step="1" inputmode="numeric" aria-describedby="scoreReview-help"><span aria-hidden="true">%</span></div>
         </div>
       </div>
@@ -2186,11 +2164,7 @@
       <div class="dash-card">
         <div class="dash-head">
           <h3>This scan: every posting it reads, and where it stops</h3>
-          <p><span id="flowDotColor">Teal</span> dots are postings moving through your filters. Each pile is what one check removed. Green dots are Main candidates. The funnel starts over with each scan.</p>
-        </div>
-        <div class="dash-stages" id="dStages">
-          <div>Read<b>0</b></div><div>In range<b>0</b></div>
-          <div>Past stops<b>0</b></div><div>Place &amp; pay<b>0</b></div><div>Main or Review<b>0</b></div>
+          <p><span id="flowDotColor">Teal</span> dots are postings moving through your filters. Each pile is what one check removed. Green dots are Main candidates. It starts over with each scan; the totals below keep adding up.</p>
         </div>
         <canvas class="dash-flow" id="dFlow" aria-hidden="true"></canvas>
         <p class="sr-only" id="dFlowText"></p>
@@ -2203,22 +2177,29 @@
             <div class="progress-fill" id="progressFill"></div>
           </div>
         </div>
-        <p class="dashboard-status" id="repeatStatus" role="status"></p>
-
+        <div class="dash-beat" id="dashBeat">
+          <div class="dash-cell">
+            <div class="dash-tile is-shown" title="Every job posting the scanner has read from those boards in this browser, including postings older than Posted within, kept through refreshes and restarts. The line shows postings read each day for the last 30 days; today's point keeps rising until midnight."><svg class="dash-spark" id="dJobsSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Jobs checked, all time<em class="dash-spark-key">per day</em></span><b id="dJobs">&ndash;</b><small id="dJobsSub"></small></div>
+            <div class="dash-tile" title="Every job board the scanner has checked in this browser, kept through refreshes, closing the browser and restarts. Clearing this site's data in the browser resets it. The line shows boards checked each day for the last 30 days; today's point keeps rising until midnight."><svg class="dash-spark" id="dBoardsSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards checked, all time<em class="dash-spark-key">per day</em></span><b id="dBoards">&ndash;</b><small id="dBoardsSub">Click the magnifying glass to start</small></div>
+          </div>
+          <div class="dash-cell">
+            <div class="dash-tile is-shown" title="Job postings the scanner has read in this browser since midnight, including postings older than Posted within. The line shows postings read each hour today. Below it: jobs that reached Main Candidates or the Review Queue's listed roles for the first time today."><svg class="dash-spark" id="dTodaySpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Jobs checked today<em class="dash-spark-key">per hour</em></span><b id="dToday">&ndash;</b><small id="dTodaySub"></small></div>
+            <div class="dash-tile" title="Boards checked in the last 60 minutes; in your first hour, the pace so far. Beneath it during a scan: boards checked per minute right now."><svg class="dash-spark" id="dHourSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards per hour</span><b id="dHour">&ndash;</b><small id="dHourSub"></small></div>
+          </div>
+          <div class="dash-cell">
+            <div class="dash-tile is-shown" title="How old a job posting was when the scanner first found it for you: the typical (middle) value across new Main Candidates and listed Review Queue roles from the last 7 days. Lower means you saw jobs sooner after they were posted. Postings dated without a time are left out. Some boards date a refreshed posting as new, which reads early; a job that matches only after you change a setting reads late. The line shows each day's typical value."><svg class="dash-spark" id="dEarlySpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>How early you saw it<em class="dash-spark-key">per day</em></span><b id="dEarly">&ndash;</b><small id="dEarlySub"></small></div>
+            <div class="dash-tile"><svg class="dash-spark" id="dNextSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Time to next scan</span><b id="dNext">&ndash;</b><small id="dNextSub"></small></div>
+          </div>
+        </div>
       </div>
     </section>
 
     <div class="results-tools" id="resultsTools" hidden>
-      <label id="hideDoneTool"><input type="checkbox" id="hideDone" checked> Hide done jobs</label>
-      <button type="button" class="secondary coach-toggle" id="coachToggle" aria-expanded="false" aria-controls="coachPanel" hidden>Title suggestions <span id="coachCount"></span></button>
-      <span class="hint" id="doneHelp">Tick Done on a job you've finished with, whether you applied or passed. It moves below the others and stays marked in this browser on this computer, even after a restart.</span>
-    </div>
-    <p class="hint coach-status" id="coachStatus" role="status"></p>
-    <div class="coach-panel" id="coachPanel" hidden>
-      <p class="hint" id="coachHelp"></p>
-      <ul class="coach-list" id="coachList"></ul>
+      <label><input type="checkbox" id="hideDone" checked> Hide done jobs</label>
+      <span class="hint">Tick Done on a job you've finished with, whether you applied or passed. It moves below the others and stays marked in this browser on this computer, even after a restart.</span>
     </div>
     <div id="mainResults" class="card result-card"></div>
+    <div id="coachPanel"></div>
     <div id="reviewResults" class="card result-card"></div>
 </main>
 
@@ -2245,22 +2226,6 @@
         <tbody id="dPlat"></tbody>
       </table>
     </div>
-  </div>
-  <div class="dash-card" aria-label="Scan activity">
-        <div class="dash-beat" id="dashBeat">
-          <div class="dash-cell">
-            <div class="dash-tile is-shown" title="Every job posting the scanner has read from those boards in this browser, including postings older than Posted within, kept through refreshes and restarts. The line shows postings read each day for the last 30 days; today's point keeps rising until midnight."><svg class="dash-spark" id="dJobsSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Jobs checked, all time<em class="dash-spark-key">per day</em></span><b id="dJobs">&ndash;</b><small id="dJobsSub"></small></div>
-            <div class="dash-tile" title="Every job board the scanner has checked in this browser, kept through refreshes, closing the browser and restarts. Clearing this site's data in the browser resets it. The line shows boards checked each day for the last 30 days; today's point keeps rising until midnight."><svg class="dash-spark" id="dBoardsSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards checked, all time<em class="dash-spark-key">per day</em></span><b id="dBoards">&ndash;</b><small id="dBoardsSub">Select Continuous Scan to start</small></div>
-          </div>
-          <div class="dash-cell">
-            <div class="dash-tile is-shown" title="Job postings this browser has read since midnight. The line shows postings read each hour today."><svg class="dash-spark" id="dTodaySpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Jobs checked today<em class="dash-spark-key">per hour</em></span><b id="dToday">&ndash;</b><small id="dTodaySub"></small></div>
-            <div class="dash-tile" title="Boards checked in the last 60 minutes; in your first hour, the pace so far. Beneath it during a scan: boards checked per minute right now."><svg class="dash-spark" id="dHourSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards per hour</span><b id="dHour">&ndash;</b><small id="dHourSub"></small></div>
-          </div>
-          <div class="dash-cell">
-            <div class="dash-tile is-shown" title="How old a job posting was when the scanner first found it for you: the typical (middle) value across new Main Candidates and listed Review Queue roles from the last 7 days. Lower means you saw jobs sooner after they were posted. Postings dated without a time are left out. Some boards date a refreshed posting as new, which reads early; a job that matches only after you change a setting reads late. The line shows each day's typical value."><svg class="dash-spark" id="dEarlySpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>How early you saw it<em class="dash-spark-key">per day</em></span><b id="dEarly">&ndash;</b><small id="dEarlySub"></small></div>
-            <div class="dash-tile"><svg class="dash-spark" id="dNextSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Time to next scan</span><b id="dNext">&ndash;</b><small id="dNextSub"></small></div>
-          </div>
-        </div>
   </div>
   <div id="diagnostics"></div>
   <section class="an-card" aria-labelledby="anLog">
@@ -2302,34 +2267,8 @@
   </div>
 </section>
 
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-07" translate="no">2026-12-07</time><span translate="no">.1</span></footer>
-<p class="export-status" id="exportStatus" role="status"></p>
-
 <script>
 const UI_STRINGS = [
-  ["Job postings this browser has read since midnight. The line shows postings read each hour today.", "Offres lues par ce navigateur depuis minuit. La courbe montre les offres lues chaque heure aujourd’hui.", "Ofertas leídas en este navegador desde medianoche. La línea muestra las ofertas leídas cada hora de hoy."],
-  ["Build", "Version", "Versión"],
-  ["The funnel starts over with each scan.", "L'entonnoir repart à zéro à chaque analyse.", "El embudo comienza de nuevo con cada escaneo."],
-  ["Scan activity", "Activité d'analyse", "Actividad de escaneo"],
-  ["In range", "Dans la période", "En el periodo"],
-  ["Past stops", "Critères passés", "Pasa los filtros"],
-  ["Place & pay", "Lieu et salaire", "Lugar y sueldo"],
-  ["Main or Review", "Principaux ou À revoir", "Principales o Revisión"],
-  ["Scan interrupted", "Analyse interrompue", "Escaneo interrumpido"],
-  ["Scanning now. Repeats resume at {0}.", "Analyse en cours. Les analyses reprennent à {0}.", "Escaneo en curso. Los escaneos se reanudan a las {0}."],
-  ["Continuous Scan resumes at {0}.", "L'analyse continue reprend à {0}.", "El escaneo continuo se reanuda a las {0}."],
-  ["Exported 1 job to CSV. Done jobs are excluded.", "1 offre exportée en CSV. Les offres terminées sont exclues.", "1 oferta exportada a CSV. Se excluyen las ofertas hechas."],
-  ["Exported {#0} jobs to CSV. Done jobs are excluded.", "{0} offres exportées en CSV. Les offres terminées sont exclues.", "{0} ofertas exportadas a CSV. Se excluyen las ofertas hechas."],
-  ["At or above your Main candidate score. Open a Why pill for details.", "Au score des candidats principaux ou au-dessus. Ouvrez une étiquette pour les détails.", "Con tu puntuación principal o más. Abre una etiqueta para ver los detalles."],
-  ["Title matches below your Main score, or held for a location check. Open a Why pill for details and missed points.", "Titres correspondants sous le score principal ou en attente de vérifier le lieu. Ouvrez une étiquette pour les détails et les points manquants.", "Títulos que coinciden y no llegan al puntaje principal o cuya ubicación requiere revisión. Abre una etiqueta para ver los detalles y los puntos faltantes."],
-  ["Both lists require a Primary or Related title match. Jobs that reach the Main score and have a clear location go to Main Candidates. Jobs that reach the Review score, or have a Main score with an unclear location, go to the Review Queue. Hard stops, Where & when, and Salary screen jobs out before scoring.", "Les deux listes exigent un titre principal ou connexe. Les offres au score principal dont le lieu est clair vont dans les candidats principaux. Celles au score de révision ou dont le lieu est incertain vont dans la file à revoir. Les critères éliminatoires, le lieu et le salaire sont vérifiés avant le pointage.", "Ambas listas requieren que coincida un título principal o relacionado. Las ofertas que alcanzan el puntaje principal y tienen una ubicación clara aparecen en Candidatos principales. Las que alcanzan el puntaje de revisión o tienen una ubicación sin confirmar aparecen en la cola de revisión. Los criterios eliminatorios, la ubicación y el sueldo se comprueban antes de puntuar."],
-  ["Title matches at or above this percentage go to Main Candidates when their location is clear.", "Les titres correspondants à ce pourcentage ou au-dessus vont dans les candidats principaux lorsque le lieu est clair.", "Los títulos que coinciden y alcanzan este porcentaje aparecen en Candidatos principales si la ubicación está clara."],
-  ["Title matches at or above this percentage that miss Main go to the Review Queue.", "Les titres correspondants qui atteignent ce pourcentage sans aller dans les candidats principaux vont dans la file à revoir.", "Los títulos que coinciden y alcanzan este porcentaje sin entrar en Candidatos principales aparecen en la cola de revisión."],
-  ["No Primary or Related title match", "Aucun titre principal ou connexe correspondant", "Sin coincidencia con un título principal o relacionado"],
-  ["Title suggestions", "Suggestions de titres", "Sugerencias de títulos"],
-  ["These phrases appear in {#0} or more titles whose descriptions matched your profile. Adding or excluding a phrase changes your next scan.", "Ces expressions apparaissent dans au moins {0} titres dont le descriptif correspond à votre profil. Les ajouts et exclusions s'appliquent à votre prochaine analyse.", "Estas frases aparecen en al menos {0} títulos cuyas descripciones coincidieron con tu perfil. Los cambios se aplican en tu próximo escaneo."],
-  ["Median posting age, last 7 days", "Âge médian des offres, 7 derniers jours", "Antigüedad mediana de las ofertas, últimos 7 días"],
-  ["Waiting for a dated match", "En attente d'une offre datée", "En espera de una coincidencia con fecha"],
   // Header and toolbar
   ["Search", "Recherche", "Búsqueda"],
   ["Analytics", "Analyses", "Análisis"],
@@ -2593,7 +2532,9 @@ const UI_STRINGS = [
   ["Scoring", "Pointage", "Puntuación"],
   ["A job's score is the share of the available points it earns from your Role match lists and salary minimum. Only lists you fill in count, so a primary title match can score 100% when titles are all you entered.", "Le score d'une offre est la part des points disponibles qu'elle obtient de vos listes Correspondance du poste et de votre salaire minimum. Seules les listes remplies comptent : un titre principal peut obtenir 100 % si vous n'avez saisi que des titres.", "La puntuación de una oferta es la parte de los puntos disponibles que obtiene de tus listas de Coincidencia del puesto y tu salario mínimo. Solo cuentan las listas que llenes, así que un título principal puede puntuar 100 % si solo ingresaste títulos."],
   ["Main candidate score", "Score des candidats principaux", "Puntuación de candidato principal"],
+  ["Jobs at or above this percentage go to Main Candidates. Raise it to make Main stricter.", "Les offres à ce pourcentage ou au-dessus vont dans les candidats principaux. Augmentez-le pour rendre Principaux plus strict.", "Las ofertas con este porcentaje o más van a candidatos principales. Súbelo para que Principales sea más estricto."],
   ["Review queue score", "Score de la file à revoir", "Puntuación de la cola de revisión"],
+  ["Jobs at or above this percentage that miss Main go to the Review Queue. The rest are screened out.", "Les offres à ce pourcentage ou au-dessus qui manquent Principaux vont dans la file à revoir. Les autres sont écartées.", "Las ofertas con este porcentaje o más que no llegan a Principales van a la cola de revisión. El resto se descarta."],
   ["Your lists add up to {#0} points.", "Vos listes totalisent {0} points.", "Tus listas suman {0} puntos."],
   ["A primary title match alone scores {#0}%.", "Un titre principal seul obtient {0} %.", "Un título principal por sí solo puntúa {0} %."],
   ["A related title match alone scores {#0}%.", "Un titre connexe seul obtient {0} %.", "Un título relacionado por sí solo puntúa {0} %."],
@@ -2647,7 +2588,7 @@ const UI_STRINGS = [
   ["Reset all settings…", "Réinitialiser tous les réglages…", "Restablecer toda la configuración…"],
   // Help popovers: a bold lead, then the explanation
   ["Start here.", "Commencez ici.", "Empieza aquí."],
-  ["Add at least one Primary or Related title below, adjust your filters, then select Continuous Scan.", "Ajoutez au moins un titre principal ou connexe, ajustez les filtres, puis sélectionnez Analyse continue.", "Agrega al menos un título principal o relacionado, ajusta los filtros y selecciona Escaneo continuo."],
+  ["Add at least one Primary or Related title below, adjust your filters, then click the magnifying glass to start Continuous Scan.", "Ajoutez au moins un titre principal ou connexe ci-dessous, ajustez vos filtres, puis cliquez sur la loupe pour lancer l'analyse continue.", "Agrega al menos un título principal o relacionado abajo, ajusta tus filtros y luego haz clic en la lupa para iniciar el escaneo continuo."],
   ["Primary titles.", "Titres principaux.", "Títulos principales."],
   ["Use one title keyword or phrase per entry. Multi-word phrases can also match titles with a short word gap, such as AI Manager matching AI Program Manager. Quotation marks are not required.", "Un mot-clé ou une expression de titre par entrée. Les expressions de plusieurs mots peuvent aussi correspondre avec un court écart, comme AI Manager pour AI Program Manager. Les guillemets ne sont pas nécessaires.", "Una palabra clave o frase de título por entrada. Las frases de varias palabras también pueden coincidir con un pequeño espacio entre palabras, como AI Manager con AI Program Manager. No hacen falta comillas."],
   ["Related titles.", "Titres connexes.", "Títulos relacionados."],
@@ -2667,6 +2608,7 @@ const UI_STRINGS = [
   ["Score.", "Score.", "Puntuación."],
   ["The points a job earns, divided by the points it could earn from the lists you filled in, as a percentage. An empty list adds nothing, so it never counts against a job.", "Les points obtenus par une offre, divisés par les points possibles avec les listes que vous avez remplies, en pourcentage. Une liste vide n'ajoute rien et ne pénalise donc jamais une offre.", "Los puntos que obtiene una oferta, divididos entre los que podría obtener con las listas que llenaste, como porcentaje. Una lista vacía no suma nada, así que nunca cuenta en contra de una oferta."],
   ["Routing.", "Orientation.", "Clasificación."],
+  ["Jobs at or above the Main candidate score go to Main Candidates, jobs at or above the Review queue score go to the Review Queue, and the rest are screened out. A job whose location is unclear goes to Review even with a Main score. Hard stops, Where & when, and Salary screen jobs out before any scoring.", "Les offres au score des candidats principaux ou au-dessus vont dans les candidats principaux, celles au score de la file à revoir ou au-dessus vont dans la file à revoir, et les autres sont écartées. Une offre dont le lieu est incertain va dans À revoir même avec un score Principaux. Critères éliminatoires, Où et quand, et Salaire écartent des offres avant tout pointage.", "Las ofertas con la puntuación de candidato principal o más van a candidatos principales, las que tienen la puntuación de la cola de revisión o más van a la cola de revisión, y el resto se descarta. Una oferta con ubicación poco clara va a Revisión aunque tenga puntuación de Principales. Criterios eliminatorios, Dónde y cuándo, y Salario descartan ofertas antes de puntuar."],
   // Time ranges once hours are converted (see uiTime)
   ["{#0} h to {#1} h", "{0} h à {1} h", "{0} h a {1} h"],
   ["{0}. m. to {1}. m.", "{0}. m. à {1}. m.", "{0}. m. a {1}. m."],
@@ -2704,26 +2646,38 @@ UI_STRINGS.push(
   ["Every job posting the scanner has read from those boards in this browser, including postings older than Posted within, kept through refreshes and restarts. The line shows postings read each day for the last 30 days; today's point keeps rising until midnight.",
    "Chaque offre lue sur ces sites dans ce navigateur, y compris les offres plus anciennes que la date de publication, conservée malgré les actualisations et les redémarrages. La courbe montre les offres lues chaque jour sur les 30 derniers jours ; le point d'aujourd'hui monte jusqu'à minuit.",
    "Cada oferta que el escáner leyó de esos portales en este navegador, incluidas las más antiguas que la fecha de publicación, conservada al recargar y reiniciar. La línea muestra las ofertas leídas cada día en los últimos 30 días; el punto de hoy sigue subiendo hasta la medianoche."],
-  ["Select Continuous Scan to start", "Sélectionnez Analyse continue pour commencer", "Selecciona Escaneo continuo para empezar"],
+  ["Click the magnifying glass to start", "Cliquez sur la loupe pour commencer", "Haz clic en la lupa para empezar"],
   ["Boards per hour", "Sites par heure", "Portales por hora"],
   ["Jobs checked today", "Offres vérifiées aujourd'hui", "Ofertas revisadas hoy"],
+  ["Job postings the scanner has read in this browser since midnight, including postings older than Posted within. The line shows postings read each hour today. Below it: jobs that reached Main Candidates or the Review Queue's listed roles for the first time today.", "Les offres que l'outil a lues dans ce navigateur depuis minuit, y compris celles plus anciennes que la date de publication choisie. La ligne montre les offres lues chaque heure aujourd'hui. En dessous : les offres arrivées pour la première fois aujourd'hui dans les candidats principaux ou parmi les postes listés de la file de revue.", "Las ofertas que el escáner ha leído en este navegador desde la medianoche, incluidas las anteriores a tu plazo de publicación. La línea muestra las ofertas leídas cada hora hoy. Debajo: las ofertas que llegaron por primera vez hoy a los candidatos principales o a los puestos listados de la cola de revisión."],
   ["per hour", "par heure", "por hora"],
   ["{#0} yesterday", "{0} hier", "{0} ayer"],
+  ["{#0} new matches · {1} yesterday", "{0} nouvelles correspondances · {1} hier", "{0} coincidencias nuevas · {1} ayer"],
+  ["1 new match · {0} yesterday", "1 nouvelle correspondance · {0} hier", "1 coincidencia nueva · {0} ayer"],
+  ["{#0} new matches", "{0} nouvelles correspondances", "{0} coincidencias nuevas"],
+  ["1 new match", "1 nouvelle correspondance", "1 coincidencia nueva"],
   ["Boards checked in the last 60 minutes; in your first hour, the pace so far. Beneath it during a scan: boards checked per minute right now.", "Les sites vérifiés dans les 60 dernières minutes ; pendant votre première heure, le rythme actuel. En dessous pendant une analyse : les sites vérifiés par minute en ce moment.", "Los portales revisados en los últimos 60 minutos; en tu primera hora, el ritmo actual. Debajo durante un escaneo: los portales revisados por minuto ahora."],
   ["{#0} a minute now", "{0} par minute en ce moment", "{0} por minuto ahora"],
   ["How early you saw it", "Délai de repérage", "Qué tan pronto la viste"],
   ["How old a job posting was when the scanner first found it for you: the typical (middle) value across new Main Candidates and listed Review Queue roles from the last 7 days. Lower means you saw jobs sooner after they were posted. Postings dated without a time are left out. Some boards date a refreshed posting as new, which reads early; a job that matches only after you change a setting reads late. The line shows each day's typical value.", "L'âge d'une offre quand l'outil l'a trouvée pour vous : la valeur typique (médiane) des nouveaux candidats principaux et des postes listés de la file de revue des 7 derniers jours. Plus c'est bas, plus vous avez vu les offres tôt après leur publication. Les offres datées sans heure sont exclues. Certains sites datent une offre rafraîchie comme nouvelle, ce qui paraît plus tôt ; une offre qui ne correspond qu'après un changement de réglage paraît plus tard. La ligne montre la valeur typique de chaque jour.", "La antigüedad de una oferta cuando el escáner la encontró para ti: el valor típico (la mediana) de los nuevos candidatos principales y de los puestos listados de la cola de revisión de los últimos 7 días. Cuanto más bajo, antes viste las ofertas tras su publicación. Se excluyen las ofertas con fecha pero sin hora. Algunos portales fechan una oferta renovada como nueva, lo que parece antes; una oferta que coincide solo tras cambiar un ajuste parece después. La línea muestra el valor típico de cada día."],
+  ["{#0} new matches, last 7 days", "{0} nouvelles correspondances, 7 derniers jours", "{0} coincidencias nuevas, últimos 7 días"],
+  ["1 new match, last 7 days", "1 nouvelle correspondance, 7 derniers jours", "1 coincidencia nueva, últimos 7 días"],
+  ["shows after your first new match", "s'affiche après votre première nouvelle correspondance", "aparece tras tu primera coincidencia nueva"],
   ["Time to next scan", "Avant la prochaine analyse", "Para el próximo escaneo"],
   ["Continuous Scan is off", "L'analyse continue est désactivée", "El escaneo continuo está desactivado"],
   ["at the pace so far", "au rythme actuel", "al ritmo actual"],
+  ["{#0} new this scan", "{0} nouveaux dans cette analyse", "{0} nuevos en este escaneo"],
   ["this scan ends in about {0}", "cette analyse se termine dans environ {0}", "este escaneo termina en unos {0}"],
   ["after this scan", "après cette analyse", "después de este escaneo"],
   ["in the last hour", "dans la dernière heure", "en la última hora"],
   ["Hide done jobs", "Masquer les offres terminées", "Ocultar ofertas hechas"],
   ["Tick Done on a job you've finished with, whether you applied or passed. It moves below the others and stays marked in this browser on this computer, even after a restart.", "Cochez Terminé sur une offre dont vous avez fini, que vous ayez postulé ou non. Elle passe sous les autres et reste marquée dans ce navigateur sur cet ordinateur, même après un redémarrage.", "Marca Hecho en una oferta que ya terminaste, te hayas postulado o no. Pasa debajo de las demás y queda marcada en este navegador en esta computadora, incluso tras reiniciar."],
   ["Main Candidates", "Candidats principaux", "Candidatos principales"],
+  ["At or above your Main candidate score, with a clear location", "Au score des candidats principaux ou au-dessus, avec un lieu clair", "Con tu puntuación de candidato principal o más, y una ubicación clara"],
+  ["At or above your Main candidate score, with a clear location · {#0} new this scan", "Au score des candidats principaux ou au-dessus, avec un lieu clair · {0} nouveaux dans cette analyse", "Con tu puntuación de candidato principal o más, y una ubicación clara · {0} nuevos en este escaneo"],
   ["No main candidates under the current filters.", "Aucun candidat principal avec les filtres actuels.", "No hay candidatos principales con los filtros actuales."],
   ["Review Queue", "File à revoir", "Cola de revisión"],
+  ["Below your Main score, or a Main score held back by location. Green: scored. Dashed: missed (hover for points). Amber: holds a job from Main", "Sous votre score Principaux, ou un score Principaux retenu à cause du lieu. Vert : obtenu. Pointillé : manqué (survolez pour les points). Ambre : retient une offre hors de Principaux", "Por debajo de tu puntuación de Principales, o una puntuación de Principales retenida por la ubicación. Verde: obtenido. Punteado: faltante (pasa el cursor para ver los puntos). Ámbar: impide que una oferta llegue a Principales"],
   ["No review candidates under the current filters.", "Aucune offre à revoir avec les filtres actuels.", "No hay ofertas en revisión con los filtros actuales."],
   ["Clear", "Effacer", "Borrar"],
   ["Clear {0}", "Effacer {0}", "Borrar {0}"],
@@ -2747,8 +2701,12 @@ UI_STRINGS.push(
   ["None planned: Continuous Scan is off.", "Aucune prévue : l'analyse continue est désactivée.", "Ninguno previsto: el escaneo continuo está desactivado."],
   ["None planned. Turn on Continuous Scan to scan back to back, {0}.", "Aucune prévue. Activez l'analyse continue pour enchaîner les analyses, {0}.", "Ninguno previsto. Activa el escaneo continuo para escanear seguido, {0}."],
   ["Starts 30 seconds after this one ends, and at least 15 minutes after it started (Continuous Scan).", "Commence 30 secondes après la fin de celle-ci, et au moins 15 minutes après son début (analyse continue).", "Empieza 30 segundos después de que termine este, y al menos 15 minutos después de que empezó (escaneo continuo)."],
+  ["Scan hours end at {0}, so the next one starts at {1}.", "Les heures d'analyse finissent à {0} : la prochaine commence à {1}.", "El horario de escaneo termina a las {0}, así que el siguiente empieza a las {1}."],
   ["In {0}, at {1}. Each repeat checks your whole Posted within window.", "Dans {0}, à {1}. Chaque reprise vérifie toute votre date de publication.", "En {0}, a las {1}. Cada repetición revisa toda tu fecha de publicación."],
   ["Today", "Aujourd'hui", "Hoy"],
+  ["{#0} scan · {#1} boards ·", "{0} analyse · {1} sites ·", "{0} escaneo · {1} portales ·"],
+  ["{#0} scans · {#1} boards ·", "{0} analyses · {1} sites ·", "{0} escaneos · {1} portales ·"],
+  ["new Main", "nouveaux principaux", "nuevos principales"],
   ["Each dot is 1% of this scan's boards:", "Chaque point représente 1 % des sites de cette analyse :", "Cada punto es el 1 % de los portales de este escaneo:"],
   ["Each dot is 1% of your boards:", "Chaque point représente 1 % de vos sites :", "Cada punto es el 1 % de tus portales:"],
   ["Checked", "Vérifiés", "Revisados"],
@@ -2779,9 +2737,9 @@ UI_STRINGS.push(
   ["about {0} left", "environ {0} restant", "faltan unos {0}"],
   ["steady pace, below the rate the site refused", "rythme régulier, sous le débit refusé par le site", "ritmo estable, por debajo del que rechazó el sitio"],
   ["the site allows {0} at a time", "le site en accepte {0} à la fois", "el sitio permite {0} a la vez"],
-  ["{#0} postings read. {#1} were posted before your date range, {#2} hit a hard stop, {#3} missed your location or salary, {#4} missed a title or score requirement. {#5} Main candidates and {#6} for Review this scan.",
-   "{0} offres lues. {1} ont été publiées avant votre période, {2} ont touché un critère éliminatoire, {3} ne correspondaient pas à votre lieu ou salaire, {4} ne répondaient pas aux exigences de titre ou de score. {5} candidats principaux et {6} à revoir dans cette analyse.",
-   "{0} ofertas leídas. {1} se publicaron antes de tu periodo, {2} tocaron un criterio eliminatorio, {3} no coincidieron con tu ubicación o salario, {4} no cumplieron un requisito de título o puntaje. {5} candidatos principales y {6} para revisión en este escaneo."],
+  ["{#0} postings read. {#1} were posted before your date range, {#2} hit a hard stop, {#3} missed your location or salary, {#4} scored below Review. {#5} Main candidates and {#6} for Review this scan.",
+   "{0} offres lues. {1} ont été publiées avant votre période, {2} ont touché un critère éliminatoire, {3} ne correspondaient pas à votre lieu ou salaire, {4} ont obtenu moins que À revoir. {5} candidats principaux et {6} à revoir dans cette analyse.",
+   "{0} ofertas leídas. {1} se publicaron antes de tu periodo, {2} tocaron un criterio eliminatorio, {3} no coincidieron con tu ubicación o salario, {4} puntuaron por debajo de Revisión. {5} candidatos principales y {6} para revisión en este escaneo."],
   ["{#0} boards not checked {1}", "{0} sites non vérifiés {1}", "{0} portales sin revisar {1}"],
   ["{#0} boards left", "{0} sites restants", "faltan {0} portales"],
   ["Starting up", "Démarrage", "Iniciando"],
@@ -2868,11 +2826,11 @@ UI_STRINGS.push(
   ["Mexico hiring not stated", "Recrutement au Mexique non précisé", "Contratación en México no indicada"],
   ["Scores as a Main candidate, but the location is unclear.", "Obtient le score d'un candidat principal, mais le lieu est incertain.", "Puntúa como candidato principal, pero la ubicación no es clara."],
   ["Scores as a Main candidate, but the posting doesn't say it hires in {0}.", "Obtient le score d'un candidat principal, mais l'offre ne dit pas qu'elle recrute {0}.", "Puntúa como candidato principal, pero la oferta no dice que contrate en {0}."],
+  ["Titles to sort from the Review Queue", "Titres à trier dans la file à revoir", "Títulos que ordenar de la cola de revisión"],
   ["Add to Related titles", "Ajouter aux titres connexes", "Agregar a títulos relacionados"],
   ["Exclude", "Exclure", "Excluir"],
-  ["Excluded {0}. Applies from the next scan.", "{0} est exclu dès la prochaine analyse.", "{0} se excluye desde el próximo escaneo."],
-  ["Added {0} to Related titles. Applies from the next scan.", "{0} est ajouté aux titres connexes dès la prochaine analyse.", "{0} se agrega a los títulos relacionados desde el próximo escaneo."],
-  ["This change could not be saved. Check Configuration.", "Cette modification n'a pas pu être enregistrée. Vérifiez la configuration.", "No se pudo guardar este cambio. Revisa Configuración."],
+  ["Excluded. Applies from the next scan.", "Exclu. S'applique dès la prochaine analyse.", "Excluido. Se aplica desde el próximo escaneo."],
+  ["Added to Related titles. Applies from the next scan.", "Ajouté aux titres connexes. S'applique dès la prochaine analyse.", "Agregado a títulos relacionados. Se aplica desde el próximo escaneo."],
 
   // Analytics
   ["Latest scan", "Dernière analyse", "Último escaneo"],
@@ -2967,11 +2925,20 @@ UI_STRINGS.push(
   ["Each scan's messages as they happened, newest at the bottom.", "Les messages de chaque analyse dans l'ordre, les plus récents en bas.", "Los mensajes de cada escaneo en orden, los más recientes abajo."],
   ["Read", "Lues", "Leídas"],
   ["Postings read", "Offres lues", "Ofertas leídas"],
+  ["In date range", "Dans la période", "En el periodo"],
+  ["Posted in your date range", "Publiées dans votre période", "Publicadas en tu periodo"],
+  ["Past hard stops", "Après les critères éliminatoires", "Tras los criterios eliminatorios"],
+  ["Past your hard stops", "Passent vos critères éliminatoires", "Pasan tus criterios eliminatorios"],
+  ["Location, salary", "Lieu, salaire", "Ubicación, salario"],
+  ["Fit your location and salary", "Correspondent à votre lieu et salaire", "Encajan con tu ubicación y salario"],
+  ["Scored", "Notées", "Puntuadas"],
+  ["Scored Main or Review", "Notées Principaux ou À revoir", "Puntuadas en Principales o Revisión"],
   ["Too old", "Trop anciennes", "Muy antiguas"],
-  ["Title or score", "Titre ou score", "Título o puntaje"],
+  ["Low score", "Score faible", "Puntuación baja"],
   ["Posted before your date range", "Publiées avant votre période", "Publicadas antes de tu periodo"],
   ["Your hard stops", "Vos critères éliminatoires", "Tus criterios eliminatorios"],
   ["Location or salary", "Lieu ou salaire", "Ubicación o salario"],
+  ["Score below Review", "Score sous À revoir", "Puntuación por debajo de Revisión"],
 );
 // Board health labels, alone and with their counts ("Timed out 3", "Timed out: 3").
 [["Fetched postings", "Offres récupérées", "Ofertas obtenidas"],
@@ -3099,6 +3066,7 @@ UI_STRINGS.push(
   ["Switch on at least one platform in Sources to run a search.", "Activez au moins une plateforme dans Sources pour lancer une recherche.", "Activa al menos una plataforma en Fuentes para buscar."],
   ["Continuous Scan was on when this scanner last closed, so it is back on.", "L'analyse continue était activée à la dernière fermeture : elle est réactivée.", "El escaneo continuo estaba activado la última vez que se cerró, así que se reactivó."],
   ["Continuous Scan is on ({0}). The next scan starts when this one finishes. Keep this tab open and awake.", "L'analyse continue est activée ({0}). La prochaine analyse commence à la fin de celle-ci. Gardez cet onglet ouvert et actif.", "El escaneo continuo está activado ({0}). El próximo escaneo empieza cuando termine este. Mantén esta pestaña abierta y activa."],
+  ["Continuous Scan is on. Scan hours end at {0}, so the next scan starts at {1}.", "L'analyse continue est activée. Les heures d'analyse finissent à {0} : la prochaine commence à {1}.", "El escaneo continuo está activado. El horario termina a las {0}, así que el próximo escaneo empieza a las {1}."],
   ["Continuous Scan is on ({0}). Next scan at {1}. Keep this tab open and awake.", "L'analyse continue est activée ({0}). Prochaine analyse à {1}. Gardez cet onglet ouvert et actif.", "El escaneo continuo está activado ({0}). Próximo escaneo a las {1}. Mantén esta pestaña abierta y activa."],
   ["Continuous Scan stopped. Check titles and sources in Configuration.", "Analyse continue arrêtée. Vérifiez les titres et les sources dans Configuration.", "Escaneo continuo detenido. Revisa los títulos y las fuentes en Configuración."],
   ["Stop the current scan and turn off Continuous Scan before resetting settings.", "Arrêtez l'analyse en cours et désactivez l'analyse continue avant de réinitialiser les réglages.", "Detén el escaneo actual y desactiva el escaneo continuo antes de restablecer la configuración."],
@@ -3865,7 +3833,7 @@ function setRunButtons(running, phase = "") {
   stop.setAttribute("aria-busy", String(phase === "stopping"));
   const stopTitle = phase === "stopping" ? "Stopping\u2026" : "Stop the scan";
   if (stop.title !== stopTitle && stop.title !== uiText(stopTitle)) stop.title = stopTitle;
-  stop.querySelector("span").textContent = phase === "stopping" ? "Stopping\u2026" : "Stop";
+  stop.querySelector(".sr-only").textContent = phase === "stopping" ? "Stopping\u2026" : "Stop";
   clearTimeout(readyTimer);
   if (phase === "ready") {
     void scan.offsetWidth;
@@ -9442,7 +9410,7 @@ function roleTemplate(name, titleStrong, titleModerate, bodyEvidence, options = 
     name,
     settings: {
       titleStrong, titleModerate, bodyEvidence,
-      seniorityTerms: ["Senior", "Lead", "Principal", "Staff"],
+      seniorityTerms: ["Senior", "Lead", "Principal"],
       titleExclude: ["Internship"],
       ageDays: "7",
       ...options
@@ -10132,6 +10100,7 @@ function nationMetros(nation, regions = []) {
 
 const state = {
   main: [],
+  newMain: new Set(),
   review: [],
   suppressed: [],
   errors: [],
@@ -10234,17 +10203,12 @@ function clearLog() {
   $("log").textContent = "";
 }
 function updateProgress(done, total, label) {
+  // Under Continuous Scan the dashboard shows coverage (boards checked in the last hour) instead.
+  if (scanDash.coverageMode()) return;
   const pct = total ? Math.round((done / total) * 100) : 0;
-  if (!scanDash.coverageMode()) showProgress(pct, label || "Idle", `${pct}% (${done}/${total || 0})`);
-}
-let displayedProgress = null;
-function showProgress(pct, label, text) {
-  displayedProgress = { pct, label, text };
   $("progressFill").style.width = Math.max(0, Math.min(100, pct)) + "%";
-  for (const [id, value] of [["progressLabel", label], ["progressPct", text]]) {
-    const el = $(id);
-    if (el.textContent !== value && el.textContent !== uiText(value)) el.textContent = value;
-  }
+  $("progressPct").textContent = `${pct}% (${done}/${total || 0})`;
+  $("progressLabel").textContent = label || "Idle";
 }
 function money(n) {
   return n ? "$" + Math.round(n / 1000) + "K" : "unknown";
@@ -10627,7 +10591,7 @@ function assertProfileLibraryCurrent() {
 function writeProfileLibrary(next) {
   if (settingsStorageProblem) throw new Error(settingsStorageProblem);
   assertProfileLibraryCurrent();
-  next = { ...next, staffDefaultsUpdated: true, entries: next.entries.map(compactProfile) };
+  next = { ...next, entries: next.entries.map(compactProfile) };
   const raw = JSON.stringify(next);
   if (raw !== profileLibraryRaw) localStorage.setItem(PROFILES_KEY, raw);
   profileLibraryRaw = raw;
@@ -10674,35 +10638,15 @@ function readProfileLibrary(raw) {
   }
   return stored;
 }
-// Early visits saved the starter keywords under "My search" without a template ID.
-// Use its original Primary titles to recognize that profile while preserving edited seniority lists.
-function upgradeTechnologySeniority(settings, template) {
-  const technology = PUBLIC_PROFILE_GROUPS[0][1][0];
-  const terms = value => (Array.isArray(value) ? value : String(value ?? "").split(/\r?\n/))
-    .map(value => String(value).trim()).filter(Boolean);
-  const same = (a, b) => a.length === b.length && a.map(titleNorm).sort().join("\n") === b.map(titleNorm).sort().join("\n");
-  const seniority = terms(settings.seniorityTerms);
-  if (same(seniority, ["Senior", "Lead", "Principal"]) &&
-      (template === technology.name || same(terms(settings.titleStrong), technology.settings.titleStrong))) {
-    return { ...settings, seniorityTerms:[...seniority, "Staff"] };
-  }
-  return settings;
-}
 function loadSearchSettings() {
   try {
     profileLibraryRaw = localStorage.getItem(PROFILES_KEY);
     if (profileLibraryRaw !== null) {
       profileLibrary = readProfileLibrary(profileLibraryRaw);
       activeProfileId = profileLibrary.defaultId;
-      const upgrade = !profileLibrary.staffDefaultsUpdated;
-      if (upgrade) {
-        profileLibrary = { ...profileLibrary, entries: profileLibrary.entries.map(profile => ({
-          ...profile, settings:upgradeTechnologySeniority(profile.settings, profile.template)
-        })) };
-      }
-      // This also compacts any source catalog that was saved as a full list.
-      if (upgrade || profileLibrary.entries.some(profile => profile.settings.sourceList != null)) {
-        try { writeProfileLibrary(profileLibrary); } catch { /* retry on the next visit */ }
+      // Profiles saved with every board written out are stored again as their changes, once.
+      if (profileLibrary.entries.some(profile => profile.settings.sourceList != null)) {
+        try { writeProfileLibrary(profileLibrary); } catch { /* kept as saved; tried again next visit */ }
       }
       return profileWithNewDefaults(profileLibrary.entries.find(profile => profile.id === activeProfileId).settings);
     }
@@ -10733,7 +10677,7 @@ function migrateLegacyCriteria(stored) {
   } else {
     mergeNewDefaultSources(stored);
   }
-  return upgradeTechnologySeniority(stored);
+  return stored;
 }
 // Merge in any newly-added default sources (e.g. aggregators, new companies)
 // so a saved list still picks up sources added in newer versions of the app.
@@ -10850,14 +10794,14 @@ function syncAgeMirror() {
   }
   mirror.value = source.value;
 }
-// Desktop keeps the toolbar ahead of the tabs on one row when possible. Narrower layouts wrap
-// below the scan controls. Give up the brand before wrapping the tabs on desktop.
+// Keeps the header one row on desktop widths: tabs beside the title, buttons on the right. If the
+// buttons would wrap, the title gives way. Below 720px the header is two rows by design (CSS).
 function fitTopbar() {
   const bar = document.querySelector(".topbar"), tabs = bar?.querySelector(".tabs"), tools = bar?.querySelector(".toolbar");
   if (!tabs || !tools) return;
   bar.classList.remove("fit-brand");
-  if (matchMedia("(max-width:899px)").matches) return;
-  const wrapped = () => tabs.getBoundingClientRect().top > tools.getBoundingClientRect().top + 4;
+  if (matchMedia("(max-width:719px)").matches) return;
+  const wrapped = () => tools.getBoundingClientRect().top > tabs.getBoundingClientRect().top + 4;
   if (wrapped()) bar.classList.add("fit-brand");
   if (wrapped()) bar.classList.remove("fit-brand");
 }
@@ -10929,18 +10873,6 @@ const SORT_DEFAULT_DIR = {
 };
 // Results open newest first (Age, youngest to oldest); click a column header to sort another way.
 const DEFAULT_TABLE_SORT = { key: "age", dir: "asc" };
-const TABLE_SORT_KEY = `${STORAGE_KEY}:tableSort`;
-function restoreTableSort() {
-  try {
-    const saved = JSON.parse(sessionStorage.getItem(TABLE_SORT_KEY) || "{}");
-    for (const target of RESULT_TARGETS) {
-      const sort = saved[target];
-      if (sort && Object.hasOwn(SORT_ACCESSORS, sort.key) && ["asc", "desc"].includes(sort.dir)) {
-        (state.tableSort ||= {})[target] = sort;
-      }
-    }
-  } catch { /* sort defaults to posting age */ }
-}
 function sortRows(list, key, dir) {
   const acc = SORT_ACCESSORS[key] || SORT_ACCESSORS.match;
   const compare = (a, b) => {
@@ -10965,7 +10897,6 @@ function sortTable(target, key) {
     ? (cur.dir === "asc" ? "desc" : "asc")
     : (SORT_DEFAULT_DIR[key] || "asc");
   state.tableSort[target] = { key, dir };
-  try { sessionStorage.setItem(TABLE_SORT_KEY, JSON.stringify(state.tableSort)); } catch { /* this page keeps its sort */ }
   const t = (state.tables || {})[target];
   if (t) renderTable(t.list, t.title, target, t.emptyText);
 }
@@ -11032,8 +10963,6 @@ function payCurrencyOf(cur, after = "") {
   return "";
 }
 const PAY_SCALE_AFTER_RX = /^\s*(?:million|billion|mm|bn|[mb])\b|^\s*\+?\s*(?:%|(?:percent|employees|people|customers|users|members|clients|accounts|locations|stores|countries|hours|years|months|days|pounds|lbs)\b)/i;
-const BARE_PAY_LABEL_RX = /\b(?:salary|compensation|pay|wages?|hourly rate|annual rate|salario|sueldo|remuneraci[oó]n|compensaci[oó]n)(?:\s+(?:range|band|for this (?:role|position)|is|of|from|between|starting at|de|entre|es))*[\s:=(]*$/i;
-const BARE_PAY_PERIOD_RX = /^\s*(?:(?:per|a|an|\/)\s*(?:hour|hr|year|yr|annum)|hourly|annual(?:ly)?|yearly|por (?:hora|año)|al año)\b/i;
 const PAY_AMOUNT = String.raw`(US\$|USD\s*\$?|CA\$|C\$|CAD\s*\$?|MX\$|MXN\s*\$?|\$)?\s?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s?(k\b|thousand\b)?`;
 const PAY_RANGE_RX = new RegExp(`(?<![\\w,.$])${PAY_AMOUNT}(\\s*(?:-|\\bto\\b|\\bthrough\\b|\\band\\b)\\s*|\\s+(?=US\\$|USD|CA\\$|C\\$|CAD|MX\\$|MXN|\\$))${PAY_AMOUNT}`, "gi");
 // Spanish ranges also read "de $30,000 a $40,000" and "hasta".
@@ -11055,7 +10984,7 @@ function payPeriodNear(before, after) {
   }
   return "";
 }
-function parseComp(text, from = "description") {
+function parseComp(text) {
   const src = String(text || "").replace(/[‐-―−]/g, "-").replace(/ /g, " ");
   if (!/\d/.test(src)) return null;
   const found = [];
@@ -11078,7 +11007,7 @@ function parseComp(text, from = "description") {
     const per = PAY_PER_YEAR[period || "year"];
     const low = Math.round(lowRaw * per), high = Math.round(highRaw * per);
     if (!(low >= 15000 && high <= maxPay && high >= low)) return false;
-    found.push({ low, high, display: display.replace(/\s+/g, " ").trim(), currency: currency || home, period: "year", from, context, single, marked });
+    found.push({ low, high, display: display.replace(/\s+/g, " ").trim(), currency: currency || home, period: "year", from: "description", context, single, marked });
     return true;
   };
   // A figure pair that is not a range ("Region 1 $150,000") gives up its second figure, so the scan
@@ -11098,7 +11027,7 @@ function parseComp(text, from = "description") {
     if (notPay(before, after) || otherDollar(currency)) { taken.push([m.index, m.index + m[0].length]); return "taken"; }
     const context = payContext(before.slice(-60));
     const marked = Boolean(cur1 || cur2 || currency);
-    if (!marked && !BARE_PAY_LABEL_RX.test(before)) return "skip";
+    if (!marked && !context) return "skip";
     // Bare numbers with a leading zero are codes, not pay: Colorado's pay law "SB 19-085" sits
     // right beside "compensation range" in many postings.
     if (!marked && (/^0\d/.test(num1) || /^0\d/.test(num2))) return "skip";
@@ -11110,7 +11039,7 @@ function parseComp(text, from = "description") {
     if (Math.max(a, b) < 1000) {
       // Bare small figures (no currency) count only with a pay period beside them: "10-15" or
       // "40-60" near "pay" or "base" is as likely a percentage, accounts or a section number.
-      if (!marked && !BARE_PAY_PERIOD_RX.test(after) && !/\bhourly (?:pay|rate)[\s:=(]*$/i.test(before)) return "skip";
+      if (!marked && !period) return "skip";
       if (period === "hour" || (!period && Math.max(a, b) <= 250 && context)) period = "hour";
       else if ((!period || period === "year") && context && Math.min(a, b) >= 30) { a *= 1000; b *= 1000; period = "year"; }
       else return "skip";
@@ -11134,8 +11063,9 @@ function parseComp(text, from = "description") {
     keep(n, n, period || "year", lead + m[0], true, true, currency);
   }
   if (!found.length) return null;
-  // Prefer explicit currency, then a range, then a figure next to pay words.
-  found.sort((x, y) => (y.marked - x.marked) || (x.single - y.single) || (y.context - x.context) || (y.high - x.high));
+  // A range beats a single figure, figures with a currency beat bare ones, a figure next to pay
+  // words beats one without, then the highest.
+  found.sort((x, y) => (x.single - y.single) || (y.marked - x.marked) || (y.context - x.context) || (y.high - x.high));
   const { context, single, marked, ...best } = found[0];
   return best;
 }
@@ -11814,11 +11744,12 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
   let score = 0;
   const strongTitle = hasAnyTitle(title, criteria.titleStrong);
   const moderateTitle = hasAnyTitle(title, criteria.titleModerate);
-  const seniorTitle = hasAnyTitle(title, criteria.seniorityTerms, true);
+  const seniorTitle = hasAnyTitle(title, criteria.seniorityTerms);
   const bodyEvidenceHits = hasAny(body, criteria.bodyEvidence);
 
+  if (strongTitle.length || moderateTitle.length || seniorTitle.length) stats.titleMatched++;
+
   const titleMatch = strongTitle.length ? "primary" : moderateTitle.length ? "related" : "";
-  if (titleMatch) stats.titleMatched++;
   // stop: which check screened the job out (hard stops, then location and salary, then score).
   let stop = "hard";
   let parts = null; // the score's pieces, for the results table (set once the job is scored)
@@ -11862,7 +11793,7 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
   gates.seniority = Boolean(seniorTitle.length);
   gates.evidence = evidenceCount > 0;
   gates.salary = salaryCounts && hasSalaryRange && salaryMatchesSelection;
-  if (gates.title) stats.titleRouted++;
+  if (gates.title || gates.evidence) stats.titleRouted++;
 
   if (strongTitle.length) signals.push("primary title: " + strongTitle.slice(0, 2).join(", "));
   if (!strongTitle.length && moderateTitle.length) signals.push("related title: " + moderateTitle.slice(0, 2).join(", "));
@@ -11890,7 +11821,6 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
   };
 
   stop = "score";
-  if (!titleMatch) return finish("suppressed", NO_TITLE_MATCH);
   if (rounded < reviewScore && rounded < mainScore) return finish("suppressed", "below the Review queue score");
   const locationGate = screenCandidateLocation(job, body);
   if (locationGate.decision === "REVIEW") {
@@ -12166,7 +12096,7 @@ async function fetchRecruitee(slug, ageDays) {
     const s = j.salary;
     const fieldComp = s && typeof s === "object"
       ? payRange(s.min, s.max, { hour: "hour", day: "day", week: "week", month: "month", year: "year" }[String(s.period || "year").toLowerCase()], s.currency || "USD")
-      : s ? parseComp(`Salary: ${s}`, "field") : null;
+      : s ? parseComp(`Salary: ${s}`) : null;
     if (fieldComp) fieldComp.from = "field";
     return baseJob(j.company_name || slug, j.title || j.sharing_title || "", "recruitee", j.careers_url || j.careers_apply_url || "", location, posted, body, fieldComp || parseComp(body), remote);
   });
@@ -12302,7 +12232,7 @@ async function fetchBreezy(slug, ageDays) {
     const id = j._id || j.id || j.friendly_id || "";
     const url = j.url || (id ? `https://${slug}.breezy.hr/p/${id}` : "");
     // Breezy's list carries a free-text salary field ("$80,000 - $100,000 / yr").
-    const comp = (j.salary ? parseComp(`Salary: ${j.salary}`, "field") : null) || parseComp(body);
+    const comp = (j.salary ? parseComp(`Salary: ${j.salary}`) : null) || parseComp(body);
     if (comp && j.salary) comp.from = "field";
     return baseJob(slug, j.name || "", "breezy", url, location, posted, body, comp, remote, j.company?.name);
   });
@@ -12608,7 +12538,7 @@ async function fetchRemotive() {
   for (const j of data.jobs || []) {
     const location = j.candidate_required_location || "Remote";
     const body = words(j.description || "");
-    const fieldComp = j.salary ? parseComp(`Salary: ${j.salary}`, "field") : null;
+    const fieldComp = j.salary ? parseComp(`Salary: ${j.salary}`) : null;
     if (fieldComp) fieldComp.from = "field";
     const comp = fieldComp || parseComp(body);
     jobs.push(baseJob(j.company_name || "Unknown", j.title || "", "remotive", j.url || "", location, String(j.publication_date || ""), body, comp, himalayasRemoteClass(location, body)));
@@ -12736,19 +12666,21 @@ async function fetchSource(src, criteria, settings = {}) {
 // what's left, each platform's status, and four totals. Text refreshes once a second from counters
 // the scan already keeps. The flow animates only while a scan runs and the tab is visible, at
 // about 30 frames a second, with at most 600 dots on screen, so it adds no real load.
-// Colors come from the page's own palette. The tab keeps a compact snapshot for Back and reload.
+// Colors come from the page's own palette. Today's scans are kept for this browser tab
+// (sessionStorage).
 const scanDash = (() => {
-  const VIEW_KEY = `${STORAGE_KEY}:scanView`;
-  let run = null;
-  let savedPosition = null;
+  const TODAY_KEY = `${STORAGE_KEY}:scansToday`;
+  let run = null, scans = [];
   const els = {};
   const fmt = n => Math.round(n).toLocaleString();
   const clock = ms => {
     const s = Math.max(0, Math.round(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, sec = s % 60;
     return (h ? `${h}:${String(m).padStart(2, "0")}` : `${m}`) + `:${String(sec).padStart(2, "0")}`;
   };
+  const timeOfDay = ms => new Date(ms).toLocaleTimeString([], { hour:"numeric", minute:"2-digit" });
   const set = (el, text) => { if (el && el.textContent !== text && el.textContent !== uiText(text)) el.textContent = text; };
   const html = (el, markup) => { if (el && el.innerHTML !== markup) el.innerHTML = markup; };
+  const dayStart = (ms = Date.now()) => new Date(ms).setHours(0, 0, 0, 0);
   const name = p => PLATFORM_NAMES[p] || p.charAt(0).toUpperCase() + p.slice(1);
   const names = list => list.length > 3 ? `${list.length} platforms` : list.map(name).join(" and ");
   const reduced = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches:false };
@@ -12765,9 +12697,8 @@ const scanDash = (() => {
       cx = cv && cv.getContext ? cv.getContext("2d") : null;
       if (!cx) { cv = null; return; }
       palette();
-      const resize = () => { L = null; parts.length = 0; inflight = 0; draw(); };
-      if (window.ResizeObserver) new ResizeObserver(resize).observe(cv);
-      else window.addEventListener("resize", resize);
+      if (window.ResizeObserver) new ResizeObserver(() => { L = null; parts.length = 0; draw(); }).observe(cv);
+      else window.addEventListener("resize", () => { L = null; draw(); });
       draw();
     }
     // Colors follow the page theme (light or dark).
@@ -12782,13 +12713,13 @@ const scanDash = (() => {
     function layout() {
       const W = cv.clientWidth;
       if (!W) return null;
-      const narrow = W < 640, H = 250, dpr = window.devicePixelRatio || 1;
+      const narrow = W < 640, H = narrow ? 400 : 270, dpr = window.devicePixelRatio || 1;
       if (cv.style.height !== H + "px") cv.style.height = H + "px";
       cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
       cx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const x0 = 8, xEnd = W - (narrow ? 84 : 150);
       const g = [0.19, 0.41, 0.62, 0.83].map(f => x0 + (xEnd - x0) * f);
-      return { W, H, narrow, x0, xEnd, g, y0: narrow ? 63 : 60, hs: [44, 28, 19, 13, 8], pTop: 110, pBot: H - (narrow ? 64 : 52) };
+      return { W, H, narrow, x0, xEnd, g, y0: narrow ? 86 : 84, hs: [44, 28, 19, 13, 8], pTop: narrow ? 170 : 134, pBot: H - (narrow ? 82 : 52) };
     }
     function half(x) {
       let h = L.hs[0];
@@ -12803,10 +12734,10 @@ const scanDash = (() => {
     const piles = () => [counts.old, counts.hard, counts.place, counts.score];
     // Where a posting stops, in the same shares as the scan so far.
     function fate() {
-      const c = counts, pass1 = c.inRange - c.hard;
+      const c = counts, pass1 = c.inRange - c.hard, pass2 = pass1 - c.place;
       const odds = [c.read ? c.old / c.read : 0.97, c.inRange ? c.hard / c.inRange : 0.3, pass1 > 0 ? c.place / pass1 : 0.6];
       for (let i = 0; i < 3; i++) if (Math.random() < odds[i]) return i;
-      return 3;
+      return pass2 >= 0 ? 3 : 3;
     }
     function spawn(main) {
       parts.push({ x: L.x0, off: (Math.random() * 2 - 1) * 0.85, main, fate: main ? 4 : fate(), stage: 0, fall: false, vx: main ? 420 : 110 + Math.random() * 70, vy: 0, y: L.y0 });
@@ -12857,10 +12788,20 @@ const scanDash = (() => {
       cx.setLineDash([3, 3]); cx.strokeStyle = C.gate; cx.lineWidth = 1.5;
       g.forEach((gx, i) => { cx.beginPath(); cx.moveTo(gx, y0 - hs[i] - 4); cx.lineTo(gx, y0 + hs[i] + 4); cx.stroke(); });
       cx.setLineDash([]);
-      cx.textBaseline = "alphabetic";
+      // What is still flowing after each check.
+      const pass1 = c.inRange - c.hard, pass2 = pass1 - c.place;
+      const stages = [[x0, narrow ? "Read" : "Postings read", c.read], [g[0] + 6, narrow ? "In date range" : "Posted in your date range", c.inRange],
+        [g[1] + 6, narrow ? "Past hard stops" : "Past your hard stops", pass1], [g[2] + 6, narrow ? "Location, salary" : "Fit your location and salary", pass2],
+        [g[3] + 6, narrow ? "Scored" : "Scored Main or Review", c.main + c.review]];
+      cx.textBaseline = "alphabetic"; cx.textAlign = "left";
+      stages.forEach(([x, label, v], i) => {
+        const room = (i === 0 ? g[0] : i < 4 ? g[i] : xEnd + 4) - x - 6;
+        cx.font = "12px system-ui,-apple-system,Segoe UI,sans-serif"; cx.fillStyle = C.muted; cx.fillText(fit(label, room), x, y0 - hs[0] - 22);
+        cx.font = `700 ${narrow ? 12 : 14}px system-ui,-apple-system,Segoe UI,sans-serif`; cx.fillStyle = C.accent; cx.fillText(fmt(Math.max(0, v)), x, y0 - hs[0] - 7);
+      });
       // What each check removed.
-      const pileNames = narrow ? ["Too old", "Hard stops", "Place & pay", "Title or score"]
-        : ["Posted before your date range", "Your hard stops", "Location or salary", "Title or score"];
+      const pileNames = narrow ? ["Too old", "Hard stops", "Location, salary", "Low score"]
+        : ["Posted before your date range", "Your hard stops", "Location or salary", "Score below Review"];
       const pw = Math.min(104, (g[1] - g[0]) * 0.7);
       piles().forEach((v, i) => {
         const h = pileH(v), x = g[i] - pw / 2, y = pBot - h, r = Math.min(6, h, pw / 2);
@@ -12990,57 +12931,13 @@ const scanDash = (() => {
     if (span >= HOUR_MS || !session.since) return { n, projected:false };
     return { n: span > 60000 ? n / (span / HOUR_MS) : 0, projected:true };
   }
-  function saveView(leaving = false) {
-    if (!run) return;
-    const { recent, platforms, ...summary } = run;
-    try {
-      sessionStorage.setItem(VIEW_KEY, JSON.stringify({
-        run: { ...summary, platforms: [...platforms].map(([key, { recent, ...p }]) => [key, p]) },
-        stats: run.stats || { ...state.stats, sourceIssues:sourceIssueCount(), errors:state.errors.length },
-        progress: displayedProgress, at:Date.now(), continuous:continuousSearch,
-        position: leaving ? [window.scrollX, window.scrollY] : null,
-      }));
-    } catch { /* the current page keeps showing the scan */ }
-  }
-  function restoreView() {
-    try {
-      const saved = JSON.parse(sessionStorage.getItem(VIEW_KEY) || "null");
-      if (!saved?.run?.startedAt || !Array.isArray(saved.run.platforms)) return;
-      const { startedAt, endedAt, platforms, done, total } = saved.run;
-      run = { ...saved.run, recent:[], stats:saved.stats || {},
-        platforms:new Map(platforms.map(([key, p]) => [key, { ...p, recent:[] }])),
-        endedAt:endedAt || Math.max(startedAt, saved.at), stopped:saved.run.stopped || !endedAt };
-      if (endedAt && saved.progress) showProgress(saved.progress.pct, saved.progress.label, saved.progress.text);
-      else updateProgress(done, total, "Scan interrupted");
-      const returning = history.state?.jobBoardsScanner === true ||
-        performance.getEntriesByType?.("navigation")[0]?.type === "back_forward";
-      if (returning) {
-        savedPosition = saved.position;
-        if (saved.continuous && hasRoleTitles()) {
-          lastSearchStartedAt = startedAt;
-          lastSearchEndedAt = run.endedAt;
-          continuousSearch = true;
-          scheduleContinuousSearch();
-        }
-      }
-    } catch { /* no saved scan to display */ }
-  }
-  function restorePosition() {
-    if (!Array.isArray(savedPosition)) return;
-    const [x, y] = savedPosition;
-    savedPosition = null;
-    requestAnimationFrame(() => window.scrollTo(x, y));
-  }
   function init() {
     loadCounts();
-    restoreView();
-    try { history.replaceState({ ...history.state, jobBoardsScanner:true }, ""); } catch { /* history is optional */ }
-    window.addEventListener("pagehide", () => { saveCounts(true); saveView(true); });
+    window.addEventListener("pagehide", () => saveCounts(true));
     ["dFlowText", "dLeftBig", "dLeftList", "dDots", "dDotsKey", "dPlat", "dBoards", "dBoardsSub", "dJobs", "dJobsSub", "dHour", "dHourSub", "dToday", "dTodaySub", "dEarly", "dEarlySub", "dNext", "dNextSub", ...Object.values(SPARKS), "dBoardsSpark", "dJobsSpark", "dTodaySpark", "dEarlySpark"]
       .forEach(id => { els[id] = $(id); });
     if (!els.dPlat) return;
-    els.stages = $("dStages").querySelectorAll("b");
-    drawSparks(Date.now());
+    try { scans = JSON.parse(sessionStorage.getItem(TODAY_KEY) || "[]").filter(s => s && s.start >= dayStart()); } catch { scans = []; }
     flow.init();
     document.addEventListener("visibilitychange", () => { if (!document.hidden) flow.kick(); });
     tick();
@@ -13070,8 +12967,9 @@ const scanDash = (() => {
       p.total++;
       platforms.set(src.platform, p);
     }
+    const prev = state.previousCandidates;
     run = { startedAt:Date.now(), endedAt:0, total:sources.length, maxConnections, done:0, lastAnswerAt:0, recent:[], platforms,
-      stopped:false, main:0, review:0,
+      prevKeys:new Set(prev ? [...prev.main, ...prev.review].map(resultKey) : []), stopped:false, newMain:0, newReview:0, main:0, review:0,
       spark:{ every:5000, at:0, hour:[], next:[] } };
     session.scans = (session.scans || 0) + 1;
     if (!session.since) session.since = run.startedAt;
@@ -13105,10 +13003,18 @@ const scanDash = (() => {
     }
     if (main) flow.found(main);
   }
+  function newCounts() {
+    const review = new Set(state.review.map(resultKey).filter(key => !run.prevKeys.has(key)));
+    return { newMain:state.newMain.size, newReview:review.size };
+  }
   function finish(stopped) {
     if (!run || run.endedAt) return;
     run.endedAt = Date.now();
     run.stopped = stopped;
+    Object.assign(run, newCounts());
+    scans = scans.filter(s => s.start >= dayStart());
+    scans.push({ start:run.startedAt, end:run.endedAt, boards:run.done, newMain:run.newMain, newReview:run.newReview, stopped });
+    try { sessionStorage.setItem(TODAY_KEY, JSON.stringify(scans)); } catch { /* the panel still shows this tab's scans */ }
     saveCounts(true);
     tick();
   }
@@ -13183,29 +13089,34 @@ const scanDash = (() => {
   function tick() {
     if (!els.dPlat) return;
     const now = Date.now();
+    const today = scans.filter(sc => sc.start >= dayStart(now));
+    const current = run && !run.endedAt ? { start:run.startedAt, end:now, boards:run.done, ...newCounts(), live:true } : null;
+    const all = current ? [...today, current] : today;
     const next = nextScanAt();
-    const repeat = continuousRepeatStatus(now);
     const nextText = runController
       ? (!continuousSearch ? "None planned: Continuous Scan is off."
-        : repeat || "Starts 30 seconds after this one ends, and at least 15 minutes after it started (Continuous Scan).")
+        : inScanHours(now + CONTINUOUS_GAP_MS) ? "Starts 30 seconds after this one ends, and at least 15 minutes after it started (Continuous Scan)."
+        : `Scan hours end at ${timeOfDay(scanHoursEnd(now))}, so the next one starts at ${whenLabel(nextInScanHours(now + CONTINUOUS_GAP_MS))}.`)
       : next ? `In ${clock(Math.max(0, next - now))}, at ${whenLabel(next)}. Each repeat checks your whole Posted within window.`
       : `None planned. Turn on Continuous Scan to scan back to back, ${scanHoursLabel()}.`;
-    set($("repeatStatus"), repeat);
+    const todayText = all.length ? `${fmt(all.length)} scan${all.length === 1 ? "" : "s"} · ${fmt(all.reduce((n, sc) => n + sc.boards, 0))} boards · <span class="g">${fmt(all.reduce((n, sc) => n + sc.newMain, 0))}</span> new Main` : "No scans yet";
     const row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
     if (!run) {
       set(els.dLeftBig, "No scan yet");
-      html(els.dLeftList, row("Next scan", esc(nextText)));
+      html(els.dLeftList, row("Next scan", esc(nextText)) + row("Today", todayText));
       html(els.dDots, "");
       if (els.dDotsKey) els.dDotsKey.hidden = true;
       html(els.dPlat, `<tr><td colspan="5" class="dash-plat-empty">Each platform's progress shows here during a search.</td></tr>`);
       totals(now, null, NaN);
       return;
     }
-    const live = !run.endedAt, r = rate(now), s = run.stats || state.stats;
+    const live = !run.endedAt, r = rate(now), s = state.stats;
     const cov = coverageMode() ? coverage(now) : null;
     if (cov) {
       const p = Math.floor(cov.n / Math.max(1, cov.total) * 100);
-      showProgress(p, `Checked ${cov.span}`, `${p}% (${fmt(cov.n)}/${fmt(cov.total)})`);
+      $("progressFill").style.width = `${p}%`;
+      set($("progressPct"), `${p}% (${fmt(cov.n)}/${fmt(cov.total)})`);
+      set($("progressLabel"), `Checked ${cov.span}`);
     }
     // Totals
     const elapsed = (run.endedAt || now) - run.startedAt;
@@ -13214,12 +13125,8 @@ const scanDash = (() => {
     const rows = platformRows(now);
     // Filter flow
     const drops = { hard:s.dropHard || 0, place:s.dropPlace || 0, score:s.dropScore || 0 };
-    const read = s.fetched || 0, inRange = s.analyzed || 0;
-    flow.update({ read, old:s.stale || 0, inRange, ...drops, main:run.main, review:run.review });
-    const passedStops = inRange - drops.hard;
-    [read, inRange, passedStops, passedStops - drops.place, run.main + run.review]
-      .forEach((n, i) => set(els.stages[i], fmt(Math.max(0, n))));
-    set(els.dFlowText, `${fmt(read)} postings read. ${fmt(s.stale || 0)} were posted before your date range, ${fmt(drops.hard)} hit a hard stop, ${fmt(drops.place)} missed your location or salary, ${fmt(drops.score)} missed a title or score requirement. ${fmt(run.main)} Main candidates and ${fmt(run.review)} for Review this scan.`);
+    flow.update({ read:s.fetched || 0, old:s.stale || 0, inRange:s.analyzed || 0, ...drops, main:run.main, review:run.review });
+    set(els.dFlowText, `${fmt(s.fetched || 0)} postings read. ${fmt(s.stale || 0)} were posted before your date range, ${fmt(drops.hard)} hit a hard stop, ${fmt(drops.place)} missed your location or salary, ${fmt(drops.score)} scored below Review. ${fmt(run.main)} Main candidates and ${fmt(run.review)} for Review this scan.`);
     // What's left
     const checking = rows.filter(x => x.left && (x.st === "Checking" || x.st === "Queued"));
     const slowed = rows.filter(x => x.left && (x.st === "Waiting" || x.st === "Slowed"));
@@ -13240,9 +13147,10 @@ const scanDash = (() => {
       }
     } else {
       set(els.dLeftBig, run.stopped ? "Scan stopped" : "Scan finished");
-      list += row("This scan", `${fmt(run.done)} boards · <span class="g">${fmt(run.main)}</span> Main candidates`);
+      list += row("This scan", `${fmt(run.done)} boards · <span class="g">${fmt(run.main)}</span> Main candidates, ${fmt(run.newMain)} new`);
       if (carried.length) list += row("Held for next scan", `${esc(names(carried.map(x => x.key)))} · ${fmt(carriedN)} boards. These platforms carry on in the next scan, where they stopped, so the platforms that finished start over without waiting.`);
       list += row("Next scan", esc(nextText));
+      list += row("Today", todayText);
     }
     html(els.dLeftList, list);
     // Each dot is 1% of this scan's boards.
@@ -13267,7 +13175,8 @@ const scanDash = (() => {
     if (done.length) lines.push(`<tr class="dash-plat-done"><td colspan="5"><span class="st-done">✓ Done</span> ${done.map(x => `${esc(name(x.key))} <b>${fmt(x.p.main)}</b>`).join(" · ")}</td></tr>`);
     html(els.dPlat, lines.join(""));
   }
-  // Analytics shows long-running activity and the next scan. eta is NaN when unknown or between scans.
+  // The six tiles: jobs and boards checked all time, jobs checked today (with new matches), boards
+  // per hour, how early you saw new matches, and time to next scan. eta: this scan's time left (NaN while unknown or between scans).
   function totals(now, r, eta) {
     const live = Boolean(run && !run.endedAt);
     saveCounts(false);
@@ -13279,7 +13188,7 @@ const scanDash = (() => {
     els.dBoards.title = total.n >= 1e6 ? fmt(total.n) : "";
     els.dJobs.title = total.jobs >= 1e6 ? fmt(total.jobs) : "";
     set(els.dBoards, total.n ? big(total.n) : "–");
-    set(els.dBoardsSub, total.since ? since(total.since) : "Select Continuous Scan to start");
+    set(els.dBoardsSub, total.since ? since(total.since) : "Click the magnifying glass to start");
     set(els.dJobs, total.jobsSince ? big(total.jobs) : "–");
     set(els.dJobsSub, total.jobsSince ? since(total.jobsSince) : "");
     // Boards per hour, with the pace per minute beneath it while a scan runs.
@@ -13323,13 +13232,14 @@ const scanDash = (() => {
     set(els.dToday, total.jobsSince ? big(todayN) : "–");
     els.dToday.title = todayN >= 1e6 ? fmt(todayN) : "";
     const seen = firstSeen.stats(now);
-    set(els.dTodaySub, yesterdayN !== undefined ? `${big(yesterdayN)} yesterday` : "");
+    const matches = seen.today === 1 ? "1 new match" : `${fmt(seen.today)} new matches`;
+    set(els.dTodaySub, yesterdayN !== undefined ? `${matches} · ${big(yesterdayN)} yesterday` : matches);
     const hours = [];
     for (let h = 0; h <= new Date(now).getHours(); h++) hours.push([midnight + h * HOUR_MS, total.jobHours[`${today} ${String(h).padStart(2, "0")}`] || 0]);
     drawLine(els.dTodaySpark, hours, midnight, now, false);
     // How early you saw it: how old new matches' postings were when they first appeared, last 7 days.
     set(els.dEarly, seen.earlyN ? spanText(seen.early * 60000) : "–");
-    set(els.dEarlySub, seen.earlyN ? "Median posting age, last 7 days" : "Waiting for a dated match");
+    set(els.dEarlySub, !seen.earlyN ? "shows after your first new match" : seen.earlyN === 1 ? "1 new match, last 7 days" : `${fmt(seen.earlyN)} new matches, last 7 days`);
     drawLine(els.dEarlySpark, seen.days, seen.days[0]?.[0] || now, now, false);
   }
   // Tile sparklines: one point every 5 s for the whole scan. Past 240 points every other point is
@@ -13366,12 +13276,12 @@ const scanDash = (() => {
     if (p) p.carried = count;
     tick();
   }
-  return { init, start, answered, board, finish, rolled, coverageMode, saveView, restorePosition,
-    restoredStats: () => run?.stats, retheme: flow.retheme };
+  return { init, start, answered, board, finish, rolled, coverageMode, retheme: flow.retheme };
 })();
 function resetState() {
   Object.assign(ghPace, { gap: 0, next: 0, pausedUntil: 0, failStreak: 0 });
   state.main = [];
+  state.newMain = new Set();
   state.review = [];
   state.suppressed = [];
   state.suppressedAt = new Map();
@@ -13513,6 +13423,7 @@ function trackMainMatches(jobs) {
     const key = resultKey(job);
     const lastSeen = seenMainMatches.get(key);
     if (lastSeen === undefined) {
+      state.newMain.add(key);
       foundNew = true;
     }
     if (lastSeen !== day) {
@@ -13719,7 +13630,7 @@ async function runScout(criteria, interactive) {
   state.searchScope = searchScope;
   const keepEarlier = Boolean(state.previousCandidates);
   resetState();
-  $("coachStatus").textContent = "";
+  coachAdded = new Map();
   loadMainMatchHistory();
   state.stats.totalSources = criteria.sources.length;
   // Job feeds keep their own schedule even after a settings change: their earlier jobs stay listed,
@@ -13886,7 +13797,6 @@ async function runScout(criteria, interactive) {
 // screened out, are held when restored, as a settings change holds them (rescreenEarlier). Results saved for one tab only (FOUND_JOBS_KEY, before this change) are
 // read once if nothing else is saved.
 const FOUND_JOBS_KEY = `${STORAGE_KEY}:foundThisSession`;
-const FOUND_JOBS_RULES = 2;
 let foundJobsSavedAt = 0;
 let foundJobsRestored = Promise.resolve();
 function textFingerprint(text) {
@@ -13903,7 +13813,7 @@ function saveFoundJobs(force = false) {
   if (!force && now - foundJobsSavedAt < 60000) return;
   foundJobsSavedAt = now;
   const { main, review } = visibleCandidates();
-  const pack = jobs => JSON.stringify({ rules: FOUND_JOBS_RULES, scope: state.searchScope || "", savedAt: now, main: jobs(main), review: jobs(review), held: jobs(state.heldCandidates || []) });
+  const pack = jobs => JSON.stringify({ scope: state.searchScope || "", savedAt: now, main: jobs(main), review: jobs(review), held: jobs(state.heldCandidates || []) });
   // Too large even without descriptions: results stay on the page until it closes.
   boardChecks.put("found", pack(list => list), () => boardChecks.put("found", pack(list => list.map(job => ({ ...job, body: "" })))));
 }
@@ -13920,32 +13830,13 @@ function restoreFoundJobs() {
     // Hybrid are checked) also clears them from results found before it. Jobs now older than Posted
     // within are dropped.
     const chosenAge = Number($("ageDays").value) || 30;
-    const heldJobs = Array.isArray(saved.held) ? saved.held : [];
-    const seniority = lines("seniorityTerms");
-    const seniorityChanged = saved.rules === 1 && [...saved.main, ...saved.review, ...heldJobs].some(job =>
-      hasAnyTitle(job.title, seniority, true).slice(0, 2).join("\n") !== (job.parts?.level?.words || []).join("\n"));
-    // The first cache migration tightened pay parsing. Later seniority updates keep posted pay.
-    const refreshPay = !saved.rules;
-    if (refreshPay || seniorityChanged) {
-      const settings = { ...currentLocationSettings(), ...currentScoring(), compFloor:Number($("compFloor").value), requireSalaryRange:$("requireSalaryRange").checked };
-      scanNation = nationOf(settings.locationCountry);
-      const checkPay = list => refreshPay ? list.map(job => job.comp?.from === "field" ? job : { ...job, comp:parseComp(job.body) }) : list;
-      const { kept, held } = rescreenEarlier({ main:checkPay(saved.main), review:checkPay(saved.review) },
-        checkPay(heldJobs), settings, currentCriteria(), chosenAge);
-      state.main = kept.main;
-      state.review = kept.review;
-      state.heldCandidates = held;
-      state.searchScope = saved.scope || "";
-      saveFoundJobs(true);
-      return state.main.length + state.review.length;
-    }
     let keep = job => isFresh(job.posted, chosenAge);
     try {
       const settings = currentLocationSettings();
       keep = job => isFresh(job.posted, chosenAge) && locationMatches(job, settings);
     } catch {}
     // Jobs these screens set aside are held, like a settings change's, so they can come back.
-    const held = [...heldJobs];
+    const held = Array.isArray(saved.held) ? [...saved.held] : [];
     const sort = list => list.filter(job => keep(job) || (held.push(job), false));
     state.main = sort(saved.main);
     state.review = sort(saved.review);
@@ -13979,21 +13870,21 @@ function visibleCandidates() {
     review: [...review, ...previousCandidates.review.filter(keep)]
   };
 }
-// Title suggestions use qualifying jobs held out of the results.
-const NO_TITLE_MATCH = "no Primary or Related title match";
+// One Review Queue. Under the default Match sort, close matches (the title matched a Primary or
+// Related title) list first, then other roles (title on neither list, here on description phrases).
+// Recurring words from those other titles sit in a panel between Main Candidates and the Review
+// Queue, to add as titles or exclude. Rows saved before titleMatch existed fall back to signals.
 function reviewTitleMatched(job) {
   if (typeof job.titleMatch === "string") return Boolean(job.titleMatch);
   return (job.signals || []).some(s => /^(?:primary|related) title:/.test(s));
 }
-function coachCandidates() {
-  const { scoreMain, scoreReview } = currentScoring();
-  return state.suppressed.filter(job => job.reason === NO_TITLE_MATCH && job.parts?.evidence?.n &&
-    job.score >= Math.min(scoreMain, scoreReview));
+function splitReview(review) {
+  return { close: review.filter(reviewTitleMatched), other: review.filter(job => !reviewTitleMatched(job)) };
 }
 const RESULT_TARGETS = ["mainResults", "reviewResults"];
 const RESULT_NOTES = {
-  mainResults: "At or above your Main candidate score. Open a Why pill for details.",
-  reviewResults: "Title matches below your Main score, or held for a location check. Open a Why pill for details and missed points.",
+  mainResults: "At or above your Main candidate score, with a clear location",
+  reviewResults: "Below your Main score, or a Main score held back by location. Green: scored. Dashed: missed (hover for points). Amber: holds a job from Main",
 };
 // Words that describe level, place or work arrangement rather than the kind of role.
 const COACH_LEVEL_WORDS = new Set(["senior", "sr", "jr", "junior", "principal", "staff", "lead", "head", "director", "manager", "vp", "svp", "evp", "avp", "vice", "president", "associate", "chief", "executive", "officer", "specialist", "i", "ii", "iii", "iv", "v", "global", "regional", "remote", "hybrid", "onsite", "us", "usa", "north", "america", "americas", "emea", "apac", "latam", "contract", "temporary", "interim", "fulltime", "full", "time", "part"]);
@@ -14023,20 +13914,15 @@ function titlePhrases(title, levelWords) {
 // Recurring title phrases among the other roles, longest first when counts tie, skipping phrases
 // already in your lists and shorter phrases that only ever appear inside a listed one.
 function coachSuggestions(jobs) {
-  if (jobs.length < COACH_MIN_TITLES) return [];
   const levelWords = new Set(lines("seniorityTerms").map(w => norm(w)));
-  const known = ["titleStrong", "titleModerate", "titleExclude"].flatMap(id => lines(id)).map(w => ` ${norm(w)} `);
+  const known = new Set(["titleStrong", "titleModerate", "titleExclude"].flatMap(id => lines(id)).map(norm));
   const counts = new Map();
   for (const job of jobs) {
-    const seen = new Set();
     for (const phrase of titlePhrases(job.title, levelWords)) {
       const key = norm(phrase);
-      if (!key || seen.has(key)) continue;
-      seen.add(key);
       // Skip phrases already in your lists, part of one ("Operations" once "Company Operations" is a
       // title), or containing an excluded one ("Assistant to the CEO" once "Assistant" is excluded).
-      const padded = ` ${key} `;
-      if (known.some(k => k.includes(padded) || padded.includes(k))) continue;
+      if (!key || [...known].some(k => (` ${k} `).includes(` ${key} `) || (` ${key} `).includes(` ${k} `))) continue;
       const entry = counts.get(key) || { phrase, count: 0 };
       entry.count++;
       counts.set(key, entry);
@@ -14054,50 +13940,36 @@ function coachSuggestions(jobs) {
   return chosen;
 }
 const COACH_MIN_TITLES = 8;
-let coachListHtml = "";
-function syncResultsTools() {
-  $("resultsTools").hidden = $("hideDoneTool").hidden && $("coachToggle").hidden;
-}
-function renderCoachPanel() {
-  const items = coachSuggestions(coachCandidates());
-  const toggle = $("coachToggle"), list = $("coachList");
-  const previousFocus = document.activeElement;
-  const focusedAction = list.contains(previousFocus) ? previousFocus : null;
-  toggle.hidden = !items.length;
-  if (toggle.hidden) toggle.setAttribute("aria-expanded", "false");
-  $("coachPanel").hidden = toggle.getAttribute("aria-expanded") !== "true";
-  const count = items.length ? `(${items.length})` : "";
-  if ($("coachCount").textContent !== count) $("coachCount").textContent = count;
-  syncResultsTools();
-
-  const rows = items.map(item => `<li class="coach-item">
+let coachAdded = new Map();
+function renderCoachPanel(other) {
+  const panel = $("coachPanel");
+  const items = other.length ? coachSuggestions(other) : [];
+  if (!items.length && !coachAdded.size) {
+    panel.innerHTML = "";
+    return;
+  }
+  const added = [...coachAdded].map(([phrase, where]) => `<li class="coach-item coach-done"><span class="coach-phrase">${esc(phrase)}</span><span class="hint">${esc(where)}</span></li>`).join("");
+  const rows = items.filter(item => !coachAdded.has(item.phrase)).map(item => `<li class="coach-item">
       <span class="coach-phrase">${esc(item.phrase)} <span class="hint">(${item.count})</span></span>
       <button type="button" class="secondary coach-btn" data-coach-add="${esc(item.phrase)}">Add to Related titles</button>
       <button type="button" class="secondary coach-btn" data-coach-exclude="${esc(item.phrase)}">Exclude</button>
     </li>`).join("");
-  if (rows === coachListHtml) return;
-  coachListHtml = rows;
-  list.innerHTML = rows;
-  if (focusedAction) {
-    const key = focusedAction.dataset.coachExclude ? "coachExclude" : "coachAdd";
-    const buttons = [...list.querySelectorAll(".coach-btn")];
-    const next = buttons.find(button => button.dataset[key] === focusedAction.dataset[key]) || buttons[0];
-    if (next) next.focus({ preventScroll:true });
-  }
-  if (toggle.hidden && (focusedAction || previousFocus === toggle)) {
-    ($("hideDoneTool").hidden ? $("tabSearch") : $("hideDone")).focus({ preventScroll:true });
-  }
+  panel.innerHTML = `<div class="coach-panel">
+    <div class="section-title">Titles to sort from the Review Queue</div>
+    <p class="hint">Some Review Queue jobs have titles on neither your Primary nor Related titles; they are there because their descriptions matched. These words recur in ${COACH_MIN_TITLES} or more of those titles. <b>Add to Related titles</b> scores roles like these as matches on your next search; <b>Exclude</b> screens them out. Either one changes your Configuration, and the next search rescans the full Posted within window. Done marks stay.</p>
+    <ul class="coach-list">${added}${rows}</ul>
+  </div>`;
 }
 function coachAct(button) {
   const phrase = button.dataset.coachAdd || button.dataset.coachExclude;
   const exclude = Boolean(button.dataset.coachExclude);
   const pageY = window.scrollY;
-  if (addChips(exclude ? "titleExclude" : "titleModerate", [phrase])) {
-    $("coachStatus").textContent = criteriaSaveFailed ? "This change could not be saved. Check Configuration."
-      : exclude ? `Excluded ${phrase}. Applies from the next scan.` : `Added ${phrase} to Related titles. Applies from the next scan.`;
-  }
-  renderCoachPanel();
+  addChips(exclude ? "titleExclude" : "titleModerate", [phrase]);
+  coachAdded.set(phrase, exclude ? "Excluded. Applies from the next scan." : "Added to Related titles. Applies from the next scan.");
+  renderCoachPanel(splitReview(visibleCandidates().review).other);
   window.scrollTo(window.scrollX, pageY);
+  const next = $("coachPanel").querySelector(".coach-btn");
+  if (next) next.focus({ preventScroll: true });
 }
 function renderTags(items, cls = "tag") {
   return (items || []).slice(0, 5).map(x => `<span class="${cls}">${esc(x)}</span>`).join("");
@@ -14119,12 +13991,12 @@ function scoreParts(r) {
 }
 const RISK_LABELS = { "US eligibility unverified": "US hiring not stated", "Canada eligibility unverified": "Canada hiring not stated", "Mexico eligibility unverified": "Mexico hiring not stated", "location unclear": "Location unclear", "compensation unknown": "" };
 // Chips in a fixed order (title, seniority, evidence, pay), so each sits in the same place on every
-// row: green for what the job earned, dashed gray for what it missed,
+// row: green for what the job earned, dashed gray for what it missed (hover for detail and points),
 // then amber for anything that holds a job from Main.
 function whyChips(r) {
   const p = scoreParts(r);
   const lost = n => n ? ` Missing it cost ${n} points.` : "";
-  const chip = (label, ok, tip) => `<details class="why-detail"><summary class="tag ${ok === null ? "why-off" : ok ? "why-got" : "why-miss"}">${esc(label)}</summary><p>${esc(tip)}</p></details>`;
+  const chip = (label, ok, tip) => `<span class="tag ${ok === null ? "why-off" : ok ? "why-got" : "why-miss"}" title="${esc(tip)}">${esc(label)}</span>`;
   const out = [];
   if (p.title) {
     const t = p.title;
@@ -14360,7 +14232,10 @@ function renderTable(found, title, target, emptyText) {
   const isDone = r => doneJobs.has(resultKey(r));
   const doneCount = list.filter(isDone).length;
   const shown = hideDone ? list.filter(r => !isDone(r)) : list;
-  const sortedAll = sortRows(shown, sort.key, sort.dir);
+  let sortedAll = sortRows(shown, sort.key, sort.dir);
+  // Review Queue, best match first: title matches above roles found on descriptions alone.
+  if (target === "reviewResults" && sort.key === "match" && sort.dir === "desc")
+    sortedAll = [...sortedAll.filter(reviewTitleMatched), ...sortedAll.filter(r => !reviewTitleMatched(r))];
   const sorted = [...sortedAll.filter(r => !isDone(r)), ...sortedAll.filter(isDone)];
   if (list.length && !shown.length) emptyText = "Every job here is marked done. Clear Hide done jobs to see them.";
   else if (!list.length && clearedCount) emptyText = "You cleared this list. Jobs found from now on show up here.";
@@ -14388,42 +14263,21 @@ function renderTable(found, title, target, emptyText) {
   ].join("");
   const sideways = $(target).querySelector(".table-scroll")?.scrollLeft || 0;
   const extra = [RESULT_NOTES[target] || ""];
+  if (target === "mainResults" && state.newMain.size) extra.push(`${state.newMain.size} new this scan`);
   if (doneCount) extra.push(`${doneCount} done${hideDone ? ", hidden" : ""}`);
   if (clearedCount) extra.push(`${clearedCount} cleared`);
   const clearButton = clearName && shown.length
     ? `<button type="button" class="secondary clear-btn" data-clear-list="${target}" title="Hide every job in this list now. Jobs found later still show up." aria-label="Clear ${esc(title)}">Clear</button>` : "";
   const undo = clearName && lastClear?.list === clearName && Date.now() < lastClear.until
     ? `<p class="clear-note">Cleared ${esc(jobCount(lastClear.keys.length))}. <button type="button" class="link-btn" data-undo-clear="${target}">Undo</button></p>` : "";
-  const heading = `<div class="dash-head"><h3>${esc(title)}</h3>${clearButton}<p>${esc(extra.filter(Boolean).join(" \u00b7 "))}</p>${undo}</div>`;
+  const heading = `<div class="dash-head"><h3>${esc(title)}</h3><b class="dash-count">${list.length.toLocaleString()}</b>${clearButton}<p>${esc(extra.filter(Boolean).join(" \u00b7 "))}</p>${undo}</div>`;
   const html = shown.length
     ? `${heading}<div class="table-scroll"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`
     : `${heading}<div class="empty">${esc(emptyText)}</div>`;
   // During a scan this runs every second; rebuilding an unchanged table only costs time and focus.
   if (tableHtml.get(target) === html && $(target).firstChild) return;
-  const table = $(target);
-  const openChips = new Map();
-  const focused = document.activeElement;
-  const focusedRow = focused?.closest?.('tr[data-job]');
-  const focusedChip = focusedRow && table.contains(focusedRow)
-    ? [...focusedRow.querySelectorAll('.why-detail summary')].indexOf(focused) : -1;
-  for (const details of table.querySelectorAll('.why-detail[open]')) {
-    const row = details.closest('tr');
-    const indexes = openChips.get(row.dataset.job) || [];
-    indexes.push([...row.querySelectorAll('.why-detail')].indexOf(details));
-    openChips.set(row.dataset.job, indexes);
-  }
   tableHtml.set(target, html);
-  table.innerHTML = html;
-  if (openChips.size || focusedChip >= 0) {
-    for (const row of table.querySelectorAll('tr[data-job]')) {
-      const open = openChips.get(row.dataset.job);
-      const hasFocus = focusedChip >= 0 && focusedRow?.dataset.job === row.dataset.job;
-      if (!open && !hasFocus) continue;
-      const chips = row.querySelectorAll('.why-detail');
-      for (const i of open || []) if (chips[i]) chips[i].open = true;
-      if (hasFocus) chips[focusedChip]?.querySelector('summary').focus({ preventScroll:true });
-    }
-  }
+  $(target).innerHTML = html;
   const scroller = $(target).querySelector(".table-scroll");
   if (scroller && sideways) scroller.scrollLeft = sideways;
 }
@@ -14527,15 +14381,13 @@ function renderDiagnostics() {
     if (state.stats.titleMatched && !state.stats.titleRouted) suggestions.push("select more work arrangements");
   }
   const ageDays = Number($("ageDays")?.value || 0);
-  const saved = scanDash.restoredStats();
-  const s = saved || state.stats;
+  const s = state.stats;
   const fmt = n => Number(n || 0).toLocaleString();
   const pct = (n, d) => d ? `${Math.round(n / d * 100)}%` : "";
   const row = (label, value, note = "", cls = "") =>
     `<div class="an-row${cls ? " " + cls : ""}"><span class="an-k">${esc(label)}</span><span class="an-v">${esc(value)}${note ? `<small>${esc(note)}</small>` : ""}</span></div>`;
   const total = s.totalSources || s.sourcesAttempted || 0;
-  const issues = saved ? s.sourceIssues : sourceIssueCount();
-  const errorCount = saved ? s.errors : state.errors.length;
+  const issues = sourceIssueCount();
   // Where posted pay came from: the board's own pay field, or read from the description.
   const listed = [...state.main, ...state.review];
   const paid = listed.filter(r => r.comp?.low && r.comp?.high);
@@ -14585,20 +14437,19 @@ function renderDiagnostics() {
         ${row("In your date range", fmt(s.analyzed), pct(s.analyzed, s.fetched))}
         ${row("Title hits", fmt(s.titleMatched))}
         ${row("Passed screens and scored", fmt(s.titleRouted))}
-        ${row("Main candidates", fmt(saved ? s.main : state.main.length), "", "is-main")}
-        ${row("Review queue", fmt(saved ? s.review : state.review.length))}
-        ${saved ? "" : row("Pay found, Main + Review", `${fmt(paid.length)} of ${fmt(listed.length)}`, paid.length ? `${fmt(paidFrom("field"))} board pay fields, ${fmt(paidFrom("description"))} descriptions` : "")}
+        ${row("Main candidates", fmt(state.main.length), "", "is-main")}
+        ${row("Review queue", fmt(state.review.length))}
+        ${row("Pay found, Main + Review", `${fmt(paid.length)} of ${fmt(listed.length)}`, paid.length ? `${fmt(paidFrom("field"))} board pay fields, ${fmt(paidFrom("description"))} descriptions` : "")}
       </section>
       <section class="an-card tone-line-amber" aria-labelledby="anAside">
         <h3 class="an-h" id="anAside">Set aside</h3>
-        ${row("Screened out", fmt(saved ? s.suppressed : state.suppressed.length))}
+        ${row("Screened out", fmt(state.suppressed.length))}
         ${row("Older than your date range", fmt(s.stale))}
         ${row("Boards that could not be read", fmt(issues), "", issues ? "is-warn" : "")}
-        ${row("Run errors", fmt(errorCount), "", errorCount ? "is-bad" : "")}
+        ${row("Run errors", fmt(state.errors.length), "", state.errors.length ? "is-bad" : "")}
       </section>
     </div>
     ${notes.length ? `<div class="an-note">${notes.map(n => `<p>${esc(n)}</p>`).join("")}</div>` : ""}
-    ${saved ? "" : `
     <div class="an-two">
       <section class="an-card" aria-labelledby="anWhy">
         <h3 class="an-h" id="anWhy">Why jobs were screened out</h3>
@@ -14609,14 +14460,14 @@ function renderDiagnostics() {
         ${healthStrip}
         ${bars(healthList.map(([k, runs]) => [k, runs.length, healthTone(k)]), "quiet")}
       </section>
-    </div>`}
+    </div>
     ${checkCadenceHtml()}
     ${sitePacingHtml()}
-    ${saved ? "" : `<section class="an-card" aria-labelledby="anBest">
+    <section class="an-card" aria-labelledby="anBest">
       <h3 class="an-h" id="anBest">Most productive boards</h3>
       ${productiveTable}
     </section>
-    ${sourceIssuesHtml()}`}
+    ${sourceIssuesHtml()}
     ${nearMisses || allSourceDetails ? `<section class="an-card" aria-labelledby="anMore">
       <h3 class="an-h" id="anMore">More detail</h3>
       ${nearMisses ? `<details class="report-details" data-k="near"><summary>Near misses (${esc(nearMisses.match(/source-row/g)?.length || 0)})</summary>${nearMisses}</details>` : ""}
@@ -14737,16 +14588,14 @@ function render(full = true) {
   const { main, review } = visibleCandidates();
   const shown = shownCandidates();
   const hasResults = Boolean(shown.main.length + shown.review.length);
-  $("hideDoneTool").hidden = !hasResults;
-  $("doneHelp").hidden = !hasResults;
-  syncResultsTools();
+  $("resultsTools").hidden = !hasResults;
   // Export stays focusable with nothing to export, so its tooltip still says what it does.
   $("csvBtn").setAttribute("aria-disabled", String(!hasResults));
   renderTable(main, "Main Candidates", "mainResults", "No main candidates under the current filters.");
+  renderCoachPanel(splitReview(review).other);
   renderTable(review, "Review Queue", "reviewResults", "No review candidates under the current filters.");
   if (full || Date.now() - diagnosticsAt > 5000) {
     diagnosticsAt = Date.now();
-    if (!$("resultsView").hidden) renderCoachPanel();
     renderDiagnostics();
   }
   if (runController) saveFoundJobs();
@@ -14755,13 +14604,13 @@ function csvCell(v) {
   const s = String(v ?? "");
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
-// Exports what is still to work: Main Candidates, then Review Queue.
+// Exports what is still to work: Main Candidates, then Review close matches, then other roles.
 // Jobs marked Done and jobs cleared from their list are left out.
-let exportStatusTimer;
 function exportCsv() {
   if ($("csvBtn").getAttribute("aria-disabled") === "true") return;
   const { main, review } = shownCandidates();
-  const all = [...main, ...review];
+  const { close, other } = splitReview(review);
+  const all = [...main, ...close, ...other];
   const rows = all.filter(job => !doneJobs.has(resultKey(job)));
   const skipped = all.length - rows.length;
   const found = visibleCandidates();
@@ -14776,7 +14625,7 @@ function exportCsv() {
   const lines = [headers.map(csvCell).join(",")];
   rows.forEach((r, i) => lines.push([
     i + 1,
-    main.includes(r) ? "Main" : "Review: close match",
+    main.includes(r) ? "Main" : reviewTitleMatched(r) ? "Review: close match" : "Review: other role",
     companyLabel(r),
     r.title,
     r.location || "",
@@ -14803,10 +14652,6 @@ function exportCsv() {
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
-  const status = $("exportStatus");
-  status.textContent = `Exported ${rows.length} job${rows.length === 1 ? "" : "s"} to CSV. Done jobs are excluded.`;
-  clearTimeout(exportStatusTimer);
-  exportStatusTimer = setTimeout(() => { status.textContent = ""; }, 8000);
 }
 // Header icons name themselves in a title tooltip, which browsers show on hover only. Keyboard focus
 // gets a visible copy below the control; Escape or leaving the control hides it.
@@ -14873,7 +14718,6 @@ function setView(view) {
   }
   updateConfigSummary();
   window.scrollTo(0, 0);
-  if (view === "search") renderCoachPanel();
   if (view === "analytics") {
     renderDiagnostics();
     flushLog();
@@ -15620,16 +15464,14 @@ function nextInScanHours(ms) {
   if (d.getTime() <= ms) d.setDate(d.getDate() + 1);
   return d.getTime();
 }
-// Explain an after-hours run or wait in the dashboard without guessing when scan hours ended.
-function continuousRepeatStatus(now) {
-  if (!continuousSearch) return "";
-  if (runController) {
-    const earliest = Math.max(now + CONTINUOUS_GAP_MS, lastSearchStartedAt + CONTINUOUS_MIN_CYCLE_MS);
-    if (!inScanHours(earliest)) return `Scanning now. Repeats resume at ${whenLabel(nextInScanHours(earliest))}.`;
-  } else if (!inScanHours(now)) {
-    return `Continuous Scan resumes at ${whenLabel(nextScanAt())}.`;
-  }
-  return "";
+// When the current scan hours end (0 around the clock).
+function scanHoursEnd(ms) {
+  const { from, until } = scanHours();
+  if (from === until) return 0;
+  const d = new Date(ms);
+  d.setHours(until, 0, 0, 0);
+  if (d.getTime() <= ms) d.setDate(d.getDate() + 1);
+  return d.getTime();
 }
 // "3:05 PM", or "7:00 AM tomorrow" / "7:00 AM Mon" when it is not today.
 function whenLabel(ms) {
@@ -15688,7 +15530,9 @@ function scheduleContinuousSearch() {
   updateScanButton();
   if (!continuousSearch) return;
   if (runController) {
-    say(continuousRepeatStatus(Date.now()) ? "" : `Continuous Scan is on (${scanHoursLabel()}). The next scan starts when this one finishes. Keep this tab open and awake.`);
+    say(inScanHours(Date.now() + CONTINUOUS_GAP_MS)
+      ? `Continuous Scan is on (${scanHoursLabel()}). The next scan starts when this one finishes. Keep this tab open and awake.`
+      : `Continuous Scan is on. Scan hours end at ${whenLabel(scanHoursEnd(Date.now()))}, so the next scan starts at ${whenLabel(nextInScanHours(Date.now() + CONTINUOUS_GAP_MS))}.`);
     return;
   }
   const next = nextScanAt();
@@ -15760,7 +15604,6 @@ async function startSearch(mode = "manual") {
     if (!scheduled) announce(continuousSearch ? "Scan ended. Continuous Scan is still on." : "Scan ended.");
     if (document.activeElement === $("stopBtn") || (!scheduled && document.activeElement === document.body)) $("continuousBtn").focus();
     scheduleContinuousSearch();
-    scanDash.saveView();
   }
 }
 function resetAllSettings() {
@@ -16403,12 +16246,6 @@ function init() {
     rerenderResultTables();
     window.scrollTo(window.scrollX, pageY);
   });
-  $("coachHelp").textContent = `These phrases appear in ${COACH_MIN_TITLES} or more titles whose descriptions matched your profile. Adding or excluding a phrase changes your next scan.`;
-  $("coachToggle").addEventListener("click", e => {
-    const open = e.currentTarget.getAttribute("aria-expanded") !== "true";
-    e.currentTarget.setAttribute("aria-expanded", String(open));
-    $("coachPanel").hidden = !open;
-  });
   $("coachPanel").addEventListener("click", e => {
     const button = e.target.closest("[data-coach-add], [data-coach-exclude]");
     if (button) coachAct(button);
@@ -16468,7 +16305,6 @@ function init() {
   initProfileControls();
   initThemePicker();
   initFocusTips();
-  restoreTableSort();
   scanDash.init();
   applyLinkChoices();
   // Every visit opens Search, ready to run with the loaded profile. Configuration opens only
@@ -16484,7 +16320,6 @@ function init() {
     render();
     if (restored) log(restored === 1 ? "Restored 1 job found earlier. The next search with the same settings keeps and updates it." : `Restored ${restored} jobs found earlier. The next search with the same settings keeps and updates them.`);
   }).then(() => {
-    scanDash.restorePosition();
     loadMainMatchHistory();
     firstSeen.seed([...state.main, ...state.review, ...(state.heldCandidates || [])], seenMainMatches.keys());
   });
