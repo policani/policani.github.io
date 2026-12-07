@@ -1212,13 +1212,16 @@
   tr:last-child td { border-bottom:0; }
   .score { color:var(--green); font-weight:900; }
   .confidence { font-size:12px; color:var(--muted); }
-  .match-gap { display:block; margin-top:3px; font-size:11.5px; color:var(--muted); }
+  .match-gap { display:block; margin-top:3px; font-size:11.5px; line-height:1.3; color:var(--muted); white-space:normal; }
   .match-gap.is-held { color:var(--amber); }
   .why-cell { min-width:290px; }
   .why-cell .tag { margin:0 3px 3px 0; padding:1px 5px; font-weight:600; white-space:nowrap; }
   .why-cell .tag.why-got { border-color:var(--green-line); background:var(--green-soft); color:var(--green); }
   .why-cell .tag.why-off { border-color:var(--line); background:transparent; color:var(--muted); font-weight:500; }
   .why-cell .tag.why-miss { border-style:dashed; border-color:var(--muted); background:transparent; color:var(--muted); font-weight:500; }
+  /* Touch screens have no hover, so a tap on a Why pill shows its explanation under the pills. */
+  .why-tip { margin:2px 0 4px; font-size:12px; line-height:1.4; color:var(--ink); white-space:normal; overflow-wrap:anywhere; }
+  @media (hover:none) { .why-cell .tag[title] { cursor:pointer; } }
   .coach-panel > .hint { max-width:900px; }
   .coach-list { list-style:none; margin:8px 0 10px; padding:0; display:grid; gap:6px; grid-template-columns:repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
   .coach-item { display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; padding:6px 10px; background:var(--paper); border:1px solid var(--line); border-radius:8px; }
@@ -1248,8 +1251,8 @@
   .result-card .table-scroll { border:1px solid var(--line); border-radius:8px; }
   .result-card table { border:0; border-radius:0; }
   .result-card .empty { border:0; padding:14px 4px 4px; text-align:left; background:none; }
-  .coach-panel { margin-top:14px; background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:14px; box-shadow:var(--shadow); }
-  .coach-panel .section-title { margin:0 0 6px; font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
+  .coach-panel { margin-top:18px; padding-top:16px; border-top:1px solid var(--line); }
+  .coach-panel .cfg-lead { max-width:80ch; }
   .results-tools { display:flex; flex-wrap:wrap; gap:4px 14px; align-items:center; margin:14px 0 0; font-size:13px; }
   .results-tools label { display:inline-flex; gap:6px; align-items:center; margin:0; font-size:13px; color:var(--ink); }
   .results-tools input, .done-cell input { width:auto; margin:0; }
@@ -1270,7 +1273,7 @@
     .result-card tbody tr { display:grid; grid-template-columns:62px minmax(0, 1fr) auto auto; grid-template-areas:"match company done link" "match role role role" "match loc pay age" "match why why why"; gap:3px 12px; align-items:baseline; padding:10px 12px; border-bottom:1px solid var(--divider); }
     .result-card tbody tr:last-child { border-bottom:0; }
     .result-card tbody td { display:block; padding:0; border:0; min-width:0; }
-    .result-card td.c-match { grid-area:match; align-self:start; }
+    .result-card td.c-match { grid-area:match; align-self:start; white-space:normal; overflow-wrap:break-word; }
     .result-card td.c-company { grid-area:company; }
     .result-card td.c-done { grid-area:done; justify-self:end; }
     .result-card td.c-link { grid-area:link; justify-self:end; font-weight:700; }
@@ -1285,7 +1288,7 @@
     .result-card tr.is-done { background:var(--done-bg); }
   }
   @container results (max-width:560px) {
-    .result-card tbody tr { grid-template-columns:52px minmax(0, 1fr) auto; grid-template-areas:"match company link" "match role role" "match loc loc" "match pay age" "match why why" "match done done"; }
+    .result-card tbody tr { grid-template-columns:64px minmax(0, 1fr) auto; grid-template-areas:"match company link" "match role role" "match loc loc" "match pay age" "match why why" "match done done"; }
     .result-card td.c-done { justify-self:start; padding-top:2px; }
   }
   .diag-grid { display:grid; grid-template-columns:repeat(3,minmax(120px,1fr)); gap:8px; }
@@ -1419,6 +1422,9 @@
   #langSelect option::checkmark, #themeSelect option::checkmark { display:none; }
   @supports not (appearance:base-select) { .tb-prefs select { max-width:10rem; border-color:var(--control-line); } }
   /* A visible tooltip for keyboard focus, where the browser shows no title tooltip. */
+  .export-status { position:fixed; z-index:6; right:16px; bottom:16px; max-width:calc(100% - 32px); margin:0; padding:9px 12px; border:1px solid var(--line); border-radius:8px; background:var(--paper); color:var(--ink); box-shadow:var(--shadow); }
+  .export-status:empty { display:none; }
+  .build-stamp { margin:20px 0 12px; padding:0 16px; color:var(--muted); font-size:12px; }
   .focus-tip { position:fixed; z-index:20; max-width:280px; padding:5px 8px; border-radius:5px; background:var(--ink); color:var(--paper); font-size:12px; line-height:1.35; pointer-events:none; box-shadow:0 4px 12px rgba(0, 0, 0, .25); }
   html { scroll-padding-top:56px; }
   /* Below 720px: two rows. Tabs and preferences on top; Posted within, scan, Stop and Export below. */
@@ -1684,7 +1690,7 @@
     <button type="button" class="warn icon-btn" id="stopBtn" disabled title="Stop the scan"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg><span class="sr-only">Stop</span></button>
     </div>
     <span class="tb-sep" aria-hidden="true"></span>
-    <button type="button" class="secondary icon-btn icon-quiet" id="csvBtn" title="Download Main Candidates and the Review Queue as a CSV file. Jobs marked Done are left out."><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 15.5v3A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-3"/></g></svg><span class="sr-only">Export</span></button>
+    <button type="button" class="secondary icon-btn icon-quiet" id="csvBtn" title="Download Main Candidates and the Review Queue as a CSV file. Jobs marked Done or cleared are left out."><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 15.5v3A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-3"/></g></svg><span class="sr-only">Export</span></button>
     <span class="tb-sep" aria-hidden="true"></span>
     <div class="tb-group tb-prefs">
     <button type="button" class="icon-btn icon-quiet sound-toggle" id="soundBtn" aria-pressed="false" aria-describedby="soundHelp" title="Sound Alerts: Off. Click to turn them on."><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" d="M3.5 9.3h3.6L11.6 5.6v12.8l-4.5-3.7H3.5z"/><g class="snd-waves" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14.8 9.2a4 4 0 0 1 0 5.6"/><path d="M17.6 6.5a7.8 7.8 0 0 1 0 11"/></g><g class="snd-mute" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></g></svg><span class="sr-only">Sound Alerts</span></button>
@@ -1828,6 +1834,7 @@
           <div class="cfg-points-row"><label for="pts_evidence">Points per phrase, up to 3</label><input type="number" id="pts_evidence" min="0" max="100" step="1" inputmode="numeric" aria-describedby="bodyEvidence-help"></div>
         </div>
       </div>
+      <div id="coachPanel"></div>
     </section>
   </div>
 
@@ -2199,7 +2206,6 @@
       <span class="hint">Tick Done on a job you've finished with, whether you applied or passed. It moves below the others and stays marked in this browser on this computer, even after a restart.</span>
     </div>
     <div id="mainResults" class="card result-card"></div>
-    <div id="coachPanel"></div>
     <div id="reviewResults" class="card result-card"></div>
 </main>
 
@@ -2267,6 +2273,9 @@
   </div>
 </section>
 
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-07" translate="no">2026-12-07</time><span translate="no">.2</span></footer>
+<p class="export-status" id="exportStatus" role="status"></p>
+
 <script>
 const UI_STRINGS = [
   // Header and toolbar
@@ -2307,7 +2316,7 @@ const UI_STRINGS = [
   ["Sound Alerts: Off. Click to turn them on.", "Alertes sonores : désactivées. Cliquez pour les activer.", "Alertas sonoras: desactivadas. Haz clic para activarlas."],
   ["Stop", "Arrêter", "Detener"],
   ["Export", "Exporter", "Exportar"],
-  ["Download Main Candidates and the Review Queue as a CSV file. Jobs marked Done are left out.", "Télécharge les candidats principaux et la file à revoir dans un fichier CSV. Les offres marquées Terminé sont exclues.", "Descarga los candidatos principales y la cola de revisión en un archivo CSV. Las ofertas marcadas como Hecho se omiten."],
+  ["Download Main Candidates and the Review Queue as a CSV file. Jobs marked Done or cleared are left out.", "Télécharge les candidats principaux et la file à revoir dans un fichier CSV. Les offres marquées Terminé ou effacées sont exclues.", "Descarga los candidatos principales y la cola de revisión en un archivo CSV. Las ofertas marcadas como Hecho o borradas se omiten."],
   ["Theme", "Thème", "Tema"],
   ["Language", "Langue", "Idioma"],
   ["Classic Day", "Jour classique", "Día clásico"],
@@ -2678,6 +2687,7 @@ UI_STRINGS.push(
   ["No main candidates under the current filters.", "Aucun candidat principal avec les filtres actuels.", "No hay candidatos principales con los filtros actuales."],
   ["Review Queue", "File à revoir", "Cola de revisión"],
   ["Below your Main score, or a Main score held back by location. Green: scored. Dashed: missed (hover for points). Amber: holds a job from Main", "Sous votre score Principaux, ou un score Principaux retenu à cause du lieu. Vert : obtenu. Pointillé : manqué (survolez pour les points). Ambre : retient une offre hors de Principaux", "Por debajo de tu puntuación de Principales, o una puntuación de Principales retenida por la ubicación. Verde: obtenido. Punteado: faltante (pasa el cursor para ver los puntos). Ámbar: impide que una oferta llegue a Principales"],
+  ["Below your Main score, or a Main score held back by location. Green: scored. Dashed: missed (tap for points). Amber: holds a job from Main", "Sous votre score Principaux, ou un score Principaux retenu à cause du lieu. Vert : obtenu. Pointillé : manqué (touchez pour les points). Ambre : retient une offre hors de Principaux", "Por debajo de tu puntuación de Principales, o una puntuación de Principales retenida por la ubicación. Verde: obtenido. Punteado: faltante (toca para ver los puntos). Ámbar: impide que una oferta llegue a Principales"],
   ["No review candidates under the current filters.", "Aucune offre à revoir avec les filtres actuels.", "No hay ofertas en revisión con los filtros actuales."],
   ["Clear", "Effacer", "Borrar"],
   ["Clear {0}", "Effacer {0}", "Borrar {0}"],
@@ -2688,6 +2698,9 @@ UI_STRINGS.push(
   ["Cleared {#0} job.", "{0} offre effacée.", "{0} oferta borrada."],
   ["{#0} cleared", "{0} effacées", "{0} borradas"],
   ["1 cleared", "1 effacée", "1 borrada"],
+  ["Build", "Version", "Versión"],
+  ["Exported 1 job to CSV. Jobs marked Done or cleared are left out.", "1 offre exportée en CSV. Les offres marquées Terminé ou effacées sont exclues.", "1 oferta exportada a CSV. Se excluyen las ofertas marcadas como Hecho o borradas."],
+  ["Exported {#0} jobs to CSV. Jobs marked Done or cleared are left out.", "{0} offres exportées en CSV. Les offres marquées Terminé ou effacées sont exclues.", "{0} ofertas exportadas a CSV. Se excluyen las ofertas marcadas como Hecho o borradas."],
   ["Cleared {#0} jobs from {1}. Jobs found from now on still show up.", "{0} offres effacées de {1}. Les offres trouvées à partir de maintenant s'affichent quand même.", "{0} ofertas borradas de {1}. Las ofertas encontradas a partir de ahora siguen apareciendo."],
   ["Cleared {#0} job from {1}. Jobs found from now on still show up.", "{0} offre effacée de {1}. Les offres trouvées à partir de maintenant s'affichent quand même.", "{0} oferta borrada de {1}. Las ofertas encontradas a partir de ahora siguen apareciendo."],
   ["Restored {#0} jobs to {1}.", "{0} offres rétablies dans {1}.", "{0} ofertas restauradas en {1}."],
@@ -2826,7 +2839,8 @@ UI_STRINGS.push(
   ["Mexico hiring not stated", "Recrutement au Mexique non précisé", "Contratación en México no indicada"],
   ["Scores as a Main candidate, but the location is unclear.", "Obtient le score d'un candidat principal, mais le lieu est incertain.", "Puntúa como candidato principal, pero la ubicación no es clara."],
   ["Scores as a Main candidate, but the posting doesn't say it hires in {0}.", "Obtient le score d'un candidat principal, mais l'offre ne dit pas qu'elle recrute {0}.", "Puntúa como candidato principal, pero la oferta no dice que contrate en {0}."],
-  ["Titles to sort from the Review Queue", "Titres à trier dans la file à revoir", "Títulos que ordenar de la cola de revisión"],
+  ["Title suggestions", "Suggestions de titres", "Sugerencias de títulos"],
+  ["Words that recur in {#0} or more Review Queue titles that match none of your titles. Those jobs are there because their descriptions matched. Add a word to Related titles to score roles like these higher, or exclude it to screen them out. Changes apply from the next scan.", "Mots qui reviennent dans {0} titres ou plus de la file à revoir sans correspondre à aucun de vos titres. Ces offres y sont parce que leur description correspondait. Ajoutez un mot aux titres connexes pour mieux noter ces postes, ou excluez-le pour les écarter. Les changements s'appliquent dès la prochaine analyse.", "Palabras que se repiten en {0} o más títulos de la cola de revisión que no coinciden con ninguno de tus títulos. Esas ofertas están ahí porque su descripción coincidió. Agrega una palabra a títulos relacionados para puntuar más alto estos puestos, o exclúyela para descartarlos. Los cambios se aplican desde el próximo escaneo."],
   ["Add to Related titles", "Ajouter aux titres connexes", "Agregar a títulos relacionados"],
   ["Exclude", "Exclure", "Excluir"],
   ["Excluded. Applies from the next scan.", "Exclu. S'applique dès la prochaine analyse.", "Excluido. Se aplica desde el próximo escaneo."],
@@ -10963,6 +10977,10 @@ function payCurrencyOf(cur, after = "") {
   return "";
 }
 const PAY_SCALE_AFTER_RX = /^\s*(?:million|billion|mm|bn|[mb])\b|^\s*\+?\s*(?:%|(?:percent|employees|people|customers|users|members|clients|accounts|locations|stores|countries|hours|years|months|days|pounds|lbs)\b)/i;
+// A bare range (no currency) counts as pay only when a pay label leads straight into it, and a bare
+// small range only with a pay period after it: "competitive pay ... 10-15 visits" is not pay.
+const BARE_PAY_LABEL_RX = /\b(?:salary|compensation|pay|wages?|hourly rate|annual rate|salario|sueldo|remuneraci[oó]n|compensaci[oó]n)(?:\s+(?:range|band|for this (?:role|position)|is|of|from|between|starting at|de|entre|es))*[\s:=(]*$/i;
+const BARE_PAY_PERIOD_RX = /^\s*(?:(?:per|a|an|\/)\s*(?:hour|hr|year|yr|annum)|hourly|annual(?:ly)?|yearly|por (?:hora|año)|al año)\b/i;
 const PAY_AMOUNT = String.raw`(US\$|USD\s*\$?|CA\$|C\$|CAD\s*\$?|MX\$|MXN\s*\$?|\$)?\s?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s?(k\b|thousand\b)?`;
 const PAY_RANGE_RX = new RegExp(`(?<![\\w,.$])${PAY_AMOUNT}(\\s*(?:-|\\bto\\b|\\bthrough\\b|\\band\\b)\\s*|\\s+(?=US\\$|USD|CA\\$|C\\$|CAD|MX\\$|MXN|\\$))${PAY_AMOUNT}`, "gi");
 // Spanish ranges also read "de $30,000 a $40,000" and "hasta".
@@ -10984,7 +11002,7 @@ function payPeriodNear(before, after) {
   }
   return "";
 }
-function parseComp(text) {
+function parseComp(text, from = "description") {
   const src = String(text || "").replace(/[‐-―−]/g, "-").replace(/ /g, " ");
   if (!/\d/.test(src)) return null;
   const found = [];
@@ -11007,7 +11025,7 @@ function parseComp(text) {
     const per = PAY_PER_YEAR[period || "year"];
     const low = Math.round(lowRaw * per), high = Math.round(highRaw * per);
     if (!(low >= 15000 && high <= maxPay && high >= low)) return false;
-    found.push({ low, high, display: display.replace(/\s+/g, " ").trim(), currency: currency || home, period: "year", from: "description", context, single, marked });
+    found.push({ low, high, display: display.replace(/\s+/g, " ").trim(), currency: currency || home, period: "year", from, context, single, marked });
     return true;
   };
   // A figure pair that is not a range ("Region 1 $150,000") gives up its second figure, so the scan
@@ -11027,7 +11045,7 @@ function parseComp(text) {
     if (notPay(before, after) || otherDollar(currency)) { taken.push([m.index, m.index + m[0].length]); return "taken"; }
     const context = payContext(before.slice(-60));
     const marked = Boolean(cur1 || cur2 || currency);
-    if (!marked && !context) return "skip";
+    if (!marked && !BARE_PAY_LABEL_RX.test(before)) return "skip";
     // Bare numbers with a leading zero are codes, not pay: Colorado's pay law "SB 19-085" sits
     // right beside "compensation range" in many postings.
     if (!marked && (/^0\d/.test(num1) || /^0\d/.test(num2))) return "skip";
@@ -11039,7 +11057,7 @@ function parseComp(text) {
     if (Math.max(a, b) < 1000) {
       // Bare small figures (no currency) count only with a pay period beside them: "10-15" or
       // "40-60" near "pay" or "base" is as likely a percentage, accounts or a section number.
-      if (!marked && !period) return "skip";
+      if (!marked && !BARE_PAY_PERIOD_RX.test(after) && !/\bhourly (?:pay|rate)[\s:=(]*$/i.test(before)) return "skip";
       if (period === "hour" || (!period && Math.max(a, b) <= 250 && context)) period = "hour";
       else if ((!period || period === "year") && context && Math.min(a, b) >= 30) { a *= 1000; b *= 1000; period = "year"; }
       else return "skip";
@@ -11063,9 +11081,9 @@ function parseComp(text) {
     keep(n, n, period || "year", lead + m[0], true, true, currency);
   }
   if (!found.length) return null;
-  // A range beats a single figure, figures with a currency beat bare ones, a figure next to pay
-  // words beats one without, then the highest.
-  found.sort((x, y) => (x.single - y.single) || (y.marked - x.marked) || (y.context - x.context) || (y.high - x.high));
+  // A figure with a currency beats a bare one, then a range beats a single figure, then a figure next
+  // to pay words beats one without, then the highest.
+  found.sort((x, y) => (y.marked - x.marked) || (x.single - y.single) || (y.context - x.context) || (y.high - x.high));
   const { context, single, marked, ...best } = found[0];
   return best;
 }
@@ -12096,7 +12114,7 @@ async function fetchRecruitee(slug, ageDays) {
     const s = j.salary;
     const fieldComp = s && typeof s === "object"
       ? payRange(s.min, s.max, { hour: "hour", day: "day", week: "week", month: "month", year: "year" }[String(s.period || "year").toLowerCase()], s.currency || "USD")
-      : s ? parseComp(`Salary: ${s}`) : null;
+      : s ? parseComp(`Salary: ${s}`, "field") : null;
     if (fieldComp) fieldComp.from = "field";
     return baseJob(j.company_name || slug, j.title || j.sharing_title || "", "recruitee", j.careers_url || j.careers_apply_url || "", location, posted, body, fieldComp || parseComp(body), remote);
   });
@@ -12232,7 +12250,7 @@ async function fetchBreezy(slug, ageDays) {
     const id = j._id || j.id || j.friendly_id || "";
     const url = j.url || (id ? `https://${slug}.breezy.hr/p/${id}` : "");
     // Breezy's list carries a free-text salary field ("$80,000 - $100,000 / yr").
-    const comp = (j.salary ? parseComp(`Salary: ${j.salary}`) : null) || parseComp(body);
+    const comp = (j.salary ? parseComp(`Salary: ${j.salary}`, "field") : null) || parseComp(body);
     if (comp && j.salary) comp.from = "field";
     return baseJob(slug, j.name || "", "breezy", url, location, posted, body, comp, remote, j.company?.name);
   });
@@ -12538,7 +12556,7 @@ async function fetchRemotive() {
   for (const j of data.jobs || []) {
     const location = j.candidate_required_location || "Remote";
     const body = words(j.description || "");
-    const fieldComp = j.salary ? parseComp(`Salary: ${j.salary}`) : null;
+    const fieldComp = j.salary ? parseComp(`Salary: ${j.salary}`, "field") : null;
     if (fieldComp) fieldComp.from = "field";
     const comp = fieldComp || parseComp(body);
     jobs.push(baseJob(j.company_name || "Unknown", j.title || "", "remotive", j.url || "", location, String(j.publication_date || ""), body, comp, himalayasRemoteClass(location, body)));
@@ -13872,8 +13890,8 @@ function visibleCandidates() {
 }
 // One Review Queue. Under the default Match sort, close matches (the title matched a Primary or
 // Related title) list first, then other roles (title on neither list, here on description phrases).
-// Recurring words from those other titles sit in a panel between Main Candidates and the Review
-// Queue, to add as titles or exclude. Rows saved before titleMatch existed fall back to signals.
+// Recurring words from those other titles sit under Role match in Configuration (Title suggestions),
+// to add as titles or exclude. Rows saved before titleMatch existed fall back to signals.
 function reviewTitleMatched(job) {
   if (typeof job.titleMatch === "string") return Boolean(job.titleMatch);
   return (job.signals || []).some(s => /^(?:primary|related) title:/.test(s));
@@ -13946,6 +13964,7 @@ function renderCoachPanel(other) {
   const items = other.length ? coachSuggestions(other) : [];
   if (!items.length && !coachAdded.size) {
     panel.innerHTML = "";
+    panel.dataset.html = "";
     return;
   }
   const added = [...coachAdded].map(([phrase, where]) => `<li class="coach-item coach-done"><span class="coach-phrase">${esc(phrase)}</span><span class="hint">${esc(where)}</span></li>`).join("");
@@ -13954,11 +13973,15 @@ function renderCoachPanel(other) {
       <button type="button" class="secondary coach-btn" data-coach-add="${esc(item.phrase)}">Add to Related titles</button>
       <button type="button" class="secondary coach-btn" data-coach-exclude="${esc(item.phrase)}">Exclude</button>
     </li>`).join("");
-  panel.innerHTML = `<div class="coach-panel">
-    <div class="section-title">Titles to sort from the Review Queue</div>
-    <p class="hint">Some Review Queue jobs have titles on neither your Primary nor Related titles; they are there because their descriptions matched. These words recur in ${COACH_MIN_TITLES} or more of those titles. <b>Add to Related titles</b> scores roles like these as matches on your next search; <b>Exclude</b> screens them out. Either one changes your Configuration, and the next search rescans the full Posted within window. Done marks stay.</p>
+  const html = `<div class="coach-panel">
+    <p class="cfg-label">Title suggestions</p>
+    <p class="cfg-lead">Words that recur in ${COACH_MIN_TITLES} or more Review Queue titles that match none of your titles. Those jobs are there because their descriptions matched. Add a word to Related titles to score roles like these higher, or exclude it to screen them out. Changes apply from the next scan.</p>
     <ul class="coach-list">${added}${rows}</ul>
   </div>`;
+  // A scan re-renders results often; leave the panel alone when nothing changed so focus stays put.
+  if (panel.dataset.html === html) return;
+  panel.dataset.html = html;
+  panel.innerHTML = html;
 }
 function coachAct(button) {
   const phrase = button.dataset.coachAdd || button.dataset.coachExclude;
@@ -13970,6 +13993,21 @@ function coachAct(button) {
   window.scrollTo(window.scrollX, pageY);
   const next = $("coachPanel").querySelector(".coach-btn");
   if (next) next.focus({ preventScroll: true });
+}
+// Touch screens only (no hover): a tap on a Why pill shows its tooltip text under the pills, and a
+// second tap, or a tap on another pill, replaces or hides it. Mouse users keep the hover tooltip.
+const TOUCH_ONLY = window.matchMedia("(hover: none)");
+function toggleWhyTip(chip) {
+  const cell = chip.closest(".why-cell");
+  const index = String([...cell.querySelectorAll(".tag[title]")].indexOf(chip));
+  const open = cell.querySelector(".why-tip");
+  if (open) open.remove();
+  if (open && open.dataset.for === index) return;
+  const tip = document.createElement("p");
+  tip.className = "why-tip";
+  tip.dataset.for = index;
+  tip.textContent = chip.getAttribute("title");
+  cell.append(tip);
 }
 function renderTags(items, cls = "tag") {
   return (items || []).slice(0, 5).map(x => `<span class="${cls}">${esc(x)}</span>`).join("");
@@ -14262,7 +14300,8 @@ function renderTable(found, title, target, emptyText) {
     sortHeader("Link", "link", target),
   ].join("");
   const sideways = $(target).querySelector(".table-scroll")?.scrollLeft || 0;
-  const extra = [RESULT_NOTES[target] || ""];
+  const note = RESULT_NOTES[target] || "";
+  const extra = [TOUCH_ONLY.matches ? note.replace("(hover for points)", "(tap for points)") : note];
   if (target === "mainResults" && state.newMain.size) extra.push(`${state.newMain.size} new this scan`);
   if (doneCount) extra.push(`${doneCount} done${hideDone ? ", hidden" : ""}`);
   if (clearedCount) extra.push(`${clearedCount} cleared`);
@@ -14605,7 +14644,9 @@ function csvCell(v) {
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 // Exports what is still to work: Main Candidates, then Review close matches, then other roles.
-// Jobs marked Done and jobs cleared from their list are left out.
+// Jobs marked Done and jobs cleared from their list are left out. A short note in the corner says
+// how many rows the file holds, since a download alone gives no count.
+let exportStatusTimer;
 function exportCsv() {
   if ($("csvBtn").getAttribute("aria-disabled") === "true") return;
   const { main, review } = shownCandidates();
@@ -14652,6 +14693,10 @@ function exportCsv() {
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
+  const status = $("exportStatus");
+  status.textContent = `Exported ${rows.length} job${rows.length === 1 ? "" : "s"} to CSV. Jobs marked Done or cleared are left out.`;
+  clearTimeout(exportStatusTimer);
+  exportStatusTimer = setTimeout(() => { status.textContent = ""; }, 8000);
 }
 // Header icons name themselves in a title tooltip, which browsers show on hover only. Keyboard focus
 // gets a visible copy below the control; Escape or leaving the control hides it.
@@ -16256,7 +16301,9 @@ function init() {
       if (box) setDone(box.dataset.doneKey, box.checked, box.dataset.label, box);
     });
     $(target).addEventListener("click", e => {
-      if (e.target.closest("[data-clear-list]")) clearList(target);
+      const chip = e.target.closest(".why-cell .tag[title]");
+      if (chip && TOUCH_ONLY.matches) toggleWhyTip(chip);
+      else if (e.target.closest("[data-clear-list]")) clearList(target);
       else if (e.target.closest("[data-undo-clear]")) undoClear(target);
     });
   }
