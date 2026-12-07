@@ -2042,7 +2042,7 @@
       <div class="cfg-cols cfg-cols-3">
         <div class="cfg-field">
           <label class="cfg-label" for="titleExclude-entry" id="titleExclude-lbl">Excluded titles</label>
-          <p class="cfg-lead" id="titleExclude-help">Removes any job whose title contains one of these. It also matches inside longer words, so Engineer removes Engineering Manager.</p>
+          <p class="cfg-lead" id="titleExclude-help">Removes any job whose title contains one of these. It also matches inside longer words, so Engineer removes Engineering Manager. Terms with symbols, such as C# or .NET, and one- or two-letter terms, such as HR, match only as a whole word.</p>
           <div class="chip-box" data-field="titleExclude" data-label="Excluded titles">
             <ul class="chip-list" role="list" aria-labelledby="titleExclude-lbl" hidden></ul>
             <input class="chip-input" id="titleExclude-entry" type="text" autocomplete="off" placeholder="e.g. Account Executive" aria-describedby="titleExclude-help">
@@ -2473,7 +2473,7 @@ const UI_STRINGS = [
   ["Screens out jobs", "Écarte des offres", "Descarta ofertas"],
   ["Any single match removes the job, so every entry you add can only remove more jobs. Matching ignores capitalization and punctuation.", "Une seule correspondance retire l'offre ; chaque entrée ajoutée ne peut donc que retirer plus d'offres. La correspondance ignore les majuscules et la ponctuation.", "Una sola coincidencia elimina la oferta, así que cada entrada que agregues solo puede eliminar más ofertas. La coincidencia ignora mayúsculas y puntuación."],
   ["Excluded titles", "Titres exclus", "Títulos excluidos"],
-  ["Removes any job whose title contains one of these. It also matches inside longer words, so Engineer removes Engineering Manager.", "Retire toute offre dont le titre contient l'une de ces entrées. La correspondance se fait aussi à l'intérieur de mots plus longs : Engineer retire Engineering Manager.", "Elimina cualquier oferta cuyo título contenga una de estas. También coincide dentro de palabras más largas: Engineer elimina Engineering Manager."],
+  ["Removes any job whose title contains one of these. It also matches inside longer words, so Engineer removes Engineering Manager. Terms with symbols, such as C# or .NET, and one- or two-letter terms, such as HR, match only as a whole word.", "Retire toute offre dont le titre contient l'une de ces entrées. La correspondance se fait aussi à l'intérieur de mots plus longs : Engineer retire Engineering Manager. Les termes avec des symboles, comme C# ou .NET, et les termes d'une ou deux lettres, comme HR, ne correspondent qu'à un mot entier.", "Elimina cualquier oferta cuyo título contenga una de estas. También coincide dentro de palabras más largas: Engineer elimina Engineering Manager. Los términos con símbolos, como C# o .NET, y los de una o dos letras, como HR, solo coinciden con la palabra completa."],
   ["Body exclusions", "Exclusions du descriptif", "Exclusiones en la descripción"],
   ["Removes any job that mentions one of these in its title, location, or description, even inside a phrase like “no security clearance required.” Use specific phrases; a common word can remove good jobs.", "Retire toute offre qui mentionne l'une de ces entrées dans son titre, son lieu ou son descriptif, même à l'intérieur d'une expression comme « no security clearance required ». Utilisez des expressions précises : un mot courant peut retirer de bonnes offres.", "Elimina cualquier oferta que mencione una de estas en su título, ubicación o descripción, incluso dentro de una frase como «no security clearance required». Usa frases específicas: una palabra común puede eliminar buenas ofertas."],
   ["Excluded employers", "Employeurs exclus", "Empleadores excluidos"],
@@ -10465,8 +10465,46 @@ function termNorm(s) {
   return norm(/[^\x00-\x7f]/.test(text) ? text.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : text);
 }
 function hasAny(text, terms) {
-  const t = termNorm(text);
-  return terms.filter(term => term && t.includes(termNorm(term)));
+  const raw = String(text || "");
+  const t = termNorm(raw);
+  return terms.filter(term => term && preparedHit(prepareTerm(term), t, raw));
+}
+// Terms built on symbols (C#, C++, F#, .NET) lose their meaning once punctuation is stripped: "C#"
+// would become the letter c and match nearly every job. They are matched as written, as a whole
+// token, in the original text, so C# matches "C#/.NET Developer" and .NET matches "ASP.NET" but not
+// "example.net". A term that comes down to one or two letters or digits (AI, HR, VP) matches only
+// as a whole word, never inside a longer one.
+const SYMBOL_TERM = /[#+]|^\./;
+const preparedTerms = new Map();
+function prepareTerm(term, forTitle = false) {
+  const key = (forTitle ? "t:" : "b:") + term;
+  let p = preparedTerms.get(key);
+  if (p) return p;
+  const raw = String(term || "").trim();
+  if (SYMBOL_TERM.test(raw)) {
+    const escaped = raw.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const before = raw.startsWith(".") ? "(?:(?<![a-z0-9@-])|(?<=\\basp))" : "(?<![a-z0-9#+.])";
+    p = { re: new RegExp(`${before}${escaped}(?![a-z0-9#+])`, "i") };
+  } else {
+    const q = forTitle ? titleNorm(raw) : termNorm(raw);
+    p = { q, whole: q.replace(/ /g, "").length <= 2 };
+  }
+  if (preparedTerms.size > 5000) preparedTerms.clear();
+  preparedTerms.set(key, p);
+  return p;
+}
+// normText is the text after termNorm (or titleNorm, for a title term); rawText is the original.
+function preparedHit(p, normText, rawText, wholeWords = false) {
+  if (p.re) return p.re.test(rawText);
+  if (!p.q) return false;
+  return wholeWords || p.whole ? ` ${normText} `.includes(` ${p.q} `) : normText.includes(p.q);
+}
+// Excluded titles match inside longer words (Engineer removes Engineering Manager), except the
+// symbol and one- or two-letter terms above.
+function titleExcludeHits(title, terms) {
+  const raw = String(title || "");
+  const t = titleNorm(raw);
+  return (terms || []).filter(term => term && preparedHit(prepareTerm(term, true), t, raw));
 }
 // Job titles shorten Senior to "Sr" or "Sr.", so titles and title terms read it as the word:
 // "Senior" matches "Sr. Program Manager" and "Sr Manager" matches "Senior Manager".
@@ -10502,17 +10540,18 @@ function hasOrderedTitleTokens(textTokens, termTokens, maxGap = 3) {
   return false;
 }
 function hasAnyTitle(text, terms, wholeWords = false) {
-  const t = titleNorm(text);
-  const tokens = titleTokens(text);
-  const haystack = wholeWords ? ` ${t} ` : t;
+  const raw = String(text || "");
+  const t = titleNorm(raw);
+  const tokens = titleTokens(raw);
   return terms.filter(term => {
-    const q = titleNorm(term);
-    if (!q) return false;
-    return haystack.includes(wholeWords ? ` ${q} ` : q) || hasOrderedTitleTokens(tokens, titleTokens(term));
+    if (!term) return false;
+    const p = prepareTerm(term, true);
+    if (p.re) return p.re.test(raw);
+    return preparedHit(p, t, raw, wholeWords) || hasOrderedTitleTokens(tokens, titleTokens(term));
   });
 }
 function hasPhrase(text, term) {
-  return termNorm(text).includes(termNorm(term));
+  return hasAny(text, [term]).length > 0;
 }
 const CRITERIA_FIELDS = [...Object.keys(DEFAULTS), ...Object.keys(RUN_DEFAULTS)];
 let profileLibrary = { defaultId: null, entries: [] };
@@ -11774,8 +11813,7 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
     (job.companyName ? employerExcludeHit(job.companyName, criteria.employerExclude) : "");
   if (employerHit) return finish("suppressed", "employer exclude: " + employerHit);
 
-  const titleWords = titleNorm(title);
-  const excludeHits = criteria.titleExclude.filter(term => term && titleWords.includes(titleNorm(term)));
+  const excludeHits = titleExcludeHits(title, criteria.titleExclude);
   const hardTitleExclude = hardTitleExcludeReason(title, excludeHits);
   if (hardTitleExclude || titleHardRegex(title)) return finish("suppressed", hardTitleExclude || "title/function hard stop");
   if (excludeHits.length) risks.push("title risk: " + excludeHits[0]);
