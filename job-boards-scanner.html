@@ -1238,7 +1238,6 @@
     font-weight:700;
   }
   .risk { border-color:var(--amber-line); background:var(--amber-soft); color:var(--amber); }
-  .new-match { margin:0 0 0 6px; border-color:var(--green-line); background:var(--green-soft); color:var(--green); }
   .bad { color:var(--red); }
   .section-title { margin:16px 0 8px; font-weight:900; color:var(--accent-strong); }
   /* Main Candidates and the Review Queue: cards with the same header as the scan dashboard. */
@@ -14100,7 +14099,7 @@ function renderTable(list, title, target, emptyText) {
     <td class="nowrap c-match">${matchCell(r, target)}</td>
     <td class="nowrap c-age">${esc(formatAge(r.posted) || "unknown")}<br><span class="hint">${esc(String(r.posted || "").slice(0, 10))}</span></td>
     <td class="c-company"><b translate="no"${companyLabel(r) !== r.company ? ` title="${esc(r.source)} board: ${esc(r.company)}"` : ""}>${esc(companyLabel(r))}</b><br><span class="hint">${FEED_RULES[r.source] ? `via <a href="${esc(r.sourceUrl || (/^https?:/i.test(r.url || "") && r.source !== "himalayas" ? r.url : FEED_RULES[r.source].site))}" target="_blank" rel="noreferrer">${esc(FEED_RULES[r.source].name)}</a>` : esc(r.source)}</span></td>
-    <td class="c-role"><span translate="no">${esc(r.title)}</span>${target === "mainResults" && state.newMain.has(resultKey(r)) ? '<span class="tag new-match">New</span>' : ""}</td>
+    <td class="c-role"><span translate="no">${esc(r.title)}</span></td>
     <td class="c-loc">${esc(remoteLabel(r.remote))}<br><span class="hint" translate="no">${esc(r.location || "")}</span></td>
     <td class="nowrap c-pay">${salaryCell(r)}</td>
     <td class="why-cell c-why">${whyChips(r)}</td>
