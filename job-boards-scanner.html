@@ -2193,7 +2193,7 @@
     </section>
 
     <div class="results-tools" id="resultsTools" hidden>
-      <label><input type="checkbox" id="hideDone"> Hide done jobs</label>
+      <label><input type="checkbox" id="hideDone" checked> Hide done jobs</label>
       <span class="hint">Tick Done on a job you've finished with, whether you applied or passed. It moves below the others and stays marked in this browser on this computer, even after a restart.</span>
     </div>
     <div id="mainResults" class="card result-card"></div>
@@ -14015,14 +14015,18 @@ function pruneDone(now = Date.now()) {
   return removed;
 }
 const doneJobs = new Map(); // job key -> when it was marked (ms)
-let hideDone = false;
+// Hide done jobs is on until you clear it (2026-12-06). Saved marks from before then stored the
+// box's state without saying whether it was chosen, so only a choice made since (hideChosen) counts.
+let hideDone = true;
+let hideChosen = false;
 function loadDone() {
   doneJobs.clear();
   try {
     const saved = JSON.parse(localStorage.getItem(DONE_KEY) || "null");
     if (saved) {
       for (const [key, at] of Object.entries(saved.marks || {})) doneJobs.set(key, Number(at) || 0);
-      hideDone = Boolean(saved.hide);
+      hideChosen = Boolean(saved.hideChosen);
+      hideDone = hideChosen ? Boolean(saved.hide) : true;
       if (pruneDone()) saveDone();
     }
   } catch {
@@ -14045,7 +14049,7 @@ function saveDone() {
     [...doneJobs].sort((a, b) => a[1] - b[1]).slice(0, doneJobs.size - DONE_MAX).forEach(([key]) => doneJobs.delete(key));
   }
   try {
-    localStorage.setItem(DONE_KEY, JSON.stringify({ marks: Object.fromEntries(doneJobs), hide: hideDone }));
+    localStorage.setItem(DONE_KEY, JSON.stringify({ marks: Object.fromEntries(doneJobs), hide: hideDone, hideChosen }));
   } catch {
     // Marks stay in memory for this page.
   }
@@ -16086,6 +16090,7 @@ function init() {
   $("hideDone").checked = hideDone;
   $("hideDone").addEventListener("change", e => {
     hideDone = e.target.checked;
+    hideChosen = true;
     saveDone();
     const pageY = window.scrollY;
     rerenderResultTables();
