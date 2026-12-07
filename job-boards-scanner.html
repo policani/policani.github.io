@@ -1231,7 +1231,6 @@
   .coach-item { display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; padding:6px 10px; background:var(--paper); border:1px solid var(--line); border-radius:8px; }
   .coach-phrase { font-weight:700; color:var(--ink); margin-right:auto; }
   .coach-btn { padding:4px 9px; font-size:12px; }
-  .coach-done { opacity:.7; }
   .tag {
     display:inline-block;
     margin:0 4px 4px 0;
@@ -1246,7 +1245,6 @@
   }
   .risk { border-color:var(--amber-line); background:var(--amber-soft); color:var(--amber); }
   .bad { color:var(--red); }
-  .section-title { margin:16px 0 8px; font-weight:900; color:var(--accent-strong); }
   /* Main Candidates and the Review Queue: cards with the same header as the scan dashboard. */
   .result-card { margin-top:14px; }
   .result-card:empty { display:none; }
@@ -1254,9 +1252,11 @@
   .result-card table { border:0; border-radius:0; }
   .result-card .empty { border:0; padding:14px 4px 4px; text-align:left; background:none; }
   .coach-panel { margin-top:14px; background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:14px; box-shadow:var(--shadow); }
-  .coach-panel .section-title { margin:0 0 6px; font-size:12px; text-transform:uppercase; letter-spacing:.06em; }
   .results-tools { display:flex; flex-wrap:wrap; gap:4px 14px; align-items:center; margin:14px 0 0; font-size:13px; }
   .results-tools label { display:inline-flex; gap:6px; align-items:center; margin:0; font-size:13px; color:var(--ink); }
+  .results-tools[hidden], .results-tools [hidden], .coach-panel[hidden], .coach-status:empty { display:none; }
+  .coach-toggle { padding:4px 9px; font-size:12px; }
+  .coach-status { margin:6px 0 0; }
   .results-tools input, .done-cell input { width:auto; margin:0; }
   .done-cell label { display:inline-flex; gap:5px; align-items:center; margin:0; font-size:12px; color:var(--accent-strong); white-space:nowrap; cursor:pointer; }
   tr.is-done > td { background:var(--done-bg); }
@@ -2207,8 +2207,14 @@
     </section>
 
     <div class="results-tools" id="resultsTools" hidden>
-      <label><input type="checkbox" id="hideDone" checked> Hide done jobs</label>
-      <span class="hint">Tick Done on a job you've finished with, whether you applied or passed. It moves below the others and stays marked in this browser on this computer, even after a restart.</span>
+      <label id="hideDoneTool"><input type="checkbox" id="hideDone" checked> Hide done jobs</label>
+      <button type="button" class="secondary coach-toggle" id="coachToggle" aria-expanded="false" aria-controls="coachPanel" hidden>Title suggestions <span id="coachCount"></span></button>
+      <span class="hint" id="doneHelp">Tick Done on a job you've finished with, whether you applied or passed. It moves below the others and stays marked in this browser on this computer, even after a restart.</span>
+    </div>
+    <p class="hint coach-status" id="coachStatus" role="status"></p>
+    <div class="coach-panel" id="coachPanel" hidden>
+      <p class="hint" id="coachHelp"></p>
+      <ul class="coach-list" id="coachList"></ul>
     </div>
     <div id="mainResults" class="card result-card"></div>
     <div id="reviewResults" class="card result-card"></div>
@@ -2254,7 +2260,6 @@
           </div>
         </div>
   </div>
-  <div id="coachPanel"></div>
   <div id="diagnostics"></div>
   <section class="an-card" aria-labelledby="anLog">
     <h3 class="an-h" id="anLog">Run log</h3>
@@ -2295,7 +2300,7 @@
   </div>
 </section>
 
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-06" translate="no">2026-12-06</time><span translate="no">.3</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-06" translate="no">2026-12-06</time><span translate="no">.4</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 
 <script>
@@ -2319,7 +2324,7 @@ const UI_STRINGS = [
   ["Title matches at or above this percentage go to Main Candidates when their location is clear.", "Les titres correspondants à ce pourcentage ou au-dessus vont dans les candidats principaux lorsque le lieu est clair.", "Los títulos que coinciden y alcanzan este porcentaje aparecen en Candidatos principales si la ubicación está clara."],
   ["Title matches at or above this percentage that miss Main go to the Review Queue.", "Les titres correspondants qui atteignent ce pourcentage sans aller dans les candidats principaux vont dans la file à revoir.", "Los títulos que coinciden y alcanzan este porcentaje sin entrar en Candidatos principales aparecen en la cola de revisión."],
   ["No Primary or Related title match", "Aucun titre principal ou connexe correspondant", "Sin coincidencia con un título principal o relacionado"],
-  ["Title suggestions from screened-out jobs", "Suggestions de titres parmi les offres écartées", "Sugerencias de títulos de ofertas descartadas"],
+  ["Title suggestions", "Suggestions de titres", "Sugerencias de títulos"],
   ["These phrases appear in {#0} or more titles whose descriptions matched your profile. Adding or excluding a phrase changes your next scan.", "Ces expressions apparaissent dans au moins {0} titres dont le descriptif correspond à votre profil. Les ajouts et exclusions s'appliquent à votre prochaine analyse.", "Estas frases aparecen en al menos {0} títulos cuyas descripciones coincidieron con tu perfil. Los cambios se aplican en tu próximo escaneo."],
   ["Median posting age, last 7 days", "Âge médian des offres, 7 derniers jours", "Antigüedad mediana de las ofertas, últimos 7 días"],
   ["Waiting for a dated match", "En attente d'une offre datée", "En espera de una coincidencia con fecha"],
@@ -2850,8 +2855,9 @@ UI_STRINGS.push(
   ["Scores as a Main candidate, but the posting doesn't say it hires in {0}.", "Obtient le score d'un candidat principal, mais l'offre ne dit pas qu'elle recrute {0}.", "Puntúa como candidato principal, pero la oferta no dice que contrate en {0}."],
   ["Add to Related titles", "Ajouter aux titres connexes", "Agregar a títulos relacionados"],
   ["Exclude", "Exclure", "Excluir"],
-  ["Excluded. Applies from the next scan.", "Exclu. S'applique dès la prochaine analyse.", "Excluido. Se aplica desde el próximo escaneo."],
-  ["Added to Related titles. Applies from the next scan.", "Ajouté aux titres connexes. S'applique dès la prochaine analyse.", "Agregado a títulos relacionados. Se aplica desde el próximo escaneo."],
+  ["Excluded {0}. Applies from the next scan.", "{0} est exclu dès la prochaine analyse.", "{0} se excluye desde el próximo escaneo."],
+  ["Added {0} to Related titles. Applies from the next scan.", "{0} est ajouté aux titres connexes dès la prochaine analyse.", "{0} se agrega a los títulos relacionados desde el próximo escaneo."],
+  ["This change could not be saved. Check Configuration.", "Cette modification n'a pas pu être enregistrée. Vérifiez la configuration.", "No se pudo guardar este cambio. Revisa Configuración."],
 
   // Analytics
   ["Latest scan", "Dernière analyse", "Último escaneo"],
@@ -13660,7 +13666,7 @@ async function runScout(criteria, interactive) {
   state.searchScope = searchScope;
   const keepEarlier = Boolean(state.previousCandidates);
   resetState();
-  coachAdded = new Map();
+  $("coachStatus").textContent = "";
   loadMainMatchHistory();
   state.stats.totalSources = criteria.sources.length;
   // Job feeds keep their own schedule even after a settings change: their earlier jobs stay listed,
@@ -13920,7 +13926,7 @@ function visibleCandidates() {
     review: [...review, ...previousCandidates.review.filter(keep)]
   };
 }
-// Title suggestions stay in Analytics and use jobs held out of the results.
+// Title suggestions use qualifying jobs held out of the results.
 const NO_TITLE_MATCH = "no Primary or Related title match";
 function reviewTitleMatched(job) {
   if (typeof job.titleMatch === "string") return Boolean(job.titleMatch);
@@ -13964,15 +13970,20 @@ function titlePhrases(title, levelWords) {
 // Recurring title phrases among the other roles, longest first when counts tie, skipping phrases
 // already in your lists and shorter phrases that only ever appear inside a listed one.
 function coachSuggestions(jobs) {
+  if (jobs.length < COACH_MIN_TITLES) return [];
   const levelWords = new Set(lines("seniorityTerms").map(w => norm(w)));
-  const known = new Set(["titleStrong", "titleModerate", "titleExclude"].flatMap(id => lines(id)).map(norm));
+  const known = ["titleStrong", "titleModerate", "titleExclude"].flatMap(id => lines(id)).map(w => ` ${norm(w)} `);
   const counts = new Map();
   for (const job of jobs) {
+    const seen = new Set();
     for (const phrase of titlePhrases(job.title, levelWords)) {
       const key = norm(phrase);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
       // Skip phrases already in your lists, part of one ("Operations" once "Company Operations" is a
       // title), or containing an excluded one ("Assistant to the CEO" once "Assistant" is excluded).
-      if (!key || [...known].some(k => (` ${k} `).includes(` ${key} `) || (` ${key} `).includes(` ${k} `))) continue;
+      const padded = ` ${key} `;
+      if (known.some(k => k.includes(padded) || padded.includes(k))) continue;
       const entry = counts.get(key) || { phrase, count: 0 };
       entry.count++;
       counts.set(key, entry);
@@ -13990,36 +14001,50 @@ function coachSuggestions(jobs) {
   return chosen;
 }
 const COACH_MIN_TITLES = 8;
-let coachAdded = new Map();
-function renderCoachPanel(other) {
-  const panel = $("coachPanel");
-  const items = other.length ? coachSuggestions(other) : [];
-  if (!items.length && !coachAdded.size) {
-    panel.innerHTML = "";
-    return;
-  }
-  const added = [...coachAdded].map(([phrase, where]) => `<li class="coach-item coach-done"><span class="coach-phrase">${esc(phrase)}</span><span class="hint">${esc(where)}</span></li>`).join("");
-  const rows = items.filter(item => !coachAdded.has(item.phrase)).map(item => `<li class="coach-item">
+let coachListHtml = "";
+function syncResultsTools() {
+  $("resultsTools").hidden = $("hideDoneTool").hidden && $("coachToggle").hidden;
+}
+function renderCoachPanel() {
+  const items = coachSuggestions(coachCandidates());
+  const toggle = $("coachToggle"), list = $("coachList");
+  const previousFocus = document.activeElement;
+  const focusedAction = list.contains(previousFocus) ? previousFocus : null;
+  toggle.hidden = !items.length;
+  if (toggle.hidden) toggle.setAttribute("aria-expanded", "false");
+  $("coachPanel").hidden = toggle.getAttribute("aria-expanded") !== "true";
+  const count = items.length ? `(${items.length})` : "";
+  if ($("coachCount").textContent !== count) $("coachCount").textContent = count;
+  syncResultsTools();
+
+  const rows = items.map(item => `<li class="coach-item">
       <span class="coach-phrase">${esc(item.phrase)} <span class="hint">(${item.count})</span></span>
       <button type="button" class="secondary coach-btn" data-coach-add="${esc(item.phrase)}">Add to Related titles</button>
       <button type="button" class="secondary coach-btn" data-coach-exclude="${esc(item.phrase)}">Exclude</button>
     </li>`).join("");
-  panel.innerHTML = `<div class="coach-panel">
-    <div class="section-title">Title suggestions from screened-out jobs</div>
-    <p class="hint">These phrases appear in ${COACH_MIN_TITLES} or more titles whose descriptions matched your profile. Adding or excluding a phrase changes your next scan.</p>
-    <ul class="coach-list">${added}${rows}</ul>
-  </div>`;
+  if (rows === coachListHtml) return;
+  coachListHtml = rows;
+  list.innerHTML = rows;
+  if (focusedAction) {
+    const key = focusedAction.dataset.coachExclude ? "coachExclude" : "coachAdd";
+    const buttons = [...list.querySelectorAll(".coach-btn")];
+    const next = buttons.find(button => button.dataset[key] === focusedAction.dataset[key]) || buttons[0];
+    if (next) next.focus({ preventScroll:true });
+  }
+  if (toggle.hidden && (focusedAction || previousFocus === toggle)) {
+    ($("hideDoneTool").hidden ? $("tabSearch") : $("hideDone")).focus({ preventScroll:true });
+  }
 }
 function coachAct(button) {
   const phrase = button.dataset.coachAdd || button.dataset.coachExclude;
   const exclude = Boolean(button.dataset.coachExclude);
   const pageY = window.scrollY;
-  addChips(exclude ? "titleExclude" : "titleModerate", [phrase]);
-  coachAdded.set(phrase, exclude ? "Excluded. Applies from the next scan." : "Added to Related titles. Applies from the next scan.");
-  renderCoachPanel(coachCandidates());
+  if (addChips(exclude ? "titleExclude" : "titleModerate", [phrase])) {
+    $("coachStatus").textContent = criteriaSaveFailed ? "This change could not be saved. Check Configuration."
+      : exclude ? `Excluded ${phrase}. Applies from the next scan.` : `Added ${phrase} to Related titles. Applies from the next scan.`;
+  }
+  renderCoachPanel();
   window.scrollTo(window.scrollX, pageY);
-  const next = $("coachPanel").querySelector(".coach-btn");
-  if (next) next.focus({ preventScroll: true });
 }
 function renderTags(items, cls = "tag") {
   return (items || []).slice(0, 5).map(x => `<span class="${cls}">${esc(x)}</span>`).join("");
@@ -14329,7 +14354,6 @@ function sourceIssuesHtml() {
 }
 function renderDiagnostics() {
   if ($("analyticsView").hidden) return;
-  renderCoachPanel(coachCandidates());
   const dropCounts = {};
   for (const r of state.suppressed) dropCounts[r.reason || "suppressed"] = (dropCounts[r.reason || "suppressed"] || 0) + 1;
 
@@ -14566,13 +14590,17 @@ function render(full = true) {
   state.stats.review = state.review.length;
   state.stats.suppressed = state.suppressed.length;
   const { main, review } = visibleCandidates();
-  $("resultsTools").hidden = !(main.length + review.length);
+  const hasResults = Boolean(main.length + review.length);
+  $("hideDoneTool").hidden = !hasResults;
+  $("doneHelp").hidden = !hasResults;
+  syncResultsTools();
   // Export stays focusable with nothing to export, so its tooltip still says what it does.
   $("csvBtn").setAttribute("aria-disabled", String(!(main.length + review.length)));
   renderTable(main, "Main Candidates", "mainResults", "No main candidates under the current filters.");
   renderTable(review, "Review Queue", "reviewResults", "No review candidates under the current filters.");
   if (full || Date.now() - diagnosticsAt > 5000) {
     diagnosticsAt = Date.now();
+    if (!$("resultsView").hidden) renderCoachPanel();
     renderDiagnostics();
   }
   if (runController) saveFoundJobs();
@@ -14697,6 +14725,7 @@ function setView(view) {
   }
   updateConfigSummary();
   window.scrollTo(0, 0);
+  if (view === "search") renderCoachPanel();
   if (view === "analytics") {
     renderDiagnostics();
     flushLog();
@@ -16225,6 +16254,12 @@ function init() {
     const pageY = window.scrollY;
     rerenderResultTables();
     window.scrollTo(window.scrollX, pageY);
+  });
+  $("coachHelp").textContent = `These phrases appear in ${COACH_MIN_TITLES} or more titles whose descriptions matched your profile. Adding or excluding a phrase changes your next scan.`;
+  $("coachToggle").addEventListener("click", e => {
+    const open = e.currentTarget.getAttribute("aria-expanded") !== "true";
+    e.currentTarget.setAttribute("aria-expanded", String(open));
+    $("coachPanel").hidden = !open;
   });
   $("coachPanel").addEventListener("click", e => {
     const button = e.target.closest("[data-coach-add], [data-coach-exclude]");
