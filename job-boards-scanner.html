@@ -2285,7 +2285,7 @@
   </div>
 </section>
 
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-07" translate="no">2026-12-07</time><span translate="no">.4</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-07" translate="no">2026-12-07</time><span translate="no">.5</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 
 <script>
@@ -14142,12 +14142,27 @@ function pruneDone(now = Date.now()) {
   return removed;
 }
 const doneJobs = new Map(); // job key -> when it was marked (ms)
+// Boards sometimes list the same places in a different order ("Austin, TX; Raleigh, NC" one day,
+// "Raleigh, NC; Austin, TX" the next), which changes the job's key. A Done mark therefore also
+// matches the same company and title with the same place words in any order (2026-12-07).
+function looseDoneKey(key) {
+  const [company, title, place = ""] = String(key).split("|");
+  return `${company}|${title}|${[...new Set(place.split(" ").filter(Boolean))].sort().join(" ")}`;
+}
+let doneLoose = null; // loose keys of every mark, rebuilt after marks change
+function isDoneJob(job) {
+  const key = resultKey(job);
+  if (doneJobs.has(key)) return true;
+  if (!doneLoose) doneLoose = new Set([...doneJobs.keys()].map(looseDoneKey));
+  return doneLoose.has(looseDoneKey(key));
+}
 // Hide done jobs is on until you clear it (2026-12-06). Saved marks from before then stored the
 // box's state without saying whether it was chosen, so only a choice made since (hideChosen) counts.
 let hideDone = true;
 let hideChosen = false;
 function loadDone() {
   doneJobs.clear();
+  doneLoose = null;
   try {
     const saved = JSON.parse(localStorage.getItem(DONE_KEY) || "null");
     if (saved) {
@@ -14172,6 +14187,7 @@ try {
 } catch {}
 function saveDone() {
   pruneDone();
+  doneLoose = null;
   if (doneJobs.size > DONE_MAX) {
     [...doneJobs].sort((a, b) => a[1] - b[1]).slice(0, doneJobs.size - DONE_MAX).forEach(([key]) => doneJobs.delete(key));
   }
@@ -14202,7 +14218,11 @@ function setDone(key, done, label, box) {
   const at = table ? [...table.querySelectorAll("[data-done-key]")].indexOf(box) : -1;
   const pageY = window.scrollY;
   if (done) doneJobs.set(key, Date.now());
-  else doneJobs.delete(key);
+  else {
+    // Unmarking also removes a mark saved under the same places in another order.
+    const loose = looseDoneKey(key);
+    for (const k of [...doneJobs.keys()]) if (k === key || looseDoneKey(k) === loose) doneJobs.delete(k);
+  }
   saveDone();
   rerenderResultTables();
   const boxes = table ? [...table.querySelectorAll("[data-done-key]")] : [];
@@ -14302,7 +14322,7 @@ function renderTable(found, title, target, emptyText) {
   const clearName = CLEAR_LISTS[target];
   const list = clearName ? notCleared(clearName, found) : found;
   const clearedCount = found.length - list.length;
-  const isDone = r => doneJobs.has(resultKey(r));
+  const isDone = isDoneJob;
   const doneCount = list.filter(isDone).length;
   const shown = hideDone ? list.filter(r => !isDone(r)) : list;
   let sortedAll = sortRows(shown, sort.key, sort.dir);
@@ -14687,7 +14707,7 @@ function exportCsv() {
   const { main, review } = shownCandidates();
   const { close, other } = splitReview(review);
   const all = [...main, ...close, ...other];
-  const rows = all.filter(job => !doneJobs.has(resultKey(job)));
+  const rows = all.filter(job => !isDoneJob(job));
   const skipped = all.length - rows.length;
   const found = visibleCandidates();
   const cleared = found.main.length + found.review.length - all.length;
