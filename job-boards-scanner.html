@@ -1003,7 +1003,7 @@
   .feedback-card form { margin-top:6px; max-width:760px; }
   .feedback-card label { display:block; font-size:.8125rem; font-weight:600; margin:10px 0 4px; }
   .feedback-card input[type="email"], .feedback-card select, .feedback-card textarea { width:100%; }
-  .feedback-grid { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 2fr); gap:0 12px; }
+  .feedback-grid { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1.5fr); gap:0 12px; }
   .feedback-card .fb-optional { font-weight:400; color:var(--muted); }
   .feedback-card .fb-check { display:flex; gap:8px; align-items:flex-start; font-weight:400; font-size:12px; color:var(--muted); }
   .feedback-card .fb-check input { width:auto; margin:2px 0 0; padding:0; flex:none; accent-color:var(--accent); }
@@ -2262,10 +2262,14 @@
         <div>
           <label for="fbType">Type</label>
           <select id="fbType">
-            <option>Bug report</option>
-            <option>Feature request</option>
-            <option>Question</option>
+            <option value="Bug report">Bug report</option>
+            <option value="Feature request">Feature request</option>
+            <option value="Question">Question</option>
           </select>
+        </div>
+        <div>
+          <label for="fbName">Your name <span class="fb-optional">(optional)</span></label>
+          <input id="fbName" type="text" autocomplete="name" maxlength="100">
         </div>
         <div>
           <label for="fbEmail">Your email <span class="fb-optional">(optional, for a reply)</span></label>
@@ -2285,7 +2289,7 @@
   </div>
 </section>
 
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-07" translate="no">2026-12-07</time><span translate="no">.5</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-07" translate="no">2026-12-07</time><span translate="no">.6</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 
 <script>
@@ -3187,6 +3191,8 @@ UI_STRINGS.push(
   ["Bug report", "Signalement de bogue", "Informe de error"],
   ["Feature request", "Demande de fonction", "Solicitud de función"],
   ["Question", "Question", "Pregunta"],
+  ["Your name", "Votre nom", "Tu nombre"],
+  ["(optional)", "(facultatif)", "(opcional)"],
   ["Your email", "Votre courriel", "Tu correo"],
   ["(optional, for a reply)", "(facultatif, pour une réponse)", "(opcional, para responderte)"],
   ["Message", "Message", "Mensaje"],
@@ -16248,6 +16254,7 @@ async function sendFeedback(event) {
   const status = $("fbStatus"), button = $("fbSend");
   const message = $("fbMessage").value.trim();
   const email = $("fbEmail").value.trim();
+  const name = $("fbName").value.trim().replace(/\s+/g, " ");
   const say = (text, kind) => { status.textContent = text; status.className = kind || ""; };
   if (message.length < 5) { say("Please write a message first.", "err"); $("fbMessage").focus(); return; }
   if (email && !$("fbEmail").checkValidity()) { say("That email address doesn't look right. Fix it or leave it blank.", "err"); $("fbEmail").focus(); return; }
@@ -16255,12 +16262,13 @@ async function sendFeedback(event) {
   const type = $("fbType").value;
   const payload = {
     access_key: FEEDBACK_ACCESS_KEY,
-    subject: `Job Boards Scanner: ${type}`,
-    from_name: "Job Boards Scanner feedback",
+    subject: `Job Boards Scanner: ${type}${name ? ` from ${name}` : ""}`,
+    from_name: name ? `${name} via Job Boards Scanner` : "Job Boards Scanner feedback",
     type,
     message,
     botcheck: false
   };
+  if (name) payload.name = name;
   if (email) payload.email = email;
   if ($("fbDetails").checked) payload.run_details = feedbackRunDetails();
   button.disabled = true;
