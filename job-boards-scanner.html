@@ -2289,7 +2289,7 @@
   </div>
 </section>
 
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-07" translate="no">2026-12-07</time><span translate="no">.6</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-07" translate="no">2026-12-07</time><span translate="no">.7</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 
 <script>
@@ -2721,7 +2721,8 @@ UI_STRINGS.push(
   ["Cleared {#0} job from {1}. Jobs found from now on still show up.", "{0} offre effacée de {1}. Les offres trouvées à partir de maintenant s'affichent quand même.", "{0} oferta borrada de {1}. Las ofertas encontradas a partir de ahora siguen apareciendo."],
   ["Restored {#0} jobs to {1}.", "{0} offres rétablies dans {1}.", "{0} ofertas restauradas en {1}."],
   ["Restored {#0} job to {1}.", "{0} offre rétablie dans {1}.", "{0} oferta restaurada en {1}."],
-  ["Every job here is marked done. Clear Hide done jobs to see them.","Toutes les offres ici sont marquées terminées. Décochez Masquer les offres terminées pour les voir.", "Todas las ofertas aquí están marcadas como hechas. Desmarca Ocultar ofertas hechas para verlas."],
+  ["Every job here is marked done and hidden.", "Toutes les offres ici sont marquées terminées et masquées.", "Todas las ofertas aquí están marcadas como hechas y ocultas."],
+  ["Show done jobs", "Afficher les offres terminées", "Mostrar ofertas hechas"],
   ["What's left", "Ce qui reste", "Lo que falta"],
   ["Boards this scan hasn't checked yet, and what they're likely to add.", "Les sites que cette analyse n'a pas encore vérifiés, et ce qu'ils devraient ajouter.", "Los portales que este escaneo aún no revisa y lo que probablemente agreguen."],
   ["No scan yet", "Aucune analyse pour l'instant", "Aún no hay escaneo"],
@@ -14336,7 +14337,9 @@ function renderTable(found, title, target, emptyText) {
   if (target === "reviewResults" && sort.key === "match" && sort.dir === "desc")
     sortedAll = [...sortedAll.filter(reviewTitleMatched), ...sortedAll.filter(r => !reviewTitleMatched(r))];
   const sorted = [...sortedAll.filter(r => !isDone(r)), ...sortedAll.filter(isDone)];
-  if (list.length && !shown.length) emptyText = "Every job here is marked done. Clear Hide done jobs to see them.";
+  // Every job hidden as done: the list's own Clear button is gone, so the way back sits in the message.
+  const allDone = Boolean(list.length && !shown.length);
+  if (allDone) emptyText = "Every job here is marked done and hidden.";
   else if (!list.length && clearedCount) emptyText = "You cleared this list. Jobs found from now on show up here.";
   const rows = sorted.map(r => `<tr data-job="${esc(resultKey(r))}"${isDone(r) ? ' class="is-done"' : ""}>
     <td class="done-cell c-done"><label><input type="checkbox" data-done-key="${esc(resultKey(r))}" data-label="${esc(`${r.title} at ${companyLabel(r)}`)}"${isDone(r) ? " checked" : ""}>Done</label></td>
@@ -14373,7 +14376,7 @@ function renderTable(found, title, target, emptyText) {
   const heading = `<div class="dash-head"><h3>${esc(title)}</h3><b class="dash-count">${list.length.toLocaleString()}</b>${clearButton}<p>${esc(extra.filter(Boolean).join(" \u00b7 "))}</p>${undo}</div>`;
   const html = shown.length
     ? `${heading}<div class="table-scroll"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`
-    : `${heading}<div class="empty">${esc(emptyText)}</div>`;
+    : `${heading}<div class="empty">${esc(emptyText)}${allDone ? ` <button type="button" class="link-btn" data-show-done>Show done jobs</button>` : ""}</div>`;
   // During a scan this runs every second; rebuilding an unchanged table only costs time and focus.
   if (tableHtml.get(target) === html && $(target).firstChild) return;
   tableHtml.set(target, html);
@@ -16370,6 +16373,11 @@ function init() {
       if (chip && TOUCH_ONLY.matches) toggleWhyTip(chip);
       else if (e.target.closest("[data-clear-list]")) clearList(target);
       else if (e.target.closest("[data-undo-clear]")) undoClear(target);
+      else if (e.target.closest("[data-show-done]")) {
+        $("hideDone").checked = false;
+        $("hideDone").dispatchEvent(new Event("change"));
+        $("hideDone").focus({ preventScroll: true });
+      }
     });
   }
   // Sound messages (including the click-to-enable prompt) stay screen-reader only so the header
