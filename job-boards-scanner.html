@@ -1253,6 +1253,7 @@
   .result-card .empty { border:0; padding:14px 4px 4px; text-align:left; background:none; }
   .coach-panel { margin-top:18px; padding-top:16px; border-top:1px solid var(--line); }
   .coach-panel .cfg-lead { max-width:80ch; }
+  .config-view .cfg-describe > .cfg-label { margin-top:16px; }
   .results-tools { display:flex; flex-wrap:wrap; gap:4px 14px; align-items:center; margin:14px 0 0; font-size:13px; }
   .results-tools label { display:inline-flex; gap:6px; align-items:center; margin:0; font-size:13px; color:var(--ink); }
   .results-tools input, .done-cell input { width:auto; margin:0; }
@@ -2092,7 +2093,14 @@
       </div>
       <div class="cfg-field cfg-describe">
         <label class="cfg-check cfg-check-top"><input type="checkbox" id="descriptionScoring" aria-describedby="descriptionScoring-help"> Score jobs on their description when the title doesn't match</label>
-        <p class="cfg-help cfg-check-help" id="descriptionScoring-help">For when the work matters more than the job title. A job whose title is on neither your Primary nor Related titles, but whose description has at least two of your Body evidence phrases, is scored without the title points, so it can reach Main Candidates. Hard stops, Where &amp; when, and Salary still apply.</p>
+        <p class="cfg-help cfg-check-help" id="descriptionScoring-help">For when the work matters more than the job title. A job whose title is on neither your Primary nor Related titles, but whose description has at least two of your Function phrases, is scored without the title points, so it can reach Main Candidates. Hard stops, Where &amp; when, and Salary still apply.</p>
+        <label class="cfg-label" for="functionPhrases-entry" id="functionPhrases-lbl">Function phrases</label>
+        <p class="cfg-lead" id="functionPhrases-help">Phrases that name the work itself, used only by the setting above. Keep them specific, such as PMO or steering committee: broad words like roadmap or capacity appear in most job descriptions. Body evidence still scores every job.</p>
+        <div class="chip-box" data-field="functionPhrases" data-label="Function phrases">
+          <ul class="chip-list" role="list" aria-labelledby="functionPhrases-lbl" hidden></ul>
+          <input class="chip-input" id="functionPhrases-entry" type="text" autocomplete="off" placeholder="e.g. Steering committee" aria-describedby="functionPhrases-help">
+          <textarea id="functionPhrases" hidden></textarea>
+        </div>
       </div>
       <div class="cfg-weights-foot">
         <p class="cfg-help" id="weightTotal" aria-live="polite"></p>
@@ -2277,7 +2285,7 @@
   </div>
 </section>
 
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-07" translate="no">2026-12-07</time><span translate="no">.3</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-07" translate="no">2026-12-07</time><span translate="no">.4</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 
 <script>
@@ -2812,9 +2820,12 @@ UI_STRINGS.push(
   ["Related", "Connexe", "Relacionado"],
   ["No title match", "Aucun titre correspondant", "Sin coincidencia de título"],
   ["Description match", "Correspondance par la description", "Coincidencia por la descripción"],
-  ["The title isn't on your Primary or Related titles, but the description has enough of your Body evidence phrases, so the job is scored without the title points.", "Le titre ne figure ni dans vos titres principaux ni dans vos titres connexes, mais la description contient assez de vos expressions des indices du descriptif, donc l'offre est notée sans les points du titre.", "El título no está entre tus títulos principales ni relacionados, pero la descripción tiene suficientes de tus frases de evidencia en la descripción, así que la oferta se puntúa sin los puntos del título."],
+  ["Function phrases: {0}. The title isn't on your Primary or Related titles, so the job is scored without the title points.", "Expressions de fonction : {0}. Le titre ne figure ni dans vos titres principaux ni dans vos titres connexes, donc l'offre est notée sans les points du titre.", "Frases de función: {0}. El título no está entre tus títulos principales ni relacionados, así que la oferta se puntúa sin los puntos del título."],
+  ["Function phrases", "Expressions de fonction", "Frases de función"],
+  ["Phrases that name the work itself, used only by the setting above. Keep them specific, such as PMO or steering committee: broad words like roadmap or capacity appear in most job descriptions. Body evidence still scores every job.", "Expressions qui nomment le travail lui-même, utilisées seulement par le réglage ci-dessus. Restez précis, par exemple PMO ou comité de pilotage : des mots larges comme feuille de route ou capacité figurent dans la plupart des descriptions. Les indices du descriptif notent toujours chaque offre.", "Frases que nombran el trabajo en sí, usadas solo por el ajuste de arriba. Sé específico, por ejemplo PMO o comité directivo: palabras amplias como hoja de ruta o capacidad aparecen en la mayoría de las descripciones. La evidencia en la descripción sigue puntuando cada oferta."],
+  ["e.g. Steering committee", "p. ex. Comité de pilotage", "p. ej., Comité directivo"],
   ["Score jobs on their description when the title doesn't match", "Noter les offres sur leur description quand le titre ne correspond pas", "Puntuar las ofertas por su descripción cuando el título no coincide"],
-  ["For when the work matters more than the job title. A job whose title is on neither your Primary nor Related titles, but whose description has at least two of your Body evidence phrases, is scored without the title points, so it can reach Main Candidates. Hard stops, Where & when, and Salary still apply.", "Quand le travail compte plus que l'intitulé du poste. Une offre dont le titre ne figure ni dans vos titres principaux ni dans vos titres connexes, mais dont la description contient au moins deux de vos expressions des indices du descriptif, est notée sans les points du titre et peut donc atteindre les candidats principaux. Les critères éliminatoires, Où et quand, et Salaire s'appliquent toujours.", "Para cuando el trabajo importa más que el título del puesto. Una oferta cuyo título no está entre tus títulos principales ni relacionados, pero cuya descripción tiene al menos dos de tus frases de evidencia en la descripción, se puntúa sin los puntos del título, así que puede llegar a candidatos principales. Los criterios eliminatorios, Dónde y cuándo, y Salario siguen aplicándose."],
+  ["For when the work matters more than the job title. A job whose title is on neither your Primary nor Related titles, but whose description has at least two of your Function phrases, is scored without the title points, so it can reach Main Candidates. Hard stops, Where & when, and Salary still apply.", "Quand le travail compte plus que l'intitulé du poste. Une offre dont le titre ne figure ni dans vos titres principaux ni dans vos titres connexes, mais dont la description contient au moins deux de vos expressions de fonction, est notée sans les points du titre et peut donc atteindre les candidats principaux. Les critères éliminatoires, Où et quand, et Salaire s'appliquent toujours.", "Para cuando el trabajo importa más que el título del puesto. Una oferta cuyo título no está entre tus títulos principales ni relacionados, pero cuya descripción tiene al menos dos de tus frases de función, se puntúa sin los puntos del título, así que puede llegar a candidatos principales. Los criterios eliminatorios, Dónde y cuándo, y Salario siguen aplicándose."],
   ["The title isn't on your Primary or Related titles.", "Le titre ne figure ni dans vos titres principaux ni dans vos titres connexes.", "El título no está en tus títulos principales ni relacionados."],
   ["Primary title: {0}.", "Titre principal : {0}.", "Título principal: {0}."],
   ["Related title: {0}.", "Titre connexe : {0}.", "Título relacionado: {0}."],
@@ -9409,6 +9420,7 @@ const DEFAULTS = {
   bodyEvidence: [],
   bodyExclude: [],
   employerExclude: [],
+  functionPhrases: [],
   sourceList: DEFAULT_SOURCE_LIST
 };
 // BEGIN scoring model
@@ -9424,8 +9436,9 @@ const POINT_FIELDS = [
 ];
 const EVIDENCE_MAX = 3;
 // Description scoring (off by default): a job whose title matches none of your titles, but whose
-// description has at least DESCRIPTION_MIN Body evidence phrases, is scored without the title
-// points in its total, so the work it describes can carry it to Main.
+// description has at least DESCRIPTION_MIN Function phrases, is scored without the title points in
+// its total, so the work it describes can carry it to Main. Function phrases are a short, separate
+// list: Body evidence is broad by design (it scores every job), so it is too loose for this gate.
 const DESCRIPTION_MIN = 2;
 const pointsId = key => "pts_" + key;
 const DEFAULT_POINTS = Object.fromEntries(POINT_FIELDS.map(f => [f.key, f.def]));
@@ -10839,6 +10852,7 @@ function currentCriteria() {
     titleExclude: lines("titleExclude"),
     bodyEvidence: lines("bodyEvidence"),
     bodyExclude: lines("bodyExclude"),
+    functionPhrases: lines("functionPhrases"),
     ...(lines("employerExclude").length ? { employerExclude: lines("employerExclude") } : {}),
     sources: parseSources($("sourceList").value).filter(src => !platformsOff().has(src.platform))
   };
@@ -11836,9 +11850,10 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
   // Description scoring: no title match, but enough Body evidence, so the title points leave the
   // total the same way unposted pay does.
   const titleMax = Math.max(criteria.titleStrong.length ? P.primaryTitle : 0, criteria.titleModerate.length ? P.relatedTitle : 0);
-  const described = Boolean(settings.descriptionScoring) && !titleMatch && titleMax > 0 && evidenceCount >= DESCRIPTION_MIN;
+  const functionHits = settings.descriptionScoring && !titleMatch ? hasAny(body, criteria.functionPhrases || []) : [];
+  const described = Boolean(settings.descriptionScoring) && !titleMatch && titleMax > 0 && functionHits.length >= DESCRIPTION_MIN;
   gates.description = described;
-  if (described) signals.push("scored on description: no title match");
+  if (described) signals.push("scored on description: " + functionHits.slice(0, 3).join(", "));
   // Pay that isn't posted is neutral: its points leave the job's total instead of counting as missed.
   const available = availablePoints(P, criteria, settings) - (salaryCounts && !hasSalaryRange ? P.salary : 0) - (described ? titleMax : 0);
   score = available > 0 ? (100 * earned) / available : 0;
@@ -11850,7 +11865,7 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
   parts = {
     main: mainScore,
     title: criteria.titleStrong.length || criteria.titleModerate.length
-      ? { got: titleMatch, words: (strongTitle.length ? strongTitle : moderateTitle).slice(0, 2), miss: described ? 0 : pctOf(titleBest - titlePoints), ...(described ? { described: true } : {}) } : null,
+      ? { got: titleMatch, words: (strongTitle.length ? strongTitle : moderateTitle).slice(0, 2), miss: described ? 0 : pctOf(titleBest - titlePoints), ...(described ? { described: true, functionWords: functionHits.slice(0, 4) } : {}) } : null,
     level: criteria.seniorityTerms.length ? { words: seniorTitle.slice(0, 2), miss: gates.seniority ? 0 : pctOf(P.seniority) } : null,
     evidence: criteria.bodyEvidence.length ? { n: evidenceCount, of: EVIDENCE_MAX, words: bodyEvidenceHits.slice(0, 6), miss: pctOf((EVIDENCE_MAX - evidenceCount) * P.evidence) } : null,
     pay: salaryCounts ? { got: gates.salary, miss: 0 } : null,
@@ -14059,7 +14074,7 @@ function whyChips(r) {
     out.push(t.got
       ? chip(t.got === "primary" ? "Primary title" : "Related title", true, `${t.got === "primary" ? "Primary" : "Related"} title: ${t.words.join(", ")}.${lost(t.miss)}`)
       : t.described
-        ? chip("Description match", true, "The title isn't on your Primary or Related titles, but the description has enough of your Body evidence phrases, so the job is scored without the title points.")
+        ? chip("Description match", true, `Function phrases: ${(t.functionWords || []).join(", ")}. The title isn't on your Primary or Related titles, so the job is scored without the title points.`)
         : chip("No title match", false, `The title isn't on your Primary or Related titles.${lost(t.miss)}`));
   }
   if (p.level) {
@@ -14826,7 +14841,7 @@ let metroEditorOpen = false;
 let sourceEditorOpen = false;
 let defaultSourceKeys = null;
 const lastAlertState = {};
-const CHIP_FIELDS = ["titleStrong", "titleModerate", "seniorityTerms", "bodyEvidence", "titleExclude", "bodyExclude", "employerExclude"];
+const CHIP_FIELDS = ["titleStrong", "titleModerate", "seniorityTerms", "bodyEvidence", "functionPhrases", "titleExclude", "bodyExclude", "employerExclude"];
 const PLATFORM_NAMES = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", smartrecruiters: "SmartRecruiters", recruitee: "Recruitee", workable: "Workable", breezy: "Breezy HR", bamboohr: "BambooHR", personio: "Personio", rippling: "Rippling", adp: "ADP", himalayas: "Himalayas", remotive: "Remotive", arbeitnow: "Arbeitnow", jobicy: "Jobicy", getonbrd: "Get on Board" };
 const ICON_CHECK = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ICON_X = '<svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true" focusable="false"><path d="M2 2l6 6M8 2L2 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
