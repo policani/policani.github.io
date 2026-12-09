@@ -1111,6 +1111,11 @@
   /* Three cells in one row; tighter type on a narrow window, one cell per row on a phone. */
   @media (max-width:900px) { .dash-tile { padding:7px 9px; column-gap:6px; } .dash-tile > span { font-size:10px; letter-spacing:.03em; } .dash-tile b { font-size:19px; } .dash-tile small { font-size:11px; } }
   @media (max-width:560px) { .dash-beat { grid-template-columns:minmax(0, 1fr); } .dash-cell + .dash-cell { border-left:0; border-top:1px solid var(--line); } }
+  /* Analytics > Scanner activity: the scanner's own six totals, all shown at once (no rotation). */
+  .dash-grid { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .dash-grid > .dash-tile { background:var(--paper); }
+  @media (max-width:700px) { .dash-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+  @media (max-width:440px) { .dash-grid { grid-template-columns:minmax(0, 1fr); } }
   .progress-meta {
     display:flex;
     justify-content:space-between;
@@ -2183,7 +2188,7 @@
       <div class="dash-card">
         <div class="dash-head">
           <h3>This scan: every posting it reads, and where it stops</h3>
-          <p><span id="flowDotColor">Teal</span> dots are postings moving through your filters. Each pile is what one check removed. Green dots are Main candidates. It starts over with each scan; the totals below keep adding up.</p>
+          <p><span id="flowDotColor">Teal</span> dots are postings moving through your filters. Each pile is what one check removed. Green dots are Main candidates. It starts over with each scan; the tiles below follow your own work.</p>
         </div>
         <canvas class="dash-flow" id="dFlow" aria-hidden="true"></canvas>
         <p class="sr-only" id="dFlowText"></p>
@@ -2198,16 +2203,16 @@
         </div>
         <div class="dash-beat" id="dashBeat">
           <div class="dash-cell">
-            <div class="dash-tile is-shown" title="Every job posting the scanner has read from those boards in this browser, including postings older than Posted within, kept through refreshes and restarts. The line shows postings read each day for the last 30 days; today's point keeps rising until midnight."><svg class="dash-spark" id="dJobsSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Jobs checked, all time<em class="dash-spark-key">per day</em></span><b id="dJobs">&ndash;</b><small id="dJobsSub"></small></div>
-            <div class="dash-tile" title="Every job board the scanner has checked in this browser, kept through refreshes, closing the browser and restarts. Clearing this site's data in the browser resets it. The line shows boards checked each day for the last 30 days; today's point keeps rising until midnight."><svg class="dash-spark" id="dBoardsSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards checked, all time<em class="dash-spark-key">per day</em></span><b id="dBoards">&ndash;</b><small id="dBoardsSub">Click the magnifying glass to start</small></div>
+            <div class="dash-tile is-shown" title="Main Candidates and listed Review Queue roles you haven't marked Done or cleared. The line shows how many were waiting at the end of each day."><svg class="dash-spark" id="uWaitSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Waiting for you<em class="dash-spark-key">per day</em></span><b id="uWait">&ndash;</b><small id="uWaitSub"></small></div>
+            <div class="dash-tile" title="Jobs waiting for you whose posting date is within the last 24 hours: the ones to look at first. The line shows each day's count."><svg class="dash-spark" id="uFreshSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Posted in the last day<em class="dash-spark-key">per day</em></span><b id="uFresh">&ndash;</b><small id="uFreshSub"></small></div>
           </div>
           <div class="dash-cell">
-            <div class="dash-tile is-shown" title="Job postings the scanner has read in this browser since midnight, including postings older than Posted within. The line shows postings read each hour today. Below it: jobs that reached Main Candidates or the Review Queue's listed roles for the first time today."><svg class="dash-spark" id="dTodaySpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Jobs checked today<em class="dash-spark-key">per hour</em></span><b id="dToday">&ndash;</b><small id="dTodaySub"></small></div>
-            <div class="dash-tile" title="Boards checked in the last 60 minutes; in your first hour, the pace so far. Beneath it during a scan: boards checked per minute right now."><svg class="dash-spark" id="dHourSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards per hour</span><b id="dHour">&ndash;</b><small id="dHourSub"></small></div>
+            <div class="dash-tile is-shown" title="Jobs that reached Main Candidates or the Review Queue's listed roles for the first time today. The line shows new matches each day for the last 30 days."><svg class="dash-spark" id="uNewSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>New matches today<em class="dash-spark-key">per day</em></span><b id="uNew">&ndash;</b><small id="uNewSub"></small></div>
+            <div class="dash-tile" title="Jobs you marked Done today, applied or passed. The line shows Done marks each day for the last 30 days."><svg class="dash-spark" id="uDoneSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Done today<em class="dash-spark-key">per day</em></span><b id="uDone">&ndash;</b><small id="uDoneSub"></small></div>
           </div>
           <div class="dash-cell">
-            <div class="dash-tile is-shown" title="How old a job posting was when the scanner first found it for you: the typical (middle) value across new Main Candidates and listed Review Queue roles from the last 7 days. Lower means you saw jobs sooner after they were posted. Postings dated without a time are left out. Some boards date a refreshed posting as new, which reads early; a job that matches only after you change a setting reads late. The line shows each day's typical value."><svg class="dash-spark" id="dEarlySpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>How early you saw it<em class="dash-spark-key">per day</em></span><b id="dEarly">&ndash;</b><small id="dEarlySub"></small></div>
-            <div class="dash-tile"><svg class="dash-spark" id="dNextSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Time to next scan</span><b id="dNext">&ndash;</b><small id="dNextSub"></small></div>
+            <div class="dash-tile is-shown" title="Jobs you marked Done in the last 7 days, as a share of new matches in the same 7 days. At 100% or more you are working through matches as fast as they arrive; below 100% the backlog grows. The line shows the 7-day share each day."><svg class="dash-spark" id="uKeepSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Keeping up<em class="dash-spark-key">per day</em></span><b id="uKeep">&ndash;</b><small id="uKeepSub"></small></div>
+            <div class="dash-tile" title="How long a new match waited between the scanner finding it and you marking it Done: the middle value for jobs marked Done in the last 7 days. The line shows each day's middle value."><svg class="dash-spark" id="uActSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Time to Done<em class="dash-spark-key">per day</em></span><b id="uAct">&ndash;</b><small id="uActSub"></small></div>
           </div>
         </div>
       </div>
@@ -2245,6 +2250,20 @@
       </table>
     </div>
   </div>
+  <section class="dash-card an-activity" aria-labelledby="anActivity">
+    <div class="dash-head">
+      <h3 id="anActivity">Scanner activity</h3>
+      <p>The work the scanner does for you, counted in this browser.</p>
+    </div>
+    <div class="dash-grid">
+      <div class="dash-tile" title="Every job posting the scanner has read from those boards in this browser, including postings older than Posted within, kept through refreshes and restarts. The line shows postings read each day for the last 30 days; today's point keeps rising until midnight."><svg class="dash-spark" id="dJobsSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Jobs checked, all time<em class="dash-spark-key">per day</em></span><b id="dJobs">&ndash;</b><small id="dJobsSub"></small></div>
+      <div class="dash-tile" title="Every job board the scanner has checked in this browser, kept through refreshes, closing the browser and restarts. Clearing this site's data in the browser resets it. The line shows boards checked each day for the last 30 days; today's point keeps rising until midnight."><svg class="dash-spark" id="dBoardsSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards checked, all time<em class="dash-spark-key">per day</em></span><b id="dBoards">&ndash;</b><small id="dBoardsSub">Click the magnifying glass to start</small></div>
+      <div class="dash-tile" title="Job postings the scanner has read in this browser since midnight, including postings older than Posted within. The line shows postings read each hour today."><svg class="dash-spark" id="dTodaySpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Jobs checked today<em class="dash-spark-key">per hour</em></span><b id="dToday">&ndash;</b><small id="dTodaySub"></small></div>
+      <div class="dash-tile" title="Boards checked in the last 60 minutes; in your first hour, the pace so far. Beneath it during a scan: boards checked per minute right now."><svg class="dash-spark" id="dHourSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Boards per hour</span><b id="dHour">&ndash;</b><small id="dHourSub"></small></div>
+      <div class="dash-tile" title="How old new matches' postings already were when the scanner first found them: the middle value across new Main Candidates and listed Review Queue roles from the last 7 days. It reflects your settings as much as the scanner: widening Posted within, adding boards or adding titles brings in older postings that are new to you, and some boards date a refreshed posting as new. Postings dated without a time are left out. The line shows each day's middle value."><svg class="dash-spark" id="dEarlySpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Posting age when found<em class="dash-spark-key">per day</em></span><b id="dEarly">&ndash;</b><small id="dEarlySub"></small></div>
+      <div class="dash-tile"><svg class="dash-spark" id="dNextSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Time to next scan</span><b id="dNext">&ndash;</b><small id="dNextSub"></small></div>
+    </div>
+  </section>
   <div id="diagnostics"></div>
   <section class="an-card" aria-labelledby="anLog">
     <h3 class="an-h" id="anLog">Run log</h3>
@@ -2289,7 +2308,7 @@
   </div>
 </section>
 
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-07" translate="no">2026-12-07</time><span translate="no">.7</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-09" translate="no">2026-12-09</time><span translate="no">.1</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 
 <script>
@@ -2659,7 +2678,6 @@ UI_STRINGS.push(
   ["Rose", "Les points roses", "Los puntos rosa"],
   ["Taupe", "Les points taupe", "Los puntos topo"],
   ["Rust", "Les points rouille", "Los puntos óxido"],
-  ["dots are postings moving through your filters. Each pile is what one check removed. Green dots are Main candidates. It starts over with each scan; the totals below keep adding up.", "sont les offres qui traversent vos filtres. Chaque pile est ce qu'une vérification a retiré. Les points verts sont les candidats principaux. Il repart de zéro à chaque analyse ; les totaux ci-dessous continuent de s'additionner.", "son las ofertas que pasan por tus filtros. Cada montón es lo que quitó una revisión. Los puntos verdes son candidatos principales. Empieza de cero en cada escaneo; los totales de abajo siguen sumando."],
   ["Idle", "En attente", "Inactivo"],
   ["since {0}, kept after restarts", "depuis le {0}, conservé après les redémarrages", "desde {0}, se conserva tras reiniciar"],
   ["Boards checked, all time", "Sites vérifiés, au total", "Portales revisados, en total"],
@@ -2674,19 +2692,12 @@ UI_STRINGS.push(
   ["Click the magnifying glass to start", "Cliquez sur la loupe pour commencer", "Haz clic en la lupa para empezar"],
   ["Boards per hour", "Sites par heure", "Portales por hora"],
   ["Jobs checked today", "Offres vérifiées aujourd'hui", "Ofertas revisadas hoy"],
-  ["Job postings the scanner has read in this browser since midnight, including postings older than Posted within. The line shows postings read each hour today. Below it: jobs that reached Main Candidates or the Review Queue's listed roles for the first time today.", "Les offres que l'outil a lues dans ce navigateur depuis minuit, y compris celles plus anciennes que la date de publication choisie. La ligne montre les offres lues chaque heure aujourd'hui. En dessous : les offres arrivées pour la première fois aujourd'hui dans les candidats principaux ou parmi les postes listés de la file de revue.", "Las ofertas que el escáner ha leído en este navegador desde la medianoche, incluidas las anteriores a tu plazo de publicación. La línea muestra las ofertas leídas cada hora hoy. Debajo: las ofertas que llegaron por primera vez hoy a los candidatos principales o a los puestos listados de la cola de revisión."],
   ["per hour", "par heure", "por hora"],
   ["{#0} yesterday", "{0} hier", "{0} ayer"],
-  ["{#0} new matches · {1} yesterday", "{0} nouvelles correspondances · {1} hier", "{0} coincidencias nuevas · {1} ayer"],
-  ["1 new match · {0} yesterday", "1 nouvelle correspondance · {0} hier", "1 coincidencia nueva · {0} ayer"],
   ["{#0} new matches", "{0} nouvelles correspondances", "{0} coincidencias nuevas"],
   ["1 new match", "1 nouvelle correspondance", "1 coincidencia nueva"],
   ["Boards checked in the last 60 minutes; in your first hour, the pace so far. Beneath it during a scan: boards checked per minute right now.", "Les sites vérifiés dans les 60 dernières minutes ; pendant votre première heure, le rythme actuel. En dessous pendant une analyse : les sites vérifiés par minute en ce moment.", "Los portales revisados en los últimos 60 minutos; en tu primera hora, el ritmo actual. Debajo durante un escaneo: los portales revisados por minuto ahora."],
   ["{#0} a minute now", "{0} par minute en ce moment", "{0} por minuto ahora"],
-  ["How early you saw it", "Délai de repérage", "Qué tan pronto la viste"],
-  ["How old a job posting was when the scanner first found it for you: the typical (middle) value across new Main Candidates and listed Review Queue roles from the last 7 days. Lower means you saw jobs sooner after they were posted. Postings dated without a time are left out. Some boards date a refreshed posting as new, which reads early; a job that matches only after you change a setting reads late. The line shows each day's typical value.", "L'âge d'une offre quand l'outil l'a trouvée pour vous : la valeur typique (médiane) des nouveaux candidats principaux et des postes listés de la file de revue des 7 derniers jours. Plus c'est bas, plus vous avez vu les offres tôt après leur publication. Les offres datées sans heure sont exclues. Certains sites datent une offre rafraîchie comme nouvelle, ce qui paraît plus tôt ; une offre qui ne correspond qu'après un changement de réglage paraît plus tard. La ligne montre la valeur typique de chaque jour.", "La antigüedad de una oferta cuando el escáner la encontró para ti: el valor típico (la mediana) de los nuevos candidatos principales y de los puestos listados de la cola de revisión de los últimos 7 días. Cuanto más bajo, antes viste las ofertas tras su publicación. Se excluyen las ofertas con fecha pero sin hora. Algunos portales fechan una oferta renovada como nueva, lo que parece antes; una oferta que coincide solo tras cambiar un ajuste parece después. La línea muestra el valor típico de cada día."],
-  ["{#0} new matches, last 7 days", "{0} nouvelles correspondances, 7 derniers jours", "{0} coincidencias nuevas, últimos 7 días"],
-  ["1 new match, last 7 days", "1 nouvelle correspondance, 7 derniers jours", "1 coincidencia nueva, últimos 7 días"],
   ["shows after your first new match", "s'affiche après votre première nouvelle correspondance", "aparece tras tu primera coincidencia nueva"],
   ["Time to next scan", "Avant la prochaine analyse", "Para el próximo escaneo"],
   ["Continuous Scan is off", "L'analyse continue est désactivée", "El escaneo continuo está desactivado"],
@@ -3258,6 +3269,39 @@ UI_STRINGS.push(
   ["Growth and Demand Generation", "Croissance et génération de la demande", "Crecimiento y generación de demanda"],
   ["Brand and Communications", "Marque et communication", "Marca y comunicación"],
 );
+// Search tiles (your own work) and Analytics > Scanner activity (2026-12-09).
+UI_STRINGS.push(
+  ["dots are postings moving through your filters. Each pile is what one check removed. Green dots are Main candidates. It starts over with each scan; the tiles below follow your own work.", "sont les offres qui traversent vos filtres. Chaque pile est ce qu'une vérification a retiré. Les points verts sont les candidats principaux. Il repart de zéro à chaque analyse ; les tuiles ci-dessous suivent votre propre travail.", "son las ofertas que pasan por tus filtros. Cada pila es lo que quitó una comprobación. Los puntos verdes son candidatos principales. Empieza de nuevo con cada escaneo; los recuadros de abajo siguen tu propio trabajo."],
+  ["Waiting for you", "En attente de vous", "Esperándote"],
+  ["Main Candidates and listed Review Queue roles you haven't marked Done or cleared. The line shows how many were waiting at the end of each day.", "Les candidats principaux et les postes listés de la file à revoir que vous n'avez ni marqués Terminé ni retirés. La courbe montre combien attendaient à la fin de chaque jour.", "Los candidatos principales y los puestos listados de la cola de revisión que no marcaste como Hecho ni quitaste. La línea muestra cuántos esperaban al final de cada día."],
+  ["Posted in the last day", "Publiées depuis un jour", "Publicadas en el último día"],
+  ["Jobs waiting for you whose posting date is within the last 24 hours: the ones to look at first. The line shows each day's count.", "Les offres en attente dont la date de publication remonte à moins de 24 heures : celles à regarder en premier. La courbe montre le nombre de chaque jour.", "Las ofertas que te esperan con fecha de publicación de las últimas 24 horas: las primeras que conviene ver. La línea muestra el número de cada día."],
+  ["New matches today", "Nouvelles correspondances aujourd'hui", "Coincidencias nuevas hoy"],
+  ["Jobs that reached Main Candidates or the Review Queue's listed roles for the first time today. The line shows new matches each day for the last 30 days.", "Les offres arrivées pour la première fois aujourd'hui parmi les candidats principaux ou les postes listés de la file à revoir. La courbe montre les nouvelles correspondances chaque jour sur les 30 derniers jours.", "Las ofertas que llegaron hoy por primera vez a candidatos principales o a los puestos listados de la cola de revisión. La línea muestra las coincidencias nuevas cada día en los últimos 30 días."],
+  ["Done today", "Terminées aujourd'hui", "Hechas hoy"],
+  ["Jobs you marked Done today, applied or passed. The line shows Done marks each day for the last 30 days.", "Les offres marquées Terminé aujourd'hui, que vous ayez postulé ou non. La courbe montre les marques Terminé chaque jour sur les 30 derniers jours.", "Las ofertas que marcaste como Hecho hoy, te hayas postulado o no. La línea muestra las marcas de Hecho cada día en los últimos 30 días."],
+  ["Keeping up", "Rythme de suivi", "Al día"],
+  ["Jobs you marked Done in the last 7 days, as a share of new matches in the same 7 days. At 100% or more you are working through matches as fast as they arrive; below 100% the backlog grows. The line shows the 7-day share each day.", "Les offres marquées Terminé ces 7 derniers jours, en proportion des nouvelles correspondances des mêmes 7 jours. À 100 % ou plus, vous traitez les correspondances aussi vite qu'elles arrivent ; en dessous de 100 %, le retard augmente. La courbe montre cette proportion sur 7 jours, jour par jour.", "Las ofertas que marcaste como Hecho en los últimos 7 días, como proporción de las coincidencias nuevas de esos mismos 7 días. Con 100 % o más vas al ritmo en que llegan; por debajo de 100 % se acumulan. La línea muestra esa proporción de 7 días, día a día."],
+  ["Time to Done", "Délai jusqu'à Terminé", "Tiempo hasta Hecho"],
+  ["How long a new match waited between the scanner finding it and you marking it Done: the middle value for jobs marked Done in the last 7 days. The line shows each day's middle value.", "Le temps qu'une nouvelle correspondance a attendu entre sa découverte par l'outil et votre marque Terminé : la valeur médiane des offres marquées Terminé ces 7 derniers jours. La courbe montre la valeur médiane de chaque jour.", "Cuánto esperó una coincidencia nueva entre que el escáner la encontró y que la marcaste como Hecho: el valor medio de las ofertas marcadas como Hecho en los últimos 7 días. La línea muestra el valor medio de cada día."],
+  ["{#0} Main", "{0} principaux", "{0} principales"],
+  ["{#0} Review", "{0} à revoir", "{0} en revisión"],
+  ["nothing waiting", "rien en attente", "nada pendiente"],
+  ["of {#0} waiting", "sur {0} en attente", "de {0} pendientes"],
+  ["{#0} last 7 days", "{0} ces 7 derniers jours", "{0} en los últimos 7 días"],
+  ["{#0} done of {#1} new, last 7 days", "{0} terminées sur {1} nouvelles, 7 derniers jours", "{0} hechas de {1} nuevas, últimos 7 días"],
+  ["shows after you mark a new match Done", "s'affiche quand vous marquez une nouvelle correspondance Terminé", "aparece cuando marcas como Hecho una coincidencia nueva"],
+  ["{#0}% within a day", "{0} % en moins d'un jour", "{0} % en menos de un día"],
+  ["1 job", "1 offre", "1 oferta"],
+  ["{#0} jobs", "{0} offres", "{0} ofertas"],
+  ["Scanner activity", "Activité de l'outil", "Actividad del escáner"],
+  ["The work the scanner does for you, counted in this browser.", "Le travail que l'outil fait pour vous, compté dans ce navigateur.", "El trabajo que el escáner hace por ti, contado en este navegador."],
+  ["Job postings the scanner has read in this browser since midnight, including postings older than Posted within. The line shows postings read each hour today.", "Les offres que l'outil a lues dans ce navigateur depuis minuit, y compris celles plus anciennes que la date de publication choisie. La courbe montre les offres lues chaque heure aujourd'hui.", "Las ofertas que el escáner leyó en este navegador desde la medianoche, incluidas las más antiguas que la fecha de publicación elegida. La línea muestra las ofertas leídas cada hora de hoy."],
+  ["Posting age when found", "Âge de l'offre à la découverte", "Antigüedad de la oferta al encontrarla"],
+  ["How old new matches' postings already were when the scanner first found them: the middle value across new Main Candidates and listed Review Queue roles from the last 7 days. It reflects your settings as much as the scanner: widening Posted within, adding boards or adding titles brings in older postings that are new to you, and some boards date a refreshed posting as new. Postings dated without a time are left out. The line shows each day's middle value.", "L'âge qu'avaient déjà les nouvelles correspondances quand l'outil les a trouvées : la valeur médiane des nouveaux candidats principaux et des postes listés de la file à revoir des 7 derniers jours. Elle dépend de vos réglages autant que de l'outil : élargir la date de publication, ajouter des sites ou des titres fait entrer des offres plus anciennes mais nouvelles pour vous, et certains sites datent une offre actualisée comme nouvelle. Les offres datées sans heure sont exclues. La courbe montre la valeur médiane de chaque jour.", "La antigüedad que ya tenían las coincidencias nuevas cuando el escáner las encontró: el valor medio de los nuevos candidatos principales y de los puestos listados de la cola de revisión de los últimos 7 días. Depende de tus ajustes tanto como del escáner: ampliar la fecha de publicación, agregar portales o títulos trae ofertas más antiguas pero nuevas para ti, y algunos portales fechan como nueva una oferta actualizada. Se excluyen las ofertas fechadas sin hora. La línea muestra el valor medio de cada día."],
+  ["middle of {#0} new matches, last 7 days", "médiane de {0} nouvelles correspondances, 7 derniers jours", "valor medio de {0} coincidencias nuevas, últimos 7 días"],
+  ["middle of 1 new match, last 7 days", "valeur d'une nouvelle correspondance, 7 derniers jours", "valor de 1 coincidencia nueva, últimos 7 días"],
+);
 // Interface language: English is the source text and the default until a language is chosen in the
 // header menu or by a link (?lang=fr or ?lang=es, remembered like a menu choice). French and Spanish
 // translate the page as it renders, from UI_STRINGS. Job data, place names and your own list entries stay as written.
@@ -3506,8 +3550,8 @@ const DAY_MS = 24 * HOUR_MS;
 const MAIN_HISTORY_KEY = `${STORAGE_KEY}:mainMatchHistory`;
 const MAIN_HISTORY_DAYS = 31;
 const seenMainMatches = new Map();
-// When each match first appeared (2026-12-06), for the dashboard's New matches today and How early
-// you saw it. A match is a job in Main Candidates or a Review Queue role whose title matched a Primary
+// When each match first appeared (2026-12-06), for the Search tiles (New matches today, Time to
+// Done) and Analytics' Posting age when found. A match is a job in Main Candidates or a Review Queue role whose title matched a Primary
 // or Related title (not one found on descriptions alone), keyed like Done marks (resultKey). Each record is [first seen,
 // posting age then in minutes (-1 when the board gives no time), kind: 1 Main, 2 Review, 0 known].
 // Jobs already found when this began, and every job a browser's first full scan finds, are recorded
@@ -3593,6 +3637,107 @@ const firstSeen = (() => {
       const days = [...byDay].sort((a, b) => a[0] - b[0]).map(([day, list]) => [day, median(list)]);
       cache = { minute, today, early: ages.length ? median(ages) : NaN, earlyN: ages.length, days };
       return cache;
+    },
+    // Every record (key -> [first seen, posting age, kind]), read-only, for the Search tiles.
+    records() { return data.jobs; },
+  };
+})();
+const USER_TILES = ["uWait", "uFresh", "uNew", "uDone", "uKeep", "uAct"];
+// Search > your own work (2026-12-09): the dashboard tiles under the scan animation follow what you
+// do with the results; the scanner's own totals are under Analytics > Scanner activity.
+// waiting: jobs still to work [{ main, posted }] (Main Candidates and listed Review Queue roles, not
+// Done, not cleared). done: Done marks [[key, marked at]]. found: firstSeen records. days: the saved
+// count of jobs waiting at the end of each day, { midnight ms: [waiting, posted in the last day] }.
+// "Last 7 days" is today and the six days before it, so each tile agrees with its daily line.
+function userWorkFigures({ waiting = [], done = [], found = {}, days = {}, now = Date.now() } = {}) {
+  const dayOf = t => new Date(t).setHours(0, 0, 0, 0);
+  const midnight = dayOf(now);
+  const back = n => { const d = new Date(midnight); d.setDate(d.getDate() - n); return d.getTime(); };
+  const week = back(6), from = back(29), yesterday = back(1);
+  const median = list => {
+    const v = list.slice().sort((a, b) => a - b), mid = v.length >> 1;
+    return v.length % 2 ? v[mid] : (v[mid - 1] + v[mid]) / 2;
+  };
+  const add = (map, day, v = 1) => map.set(day, (map.get(day) || 0) + v);
+  const newBy = new Map(), doneBy = new Map(), actBy = new Map();
+  for (const rec of Object.values(found)) {
+    const [t, , kind] = rec || [];
+    if (kind && t >= from) add(newBy, dayOf(t));
+  }
+  for (const [key, at] of done) {
+    if (!(at >= from) || at > now) continue;
+    const day = dayOf(at);
+    add(doneBy, day);
+    // Time to Done counts only jobs the scanner found as new, so it has a found time to measure from.
+    const rec = found[key];
+    if (rec && rec[2] && at >= rec[0]) (actBy.get(day) || actBy.set(day, []).get(day)).push(at - rec[0]);
+  }
+  const dayList = [];
+  for (let i = 29; i >= 0; i--) dayList.push(back(i));
+  const sumWeek = (map, end) => { let n = 0; for (let i = 0; i < 7; i++) { const d = new Date(end); d.setDate(d.getDate() - i); n += map.get(d.getTime()) || 0; } return n; };
+  // One point per day with a value. Counts read 0 from their first day with data on, so a new
+  // browser does not draw weeks of zeros; a day with no value (the page was closed) is skipped.
+  const line = value => dayList.flatMap(day => { const v = value(day); return v === null || v === undefined || Number.isNaN(v) ? [] : [[day, v]]; });
+  const counts = map => { const first = map.size ? Math.min(...map.keys()) : Infinity; return day => day >= first ? map.get(day) || 0 : null; };
+  const main = waiting.filter(job => job.main).length;
+  const fresh = waiting.filter(job => job.posted && isFresh(job.posted, 1)).length;
+  const keepDone = sumWeek(doneBy, midnight), keepNew = sumWeek(newBy, midnight);
+  const acts = [];
+  for (const [day, list] of actBy) if (day >= week) acts.push(...list);
+  const firstNew = newBy.size ? Math.min(...newBy.keys()) : Infinity;
+  const savedDays = { ...days, [midnight]: [waiting.length, fresh] };
+  return {
+    waiting: waiting.length, waitingMain: main, waitingReview: waiting.length - main, fresh,
+    newToday: newBy.get(midnight) || 0, newYesterday: newBy.get(yesterday) || 0, newWeek: sumWeek(newBy, midnight),
+    doneToday: doneBy.get(midnight) || 0, doneWeek: keepDone,
+    keep: keepNew ? keepDone / keepNew * 100 : NaN, keepDone, keepNew,
+    act: acts.length ? median(acts) : NaN, actN: acts.length, actWithinDay: acts.filter(ms => ms <= DAY_MS).length,
+    lines: {
+      wait: line(day => savedDays[day]?.[0] ?? null),
+      fresh: line(day => savedDays[day]?.[1] ?? null),
+      new: line(counts(newBy)),
+      done: line(counts(doneBy)),
+      keep: line(day => day >= firstNew ? (sumWeek(newBy, day) ? sumWeek(doneBy, day) / sumWeek(newBy, day) * 100 : null) : null),
+      act: line(day => actBy.has(day) ? median(actBy.get(day)) / HOUR_MS : null),
+    },
+  };
+}
+// The jobs waiting at the end of each day, kept 31 days in localStorage (nothing else records how
+// the list looked on an earlier day). Figures are worked out at most every 5 seconds, and at once
+// after a Done mark or a Clear changes them.
+const WAITING_DAYS_KEY = `${STORAGE_KEY}:waitingDays`;
+const userWork = (() => {
+  let days = {}, cache = null, timer = 0;
+  try {
+    const saved = JSON.parse(localStorage.getItem(WAITING_DAYS_KEY) || "null");
+    if (saved && typeof saved === "object") days = saved;
+  } catch { /* the line starts again in this browser */ }
+  function save() {
+    clearTimeout(timer);
+    timer = 0;
+    const keep = Date.now() - 31 * DAY_MS;
+    for (const day of Object.keys(days)) if (!(Number(day) >= keep)) delete days[day];
+    try { localStorage.setItem(WAITING_DAYS_KEY, JSON.stringify(days)); } catch { /* kept for this page */ }
+  }
+  window.addEventListener("pagehide", () => { if (timer) save(); });
+  return {
+    changed() { cache = null; },
+    figures(now = Date.now()) {
+      if (cache && now - cache.at < 5000) return cache.figures;
+      const { main, review } = shownCandidates();
+      const waiting = [];
+      for (const job of main) if (!isDoneJob(job)) waiting.push({ main: true, posted: job.posted });
+      for (const job of review) if (reviewTitleMatched(job) && !isDoneJob(job)) waiting.push({ main: false, posted: job.posted });
+      const figures = userWorkFigures({ waiting, done: doneJobs, found: firstSeen.records(), days, now });
+      // Today's count is saved only once there are results, so the empty page before they are
+      // restored does not record a day with nothing waiting.
+      const today = String(new Date(now).setHours(0, 0, 0, 0)), value = [figures.waiting, figures.fresh];
+      if ((state.main.length || state.review.length || state.previousCandidates) && String(days[today]) !== String(value)) {
+        days[today] = value;
+        if (!timer) timer = setTimeout(save, 5000);
+      }
+      cache = { at: now, figures };
+      return figures;
     },
   };
 })();
@@ -12992,7 +13137,7 @@ const scanDash = (() => {
   function init() {
     loadCounts();
     window.addEventListener("pagehide", () => saveCounts(true));
-    ["dFlowText", "dLeftBig", "dLeftList", "dDots", "dDotsKey", "dPlat", "dBoards", "dBoardsSub", "dJobs", "dJobsSub", "dHour", "dHourSub", "dToday", "dTodaySub", "dEarly", "dEarlySub", "dNext", "dNextSub", ...Object.values(SPARKS), "dBoardsSpark", "dJobsSpark", "dTodaySpark", "dEarlySpark"]
+    ["dFlowText", "dLeftBig", "dLeftList", "dDots", "dDotsKey", "dPlat", "dBoards", "dBoardsSub", "dJobs", "dJobsSub", "dHour", "dHourSub", "dToday", "dTodaySub", "dEarly", "dEarlySub", "dNext", "dNextSub", ...Object.values(SPARKS), "dBoardsSpark", "dJobsSpark", "dTodaySpark", "dEarlySpark", ...USER_TILES.flatMap(id => [id, `${id}Sub`, `${id}Spark`])]
       .forEach(id => { els[id] = $(id); });
     if (!els.dPlat) return;
     try { scans = JSON.parse(sessionStorage.getItem(TODAY_KEY) || "[]").filter(s => s && s.start >= dayStart()); } catch { scans = []; }
@@ -13233,8 +13378,9 @@ const scanDash = (() => {
     if (done.length) lines.push(`<tr class="dash-plat-done"><td colspan="5"><span class="st-done">✓ Done</span> ${done.map(x => `${esc(name(x.key))} <b>${fmt(x.p.main)}</b>`).join(" · ")}</td></tr>`);
     html(els.dPlat, lines.join(""));
   }
-  // The six tiles: jobs and boards checked all time, jobs checked today (with new matches), boards
-  // per hour, how early you saw new matches, and time to next scan. eta: this scan's time left (NaN while unknown or between scans).
+  // Analytics > Scanner activity: jobs and boards checked all time, jobs checked today, boards per
+  // hour, posting age when found, and time to next scan; then the Search tiles (userTiles). eta:
+  // this scan's time left (NaN while unknown or between scans).
   function totals(now, r, eta) {
     const live = Boolean(run && !run.endedAt);
     saveCounts(false);
@@ -13290,15 +13436,41 @@ const scanDash = (() => {
     set(els.dToday, total.jobsSince ? big(todayN) : "–");
     els.dToday.title = todayN >= 1e6 ? fmt(todayN) : "";
     const seen = firstSeen.stats(now);
-    const matches = seen.today === 1 ? "1 new match" : `${fmt(seen.today)} new matches`;
-    set(els.dTodaySub, yesterdayN !== undefined ? `${matches} · ${big(yesterdayN)} yesterday` : matches);
+    set(els.dTodaySub, yesterdayN !== undefined ? `${big(yesterdayN)} yesterday` : "");
     const hours = [];
     for (let h = 0; h <= new Date(now).getHours(); h++) hours.push([midnight + h * HOUR_MS, total.jobHours[`${today} ${String(h).padStart(2, "0")}`] || 0]);
     drawLine(els.dTodaySpark, hours, midnight, now, false);
-    // How early you saw it: how old new matches' postings were when they first appeared, last 7 days.
+    // Posting age when found: how old new matches' postings were when they first appeared, last 7 days.
     set(els.dEarly, seen.earlyN ? spanText(seen.early * 60000) : "–");
-    set(els.dEarlySub, !seen.earlyN ? "shows after your first new match" : seen.earlyN === 1 ? "1 new match, last 7 days" : `${fmt(seen.earlyN)} new matches, last 7 days`);
+    set(els.dEarlySub, !seen.earlyN ? "shows after your first new match" : seen.earlyN === 1 ? "middle of 1 new match, last 7 days" : `middle of ${fmt(seen.earlyN)} new matches, last 7 days`);
     drawLine(els.dEarlySpark, seen.days, seen.days[0]?.[0] || now, now, false);
+    userTiles(now);
+  }
+  // Search: your own work. Waiting for you / Posted in the last day, New matches today / Done today,
+  // Keeping up / Time to Done (userWorkFigures).
+  function userTiles(now) {
+    if (!els.uWait) return;
+    const u = userWork.figures(now);
+    const plural = (n, one, many) => n === 1 ? one : many.replace("{n}", fmt(n));
+    const draw = (id, pts) => drawLine(els[`${id}Spark`], pts, pts[0]?.[0] || now, now, false);
+    set(els.uWait, fmt(u.waiting));
+    set(els.uWaitSub, u.waiting ? `${fmt(u.waitingMain)} Main · ${fmt(u.waitingReview)} Review` : "nothing waiting");
+    draw("uWait", u.lines.wait);
+    set(els.uFresh, fmt(u.fresh));
+    set(els.uFreshSub, u.waiting ? `of ${fmt(u.waiting)} waiting` : "nothing waiting");
+    draw("uFresh", u.lines.fresh);
+    set(els.uNew, fmt(u.newToday));
+    set(els.uNewSub, `${fmt(u.newYesterday)} yesterday · ${fmt(u.newWeek)} last 7 days`);
+    draw("uNew", u.lines.new);
+    set(els.uDone, fmt(u.doneToday));
+    set(els.uDoneSub, `${fmt(u.doneWeek)} last 7 days`);
+    draw("uDone", u.lines.done);
+    set(els.uKeep, Number.isFinite(u.keep) ? `${Math.round(u.keep)}%` : "–");
+    set(els.uKeepSub, u.keepNew ? `${fmt(u.keepDone)} done of ${fmt(u.keepNew)} new, last 7 days` : "shows after your first new match");
+    draw("uKeep", u.lines.keep);
+    set(els.uAct, u.actN ? spanText(u.act) : "–");
+    set(els.uActSub, !u.actN ? "shows after you mark a new match Done" : `${Math.round(u.actWithinDay / u.actN * 100)}% within a day · ${plural(u.actN, "1 job", "{n} jobs")}`);
+    draw("uAct", u.lines.act);
   }
   // Tile sparklines: one point every 5 s for the whole scan. Past 240 points every other point is
   // dropped and the spacing doubles, so a long scan keeps its full shape at the same cost.
@@ -14206,9 +14378,10 @@ function saveDone() {
 }
 // Another scanner tab in this browser marked or cleared a job: show the same marks here.
 window.addEventListener("storage", e => {
-  if (e.key === CLEARED_KEY) { loadCleared(); render(false); return; }
+  if (e.key === CLEARED_KEY) { loadCleared(); userWork.changed(); render(false); return; }
   if (e.key !== DONE_KEY) return;
   loadDone();
+  userWork.changed();
   if ($("hideDone")) $("hideDone").checked = hideDone;
   rerenderResultTables();
 });
@@ -14224,6 +14397,7 @@ function setDone(key, done, label, box) {
   const table = box?.closest("#mainResults, #reviewResults");
   const at = table ? [...table.querySelectorAll("[data-done-key]")].indexOf(box) : -1;
   const pageY = window.scrollY;
+  userWork.changed();
   if (done) doneJobs.set(key, Date.now());
   else {
     // Unmarking also removes a mark saved under the same places in another order.
@@ -14302,6 +14476,7 @@ function clearList(target) {
   const keys = [...new Set(jobs.map(resultKey))];
   for (const key of keys) clearedJobs[list].set(key, now);
   saveCleared();
+  userWork.changed();
   lastClear = { list, keys, until: now + CLEAR_UNDO_MS };
   setTimeout(() => { if (lastClear && Date.now() >= lastClear.until) { lastClear = null; rerenderResultTables(); } }, CLEAR_UNDO_MS + 100);
   render(false);
@@ -14312,6 +14487,7 @@ function undoClear(target) {
   const list = CLEAR_LISTS[target];
   if (!lastClear || lastClear.list !== list) return;
   for (const key of lastClear.keys) clearedJobs[list].delete(key);
+  userWork.changed();
   const n = lastClear.keys.length;
   lastClear = null;
   saveCleared();
