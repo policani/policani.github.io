@@ -15587,7 +15587,8 @@ function listsCard(all, fmt, now = Date.now()) {
   return `<section class="dash-card" aria-labelledby="anLists"><div class="dash-head"><h4 id="anLists">Your list entries</h4><p>What your matches hit most, with the count of jobs.</p></div>${blocks || `<p class="an-empty">Your lists are empty.</p>`}${anyQuiet ? `<p class="an-foot">Dashed: ${esc(quietLabel)}. Reword or remove them.</p>` : ""}<button type="button" class="an-link" data-goto="secRole">Role match</button></section>`;
 }
 function tuneHtml(fmt) {
-  const { main, review } = uniqueCandidates(state.main, state.review);
+  // The jobs the lists show, earlier results kept through a scan included.
+  const { main, review } = withinTravelLimit(visibleCandidates());
   const all = [...main, ...review], s = state.stats;
   let mainAt;
   try { mainAt = currentScoring().scoreMain; } catch { mainAt = SCORE_DEFAULTS.scoreMain; }
