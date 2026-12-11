@@ -1258,8 +1258,6 @@
   .result-card .empty { border:0; padding:14px 4px 4px; text-align:left; background:none; }
   .coach-panel { margin-top:18px; padding-top:16px; border-top:1px solid var(--line); }
   .coach-panel .cfg-lead { max-width:80ch; }
-  .config-view .cfg-describe { margin-top:18px; }
-  .config-view .cfg-describe > .cfg-label { margin-top:12px; }
   .results-tools { display:flex; flex-wrap:wrap; gap:4px 14px; align-items:center; margin:14px 0 0; font-size:13px; }
   .results-tools label { display:inline-flex; gap:6px; align-items:center; margin:0; font-size:13px; color:var(--ink); }
   .results-tools input, .done-cell input { width:auto; margin:0; }
@@ -1548,9 +1546,13 @@
   .cfg-section.cfg-scores { border-left-color:var(--green-line); }
   .cfg-section.cfg-screens { border-left-color:var(--amber-line); }
   .cfg-group { display:flex; flex-direction:column; gap:12px; margin:0 0 30px; }
-  .cfg-group-head { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 12px; padding:0 2px 6px; border-bottom:1px solid var(--line); }
-  .config-view .cfg-group-title { margin:0; font-size:.75rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--accent-strong); }
-  .cfg-group-line { font-size:.8125rem; color:var(--muted); }
+  /* Section links: a thin row that stays under the header while Configuration scrolls. */
+  .cfg-jump { position:sticky; top:var(--topbar-h, 46px); z-index:4; display:flex; flex-wrap:wrap; gap:2px 4px; margin:12px 0 18px; padding:6px 8px; border:1px solid var(--line); border-radius:8px; background:var(--bg); }
+  .cfg-jump a { padding:4px 10px; border-radius:6px; font-size:.8125rem; font-weight:600; color:var(--muted); text-decoration:none; }
+  .cfg-jump a:hover { color:var(--ink); background:var(--soft); }
+  .cfg-jump a:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+  @media (max-width:719px) { .cfg-jump { flex-wrap:nowrap; overflow-x:auto; } .cfg-jump a { flex:none; } }
+  .config-view .cfg-section { scroll-margin-top:calc(var(--topbar-h, 46px) + 56px); }
   .cfg-section.cfg-sources { border-left-color:var(--accent-line); }
   .config-view .cfg-platforms { border:0; margin:12px 0 0; padding:0; min-width:0; }
   .config-view .cfg-platforms legend { padding:0; }
@@ -1609,6 +1611,8 @@
   .config-view input[type="number"] { width:6em; border-color:var(--control-line); font-size:.8125rem; line-height:1.4; font-variant-numeric:tabular-nums; }
   .cfg-points-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:8px; padding:6px 10px; border-radius:6px; background:var(--green-soft); }
   .config-view .cfg-points-row label { font-size:.75rem; font-weight:600; color:var(--green); }
+  .cfg-check-row { justify-content:flex-start; min-height:2.6rem; }
+  .config-view .cfg-check-row .cfg-check { display:flex; align-items:center; gap:8px; margin:0; line-height:1.35; }
   .cfg-points-row input[type="number"] { width:5em; }
   .cfg-pct { display:flex; align-items:center; gap:6px; font-size:.8125rem; color:var(--muted); }
   .cfg-scan-hours select { width:auto; min-width:7.5em; }
@@ -1622,7 +1626,9 @@
 
   .chip-box { display:flex; flex-wrap:wrap; align-items:center; align-content:flex-start; justify-content:flex-start; gap:6px; min-height:42px; padding:6px; border:1px solid var(--control-line); border-radius:7px; background:var(--soft); cursor:text; }
   .chip-box:has(.chip-input:focus-visible) { outline:2px solid var(--accent); outline-offset:2px; }
-  .chip-list { display:flex; flex-wrap:wrap; gap:6px; max-width:100%; list-style:none; margin:0; padding:0; }
+  /* A long list scrolls inside its box, so the entry field and the points below it stay in view. */
+  .chip-list { display:flex; flex-wrap:wrap; align-content:flex-start; gap:6px; max-width:100%; max-height:15rem; overflow-y:auto; overscroll-behavior:contain; list-style:none; margin:0; padding:2px; }
+  .config-view .cfg-label .chip-count { margin-left:.35em; }
   .chip { display:inline-flex; align-items:center; gap:2px; max-width:100%; padding:3px 4px 3px 10px; border:1px solid var(--tag-line); border-radius:999px; background:var(--paper); color:var(--ink); font-size:.8125rem; line-height:1.4; cursor:default; }
   .chip-text { overflow-wrap:anywhere; }
   .config-view .chip-x { display:inline-flex; align-items:center; justify-content:center; min-width:24px; min-height:24px; padding:0; border:0; border-radius:999px; background:transparent; color:var(--muted); font-weight:400; }
@@ -1776,13 +1782,18 @@
     <p class="sr-only" id="backupHelp">A backup file holds every profile and your Done marks. Restoring only adds: it never replaces or deletes a profile.</p>
     <p class="cfg-section-line" id="profileStatus" role="status"></p>
   </section>
+  <nav class="cfg-jump" id="cfgJump" aria-label="Configuration sections">
+    <a href="#secRole">Role match</a>
+    <a href="#secWhere">Where &amp; when</a>
+    <a href="#secSalary">Salary</a>
+    <a href="#secStops">Hard stops</a>
+    <a href="#secScoring">Scoring</a>
+    <a href="#secSources">Sources</a>
+    <a href="#secScanning">Scanning</a>
+  </nav>
   <div class="cfg-status" id="saveStatus" role="status"></div>
 
   <div class="cfg-group cfg-group-score">
-    <div class="cfg-group-head">
-      <h3 class="cfg-group-title">What you're looking for</h3>
-      <p class="cfg-group-line">Titles and evidence earn points, and the score decides Main Candidates or the Review Queue.</p>
-    </div>
     <section class="cfg-section cfg-scores" aria-labelledby="secRole">
       <div class="cfg-section-head">
         <h3 class="cfg-section-title" id="secRole">Role match<span class="sr-only">, </span><span class="effect-tag tag-scores"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 11h2.4V7.4H1zM4.8 11h2.4V4.2H4.8zM8.6 11H11V1H8.6z" fill="currentColor"/></svg>Scores jobs</span></h3>
@@ -1800,7 +1811,8 @@
         </div>
       </details>
       <div class="cfg-alert cfg-alert-error" id="titlesRequired" hidden></div>
-      <div class="cfg-cols cfg-cols-4">
+      <h4 class="cfg-subhead">Job title</h4>
+      <div class="cfg-cols cfg-cols-3">
         <div class="cfg-field">
           <label class="cfg-label" for="titleStrong-entry" id="titleStrong-lbl">Primary titles</label>
           <p class="cfg-lead" id="titleStrong-help">The job titles you are aiming for. A match is the strongest title signal and the usual route into Main. Phrases also match with a few words between, so AI Manager matches AI Program Manager.</p>
@@ -1831,6 +1843,9 @@
           </div>
           <div class="cfg-points-row"><label for="pts_seniority">Points for a match</label><input type="number" id="pts_seniority" min="0" max="100" step="1" inputmode="numeric" aria-describedby="seniorityTerms-help"></div>
         </div>
+      </div>
+      <h4 class="cfg-subhead">Job description</h4>
+      <div class="cfg-cols cfg-cols-3">
         <div class="cfg-field">
           <label class="cfg-label" for="bodyEvidence-entry" id="bodyEvidence-lbl">Body evidence</label>
           <p class="cfg-lead" id="bodyEvidence-help">Phrases from job descriptions that show the work fits, such as no experience required. Each matching phrase earns points, up to three phrases.</p>
@@ -1851,16 +1866,15 @@
           </div>
           <div class="cfg-points-row"><label for="pts_tools">Bonus points per tool, up to 4</label><input type="number" id="pts_tools" min="0" max="100" step="1" inputmode="numeric" aria-describedby="toolTerms-help"></div>
         </div>
-      </div>
-      <div class="cfg-field cfg-describe">
-        <label class="cfg-check cfg-check-top"><input type="checkbox" id="descriptionScoring" aria-describedby="descriptionScoring-help"> Score jobs on their description when the title doesn't match</label>
-        <p class="cfg-help cfg-check-help" id="descriptionScoring-help">If neither title list matches, two or more Function phrases in the description let the job score without the title points. Your filters still apply.</p>
-        <label class="cfg-label" for="functionPhrases-entry" id="functionPhrases-lbl">Function phrases</label>
-        <p class="cfg-lead" id="functionPhrases-help">Use specific terms for the work you want, such as PMO or steering committee. These phrases are used only when the checkbox is on.</p>
-        <div class="chip-box" data-field="functionPhrases" data-label="Function phrases">
-          <ul class="chip-list" role="list" aria-labelledby="functionPhrases-lbl" hidden></ul>
-          <input class="chip-input" id="functionPhrases-entry" type="text" autocomplete="off" placeholder="e.g. Steering committee" aria-describedby="functionPhrases-help">
-          <textarea id="functionPhrases" hidden></textarea>
+        <div class="cfg-field">
+          <label class="cfg-label" for="functionPhrases-entry" id="functionPhrases-lbl">Function phrases</label>
+          <p class="cfg-lead" id="functionPhrases-help">Specific terms for the work you want, such as PMO or steering committee. With the box below checked, a job whose title matches neither title list can still score when its description names two or more of these, without the title points.</p>
+          <div class="chip-box" data-field="functionPhrases" data-label="Function phrases">
+            <ul class="chip-list" role="list" aria-labelledby="functionPhrases-lbl" hidden></ul>
+            <input class="chip-input" id="functionPhrases-entry" type="text" autocomplete="off" placeholder="e.g. Steering committee" aria-describedby="functionPhrases-help">
+            <textarea id="functionPhrases" hidden></textarea>
+          </div>
+          <div class="cfg-points-row cfg-check-row"><label class="cfg-check"><input type="checkbox" id="descriptionScoring" aria-describedby="functionPhrases-help"> Score jobs on their description when the title doesn't match</label></div>
         </div>
       </div>
       <div id="coachPanel"></div>
@@ -1868,10 +1882,6 @@
   </div>
 
   <div class="cfg-group cfg-group-screen">
-    <div class="cfg-group-head">
-      <h3 class="cfg-group-title">What to rule out</h3>
-      <p class="cfg-group-line">A job that fails any of these is screened out before scoring.</p>
-    </div>
     <section class="cfg-section cfg-screens" aria-labelledby="secWhere">
       <div class="cfg-section-head">
         <h3 class="cfg-section-title" id="secWhere">Where &amp; when<span class="sr-only">, </span><span class="effect-tag tag-screens"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 1.5h10L7.2 6.4V10L4.8 11.2V6.4Z" fill="currentColor"/></svg>Screens out jobs</span></h3>
@@ -2088,10 +2098,6 @@
   </div>
 
   <div class="cfg-group cfg-group-rank">
-    <div class="cfg-group-head">
-      <h3 class="cfg-group-title">How jobs are sorted</h3>
-      <p class="cfg-group-line">Points from Role match and Salary add up to a score that sends each job to Main Candidates or the Review Queue.</p>
-    </div>
     <section class="cfg-section cfg-scores" aria-labelledby="secScoring">
       <div class="cfg-section-head">
         <h3 class="cfg-section-title" id="secScoring">Scoring<span class="sr-only">, </span><span class="effect-tag tag-scores"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 11h2.4V7.4H1zM4.8 11h2.4V4.2H4.8zM8.6 11H11V1H8.6z" fill="currentColor"/></svg>Scores jobs</span></h3>
@@ -2128,10 +2134,6 @@
   </div>
 
   <div class="cfg-group cfg-group-scan">
-    <div class="cfg-group-head">
-      <h3 class="cfg-group-title">Where and how to scan</h3>
-      <p class="cfg-group-line">The job boards to check, and how the scanner runs.</p>
-    </div>
     <section class="cfg-section cfg-sources" aria-labelledby="secSources">
       <div class="cfg-section-head">
         <h3 class="cfg-section-title" id="secSources">Sources<span class="sr-only">, </span><span class="effect-tag tag-sources"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M1 1.6h10V3H1zM1 5.3h10v1.4H1zM1 9h10v1.4H1z" fill="currentColor"/></svg>Where to look</span></h3>
@@ -2320,7 +2322,7 @@
   </div>
 </section>
 
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-10" translate="no">2026-12-10</time><span translate="no">.1</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-10" translate="no">2026-12-10</time><span translate="no">.2</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 
 <script>
@@ -2436,8 +2438,6 @@ const UI_STRINGS = [
   ["These settings are not saved as a profile yet. Reload this page to keep them as your default profile.", "Ces réglages ne sont pas encore enregistrés comme profil. Rechargez cette page pour les garder comme profil par défaut.", "Esta configuración aún no está guardada como perfil. Vuelve a cargar esta página para conservarla como tu perfil predeterminado."],
 
   // Configuration: what you're looking for
-  ["What you're looking for", "Ce que vous cherchez", "Lo que buscas"],
-  ["Titles and evidence earn points, and the score decides Main Candidates or the Review Queue.", "Les titres et les indices rapportent des points, et le score décide entre candidats principaux et file à revoir.", "Los títulos y la evidencia suman puntos, y la puntuación decide entre candidatos principales y cola de revisión."],
   ["Role match", "Correspondance du poste", "Coincidencia del puesto"],
   ["Scores jobs", "Note les offres", "Puntúa las ofertas"],
   ["Titles, seniority and Body evidence earn points, and Tools you use add bonus points. See Scoring for how those points place jobs in Main Candidates or the Review Queue.",
@@ -2464,8 +2464,6 @@ const UI_STRINGS = [
   ["Body evidence", "Indices du descriptif", "Evidencia en la descripción"],
   ["Phrases from job descriptions that show the work fits, such as no experience required. Each matching phrase earns points, up to three phrases.", "Des expressions de descriptifs de poste qui montrent que le travail convient, comme no experience required. Chaque expression trouvée rapporte des points, jusqu'à trois expressions.", "Frases de las descripciones que muestran que el trabajo encaja, como no experience required. Cada frase encontrada suma puntos, hasta tres frases."],
   ["Points per phrase, up to 3", "Points par expression, jusqu'à 3", "Puntos por frase, hasta 3"],
-  ["What to rule out", "Ce qu'il faut exclure", "Qué descartar"],
-  ["A job that fails any of these is screened out before scoring.", "Une offre qui échoue à l'un de ces critères est écartée avant le pointage.", "Una oferta que no pasa cualquiera de estos se descarta antes de puntuar."],
   ["Hard stops", "Critères éliminatoires", "Criterios eliminatorios"],
   ["Screens out jobs", "Écarte des offres", "Descarta ofertas"],
   ["Any single match removes the job, so every entry you add can only remove more jobs. Matching ignores capitalization and punctuation.", "Une seule correspondance retire l'offre ; chaque entrée ajoutée ne peut donc que retirer plus d'offres. La correspondance ignore les majuscules et la ponctuation.", "Una sola coincidencia elimina la oferta, así que cada entrada que agregues solo puede eliminar más ofertas. La coincidencia ignora mayúsculas y puntuación."],
@@ -2583,8 +2581,6 @@ const UI_STRINGS = [
   ["Posted salary", "Salaire affiché", "Salario publicado"],
   ["Only show jobs with a posted salary range", "Afficher seulement les offres avec une fourchette de salaire", "Mostrar solo ofertas con rango salarial publicado"],
   ["Removes every job that does not post a salary range.", "Retire toutes les offres qui n'affichent pas de fourchette de salaire.", "Elimina todas las ofertas que no publican un rango salarial."],
-  ["How jobs are sorted", "Comment les offres sont classées", "Cómo se clasifican las ofertas"],
-  ["Points from Role match and Salary add up to a score that sends each job to Main Candidates or the Review Queue.", "Les points de Correspondance du poste et de Salaire s'additionnent en un score qui envoie chaque offre vers les candidats principaux ou la file à revoir.", "Los puntos de Coincidencia del puesto y Salario forman una puntuación que envía cada oferta a candidatos principales o a la cola de revisión."],
   ["Scoring", "Pointage", "Puntuación"],
   ["A job's score is the share of the available points it earns from your Role match lists and salary minimum. Only lists you fill in count, so a primary title match can score 100% when titles are all you entered.", "Le score d'une offre est la part des points disponibles qu'elle obtient de vos listes Correspondance du poste et de votre salaire minimum. Seules les listes remplies comptent : un titre principal peut obtenir 100 % si vous n'avez saisi que des titres.", "La puntuación de una oferta es la parte de los puntos disponibles que obtiene de tus listas de Coincidencia del puesto y tu salario mínimo. Solo cuentan las listas que llenes, así que un título principal puede puntuar 100 % si solo ingresaste títulos."],
   ["Main candidate score", "Score des candidats principaux", "Puntuación de candidato principal"],
@@ -2602,8 +2598,6 @@ const UI_STRINGS = [
   ["Scoring reset to defaults.", "Pointage rétabli par défaut.", "Puntuación restablecida a los valores predeterminados."],
 
   // Configuration: sources and scanning
-  ["Where and how to scan", "Où et comment analyser", "Dónde y cómo escanear"],
-  ["The job boards to check, and how the scanner runs.", "Les sites d'emploi à vérifier, et le fonctionnement de l'analyse.", "Los portales de empleo que revisar y cómo funciona el escáner."],
   ["Sources", "Sources", "Fuentes"],
   ["Where to look", "Où chercher", "Dónde buscar"],
   ["{#0} sources", "{0} sources", "{0} fuentes"],
@@ -2850,9 +2844,12 @@ UI_STRINGS.push(
   ["Description match", "Correspondance par la description", "Coincidencia por la descripción"],
   ["Function phrases: {0}. The title isn't on your Primary or Related titles, so the job is scored without the title points.", "Expressions de fonction : {0}. Le titre ne figure ni dans vos titres principaux ni dans vos titres connexes, donc l'offre est notée sans les points du titre.", "Frases de función: {0}. El título no está entre tus títulos principales ni relacionados, así que la oferta se puntúa sin los puntos del título."],
   ["Function phrases", "Expressions de fonction", "Frases de función"],
-  ["Use specific terms for the work you want, such as PMO or steering committee. These phrases are used only when the checkbox is on.", "Utilisez des termes précis pour le travail recherché, comme PMO ou comité de pilotage. Ces expressions servent uniquement lorsque la case est cochée.", "Usa términos específicos del trabajo que buscas, como PMO o comité directivo. Estas frases solo se usan cuando la casilla está marcada."],
   ["e.g. Steering committee", "p. ex. Comité de pilotage", "p. ej., Comité directivo"],
   ["Tools you use", "Outils que vous utilisez", "Herramientas que usas"],
+  ["Job title", "Titre du poste", "Título del puesto"],
+  ["Job description", "Description du poste", "Descripción del puesto"],
+  ["Configuration sections", "Sections de la configuration", "Secciones de la configuración"],
+  ["Specific terms for the work you want, such as PMO or steering committee. With the box below checked, a job whose title matches neither title list can still score when its description names two or more of these, without the title points.", "Des termes précis pour le travail que vous cherchez, comme PMO ou comité de pilotage. Si la case ci-dessous est cochée, une offre dont le titre ne correspond à aucune des deux listes de titres peut tout de même être notée quand sa description en cite au moins deux, sans les points du titre.", "Términos específicos del trabajo que buscas, como PMO o comité de dirección. Con la casilla de abajo marcada, una oferta cuyo título no coincide con ninguna de las dos listas de títulos puede puntuar igualmente si su descripción nombra dos o más, sin los puntos del título."],
   ["Software and tools you know, such as Jira, Salesforce or Excel. Each one a job description names adds bonus points, up to four. A job that names none of them loses nothing.", "Logiciels et outils que vous connaissez, comme Jira, Salesforce ou Excel. Chacun cité dans le descriptif d'une offre ajoute des points bonus, jusqu'à quatre. Une offre qui n'en cite aucun ne perd rien.", "Software y herramientas que conoces, como Jira, Salesforce o Excel. Cada uno que menciona la descripción de una oferta suma puntos extra, hasta cuatro. Una oferta que no menciona ninguno no pierde nada."],
   ["Bonus points per tool, up to 4", "Points bonus par outil, jusqu'à 4", "Puntos extra por herramienta, hasta 4"],
   ["e.g. Jira", "p. ex. Jira", "p. ej., Jira"],
@@ -2860,7 +2857,6 @@ UI_STRINGS.push(
   ["Use one software or tool name per entry. Each is matched as a whole word in the job description, so SAP does not match ASAP. Tools add points only to a job whose title or description already matches, and a job that names none of them loses nothing.", "Un nom de logiciel ou d'outil par entrée. Chacun est recherché comme mot entier dans le descriptif, donc SAP ne correspond pas à ASAP. Les outils n'ajoutent des points qu'à une offre dont le titre ou le descriptif correspond déjà, et une offre qui n'en cite aucun ne perd rien.", "Un nombre de software o herramienta por entrada. Cada uno se busca como palabra completa en la descripción, así que SAP no coincide con ASAP. Las herramientas solo suman puntos a una oferta cuyo título o descripción ya coincide, y una oferta que no menciona ninguna no pierde nada."],
   ["Tools you use can add up to {#0} bonus points.", "Les outils que vous utilisez peuvent ajouter jusqu'à {0} points bonus.", "Las herramientas que usas pueden sumar hasta {0} puntos extra."],
   ["Score jobs on their description when the title doesn't match", "Noter les offres sur leur description quand le titre ne correspond pas", "Puntuar las ofertas por su descripción cuando el título no coincide"],
-  ["If neither title list matches, two or more Function phrases in the description let the job score without the title points. Your filters still apply.", "Si le titre ne correspond à aucune des deux listes, il suffit que le descriptif contienne au moins deux expressions de fonction pour que l’offre soit notée sans les points du titre. Vos filtres continuent de s’appliquer.", "Si el título no coincide con ninguna de las dos listas, basta con que la descripción contenga dos o más frases de función para puntuar la oferta sin los puntos del título. Tus filtros siguen aplicándose."],
   ["The title isn't on your Primary or Related titles.", "Le titre ne figure ni dans vos titres principaux ni dans vos titres connexes.", "El título no está en tus títulos principales ni relacionados."],
   ["Primary title: {0}.", "Titre principal : {0}.", "Título principal: {0}."],
   ["Related title: {0}.", "Titre connexe : {0}.", "Título relacionado: {0}."],
@@ -15466,6 +15462,18 @@ function renderChips(id) {
   const list = box.querySelector(".chip-list");
   list.innerHTML = items.map((text, i) => `<li class="chip"><span class="chip-text">${esc(text)}</span><button type="button" class="chip-x" data-index="${i}" aria-label="Remove ${esc(text)} from ${esc(label)}">${ICON_X}</button></li>`).join("");
   list.hidden = !items.length;
+  // The entry count beside the list's name, since a long list scrolls inside its box.
+  const name = $(`${id}-lbl`);
+  if (name) {
+    let count = name.querySelector(".chip-count");
+    if (!count) {
+      count = document.createElement("span");
+      count.className = "count chip-count";
+      count.translate = false;
+      name.append(count);
+    }
+    count.textContent = items.length ? `(${items.length.toLocaleString()})` : "";
+  }
   // The "e.g." example shows only while the field is empty, so it never reads as an entry.
   const entry = chipEntry(id);
   if (entry.dataset.example === undefined) entry.dataset.example = entry.placeholder;
@@ -15493,7 +15501,11 @@ function addChips(id, values) {
     items.push(value);
     added.push(value);
   }
-  if (added.length) writeChips(id, items);
+  if (added.length) {
+    writeChips(id, items);
+    const list = chipBox(id).querySelector(".chip-list");
+    list.scrollTop = list.scrollHeight;
+  }
   if (added.length === 1 && !dupes.length) announce(`Added ${added[0]} to ${label}.`);
   else if (added.length) announce(`Added ${added.length} to ${label}${dupes.length ? `; ${dupes.length} duplicate${dupes.length === 1 ? "" : "s"} skipped` : ""}.`);
   else if (dupes.length) announce(`${dupes[0]} is already in ${label}.`);
@@ -16779,6 +16791,21 @@ function init() {
     rerenderResultTables();
     window.scrollTo(window.scrollX, pageY);
   });
+  // Configuration's section links scroll to the section without changing the address, and the
+  // row stays below the header, whose height changes when its buttons wrap.
+  $("cfgJump").addEventListener("click", e => {
+    const link = e.target.closest("a[href^='#']");
+    if (!link) return;
+    e.preventDefault();
+    const heading = $(link.getAttribute("href").slice(1));
+    heading.closest("section").scrollIntoView({ block: "start" });
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  });
+  const topbar = document.querySelector(".topbar");
+  if (topbar && typeof ResizeObserver === "function") {
+    new ResizeObserver(() => document.documentElement.style.setProperty("--topbar-h", `${topbar.offsetHeight}px`)).observe(topbar);
+  }
   $("coachPanel").addEventListener("click", e => {
     const button = e.target.closest("[data-coach-add], [data-coach-exclude]");
     if (button) coachAct(button);
