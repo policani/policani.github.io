@@ -1170,7 +1170,7 @@
   .an-table td.is-review { color:var(--amber); }
   .an-table tfoot td { border-top:1px solid var(--line); color:var(--muted); }
   @media (max-width:600px) { .an-table { font-size:12px; } .an-table th, .an-table td { padding-left:8px; } }
-  /* Your pace: new matches each day as bars, jobs marked Done as a line. */
+  /* Your pace: new matches each day as bars, jobs marked Applied or Hidden as a line. */
   .an-pace { display:flex; flex-wrap:wrap; gap:14px 28px; }
   .an-pace-main { flex:999 1 520px; min-width:0; display:flex; flex-direction:column; gap:10px; }
   .an-pace-head { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; }
@@ -1302,6 +1302,27 @@
   .done-cell label { display:inline-flex; gap:5px; align-items:center; margin:0; font-size:12px; color:var(--accent-strong); white-space:nowrap; cursor:pointer; }
   tr.is-done > td { background:var(--done-bg); }
   tr.is-done > td:not(.done-cell) { color:var(--done-ink); opacity:var(--done-opacity); }
+  /* Applied and Hide on each job (2026-12-11): the pressed button is the job's mark. */
+  .mark-btns { display:inline-flex; gap:4px; }
+  .mark-btn { padding:3px 8px; min-height:0; font-size:12px; font-weight:600; border-radius:6px; border-color:var(--line); background:var(--paper); color:var(--accent-strong); white-space:nowrap; }
+  .mark-btn:where(:hover:not(:disabled)) { background:var(--soft); }
+  .mark-btn[aria-pressed="true"] { border-color:var(--accent-strong); background:var(--accent-strong); color:var(--paper); }
+  .mark-btn[aria-pressed="true"]:where(:hover) { background:var(--accent-strong); }
+  .mark-applied[aria-pressed="true"]::before { content:"\2713\00a0"; }
+  /* Applied tab: the job search log, a week to a table. */
+  .applied-view { display:flex; flex-direction:column; gap:14px; }
+  .applied-view > .view-head { margin:0; }
+  .applied-warn { margin:0; padding:10px 14px; border:1px solid var(--amber-line); border-left-width:4px; border-radius:8px; background:var(--amber-soft); color:var(--warning-ink); font-size:13.5px; }
+  .applied-card .dash-head .applied-csv { margin-left:auto; align-self:center; padding:5px 12px; font-size:13px; }
+  .applied-week + .applied-week { margin-top:18px; }
+  .applied-week h4 { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:baseline; margin:0 0 6px; font-size:14px; }
+  .applied-week .table-scroll { border:1px solid var(--line); border-radius:8px; overflow-x:auto; }
+  .applied-week table { border:0; border-radius:0; table-layout:fixed; min-width:720px; }
+  .applied-week th:nth-child(1) { width:13%; } .applied-week th:nth-child(2) { width:17%; } .applied-week th:nth-child(3) { width:25%; }
+  .applied-week th:nth-child(4) { width:16%; } .applied-week th:nth-child(5) { width:12%; } .applied-week th:nth-child(6) { width:8%; } .applied-week th:nth-child(7) { width:9%; }
+  .applied-week td { overflow-wrap:anywhere; }
+  .applied-week td:nth-child(6), .applied-week td:nth-child(7) { overflow-wrap:normal; white-space:nowrap; }
+  .applied-card .empty { border:0; padding:14px 4px 4px; text-align:left; background:none; }
   .empty { padding:22px; text-align:center; color:var(--muted); background:var(--paper); border:1px solid var(--line); border-radius:8px; }
   /* Main Candidates and the Review Queue in a space narrower than the full table (a phone, a tablet,
      a half-width window): each job is a card, with the score on the left and company, role, place,
@@ -1525,7 +1546,7 @@
   .tabs button:hover { color:var(--accent-strong); background:var(--tab-hover); }
   .tabs button[aria-selected="true"] { background:var(--tab-selected); color:var(--accent-strong); border-bottom-color:var(--accent-strong); }
   .tabs button:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
-  .config-view[hidden], .results-view[hidden], .analytics-view[hidden] { display:none; }
+  .config-view[hidden], .results-view[hidden], .analytics-view[hidden], .applied-view[hidden] { display:none; }
   .results-view .card + .card, .results-view > .card { margin-top:0; margin-bottom:14px; }
   .count { font-weight:600; color:var(--muted); }
   @media (max-width:900px) {
@@ -1731,6 +1752,7 @@
   <div class="tabs">
   <div class="tab-list" role="tablist" aria-label="View">
     <button type="button" role="tab" id="tabSearch" class="tab-icon" aria-selected="true" aria-controls="resultsView" title="Search"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M9.5 6.5h11M9.5 12h11M9.5 17.5h11"/><g fill="currentColor"><circle cx="4.8" cy="6.5" r="1.4"/><circle cx="4.8" cy="12" r="1.4"/><circle cx="4.8" cy="17.5" r="1.4"/></g></svg><span class="sr-only">Search</span></button>
+    <button type="button" role="tab" id="tabApplied" class="tab-icon" aria-selected="false" aria-controls="appliedView" tabindex="-1" title="Applied jobs"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.8h6v3H9z"/><path d="M9 5.3H6.5A1.5 1.5 0 0 0 5 6.8v12.7A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V6.8a1.5 1.5 0 0 0-1.5-1.5H15"/><path d="m8.6 13.6 2.3 2.3 4.5-4.7"/></g></svg><span class="sr-only">Applied jobs</span></button>
     <button type="button" role="tab" id="tabAnalytics" class="tab-icon" aria-selected="false" aria-controls="analyticsView" tabindex="-1" title="Analytics"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 4v16h16"/><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M8.5 16.5v-4M12.5 16.5v-8M16.5 16.5v-6"/></svg><span class="sr-only">Analytics</span></button>
     <button type="button" role="tab" id="tabConfig" class="tab-icon" aria-selected="false" aria-controls="configView" tabindex="-1" title="Configuration"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.4 7.4 0 0 0-1.7-1l-.4-2.6A.5.5 0 0 0 14 2h-4a.5.5 0 0 0-.5.4l-.4 2.7a7.4 7.4 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.7c0 .2.2.4.5.4h4c.2 0 .4-.2.5-.4l.4-2.7a7.4 7.4 0 0 0 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6L19.4 13zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg><span class="sr-only">Configuration</span></button>
     <button type="button" role="tab" id="tabFeedback" class="tab-icon" aria-selected="false" aria-controls="feedbackView" tabindex="-1" title="Feedback"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.5 6h17v12h-17z"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3.8 6.3 12 13l8.2-6.7"/></svg><span class="sr-only">Feedback</span></button>
@@ -1744,7 +1766,7 @@
     <button type="button" class="warn icon-btn" id="stopBtn" disabled title="Stop the scan"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg><span class="sr-only">Stop</span></button>
     </div>
     <span class="tb-sep" aria-hidden="true"></span>
-    <button type="button" class="secondary icon-btn icon-quiet" id="csvBtn" title="Download Main Candidates and the Review Queue as a CSV file. Jobs marked Done or cleared are left out."><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 15.5v3A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-3"/></g></svg><span class="sr-only">Export</span></button>
+    <button type="button" class="secondary icon-btn icon-quiet" id="csvBtn" title="Download Main Candidates and the Review Queue as a CSV file. Jobs marked Applied or Hidden, or cleared, are left out."><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 15.5v3A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-3"/></g></svg><span class="sr-only">Export</span></button>
     <span class="tb-sep" aria-hidden="true"></span>
     <div class="tb-group tb-prefs">
     <button type="button" class="icon-btn icon-quiet sound-toggle" id="soundBtn" aria-pressed="false" aria-describedby="soundHelp" title="Sound Alerts: Off. Click to turn them on."><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" d="M3.5 9.3h3.6L11.6 5.6v12.8l-4.5-3.7H3.5z"/><g class="snd-waves" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14.8 9.2a4 4 0 0 1 0 5.6"/><path d="M17.6 6.5a7.8 7.8 0 0 1 0 11"/></g><g class="snd-mute" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></g></svg><span class="sr-only">Sound Alerts</span></button>
@@ -1820,7 +1842,7 @@
       </div>
     </div>
     <p class="cfg-section-line" id="profileCurrent"><span id="profileNote"></span> <span id="backupLast"></span></p>
-    <p class="sr-only" id="backupHelp">A backup file holds every profile and your Done marks. Restoring only adds: it never replaces or deletes a profile.</p>
+    <p class="sr-only" id="backupHelp">A backup file holds every profile, your Applied log and your Hidden jobs. Restoring only adds: it never replaces or deletes a profile.</p>
     <p class="cfg-section-line" id="profileStatus" role="status"></p>
   </section>
   <nav class="cfg-jump" id="cfgJump" aria-label="Configuration sections">
@@ -2269,10 +2291,10 @@
   <div class="view-head"><h2 class="view-title">Search</h2></div>
     <section class="dash" id="scanDash" aria-label="Scan dashboard">
       <div class="dash-beat" id="dashBeat">
-        <div class="dash-tile" title="Main Candidates and listed Review Queue roles you haven't marked Done or cleared. The line shows how many were waiting at the end of each day."><svg class="dash-spark" id="uWaitSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Waiting for you<em class="dash-spark-key">per day</em></span><b id="uWait">&ndash;</b><small id="uWaitSub"></small></div>
+        <div class="dash-tile" title="Main Candidates and listed Review Queue roles you haven't marked Applied or Hidden, or cleared. The line shows how many were waiting at the end of each day."><svg class="dash-spark" id="uWaitSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Waiting for you<em class="dash-spark-key">per day</em></span><b id="uWait">&ndash;</b><small id="uWaitSub"></small></div>
         <div class="dash-tile" title="Jobs that reached Main Candidates or the Review Queue's listed roles for the first time today. The line shows new matches each day for the last 30 days."><svg class="dash-spark" id="uNewSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>New matches today<em class="dash-spark-key">per day</em></span><b id="uNew">&ndash;</b><small id="uNewSub"></small></div>
-        <div class="dash-tile" title="Jobs you marked Done today, applied or passed. The line shows Done marks each day for the last 30 days."><svg class="dash-spark" id="uDoneSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Done today<em class="dash-spark-key">per day</em></span><b id="uDone">&ndash;</b><small id="uDoneSub"></small></div>
-        <div class="dash-tile" title="How long a new match waited between the scanner finding it and you marking it Done: the middle value for jobs marked Done in the last 7 days. The line shows each day's middle value."><svg class="dash-spark" id="uActSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Time to Done<em class="dash-spark-key">per day</em></span><b id="uAct">&ndash;</b><small id="uActSub"></small></div>
+        <div class="dash-tile" title="Jobs you marked Applied or Hidden today. The line shows those marks each day for the last 30 days."><svg class="dash-spark" id="uDoneSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Handled today<em class="dash-spark-key">per day</em></span><b id="uDone">&ndash;</b><small id="uDoneSub"></small></div>
+        <div class="dash-tile" title="How long a new match waited between the scanner finding it and you marking it Applied or Hidden: the middle value for jobs marked in the last 7 days. The line shows each day's middle value."><svg class="dash-spark" id="uActSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Time to handle<em class="dash-spark-key">per day</em></span><b id="uAct">&ndash;</b><small id="uActSub"></small></div>
       </div>
       <div class="dash-row">
       <div class="dash-card dash-flow-card">
@@ -2301,11 +2323,20 @@
     </section>
 
     <div class="results-tools" id="resultsTools" hidden>
-      <span class="hint">Tick Done on a job you've finished with, whether you applied or passed. It moves below the others and stays marked in this browser on this computer, even after a restart.</span>
+      <span class="hint">Mark a job Applied when you apply, or Hide it when it isn't for you. Applied jobs go to your job search log on the Applied tab; a hidden job's mark is dropped once its posting is 90 days old. Marks stay in this browser on this computer, even after a restart.</span>
     </div>
     <div id="mainResults" class="card result-card"></div>
     <div id="reviewResults" class="card result-card"></div>
 </main>
+
+<section class="applied-view" id="appliedView" role="tabpanel" aria-labelledby="tabApplied" hidden>
+  <div class="view-head"><h2 class="view-title">Applied jobs</h2></div>
+  <p class="applied-warn" role="note"><b>This log is not permanent.</b> It is kept only in this browser on this computer, and it is erased automatically when the browser's cache, cookies or site data are cleared. Download the log regularly to keep your own copy.</p>
+  <div class="dash-card applied-card">
+    <div class="dash-head"><h3>Job search log</h3><b class="dash-count" id="appliedCount">0</b><button type="button" class="secondary applied-csv" id="appliedCsvBtn" title="Download every applied job as a CSV file">Download log</button><p>Your job search log: every job you marked Applied, newest first, by week (Sunday to Saturday). Applied jobs stay here until you remove them.</p></div>
+    <div id="appliedList"></div>
+  </div>
+</section>
 
 <section class="analytics-view" id="analyticsView" role="tabpanel" aria-labelledby="tabAnalytics" hidden>
   <div class="view-head"><h2 class="view-title">Analytics</h2><p class="view-intro">Are you keeping up, is your search tuned, and is the scanner healthy?</p></div>
@@ -2314,16 +2345,16 @@
       <div class="an-pace-head">
         <h3 id="anPace">Your pace</h3>
         <span class="an-key"><i aria-hidden="true"></i>New matches</span>
-        <span class="an-key"><i class="k-done" aria-hidden="true"></i>Marked Done</span>
+        <span class="an-key"><i class="k-done" aria-hidden="true"></i>Applied or hidden</span>
         <div class="an-range" role="group" aria-label="Days shown">
           <button type="button" data-days="14" aria-pressed="true">14 days</button>
           <button type="button" data-days="30" aria-pressed="false">30 days</button>
         </div>
       </div>
-      <div class="an-chart" id="aPace" role="img" aria-label="New matches and jobs marked Done each day"></div>
+      <div class="an-chart" id="aPace" role="img" aria-label="New matches and jobs marked Applied or Hidden each day"></div>
     </div>
     <div class="an-pace-stats">
-      <div title="Jobs you marked Done in the last 7 days, as a share of new matches in the same 7 days. At 100% or more you are working through matches as fast as they arrive; below 100% the backlog grows."><span>Keeping up</span><b id="uKeep">&ndash;</b><small id="uKeepSub"></small></div>
+      <div title="Jobs you marked Applied or Hidden in the last 7 days, as a share of new matches in the same 7 days. At 100% or more you are working through matches as fast as they arrive; below 100% the backlog grows."><span>Keeping up</span><b id="uKeep">&ndash;</b><small id="uKeepSub"></small></div>
       <div title="Jobs waiting for you whose posting date is within the last 24 hours: the ones to look at first."><span>Posted in the last day</span><b id="uFresh">&ndash;</b><small id="uFreshSub"></small></div>
       <div title="How old new matches' postings already were when the scanner first found them: the middle value across new Main Candidates and listed Review Queue roles from the last 7 days. It reflects your settings as much as the scanner: widening Posted within, adding boards or adding titles brings in older postings that are new to you, and some boards date a refreshed posting as new. Postings dated without a time are left out."><span>Posting age when found</span><b id="dEarly">&ndash;</b><small id="dEarlySub"></small></div>
     </div>
@@ -2372,7 +2403,7 @@
   </div>
 </section>
 
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-11" translate="no">2026-12-11</time><span translate="no">.14</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-11" translate="no">2026-12-11</time><span translate="no">.15</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 
 <script>
@@ -2422,7 +2453,7 @@ const UI_STRINGS = [
   ["Sound Alerts: Off. Click to turn them on.", "Alertes sonores : désactivées. Cliquez pour les activer.", "Alertas sonoras: desactivadas. Haz clic para activarlas."],
   ["Stop", "Arrêter", "Detener"],
   ["Export", "Exporter", "Exportar"],
-  ["Download Main Candidates and the Review Queue as a CSV file. Jobs marked Done or cleared are left out.", "Télécharge les candidats principaux et la file à revoir dans un fichier CSV. Les offres marquées Terminé ou effacées sont exclues.", "Descarga los candidatos principales y la cola de revisión en un archivo CSV. Las ofertas marcadas como Hecho o borradas se omiten."],
+  ["Download Main Candidates and the Review Queue as a CSV file. Jobs marked Applied or Hidden, or cleared, are left out.", "Télécharge les candidats principaux et la file à revoir dans un fichier CSV. Les offres marquées Postulé ou Masquée, ou effacées, sont exclues.", "Descarga los candidatos principales y la cola de revisión en un archivo CSV. Las ofertas marcadas como Postulado u Oculta, o borradas, se omiten."],
   ["Theme", "Thème", "Tema"],
   ["Language", "Langue", "Idioma"],
   ["Classic Day", "Jour classique", "Día clásico"],
@@ -2488,7 +2519,7 @@ const UI_STRINGS = [
   ["Last backup: {0}, {1}", "Dernière sauvegarde : {0}, {1}", "Último respaldo: {0}, {1}"],
   ["saved as {0}.", "enregistrée sous {0}.", "guardado como {0}."],
   ["downloaded as {0}.", "téléchargée sous {0}.", "descargado como {0}."],
-  ["A backup file holds every profile and your Done marks. Restoring only adds: it never replaces or deletes a profile.", "Un fichier de sauvegarde contient tous les profils et vos marques Terminé. La restauration ne fait qu'ajouter : elle ne remplace ni ne supprime jamais un profil.", "Un archivo de respaldo guarda todos los perfiles y tus marcas de Hecho. Restaurar solo agrega: nunca reemplaza ni elimina un perfil."],
+  ["A backup file holds every profile, your Applied log and your Hidden jobs. Restoring only adds: it never replaces or deletes a profile.", "Un fichier de sauvegarde contient tous les profils, votre journal des candidatures et vos offres masquées. La restauration ne fait qu'ajouter : elle ne remplace ni ne supprime jamais un profil.", "Un archivo de respaldo guarda todos los perfiles, tu registro de postulaciones y tus ofertas ocultas. Restaurar solo agrega: nunca reemplaza ni elimina un perfil."],
   ["Saved settings unavailable", "Réglages enregistrés indisponibles", "Configuración guardada no disponible"],
   ["Current settings", "Réglages actuels", "Configuración actual"],
   ["Settings before restore", "Réglages avant restauration", "Configuración antes de restaurar"],
@@ -2726,6 +2757,35 @@ const UI_STRINGS = [
   ["A job must pass every setting here. Within Work arrangement and Required working hours, any checked option can match. States and metro areas apply to hybrid and onsite roles.", "Une offre doit passer chaque réglage ici. Dans Mode de travail et Heures de travail exigées, n'importe quelle option cochée peut correspondre. Les États et régions métropolitaines s'appliquent aux postes hybrides et sur place.", "Una oferta debe pasar cada ajuste de aquí. En Modalidad de trabajo y Horario laboral requerido, cualquier opción marcada puede coincidir. Los estados y áreas metropolitanas se aplican a los puestos híbridos y presenciales."],
 ];
 UI_STRINGS.push(
+  // Applied and Hidden marks, and the Applied tab (2026-12-11).
+  ["Applied", "Postulé", "Postulado"],
+  ["Hide", "Masquer", "Ocultar"],
+  ["marked Hidden", "marquée Masquée", "marcada como Oculta"],
+  ["{#0} applied", "{0} postulées", "{0} postuladas"],
+  ["{#0} hidden", "{0} masquées", "{0} ocultas"],
+  ["1 applied", "1 postulée", "1 postulada"],
+  ["1 hidden", "1 masquée", "1 oculta"],
+  ["{#0} hidden job added", "{0} offre masquée ajoutée", "{0} oferta oculta agregada"],
+  ["{#0} hidden jobs added", "{0} offres masquées ajoutées", "{0} ofertas ocultas agregadas"],
+  ["Applied jobs", "Candidatures", "Postulaciones"],
+  ["Job search log", "Journal de recherche d'emploi", "Registro de búsqueda de empleo"],
+  ["This log is not permanent.", "Ce journal n'est pas permanent.", "Este registro no es permanente."],
+  ["It is kept only in this browser on this computer, and it is erased automatically when the browser's cache, cookies or site data are cleared. Download the log regularly to keep your own copy.", "Il est conservé uniquement dans ce navigateur sur cet ordinateur, et il est effacé automatiquement quand le cache, les cookies ou les données de site du navigateur sont vidés. Téléchargez le journal régulièrement pour garder votre propre copie.", "Se guarda solo en este navegador en esta computadora, y se borra automáticamente cuando se vacían la caché, las cookies o los datos de sitios del navegador. Descarga el registro con regularidad para conservar tu propia copia."],
+  ["Download log", "Télécharger le journal", "Descargar registro"],
+  ["Download every applied job as a CSV file", "Télécharger toutes les candidatures dans un fichier CSV", "Descargar todas las postulaciones en un archivo CSV"],
+  ["Your job search log: every job you marked Applied, newest first, by week (Sunday to Saturday). Applied jobs stay here until you remove them.", "Votre journal de recherche d'emploi : chaque offre marquée Postulé, de la plus récente à la plus ancienne, par semaine (du dimanche au samedi). Les candidatures restent ici jusqu'à ce que vous les retiriez.", "Tu registro de búsqueda de empleo: cada oferta que marcaste como Postulado, de la más reciente a la más antigua, por semana (de domingo a sábado). Las postulaciones quedan aquí hasta que las quites."],
+  ["No applied jobs yet. Mark a job Applied in Main Candidates or the Review Queue and it shows up here.", "Aucune candidature pour l'instant. Marquez une offre Postulé dans les candidats principaux ou la file à revoir et elle apparaît ici.", "Aún no hay postulaciones. Marca una oferta como Postulado en los candidatos principales o la cola de revisión y aparecerá aquí."],
+  ["Week of {0}", "Semaine du {0}", "Semana del {0}"],
+  ["Details not saved", "Détails non enregistrés", "Detalles no guardados"],
+  ["Posting", "Offre", "Oferta"],
+  ["Remove", "Retirer", "Quitar"],
+  ["Remove {0} from the log", "Retirer {0} du journal", "Quitar {0} del registro"],
+  ["Removed {0} from the log.", "{0} retirée du journal.", "Se quitó {0} del registro."],
+  ["{0} is back in the log.", "{0} est de retour dans le journal.", "{0} volvió al registro."],
+  ["Downloaded 1 applied job.", "1 candidature téléchargée.", "Se descargó 1 postulación."],
+  ["Downloaded {#0} applied jobs.", "{0} candidatures téléchargées.", "Se descargaron {0} postulaciones."],
+);
+UI_STRINGS.push(
   // Search view: dashboard
   ["Scan dashboard", "Tableau de bord de l'analyse", "Panel del escaneo"],
   ["Run progress", "Progression", "Progreso"],
@@ -2769,8 +2829,8 @@ UI_STRINGS.push(
   ["this scan ends in about {0}", "cette analyse se termine dans environ {0}", "este escaneo termina en unos {0}"],
   ["after this scan", "après cette analyse", "después de este escaneo"],
   ["in the last hour", "dans la dernière heure", "en la última hora"],
-  ["Hide done jobs", "Masquer les offres terminées", "Ocultar ofertas hechas"],
-  ["Tick Done on a job you've finished with, whether you applied or passed. It moves below the others and stays marked in this browser on this computer, even after a restart.", "Cochez Terminé sur une offre dont vous avez fini, que vous ayez postulé ou non. Elle passe sous les autres et reste marquée dans ce navigateur sur cet ordinateur, même après un redémarrage.", "Marca Hecho en una oferta que ya terminaste, te hayas postulado o no. Pasa debajo de las demás y queda marcada en este navegador en esta computadora, incluso tras reiniciar."],
+  ["Hide applied and hidden", "Masquer postulées et masquées", "Ocultar postuladas y ocultas"],
+  ["Mark a job Applied when you apply, or Hide it when it isn't for you. Applied jobs go to your job search log on the Applied tab; a hidden job's mark is dropped once its posting is 90 days old. Marks stay in this browser on this computer, even after a restart.", "Marquez une offre Postulé quand vous postulez, ou Masquez-la si elle ne vous concerne pas. Les offres postulées vont dans votre journal de recherche, onglet Candidatures ; la marque d'une offre masquée disparaît quand l'offre a 90 jours. Les marques restent dans ce navigateur sur cet ordinateur, même après un redémarrage.", "Marca una oferta como Postulado cuando te postules, u Ocúltala si no es para ti. Las ofertas postuladas van a tu registro de búsqueda en la pestaña Postulaciones; la marca de una oferta oculta se borra cuando la oferta cumple 90 días. Las marcas quedan en este navegador en esta computadora, incluso tras reiniciar."],
   ["Main Candidates", "Candidats principaux", "Candidatos principales"],
   ["At or above your Main candidate score, with a clear location", "Au score des candidats principaux ou au-dessus, avec un lieu clair", "Con tu puntuación de candidato principal o más, y una ubicación clara"],
   ["At or above your Main candidate score, with a clear location · {#0} new this scan", "Au score des candidats principaux ou au-dessus, avec un lieu clair · {0} nouveaux dans cette analyse", "Con tu puntuación de candidato principal o más, y una ubicación clara · {0} nuevos en este escaneo"],
@@ -2787,14 +2847,14 @@ UI_STRINGS.push(
   ["{#0} cleared", "{0} effacées", "{0} borradas"],
   ["1 cleared", "1 effacée", "1 borrada"],
   ["Build", "Version", "Versión"],
-  ["Exported 1 job to CSV. Jobs marked Done or cleared are left out.", "1 offre exportée en CSV. Les offres marquées Terminé ou effacées sont exclues.", "1 oferta exportada a CSV. Se excluyen las ofertas marcadas como Hecho o borradas."],
-  ["Exported {#0} jobs to CSV. Jobs marked Done or cleared are left out.", "{0} offres exportées en CSV. Les offres marquées Terminé ou effacées sont exclues.", "{0} ofertas exportadas a CSV. Se excluyen las ofertas marcadas como Hecho o borradas."],
+  ["Exported 1 job to CSV. Jobs marked Applied or Hidden, or cleared, are left out.", "1 offre exportée en CSV. Les offres marquées Postulé ou Masquée, ou effacées, sont exclues.", "1 oferta exportada a CSV. Se excluyen las ofertas marcadas como Postulado u Oculta, o borradas."],
+  ["Exported {#0} jobs to CSV. Jobs marked Applied or Hidden, or cleared, are left out.", "{0} offres exportées en CSV. Les offres marquées Postulé ou Masquée, ou effacées, sont exclues.", "{0} ofertas exportadas a CSV. Se excluyen las ofertas marcadas como Postulado u Oculta, o borradas."],
   ["Cleared {#0} jobs from {1}. Jobs found from now on still show up.", "{0} offres effacées de {1}. Les offres trouvées à partir de maintenant s'affichent quand même.", "{0} ofertas borradas de {1}. Las ofertas encontradas a partir de ahora siguen apareciendo."],
   ["Cleared {#0} job from {1}. Jobs found from now on still show up.", "{0} offre effacée de {1}. Les offres trouvées à partir de maintenant s'affichent quand même.", "{0} oferta borrada de {1}. Las ofertas encontradas a partir de ahora siguen apareciendo."],
   ["Restored {#0} jobs to {1}.", "{0} offres rétablies dans {1}.", "{0} ofertas restauradas en {1}."],
   ["Restored {#0} job to {1}.", "{0} offre rétablie dans {1}.", "{0} oferta restaurada en {1}."],
-  ["Every job here is marked done and hidden.", "Toutes les offres ici sont marquées terminées et masquées.", "Todas las ofertas aquí están marcadas como hechas y ocultas."],
-  ["Show done jobs", "Afficher les offres terminées", "Mostrar ofertas hechas"],
+  ["Every job here is marked Applied or Hidden.", "Toutes les offres ici sont marquées Postulé ou Masquée.", "Todas las ofertas aquí están marcadas como Postulado u Oculta."],
+  ["Show them", "Les afficher", "Mostrarlas"],
   ["What's left", "Ce qui reste", "Lo que falta"],
   ["Boards this scan hasn't checked yet, and what they're likely to add.", "Les sites que cette analyse n'a pas encore vérifiés, et ce qu'ils devraient ajouter.", "Los portales que este escaneo aún no revisa y lo que probablemente agreguen."],
   ["No scan yet", "Aucune analyse pour l'instant", "Aún no hay escaneo"],
@@ -2898,8 +2958,8 @@ UI_STRINGS.push(
   ["New", "Nouveau", "Nueva"],
   ["Posted, or first seen on its board, within your New window ({0} hours).", "Publiée, ou vue pour la première fois sur son site, dans votre fenêtre Nouveau ({0} heures).", "Publicada, o vista por primera vez en su portal, dentro de tu ventana Nueva ({0} horas)."],
   ["unknown", "inconnu", "desconocida"],
-  ["marked done", "marquée terminée", "marcada como hecha"],
-  ["no longer marked done", "n'est plus marquée terminée", "ya no está marcada como hecha"],
+  ["marked Applied", "marquée Postulé", "marcada como Postulado"],
+  ["no longer marked", "n'est plus marquée", "ya no está marcada"],
   ["Primary title", "Titre principal", "Título principal"],
   ["Related title", "Titre connexe", "Título relacionado"],
   ["Primary", "Principal", "Principal"],
@@ -2964,14 +3024,14 @@ UI_STRINGS.push(
 
   // Analytics
   ["Are you keeping up, is your search tuned, and is the scanner healthy?", "Suivez-vous le rythme, votre recherche est-elle bien réglée, et l'outil fonctionne-t-il bien ?", "¿Llevas el ritmo, está bien ajustada tu búsqueda y funciona bien el escáner?"],
-  ["Marked Done", "Marquées Terminé", "Marcadas como Hecho"],
+  ["Applied or hidden", "Postulées ou masquées", "Postuladas u ocultas"],
   ["Days shown", "Jours affichés", "Días mostrados"],
-  ["New matches and jobs marked Done each day", "Nouvelles correspondances et offres marquées Terminé chaque jour", "Coincidencias nuevas y ofertas marcadas como Hecho cada día"],
-  ["Jobs you marked Done in the last 7 days, as a share of new matches in the same 7 days. At 100% or more you are working through matches as fast as they arrive; below 100% the backlog grows.", "Les offres marquées Terminé ces 7 derniers jours, en proportion des nouvelles correspondances des mêmes 7 jours. À 100 % ou plus, vous traitez les correspondances aussi vite qu'elles arrivent ; en dessous de 100 %, le retard augmente.", "Las ofertas que marcaste como Hecho en los últimos 7 días, como proporción de las coincidencias nuevas de esos mismos 7 días. Con 100 % o más vas al ritmo en que llegan; por debajo de 100 % se acumulan."],
+  ["New matches and jobs marked Applied or Hidden each day", "Nouvelles correspondances et offres marquées Postulé ou Masquée chaque jour", "Coincidencias nuevas y ofertas marcadas como Postulado u Oculta cada día"],
+  ["Jobs you marked Applied or Hidden in the last 7 days, as a share of new matches in the same 7 days. At 100% or more you are working through matches as fast as they arrive; below 100% the backlog grows.", "Les offres marquées Postulé ou Masquée ces 7 derniers jours, en proportion des nouvelles correspondances des mêmes 7 jours. À 100 % ou plus, vous traitez les correspondances aussi vite qu'elles arrivent ; en dessous de 100 %, le retard augmente.", "Las ofertas que marcaste como Postulado u Oculta en los últimos 7 días, como proporción de las coincidencias nuevas de esos mismos 7 días. Con 100 % o más vas al ritmo en que llegan; por debajo de 100 % se acumulan."],
   ["Jobs waiting for you whose posting date is within the last 24 hours: the ones to look at first.", "Les offres en attente dont la date de publication remonte à moins de 24 heures : celles à regarder en premier.", "Las ofertas que te esperan con fecha de publicación de las últimas 24 horas: las primeras que conviene ver."],
   ["Shows after your first new match.", "S'affiche après votre première nouvelle correspondance.", "Aparece tras tu primera coincidencia nueva."],
-  ["{0}: {#1} new matches, {#2} marked Done", "{0} : {1} nouvelles correspondances, {2} marquées Terminé", "{0}: {1} coincidencias nuevas, {2} marcadas como Hecho"],
-  ["Last {#0} days: {#1} new matches, {#2} marked Done.", "{0} derniers jours : {1} nouvelles correspondances, {2} marquées Terminé.", "Últimos {0} días: {1} coincidencias nuevas, {2} marcadas como Hecho."],
+  ["{0}: {#1} new matches, {#2} applied or hidden", "{0} : {1} nouvelles correspondances, {2} postulées ou masquées", "{0}: {1} coincidencias nuevas, {2} postuladas u ocultas"],
+  ["Last {#0} days: {#1} new matches, {#2} applied or hidden.", "{0} derniers jours : {1} nouvelles correspondances, {2} postulées ou masquées.", "Últimos {0} días: {1} coincidencias nuevas, {2} postuladas u ocultas."],
   ["In this browser:", "Dans ce navigateur :", "En este navegador:"],
   ["New matches", "Nouvelles correspondances", "Coincidencias nuevas"],
   ["Near misses", "Presque retenues", "Casi coincidencias"],
@@ -3276,10 +3336,10 @@ UI_STRINGS.push(
   ["Default source list restored.", "Liste de sources par défaut rétablie.", "Lista de fuentes predeterminada restablecida."],
   ["Exported {#0} job to CSV.", "{0} offre exportée en CSV.", "Se exportó {0} oferta a CSV."],
   ["Exported {#0} jobs to CSV.", "{0} offres exportées en CSV.", "Se exportaron {0} ofertas a CSV."],
-  ["Exported {#0} job to CSV; {#1} marked Done was left out.", "{0} offre exportée en CSV ; {1} marquée Terminé a été exclue.", "Se exportó {0} oferta a CSV; se omitió {1} marcada como Hecho."],
-  ["Exported {#0} jobs to CSV; {#1} marked Done was left out.", "{0} offres exportées en CSV ; {1} marquée Terminé a été exclue.", "Se exportaron {0} ofertas a CSV; se omitió {1} marcada como Hecho."],
-  ["Exported {#0} jobs to CSV; {#1} marked Done were left out.", "{0} offres exportées en CSV ; {1} marquées Terminé ont été exclues.", "Se exportaron {0} ofertas a CSV; se omitieron {1} marcadas como Hecho."],
-  ["Exported {#0} job to CSV; {#1} marked Done were left out.", "{0} offre exportée en CSV ; {1} marquées Terminé ont été exclues.", "Se exportó {0} oferta a CSV; se omitieron {1} marcadas como Hecho."],
+  ["Exported {#0} job to CSV; {#1} marked Applied or Hidden was left out.", "{0} offre exportée en CSV ; {1} marquée Postulé ou Masquée a été exclue.", "Se exportó {0} oferta a CSV; se omitió {1} marcada como Postulado u Oculta."],
+  ["Exported {#0} jobs to CSV; {#1} marked Applied or Hidden was left out.", "{0} offres exportées en CSV ; {1} marquée Postulé ou Masquée a été exclue.", "Se exportaron {0} ofertas a CSV; se omitió {1} marcada como Postulado u Oculta."],
+  ["Exported {#0} jobs to CSV; {#1} marked Applied or Hidden were left out.", "{0} offres exportées en CSV ; {1} marquées Postulé ou Masquée ont été exclues.", "Se exportaron {0} ofertas a CSV; se omitieron {1} marcadas como Postulado u Oculta."],
+  ["Exported {#0} job to CSV; {#1} marked Applied or Hidden were left out.", "{0} offre exportée en CSV ; {1} marquées Postulé ou Masquée ont été exclues.", "Se exportó {0} oferta a CSV; se omitieron {1} marcadas como Postulado u Oculta."],
   ["New name for {0}", "Nouveau nom pour {0}", "Nuevo nombre para {0}"],
   ["Name for the new profile", "Nom du nouveau profil", "Nombre del nuevo perfil"],
   ["Stop the current scan and turn off Continuous Scan before switching profiles.", "Arrêtez l'analyse en cours et désactivez l'analyse continue avant de changer de profil.", "Detén el escaneo actual y desactiva el escaneo continuo antes de cambiar de perfil."],
@@ -3297,8 +3357,8 @@ UI_STRINGS.push(
   ["The backup could not be restored. {0}", "Impossible de restaurer la sauvegarde. {0}", "No se pudo restaurar el respaldo. {0}"],
   ["{#0} profile restored ({1})", "{0} profil restauré ({1})", "{0} perfil restaurado ({1})"],
   ["{#0} profiles restored ({1})", "{0} profils restaurés ({1})", "{0} perfiles restaurados ({1})"],
-  ["{#0} Done mark added", "{0} marque Terminé ajoutée", "{0} marca de Hecho agregada"],
-  ["{#0} Done marks added", "{0} marques Terminé ajoutées", "{0} marcas de Hecho agregadas"],
+  ["{#0} applied job added", "{0} candidature ajoutée", "{0} postulación agregada"],
+  ["{#0} applied jobs added", "{0} candidatures ajoutées", "{0} postulaciones agregadas"],
   ["{1} is loaded and opens by default; your earlier settings are saved as “Settings before restore”.", "{1} est chargé et s'ouvre par défaut ; vos réglages précédents sont enregistrés sous « Réglages avant restauration ».", "{1} está cargado y se abre por defecto; tu configuración anterior se guardó como «Configuración antes de restaurar»."],
   ["Choose one from the Search profile menu to use it.", "Choisissez-en un dans le menu Profil de recherche pour l'utiliser.", "Elige uno en el menú Perfil de búsqueda para usarlo."],
   ["The profiles in this backup are already here.", "Les profils de cette sauvegarde sont déjà ici.", "Los perfiles de este respaldo ya están aquí."],
@@ -3326,7 +3386,7 @@ UI_STRINGS.push(
   ["{#0} boards continue in the next scan", "{0} sites continuent à la prochaine analyse", "{0} portales siguen en el próximo escaneo"],
   ["no salary minimum", "aucun salaire minimum", "sin salario mínimo"],
   ["Keeping {#0} earlier results; a job found again updates its earlier record.", "{0} résultats précédents conservés ; une offre retrouvée met à jour son enregistrement.", "Se conservan {0} resultados anteriores; una oferta encontrada de nuevo actualiza su registro."],
-  ["Settings changed since the last search: the {0} earlier results were checked again with the new settings. {1} qualify and stay listed while this search runs; {2} are set aside and come back if a later change lets them through. Done marks stay.", "Les réglages ont changé depuis la dernière recherche : les {0} résultats précédents ont été vérifiés de nouveau avec les nouveaux réglages. {1} restent retenus et affichés pendant cette recherche ; {2} sont mis de côté et reviennent si un changement ultérieur les laisse passer. Les marques Terminé restent.", "La configuración cambió desde la última búsqueda: los {0} resultados anteriores se revisaron de nuevo con la nueva configuración. {1} califican y se mantienen en la lista mientras corre esta búsqueda; {2} quedan apartados y vuelven si un cambio posterior los deja pasar. Las marcas de Hecho se conservan."],
+  ["Settings changed since the last search: the {0} earlier results were checked again with the new settings. {1} qualify and stay listed while this search runs; {2} are set aside and come back if a later change lets them through. Applied and Hidden marks stay.", "Les réglages ont changé depuis la dernière recherche : les {0} résultats précédents ont été vérifiés de nouveau avec les nouveaux réglages. {1} restent retenus et affichés pendant cette recherche ; {2} sont mis de côté et reviennent si un changement ultérieur les laisse passer. Les marques Postulé et Masquée restent.", "La configuración cambió desde la última búsqueda: los {0} resultados anteriores se revisaron de nuevo con la nueva configuración. {1} califican y se mantienen en la lista mientras corre esta búsqueda; {2} quedan apartados y vuelven si un cambio posterior los deja pasar. Las marcas de Postulado y Oculta se conservan."],
   ["Sources: {0}.", "Sources : {0}.", "Fuentes: {0}."],
   ["Not checked this scan, to stay within each site's API terms: {0}.", "Non vérifiés dans cette analyse, pour respecter les conditions d'API de chaque site : {0}.", "Sin revisar en este escaneo, para respetar los términos de API de cada sitio: {0}."],
   ["Starting run", "Démarrage de l'exécution", "Iniciando la ejecución"],
@@ -3477,24 +3537,24 @@ UI_STRINGS.push(
 UI_STRINGS.push(
   ["dots are postings moving through your filters. Each pile is what one check removed. Green dots are Main candidates. It starts over with each scan; the tiles above follow your own work.", "sont les offres qui traversent vos filtres. Chaque pile est ce qu'une vérification a retiré. Les points verts sont les candidats principaux. Il repart de zéro à chaque analyse ; les tuiles ci-dessus suivent votre propre travail.", "son las ofertas que pasan por tus filtros. Cada pila es lo que quitó una comprobación. Los puntos verdes son candidatos principales. Empieza de nuevo con cada escaneo; los recuadros de arriba siguen tu propio trabajo."],
   ["Waiting for you", "En attente de vous", "Esperándote"],
-  ["Main Candidates and listed Review Queue roles you haven't marked Done or cleared. The line shows how many were waiting at the end of each day.", "Les candidats principaux et les postes listés de la file à revoir que vous n'avez ni marqués Terminé ni retirés. La courbe montre combien attendaient à la fin de chaque jour.", "Los candidatos principales y los puestos listados de la cola de revisión que no marcaste como Hecho ni quitaste. La línea muestra cuántos esperaban al final de cada día."],
+  ["Main Candidates and listed Review Queue roles you haven't marked Applied or Hidden, or cleared. The line shows how many were waiting at the end of each day.", "Les candidats principaux et les postes listés de la file à revoir que vous n'avez ni marqués Postulé ou Masquée, ni retirés. La courbe montre combien attendaient à la fin de chaque jour.", "Los candidatos principales y los puestos listados de la cola de revisión que no marcaste como Postulado u Oculta ni quitaste. La línea muestra cuántos esperaban al final de cada día."],
   ["Posted in the last day", "Publiées depuis un jour", "Publicadas en el último día"],
   ["Jobs waiting for you whose posting date is within the last 24 hours: the ones to look at first. The line shows each day's count.", "Les offres en attente dont la date de publication remonte à moins de 24 heures : celles à regarder en premier. La courbe montre le nombre de chaque jour.", "Las ofertas que te esperan con fecha de publicación de las últimas 24 horas: las primeras que conviene ver. La línea muestra el número de cada día."],
   ["New matches today", "Nouvelles correspondances aujourd'hui", "Coincidencias nuevas hoy"],
   ["Jobs that reached Main Candidates or the Review Queue's listed roles for the first time today. The line shows new matches each day for the last 30 days.", "Les offres arrivées pour la première fois aujourd'hui parmi les candidats principaux ou les postes listés de la file à revoir. La courbe montre les nouvelles correspondances chaque jour sur les 30 derniers jours.", "Las ofertas que llegaron hoy por primera vez a candidatos principales o a los puestos listados de la cola de revisión. La línea muestra las coincidencias nuevas cada día en los últimos 30 días."],
-  ["Done today", "Terminées aujourd'hui", "Hechas hoy"],
-  ["Jobs you marked Done today, applied or passed. The line shows Done marks each day for the last 30 days.", "Les offres marquées Terminé aujourd'hui, que vous ayez postulé ou non. La courbe montre les marques Terminé chaque jour sur les 30 derniers jours.", "Las ofertas que marcaste como Hecho hoy, te hayas postulado o no. La línea muestra las marcas de Hecho cada día en los últimos 30 días."],
+  ["Handled today", "Traitées aujourd'hui", "Atendidas hoy"],
+  ["Jobs you marked Applied or Hidden today. The line shows those marks each day for the last 30 days.", "Les offres marquées Postulé ou Masquée aujourd'hui. La courbe montre ces marques chaque jour sur les 30 derniers jours.", "Las ofertas que marcaste como Postulado u Oculta hoy. La línea muestra esas marcas cada día en los últimos 30 días."],
   ["Keeping up", "Rythme de suivi", "Al día"],
-  ["Jobs you marked Done in the last 7 days, as a share of new matches in the same 7 days. At 100% or more you are working through matches as fast as they arrive; below 100% the backlog grows. The line shows the 7-day share each day.", "Les offres marquées Terminé ces 7 derniers jours, en proportion des nouvelles correspondances des mêmes 7 jours. À 100 % ou plus, vous traitez les correspondances aussi vite qu'elles arrivent ; en dessous de 100 %, le retard augmente. La courbe montre cette proportion sur 7 jours, jour par jour.", "Las ofertas que marcaste como Hecho en los últimos 7 días, como proporción de las coincidencias nuevas de esos mismos 7 días. Con 100 % o más vas al ritmo en que llegan; por debajo de 100 % se acumulan. La línea muestra esa proporción de 7 días, día a día."],
-  ["Time to Done", "Délai jusqu'à Terminé", "Tiempo hasta Hecho"],
-  ["How long a new match waited between the scanner finding it and you marking it Done: the middle value for jobs marked Done in the last 7 days. The line shows each day's middle value.", "Le temps qu'une nouvelle correspondance a attendu entre sa découverte par l'outil et votre marque Terminé : la valeur médiane des offres marquées Terminé ces 7 derniers jours. La courbe montre la valeur médiane de chaque jour.", "Cuánto esperó una coincidencia nueva entre que el escáner la encontró y que la marcaste como Hecho: el valor medio de las ofertas marcadas como Hecho en los últimos 7 días. La línea muestra el valor medio de cada día."],
+  ["Jobs you marked Applied or Hidden in the last 7 days, as a share of new matches in the same 7 days. At 100% or more you are working through matches as fast as they arrive; below 100% the backlog grows. The line shows the 7-day share each day.", "Les offres marquées Postulé ou Masquée ces 7 derniers jours, en proportion des nouvelles correspondances des mêmes 7 jours. À 100 % ou plus, vous traitez les correspondances aussi vite qu'elles arrivent ; en dessous de 100 %, le retard augmente. La courbe montre cette proportion sur 7 jours, jour par jour.", "Las ofertas que marcaste como Postulado u Oculta en los últimos 7 días, como proporción de las coincidencias nuevas de esos mismos 7 días. Con 100 % o más vas al ritmo en que llegan; por debajo de 100 % se acumulan. La línea muestra esa proporción de 7 días, día a día."],
+  ["Time to handle", "Délai de traitement", "Tiempo de atención"],
+  ["How long a new match waited between the scanner finding it and you marking it Applied or Hidden: the middle value for jobs marked in the last 7 days. The line shows each day's middle value.", "Le temps qu'une nouvelle correspondance a attendu entre sa découverte par l'outil et votre marque Postulé ou Masquée : la valeur médiane des offres marquées ces 7 derniers jours. La courbe montre la valeur médiane de chaque jour.", "Cuánto esperó una coincidencia nueva entre que el escáner la encontró y que la marcaste como Postulado u Oculta: el valor medio de las ofertas marcadas en los últimos 7 días. La línea muestra el valor medio de cada día."],
   ["{#0} Main", "{0} principaux", "{0} principales"],
   ["{#0} Review", "{0} à revoir", "{0} en revisión"],
   ["nothing waiting", "rien en attente", "nada pendiente"],
   ["of {#0} waiting", "sur {0} en attente", "de {0} pendientes"],
   ["{#0} last 7 days", "{0} ces 7 derniers jours", "{0} en los últimos 7 días"],
-  ["{#0} done of {#1} new, last 7 days", "{0} terminées sur {1} nouvelles, 7 derniers jours", "{0} hechas de {1} nuevas, últimos 7 días"],
-  ["shows after you mark a new match Done", "s'affiche quand vous marquez une nouvelle correspondance Terminé", "aparece cuando marcas como Hecho una coincidencia nueva"],
+  ["{#0} handled of {#1} new, last 7 days", "{0} traitées sur {1} nouvelles, 7 derniers jours", "{0} atendidas de {1} nuevas, últimos 7 días"],
+  ["shows after you mark a new match Applied or Hidden", "s'affiche quand vous marquez une nouvelle correspondance Postulé ou Masquée", "aparece cuando marcas como Postulado u Oculta una coincidencia nueva"],
   ["{#0}% within a day", "{0} % en moins d'un jour", "{0} % en menos de un día"],
   ["1 job", "1 offre", "1 oferta"],
   ["{#0} jobs", "{0} offres", "{0} ofertas"],
@@ -3922,7 +3982,7 @@ function paceChartHtml(series) {
   const n = series.days.length, top = series.max * 1.1, every = n > 14 ? 5 : 2, long = n > 14 ? " is-long" : "";
   const num = v => Number(v || 0).toLocaleString();
   const date = t => new Date(t).toLocaleDateString([], { month: "short", day: "numeric" });
-  const cols = series.days.map(d => `<div class="an-col${d.today ? " is-today" : ""}" title="${esc(`${date(d.day)}: ${num(d.made)} new matches, ${num(d.done)} marked Done`)}"><i style="height:${((d.made || 0) / top * 100).toFixed(1)}%"></i></div>`).join("");
+  const cols = series.days.map(d => `<div class="an-col${d.today ? " is-today" : ""}" title="${esc(`${date(d.day)}: ${num(d.made)} new matches, ${num(d.done)} applied or hidden`)}"><i style="height:${((d.made || 0) / top * 100).toFixed(1)}%"></i></div>`).join("");
   const pts = series.days.map((d, k) => d.done === null ? null : [(k + 0.5) / n * 100, 100 - d.done / top * 100]).filter(Boolean);
   const path = pts.length === 1 ? `M${(pts[0][0] - 1).toFixed(2)} ${pts[0][1].toFixed(2)} H${(pts[0][0] + 1).toFixed(2)}`
     : pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(2)} ${y.toFixed(2)}`).join(" ");
@@ -3939,7 +3999,7 @@ function paceChart(now = Date.now()) {
   if (box.dataset.sig === sig) return;
   box.dataset.sig = sig;
   box.innerHTML = paceChartHtml(series);
-  box.setAttribute("aria-label", `Last ${paceDays} days: ${series.made.toLocaleString()} new matches, ${series.done.toLocaleString()} marked Done.`);
+  box.setAttribute("aria-label", `Last ${paceDays} days: ${series.made.toLocaleString()} new matches, ${series.done.toLocaleString()} applied or hidden.`);
   for (const b of document.querySelectorAll(".an-range button")) b.setAttribute("aria-pressed", String(Number(b.dataset.days) === paceDays));
 }
 const USER_TILES = ["uWait", "uFresh", "uNew", "uDone", "uKeep", "uAct"];
@@ -4026,9 +4086,9 @@ const userWork = (() => {
       if (cache && now - cache.at < 5000) return cache.figures;
       const { main, review } = shownCandidates();
       const waiting = [];
-      for (const job of main) if (!isDoneJob(job)) waiting.push({ main: true, posted: jobDate(job) });
-      for (const job of review) if (reviewTitleMatched(job) && !isDoneJob(job)) waiting.push({ main: false, posted: jobDate(job) });
-      const figures = userWorkFigures({ waiting, done: doneJobs, found: firstSeen.records(), days, now });
+      for (const job of main) if (!isMarkedJob(job)) waiting.push({ main: true, posted: jobDate(job) });
+      for (const job of review) if (reviewTitleMatched(job) && !isMarkedJob(job)) waiting.push({ main: false, posted: jobDate(job) });
+      const figures = userWorkFigures({ waiting, done: markEntries(), found: firstSeen.records(), days, now });
       // Today's count is saved only once there are results, so the empty page before they are
       // restored does not record a day with nothing waiting.
       const today = String(new Date(now).setHours(0, 0, 0, 0)), value = [figures.waiting, figures.fresh];
@@ -14058,10 +14118,10 @@ const scanDash = (() => {
     draw("uDone", u.lines.done);
     set(els.uKeep, Number.isFinite(u.keep) ? `${Math.round(u.keep)}%` : "–");
     els.uKeep.classList.toggle("is-behind", Number.isFinite(u.keep) && u.keep < 100);
-    set(els.uKeepSub, u.keepNew ? `${fmt(u.keepDone)} done of ${fmt(u.keepNew)} new, last 7 days` : "shows after your first new match");
+    set(els.uKeepSub, u.keepNew ? `${fmt(u.keepDone)} handled of ${fmt(u.keepNew)} new, last 7 days` : "shows after your first new match");
     draw("uKeep", u.lines.keep);
     set(els.uAct, u.actN ? spanText(u.act) : "–");
-    set(els.uActSub, !u.actN ? "shows after you mark a new match Done" : `${Math.round(u.actWithinDay / u.actN * 100)}% within a day · ${plural(u.actN, "1 job", "{n} jobs")}`);
+    set(els.uActSub, !u.actN ? "shows after you mark a new match Applied or Hidden" : `${Math.round(u.actWithinDay / u.actN * 100)}% within a day · ${plural(u.actN, "1 job", "{n} jobs")}`);
     draw("uAct", u.lines.act);
   }
   function drawLine(svg, pts, t0, t1, steps) {
@@ -14241,9 +14301,9 @@ function trackMainMatches(jobs) {
   for (const job of jobs) {
     const key = postingIdentity(job);
     const lastSeen = seenMainMatches.get(key) ?? seenMainMatches.get(resultKey(job));
-    // A job marked Done is never new, even when a repost gives it a new posting ID or reorders its
+    // A job marked Applied or Hidden is never new, even when a repost gives it a new posting ID or reorders its
     // places: it stays hidden, so it must not chime (Marco, 2026-12-11).
-    if (lastSeen === undefined && !isDoneJob(job)) {
+    if (lastSeen === undefined && !isMarkedJob(job)) {
       state.newMain.add(key);
       foundNew = true;
     }
@@ -14390,7 +14450,7 @@ function playAlertChime(context) {
 const ANALYSIS_FIELDS = ["bucket", "stop", "reason", "titleMatch", "risks", "signals", "gates", "parts", "score", "confidence"];
 // Earlier results a settings change screens out are held, not dropped (2026-12-06): a later change
 // that lets them through again, such as a wider Posted within, brings them back without a new scan.
-// Results leave only when marked Done, when their posting is older than the longest Posted within
+// Results leave only when marked Applied or Hidden, when their posting is older than the longest Posted within
 // choice (HELD_MAX_DAYS), or past HELD_MAX held jobs.
 const HELD_MAX = 3000;
 const HELD_MAX_DAYS = POSTED_WITHIN_MAX_DAYS;
@@ -14469,7 +14529,7 @@ async function runScout(criteria, interactive) {
   notePassStarts(sources, continuingPlatforms);
   state.stats.totalSources = sources.length;
   log(`Job Boards Scanner: location ${locationSummary(settings)}, age ${ageLabel(chosenAge)}, ${settings.compFloor ? `selected salary ${money(settings.compFloor)}` : "no salary minimum"}${settings.requireSalaryRange ? ", salary range required" : ""}`);
-  if (settingsChanged && screened.checked) log(`Settings changed since the last search: the ${screened.checked} earlier results were checked again with the new settings. ${keptCount} qualify and stay listed while this search runs; ${screened.held.length} are set aside and come back if a later change lets them through. Done marks stay.`);
+  if (settingsChanged && screened.checked) log(`Settings changed since the last search: the ${screened.checked} earlier results were checked again with the new settings. ${keptCount} qualify and stay listed while this search runs; ${screened.held.length} are set aside and come back if a later change lets them through. Applied and Hidden marks stay.`);
   else if (keepEarlier) log(`Keeping ${earlierCount} earlier results; a job found again updates its earlier record.`);
   log(`Sources: ${sources.length}.`);
   if (unreadable) log("Himalayas is left out: its job feed can't be read from a web page. Remove the himalayas line in Configuration > Sources to stop this note.");
@@ -15002,41 +15062,81 @@ function sortHeader(label, key, target) {
   const arrow = s.key === key ? (s.dir === "asc" ? " \u25b2" : " \u25bc") : "";
   return `<th class="sortable" data-sort="${key === s.key ? s.dir : ""}" onclick="sortTable('${target}','${key}')" title="Click to sort by ${esc(label)}">${esc(label)}${arrow}</th>`;
 }
-// Done marks (applied or passed) are kept in this browser's local storage on this computer, so they
-// last across tabs, browser restarts and reboots, and are never sent anywhere. Each mark keeps the
-// day it was set. Done jobs sort below the others, so new matches stay on top.
-const DONE_KEY = `${STORAGE_KEY}:doneMarks`;
+// Applied and Hidden (2026-12-11) replace the single Done mark. Applied means you applied: the job
+// joins the Applied tab, a job search log that is never cleared by age, so it can back a weekly
+// report of applications (an unemployment claim, for one). Hidden means the job isn't for you: the
+// mark lasts until the posting is 90 days old (the longest Posted within, so it could not come back
+// to the lists anyway), or 90 days from the click when the board gave no posting date. Both are
+// kept in this browser's local storage on this computer, last across tabs, restarts and reboots,
+// and are never sent anywhere. Marked jobs sort below the others, so new matches stay on top.
+// Every Done mark saved before then became Applied, with the day it was marked as the applied day.
+const MARKS_KEY = `${STORAGE_KEY}:jobMarks`;
+const DONE_KEY = `${STORAGE_KEY}:doneMarks`; // Done marks from before 2026-12-11, read once
 const DONE_SESSION_KEY = `${STORAGE_KEY}:appliedThisSession`; // Marks from when they lasted one tab carry over.
-const DONE_MAX = 20000;
-// A mark is kept 30 days past the longest Posted within (120 days), so it still matches a job
-// reposted under the same company, title and place after the first posting ages out. At 100 marks
-// a day that is about 12,000 marks, roughly a megabyte, under DONE_MAX.
-const DONE_KEEP_DAYS = POSTED_WITHIN_MAX_DAYS + 30;
-function pruneDone(now = Date.now()) {
-  const oldest = now - DONE_KEEP_DAYS * DAY_MS;
+const HIDDEN_KEEP_DAYS = POSTED_WITHIN_MAX_DAYS;
+const HIDDEN_MAX = 20000;
+// job key -> { at: when marked (ms), company, title, location, remote, pay, url, source, posted }.
+// The job's details are saved with the mark, so the log still reads after the posting is gone.
+// Marks carried over from Done have only the day; their details fill in when the job is listed again.
+const appliedJobs = new Map();
+const hiddenJobs = new Map(); // job key -> { at: when marked (ms), posted: posting time (ms) or 0 }
+function hiddenExpired(mark, now = Date.now()) {
+  return (mark.posted || mark.at || now) < now - HIDDEN_KEEP_DAYS * DAY_MS;
+}
+function pruneHidden(now = Date.now()) {
   let removed = 0;
-  for (const [key, at] of doneJobs) if (at && at < oldest) { doneJobs.delete(key); removed++; }
+  for (const [key, mark] of hiddenJobs) if (hiddenExpired(mark, now)) { hiddenJobs.delete(key); removed++; }
   return removed;
 }
-const doneJobs = new Map(); // job key -> when it was marked (ms)
 // Boards sometimes list the same places in a different order ("Austin, TX; Raleigh, NC" one day,
-// "Raleigh, NC; Austin, TX" the next), which changes the job's key. A Done mark therefore also
-// matches the same company and title with the same place words in any order (2026-12-07).
+// "Raleigh, NC; Austin, TX" the next), which changes the job's key. A mark therefore also matches
+// the same company and title with the same place words in any order (2026-12-07).
 function looseDoneKey(key) {
   const [company, title, place = ""] = String(key).split("|");
   return `${company}|${title}|${[...new Set(place.split(" ").filter(Boolean))].sort().join(" ")}`;
 }
-let doneLoose = null; // loose keys of every mark, rebuilt after marks change
-function isDoneJob(job) {
-  const key = resultKey(job);
-  if (doneJobs.has(key)) return true;
-  if (!doneLoose) doneLoose = new Set([...doneJobs.keys()].map(looseDoneKey));
-  return doneLoose.has(looseDoneKey(key));
+let markLoose = null; // loose key -> "applied" or "hidden", rebuilt after marks change
+let marksSaveWarned = false; // the can't-save message shows once until a save works again
+// "applied", "hidden" or "" for a job or a job key.
+function markOf(job) {
+  const key = typeof job === "string" ? job : resultKey(job);
+  if (appliedJobs.has(key)) return "applied";
+  if (hiddenJobs.has(key)) return "hidden";
+  if (!markLoose) {
+    markLoose = new Map();
+    for (const k of hiddenJobs.keys()) markLoose.set(looseDoneKey(k), "hidden");
+    for (const k of appliedJobs.keys()) markLoose.set(looseDoneKey(k), "applied");
+  }
+  return markLoose.get(looseDoneKey(key)) || "";
 }
-// Hide done jobs is on until you clear it (2026-12-06). Saved marks from before then stored the
-// box's state without saying whether it was chosen, so only a choice made since (hideChosen) counts.
-// Each list has its own box (2026-12-11): Main Candidates and the Review Queue hide done jobs
-// separately. A single saved choice from before then applies to both lists.
+function isMarkedJob(job) { return Boolean(markOf(job)); }
+// Every mark as [key, marked at], Applied and Hidden together: Analytics counts both as handled.
+function markEntries() {
+  return [...[...appliedJobs].map(([key, m]) => [key, m.at]), ...[...hiddenJobs].map(([key, m]) => [key, m.at])];
+}
+function postedMs(job) {
+  const t = Date.parse(jobDate(job) || "");
+  return Number.isFinite(t) ? t : 0;
+}
+function appliedRecord(job, at = Date.now()) {
+  return {
+    at, company: companyLabel(job), title: job.title || "", location: job.location || "", remote: job.remote || "",
+    pay: job.comp?.display || "", url: applicationUrl(job), source: job.source || "", posted: String(jobDate(job) || "").slice(0, 10)
+  };
+}
+// Applied marks carried over from Done get the job's details the next time it is listed.
+function fillAppliedDetails(jobs) {
+  let filled = 0;
+  for (const job of jobs) {
+    const key = resultKey(job), mark = appliedJobs.get(key);
+    if (mark && !mark.title) { appliedJobs.set(key, appliedRecord(job, mark.at)); filled++; }
+  }
+  if (filled) saveMarks();
+}
+// Hide applied and hidden jobs is on until you clear it (2026-12-06). Saved marks from before then
+// stored the box's state without saying whether it was chosen, so only a choice made since
+// (hideChosen) counts. Each list has its own box (2026-12-11): Main Candidates and the Review Queue
+// hide marked jobs separately. A single saved choice from before then applies to both lists.
 const hideDone = { mainResults: true, reviewResults: true };
 let hideChosen = false;
 function setHideAll(on) { for (const t of RESULT_TARGETS) hideDone[t] = Boolean(on); }
@@ -15044,50 +15144,78 @@ function readHide(saved) {
   if (saved && typeof saved === "object") { for (const t of RESULT_TARGETS) if (t in saved) hideDone[t] = Boolean(saved[t]); }
   else setHideAll(saved);
 }
-function loadDone() {
-  doneJobs.clear();
-  doneLoose = null;
+function readMarkRecords(saved) {
+  for (const [key, m] of Object.entries(saved.applied || {})) {
+    if (m && typeof m === "object") appliedJobs.set(key, { ...m, at: Number(m.at) || 0 });
+  }
+  for (const [key, m] of Object.entries(saved.hidden || {})) {
+    if (m && typeof m === "object") hiddenJobs.set(key, { at: Number(m.at) || 0, posted: Number(m.posted) || 0 });
+  }
+}
+function loadMarks() {
+  appliedJobs.clear();
+  hiddenJobs.clear();
+  markLoose = null;
   try {
-    const saved = JSON.parse(localStorage.getItem(DONE_KEY) || "null");
-    if (saved) {
-      for (const [key, at] of Object.entries(saved.marks || {})) doneJobs.set(key, Number(at) || 0);
-      hideChosen = Boolean(saved.hideChosen);
-      if (hideChosen) readHide(saved.hide); else setHideAll(true);
-      if (pruneDone()) saveDone();
+    const saved = JSON.parse(localStorage.getItem(MARKS_KEY) || "null");
+    // A scanner tab still open on an older build can write Done marks after they moved: they join too.
+    const old = JSON.parse(localStorage.getItem(DONE_KEY) || "null");
+    const source = saved || old;
+    if (!source) return;
+    if (saved) readMarkRecords(saved);
+    for (const [key, at] of Object.entries(old?.marks || {})) {
+      if (!appliedJobs.has(key) && !hiddenJobs.has(key)) appliedJobs.set(key, { at: Number(at) || 0 });
     }
+    hideChosen = Boolean(source.hideChosen);
+    if (hideChosen) readHide(source.hide); else setHideAll(true);
+    if (old) {
+      // The Done marks move to the new record; the old one is removed once the new one is written.
+      if (saveMarks()) localStorage.removeItem(DONE_KEY);
+    } else if (pruneHidden()) saveMarks();
   } catch {
     // Without local storage, marks still last until the page reloads.
   }
 }
-loadDone();
+loadMarks();
 try {
   const old = JSON.parse(sessionStorage.getItem(DONE_SESSION_KEY) || "null");
   if (old) {
-    for (const key of old.keys || []) if (!doneJobs.has(String(key))) doneJobs.set(String(key), Date.now());
+    for (const key of old.keys || []) if (!appliedJobs.has(String(key))) appliedJobs.set(String(key), { at: Date.now() });
     if (old.hide) setHideAll(true);
-    saveDone();
+    saveMarks();
     sessionStorage.removeItem(DONE_SESSION_KEY);
   }
 } catch {}
-function saveDone() {
-  pruneDone();
-  doneLoose = null;
-  if (doneJobs.size > DONE_MAX) {
-    [...doneJobs].sort((a, b) => a[1] - b[1]).slice(0, doneJobs.size - DONE_MAX).forEach(([key]) => doneJobs.delete(key));
+// Applied marks are never trimmed: the log keeps them until you remove them. Returns false when
+// the browser would not store them (storage full or blocked); they then last for this page only.
+function saveMarks() {
+  pruneHidden();
+  markLoose = null;
+  if (hiddenJobs.size > HIDDEN_MAX) {
+    [...hiddenJobs].sort((a, b) => a[1].at - b[1].at).slice(0, hiddenJobs.size - HIDDEN_MAX).forEach(([key]) => hiddenJobs.delete(key));
   }
   try {
-    localStorage.setItem(DONE_KEY, JSON.stringify({ marks: Object.fromEntries(doneJobs), hide: { ...hideDone }, hideChosen }));
+    localStorage.setItem(MARKS_KEY, JSON.stringify({
+      version: 2, applied: Object.fromEntries(appliedJobs), hidden: Object.fromEntries(hiddenJobs), hide: { ...hideDone }, hideChosen
+    }));
+    marksSaveWarned = false;
+    return true;
   } catch {
-    // Marks stay in memory for this page.
+    if (!marksSaveWarned) {
+      marksSaveWarned = true;
+      try { log("This browser would not save your Applied and Hidden marks; they last until this page closes. Download the Applied log to keep a copy."); } catch {}
+    }
+    return false;
   }
 }
 // Another scanner tab in this browser marked or cleared a job: show the same marks here.
 window.addEventListener("storage", e => {
   if (e.key === CLEARED_KEY) { loadCleared(); userWork.changed(); render(false); return; }
-  if (e.key !== DONE_KEY) return;
-  loadDone();
+  if (e.key !== MARKS_KEY) return;
+  loadMarks();
   userWork.changed();
   rerenderResultTables();
+  renderAppliedLog();
 });
 function rerenderResultTables() {
   for (const target of RESULT_TARGETS) {
@@ -15095,29 +15223,145 @@ function rerenderResultTables() {
     if (table && $(target).childElementCount) renderTable(table.list, table.title, target, table.emptyText);
   }
 }
-// Marking a job Done re-sorts it, but the page stays where you were: focus moves to the box
-// now in the clicked row's place (the next job), without scrolling.
-function setDone(key, done, label, box) {
-  const table = box?.closest("#mainResults, #reviewResults");
-  const at = table ? [...table.querySelectorAll("[data-done-key]")].indexOf(box) : -1;
-  const pageY = window.scrollY;
-  userWork.changed();
-  if (done) doneJobs.set(key, Date.now());
-  else {
-    // Unmarking also removes a mark saved under the same places in another order.
-    const loose = looseDoneKey(key);
-    for (const k of [...doneJobs.keys()]) if (k === key || looseDoneKey(k) === loose) doneJobs.delete(k);
-  }
-  saveDone();
-  rerenderResultTables();
-  const boxes = table ? [...table.querySelectorAll("[data-done-key]")] : [];
-  (boxes[Math.min(Math.max(at, 0), boxes.length - 1)] || table?.querySelector("[data-hide-done]"))?.focus({ preventScroll: true });
-  window.scrollTo(window.scrollX, pageY);
-  announce(`${label} ${done ? "marked done" : "no longer marked done"}.`);
+// Removes a job's mark, including one saved under the same places in another order.
+function unmark(key) {
+  const loose = looseDoneKey(key);
+  for (const map of [appliedJobs, hiddenJobs]) for (const k of [...map.keys()]) if (k === key || looseDoneKey(k) === loose) map.delete(k);
 }
-// Clear (2026-12-07) empties Main Candidates or the Review Queue without marking anything Done:
-// Done means applied or passed, and a cleared job may never have been opened. Each list keeps its
-// own record of the jobs cleared from it (same key as Done marks: company, title, place), so a job
+// Marking a job re-sorts it, but the page stays where you were: focus moves to the same button
+// now in the clicked row's place (the next job), without scrolling. Clicking a job's pressed button
+// again takes the mark off. A job is Applied or Hidden, never both.
+function setMark(key, mark, label, button) {
+  const table = button?.closest("#mainResults, #reviewResults");
+  const kind = button?.dataset.mark || mark;
+  const buttons = () => table ? [...table.querySelectorAll(`[data-mark-key][data-mark="${kind}"]`)] : [];
+  const at = buttons().indexOf(button);
+  const pageY = window.scrollY;
+  const job = table ? ((state.tables || {})[table.id]?.list || []).find(r => resultKey(r) === key) : null;
+  userWork.changed();
+  unmark(key);
+  if (mark === "applied") appliedJobs.set(key, job ? appliedRecord(job) : { at: Date.now() });
+  else if (mark === "hidden") hiddenJobs.set(key, { at: Date.now(), posted: job ? postedMs(job) : 0 });
+  saveMarks();
+  rerenderResultTables();
+  renderAppliedLog();
+  const now = buttons();
+  (now[Math.min(Math.max(at, 0), now.length - 1)] || table?.querySelector("[data-hide-done]"))?.focus({ preventScroll: true });
+  window.scrollTo(window.scrollX, pageY);
+  announce(`${label} ${mark === "applied" ? "marked Applied" : mark === "hidden" ? "marked Hidden" : "no longer marked"}.`);
+}
+// Applied tab: the job search log, newest first, grouped by week (Sunday to Saturday, the week most
+// unemployment offices ask about). Download log saves every applied job as CSV. Remove takes a job
+// out of the log (it returns to its list unmarked) and can be undone for 30 seconds.
+const APPLIED_UNDO_MS = 30000;
+let lastAppliedRemoval = null; // { key, mark, until }
+function weekStart(ms) {
+  const d = new Date(ms);
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - d.getDay());
+  return d.getTime();
+}
+function uiLocale() { return UI_LANG === "fr" ? "fr" : UI_LANG === "es" ? "es" : "en-US"; }
+function isoDay(ms) {
+  const d = new Date(ms), pad = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+// A mark carried over from Done before its job was listed again has only its key (company, title
+// and place in lowercase): the log shows those words with capitals.
+function titleWords(s) { return String(s || "").replace(/\b[a-z]/g, c => c.toUpperCase()); }
+function appliedRows() {
+  return [...appliedJobs].map(([key, m]) => {
+    const [company, title, place] = String(key).split("|");
+    return m.title ? { key, ...m } : { key, ...m, company: titleWords(company), title: titleWords(title), location: titleWords(place), partial: true };
+  }).sort((a, b) => b.at - a.at);
+}
+function renderAppliedLog() {
+  const box = $("appliedList");
+  if (!box) return;
+  const rows = appliedRows();
+  $("appliedCount").textContent = rows.length.toLocaleString();
+  $("appliedCsvBtn").disabled = !rows.length;
+  const undo = lastAppliedRemoval && Date.now() < lastAppliedRemoval.until
+    ? `<p class="clear-note">Removed ${esc(lastAppliedRemoval.label)} from the log. <button type="button" class="link-btn" data-undo-applied>Undo</button></p>` : "";
+  if (!rows.length) {
+    box.innerHTML = `${undo}<div class="empty">No applied jobs yet. Mark a job Applied in Main Candidates or the Review Queue and it shows up here.</div>`;
+    return;
+  }
+  const weeks = new Map();
+  for (const r of rows) {
+    const w = weekStart(r.at);
+    if (!weeks.has(w)) weeks.set(w, []);
+    weeks.get(w).push(r);
+  }
+  const range = new Intl.DateTimeFormat(uiLocale(), { month: "short", day: "numeric", year: "numeric" });
+  const day = new Intl.DateTimeFormat(uiLocale(), { weekday: "short", month: "short", day: "numeric" });
+  const head = '<tr><th scope="col">Applied</th><th scope="col">Company</th><th scope="col">Role</th><th scope="col">Location</th><th scope="col">Salary</th><th scope="col">Link</th><th scope="col"><span class="sr-only">Remove</span></th></tr>';
+  const html = [...weeks].map(([w, list]) => {
+    const end = new Date(w); end.setDate(end.getDate() + 6);
+    const dates = typeof range.formatRange === "function" ? range.formatRange(new Date(w), end) : `${range.format(new Date(w))} – ${range.format(end)}`;
+    const body = list.map(r => `<tr>
+      <td class="nowrap">${esc(day.format(new Date(r.at)))}</td>
+      <td><b translate="no">${esc(r.company)}</b>${r.source ? `<br><span class="hint" translate="no">${esc(r.source)}</span>` : ""}</td>
+      <td><span translate="no">${esc(r.title)}</span>${r.partial ? '<br><span class="hint">Details not saved</span>' : ""}</td>
+      <td>${r.remote ? `${esc(remoteLabel(r.remote))}<br>` : ""}<span class="hint" translate="no">${esc(r.location || "")}</span></td>
+      <td class="nowrap">${esc(r.pay || "")}</td>
+      <td>${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noreferrer">Posting</a>` : ""}</td>
+      <td><button type="button" class="link-btn" data-remove-applied="${esc(r.key)}" aria-label="${esc(`Remove ${r.title} at ${r.company} from the log`)}">Remove</button></td>
+    </tr>`).join("");
+    return `<section class="applied-week"><h4><span>Week of ${esc(dates)}</span> <span class="hint">${esc(`${list.length.toLocaleString()} applied`)}</span></h4>
+      <div class="table-scroll"><table><thead>${head}</thead><tbody>${body}</tbody></table></div></section>`;
+  }).join("");
+  box.innerHTML = undo + html;
+}
+function removeApplied(key) {
+  const mark = appliedJobs.get(key);
+  if (!mark) return;
+  const row = appliedRows().find(r => r.key === key);
+  appliedJobs.delete(key);
+  lastAppliedRemoval = { key, mark, label: `${row.title} at ${row.company}`, until: Date.now() + APPLIED_UNDO_MS };
+  userWork.changed();
+  saveMarks();
+  renderAppliedLog();
+  rerenderResultTables();
+  setTimeout(renderAppliedLog, APPLIED_UNDO_MS + 50);
+  $("appliedList").querySelector("[data-undo-applied]")?.focus({ preventScroll: true });
+  announce(`Removed ${lastAppliedRemoval.label} from the log.`);
+}
+function undoAppliedRemoval() {
+  if (!lastAppliedRemoval || Date.now() >= lastAppliedRemoval.until) return;
+  const { key, mark, label } = lastAppliedRemoval;
+  lastAppliedRemoval = null;
+  unmark(key);
+  appliedJobs.set(key, mark);
+  userWork.changed();
+  saveMarks();
+  renderAppliedLog();
+  rerenderResultTables();
+  announce(`${label} is back in the log.`);
+}
+// Download log: every applied job, newest first, with the week it falls in, as a CSV file.
+function downloadAppliedLog() {
+  const rows = appliedRows();
+  if (!rows.length) return;
+  const headers = ["Week Starting (Sunday)", "Date Applied", "Company", "Job Title", "Location", "Work Arrangement", "Salary", "Job Posting URL", "Source", "Posted Date"];
+  const lines = [headers.map(csvCell).join(",")];
+  for (const r of rows) lines.push([
+    isoDay(weekStart(r.at)), isoDay(r.at), r.company, r.title, r.location || "", r.remote ? remoteLabel(r.remote) : "",
+    r.pay || "", r.url || "", r.source || "", r.posted || ""
+  ].map(csvCell).join(","));
+  const url = URL.createObjectURL(new Blob(["﻿" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `job-search-log-${isoDay(Date.now())}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  announce(`Downloaded ${rows.length === 1 ? "1 applied job" : `${rows.length.toLocaleString()} applied jobs`}.`);
+}
+// Clear (2026-12-07) empties Main Candidates or the Review Queue without marking anything Applied or
+// Hidden: a cleared job may never have been opened. Each list keeps its
+// own record of the jobs cleared from it (same key as Applied and Hidden marks: company, title, place), so a job
 // found again stays out of that list, while a cleared Review job that later scores into Main still
 // shows there. Records last as long as the longest Posted within and stay in this browser only.
 const CLEARED_KEY = `${STORAGE_KEY}:clearedJobs`;
@@ -15198,6 +15442,12 @@ function undoClear(target) {
   $(target).querySelector("[data-clear-list]")?.focus({ preventScroll: true });
   announce(`Restored ${jobCount(n)} to ${CLEAR_TITLES[list]}.`);
 }
+// A job's Applied and Hide buttons; the pressed one shows its mark, and pressing it again clears it.
+function markButtons(r) {
+  const key = esc(resultKey(r)), label = esc(`${r.title} at ${companyLabel(r)}`), mark = markOf(r);
+  const button = (kind, text) => `<button type="button" class="mark-btn mark-${kind}" data-mark="${kind}" data-mark-key="${key}" data-label="${label}" aria-pressed="${mark === kind}">${text}</button>`;
+  return `<span class="mark-btns">${button("applied", "Applied")}${button("hidden", "Hide")}</span>`;
+}
 const tableHtml = new Map();
 const tableSeen = new Map();
 function renderTable(found, title, target, emptyText) {
@@ -15209,8 +15459,10 @@ function renderTable(found, title, target, emptyText) {
   const clearName = CLEAR_LISTS[target];
   const list = clearName ? notCleared(clearName, found) : found;
   const clearedCount = found.length - list.length;
-  const isDone = isDoneJob;
-  const doneCount = list.filter(isDone).length;
+  fillAppliedDetails(list);
+  const isDone = isMarkedJob;
+  const appliedCount = list.filter(r => markOf(r) === "applied").length;
+  const hiddenCount = list.filter(r => markOf(r) === "hidden").length;
   const hiding = hideDone[target] !== false;
   const shown = hiding ? list.filter(r => !isDone(r)) : list;
   let sortedAll = sortRows(shown, sort.key, sort.dir);
@@ -15218,16 +15470,16 @@ function renderTable(found, title, target, emptyText) {
   if (target === "reviewResults" && sort.key === "match" && sort.dir === "desc")
     sortedAll = [...sortedAll.filter(reviewTitleMatched), ...sortedAll.filter(r => !reviewTitleMatched(r))];
   const sorted = [...sortedAll.filter(r => !isDone(r)), ...sortedAll.filter(isDone)];
-  // Every job hidden as done: the list's own Clear button is gone, so the way back sits in the message.
+  // Every job marked and hidden: the list's own Clear button is gone, so the way back sits in the message.
   const allDone = Boolean(list.length && !shown.length);
-  if (allDone) emptyText = "Every job here is marked done and hidden.";
+  if (allDone) emptyText = "Every job here is marked Applied or Hidden.";
   else if (!list.length && clearedCount) emptyText = "You cleared this list. Jobs found from now on show up here.";
   // Jobs that joined this list since it was last drawn slide in; nothing does on the first draw.
   const seenBefore = tableSeen.get(target), keysNow = new Set(found.map(resultKey));
   tableSeen.set(target, keysNow);
-  const rowClass = r => [isDone(r) && "is-done", seenBefore && !seenBefore.has(resultKey(r)) && "is-arriving"].filter(Boolean).join(" ");
+  const rowClass = r => [isDone(r) && `is-done is-${markOf(r)}`, seenBefore && !seenBefore.has(resultKey(r)) && "is-arriving"].filter(Boolean).join(" ");
   const rows = sorted.map(r => `<tr data-job="${esc(resultKey(r))}"${rowClass(r) ? ` class="${rowClass(r)}"` : ""}>
-    <td class="done-cell c-done"><label><input type="checkbox" data-done-key="${esc(resultKey(r))}" data-label="${esc(`${r.title} at ${companyLabel(r)}`)}"${isDone(r) ? " checked" : ""}>Done</label></td>
+    <td class="done-cell c-done">${markButtons(r)}</td>
     <td class="nowrap c-match">${matchCell(r, target)}</td>
     <td class="nowrap c-age">${esc(formatAge(jobDate(r)) || "unknown")}${isNewJob(r) ? `<span class="tag tag-new" title="${esc(`Posted, or first seen on its board, within your New window (${newWindowHours} hours).`)}">New</span>` : ""}${isUpdatedJob(r) ? `<span class="tag tag-updated" title="${esc(`The board says this job was edited ${String(r.updatedAt).slice(0, 10)}, after it was posted ${String(r.posted || "").slice(0, 10)}.`)}">Updated</span>` : ""}${publishedLate(r) ? `<span class="tag tag-late" title="${esc(lateTip(r))}">Published late</span>` : ""}<br><span class="hint">${esc(String(jobDate(r) || "").slice(0, 10))}</span></td>
     <td class="c-company"><b translate="no"${companyLabel(r) !== r.company ? ` title="${esc(r.source)} board: ${esc(r.company)}"` : ""}>${esc(companyLabel(r))}</b><br><span class="hint">${FEED_RULES[r.source] ? `via <a href="${esc(r.sourceUrl || (/^https?:/i.test(r.url || "") && r.source !== "himalayas" ? r.url : FEED_RULES[r.source].site))}" target="_blank" rel="noreferrer">${esc(FEED_RULES[r.source].name)}</a>` : esc(r.source)}</span></td>
@@ -15238,7 +15490,7 @@ function renderTable(found, title, target, emptyText) {
     <td class="c-link"><a href="${esc(applicationUrl(r))}" target="_blank" rel="noreferrer">Apply</a></td>
   </tr>`).join("");
   const head = [
-    '<th scope="col">Done</th>',
+    '<th scope="col">Status</th>',
     sortHeader("Match", "match", target),
     sortHeader("Age", "age", target),
     sortHeader("Company", "company", target),
@@ -15252,18 +15504,19 @@ function renderTable(found, title, target, emptyText) {
   const note = RESULT_NOTES[target] || "";
   const extra = [TOUCH_ONLY.matches ? note.replace("(hover the Match % for points)", "(tap the Match % for points)") : note];
   if (target === "mainResults" && state.newMain.size) extra.push(`${state.newMain.size} new this scan`);
-  if (doneCount) extra.push(`${doneCount} done${hiding ? ", hidden" : ""}`);
+  if (appliedCount) extra.push(`${appliedCount} applied`);
+  if (hiddenCount) extra.push(`${hiddenCount} hidden`);
   if (clearedCount) extra.push(`${clearedCount} cleared`);
   const clearButton = clearName && shown.length
     ? `<button type="button" class="secondary clear-btn" data-clear-list="${target}" title="Hide every job in this list now. Jobs found later still show up." aria-label="Clear ${esc(title)}">Clear</button>` : "";
   const undo = clearName && lastClear?.list === clearName && Date.now() < lastClear.until
     ? `<p class="clear-note">Cleared ${esc(jobCount(lastClear.keys.length))}. <button type="button" class="link-btn" data-undo-clear="${target}">Undo</button></p>` : "";
   const hideBox = list.length
-    ? `<label class="hide-done"><input type="checkbox" data-hide-done="${target}"${hiding ? " checked" : ""}> Hide done jobs</label>` : "";
+    ? `<label class="hide-done"><input type="checkbox" data-hide-done="${target}"${hiding ? " checked" : ""}> Hide applied and hidden</label>` : "";
   const heading = `<div class="dash-head"><h3>${esc(title)}</h3><b class="dash-count">${list.length.toLocaleString()}</b>${hideBox}${clearButton}<p>${esc(extra.filter(Boolean).join(" \u00b7 "))}</p>${undo}</div>`;
   const html = shown.length
     ? `${heading}<div class="table-scroll"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`
-    : `${heading}<div class="empty">${esc(emptyText)}${allDone ? ` <button type="button" class="link-btn" data-show-done>Show done jobs</button>` : ""}</div>`;
+    : `${heading}<div class="empty">${esc(emptyText)}${allDone ? ` <button type="button" class="link-btn" data-show-done>Show them</button>` : ""}</div>`;
   // During a scan this runs every second; rebuilding an unchanged table only costs time and focus.
   if (tableHtml.get(target) === html && $(target).firstChild) return;
   tableHtml.set(target, html);
@@ -15726,7 +15979,7 @@ function csvCell(v) {
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 // Exports what is still to work: Main Candidates, then Review close matches, then other roles.
-// Jobs marked Done and jobs cleared from their list are left out. A short note in the corner says
+// Jobs marked Applied or Hidden and jobs cleared from their list are left out. A short note in the corner says
 // how many rows the file holds, since a download alone gives no count.
 let exportStatusTimer;
 function exportCsv() {
@@ -15734,11 +15987,11 @@ function exportCsv() {
   const { main, review } = shownCandidates();
   const { close, other } = splitReview(review);
   const all = [...main, ...close, ...other];
-  const rows = all.filter(job => !isDoneJob(job));
+  const rows = all.filter(job => !isMarkedJob(job));
   const skipped = all.length - rows.length;
   const found = visibleCandidates();
   const cleared = found.main.length + found.review.length - all.length;
-  log(`Exported ${rows.length} job${rows.length === 1 ? "" : "s"} to CSV${skipped ? `; ${skipped} marked Done ${skipped === 1 ? "was" : "were"} left out` : ""}${cleared ? `; ${cleared} cleared ${cleared === 1 ? "was" : "were"} left out` : ""}.`);
+  log(`Exported ${rows.length} job${rows.length === 1 ? "" : "s"} to CSV${skipped ? `; ${skipped} marked Applied or Hidden ${skipped === 1 ? "was" : "were"} left out` : ""}${cleared ? `; ${cleared} cleared ${cleared === 1 ? "was" : "were"} left out` : ""}.`);
   const headers = [
     "Row #", "List", "Company Name", "Job Title", "Company Location", "Location Classification",
     "Salary Range High", "Salary Range Display", "Pay Source", "Full job description text",
@@ -15780,7 +16033,7 @@ function exportCsv() {
   a.remove();
   URL.revokeObjectURL(url);
   const status = $("exportStatus");
-  status.textContent = `Exported ${rows.length} job${rows.length === 1 ? "" : "s"} to CSV. Jobs marked Done or cleared are left out.`;
+  status.textContent = `Exported ${rows.length} job${rows.length === 1 ? "" : "s"} to CSV. Jobs marked Applied or Hidden, or cleared, are left out.`;
   clearTimeout(exportStatusTimer);
   exportStatusTimer = setTimeout(() => { status.textContent = ""; }, 8000);
 }
@@ -15834,9 +16087,9 @@ function initThemePicker() {
     try { localStorage.setItem(THEME_KEY, picker.value); } catch { /* applies for this visit */ }
   });
 }
-// Views: Search (results, the default once a title is set), Analytics (Run Report and Run Log),
-// Configuration and Feedback.
-const VIEWS = [["search", "tabSearch", "resultsView"], ["analytics", "tabAnalytics", "analyticsView"], ["config", "tabConfig", "configView"], ["feedback", "tabFeedback", "feedbackView"]];
+// Views: Search (results, the default once a title is set), Applied (the job search log), Analytics
+// (Run Report and Run Log), Configuration and Feedback.
+const VIEWS = [["search", "tabSearch", "resultsView"], ["applied", "tabApplied", "appliedView"], ["analytics", "tabAnalytics", "analyticsView"], ["config", "tabConfig", "configView"], ["feedback", "tabFeedback", "feedbackView"]];
 function currentView() {
   return (VIEWS.find(([, , panel]) => !$(panel).hidden) || VIEWS[0])[0];
 }
@@ -15849,6 +16102,7 @@ function setView(view) {
   }
   updateConfigSummary();
   window.scrollTo(0, 0);
+  if (view === "applied") renderAppliedLog();
   if (view === "analytics") {
     renderDiagnostics();
     paceChart();
@@ -16948,9 +17202,9 @@ function ensureDefaultProfile() {
   const profile = createProfile(PERSONAL_PROFILE_NAME || "My search", profileSnapshot());
   if (profile) activeProfileId = profile.id;
 }
-// Backup file: profiles and Done marks, saved where the person chooses. Chromium browsers open the
+// Backup file: profiles and Applied and Hidden marks, saved where the person chooses. Chromium browsers open the
 // system Save dialog (File Explorer, Finder); others save through their usual download prompt.
-// Restoring only adds: profiles come in as new entries and Done marks merge, so nothing is lost.
+// Restoring only adds: profiles come in as new entries and Applied and Hidden marks merge, so nothing is lost.
 const BACKUP_KIND = "job-boards-scanner-backup";
 const BACKUP_KEY = `${STORAGE_KEY}:lastBackup`;
 function newProfileId() {
@@ -16970,7 +17224,7 @@ function backupData() {
     savedAt: new Date().toISOString(),
     defaultId,
     entries,
-    done: { marks: Object.fromEntries(doneJobs), hide: { ...hideDone } }
+    done: { applied: Object.fromEntries(appliedJobs), hidden: Object.fromEntries(hiddenJobs), hide: { ...hideDone } }
   };
 }
 function showLastBackup() {
@@ -17023,9 +17277,14 @@ function readBackup(text) {
   if (!data || data.kind !== BACKUP_KIND || !Array.isArray(data.entries)) throw new Error("not a backup");
   const entries = data.entries.filter(p => p && typeof p.name === "string" && p.name.trim() &&
     p.settings && typeof p.settings === "object" && !Array.isArray(p.settings));
-  const marks = data.done && typeof data.done.marks === "object" && data.done.marks ? data.done.marks : {};
-  if (!entries.length && !Object.keys(marks).length) throw new Error("empty backup");
-  return { entries, defaultId: data.defaultId, marks, hide: data.done?.hide === true };
+  // Backups from before Applied and Hidden (2026-12-11) hold Done marks, which restore as Applied.
+  const obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
+  const done = obj(data.done);
+  const applied = done.applied ? obj(done.applied)
+    : Object.fromEntries(Object.entries(obj(done.marks)).map(([key, at]) => [key, { at: Number(at) || 0 }]));
+  const hidden = obj(done.hidden);
+  if (!entries.length && !Object.keys(applied).length && !Object.keys(hidden).length) throw new Error("empty backup");
+  return { entries, defaultId: data.defaultId, applied, hidden, hide: data.done?.hide === true };
 }
 async function restoreBackupFile(file) {
   if (!file || !canLoadProfile()) return;
@@ -17076,22 +17335,36 @@ async function restoreBackupFile(file) {
     profileStatus("The backup could not be restored. " + (e?.message || e));
     return;
   }
-  let marksAdded = 0;
-  for (const [key, at] of Object.entries(backup.marks)) {
-    if (!doneJobs.has(key)) marksAdded++;
-    doneJobs.set(key, Math.max(Number(at) || 0, doneJobs.get(key) || 0));
+  // Restoring only adds: a job already marked here keeps its mark, though an Applied mark without
+  // details takes them from the backup.
+  let appliedAdded = 0, hiddenAdded = 0;
+  for (const [key, m] of Object.entries(backup.applied)) {
+    if (!m || typeof m !== "object") continue;
+    const here = appliedJobs.get(key), mark = { ...m, at: Number(m.at) || 0 };
+    if (!here) { hiddenJobs.delete(key); appliedJobs.set(key, mark); appliedAdded++; }
+    else if (!here.title && mark.title) appliedJobs.set(key, { ...mark, at: here.at || mark.at });
   }
+  for (const [key, m] of Object.entries(backup.hidden)) {
+    const mark = { at: Number(m?.at) || 0, posted: Number(m?.posted) || 0 };
+    if (appliedJobs.has(key) || hiddenJobs.has(key) || hiddenExpired(mark)) continue;
+    hiddenJobs.set(key, mark);
+    hiddenAdded++;
+  }
+  const marksAdded = appliedAdded + hiddenAdded;
   // A backup's hide choice only turns hiding on, never off, list by list (or both, from older backups).
   const backupHide = backup.hide && typeof backup.hide === "object" ? backup.hide : Object.fromEntries(RESULT_TARGETS.map(t => [t, Boolean(backup.hide)]));
   for (const t of RESULT_TARGETS) if (backupHide[t]) hideDone[t] = true;
   if (marksAdded || RESULT_TARGETS.some(t => backupHide[t])) {
-    saveDone();
+    saveMarks();
+    userWork.changed();
     rerenderResultTables();
+    renderAppliedLog();
   }
   const names = added.map(p => p.name).join(", ");
   const parts = [];
   if (added.length) parts.push(`${added.length} profile${added.length === 1 ? "" : "s"} restored (${names})`);
-  if (marksAdded) parts.push(`${marksAdded.toLocaleString()} Done mark${marksAdded === 1 ? "" : "s"} added`);
+  if (appliedAdded) parts.push(`${appliedAdded.toLocaleString()} applied job${appliedAdded === 1 ? "" : "s"} added`);
+  if (hiddenAdded) parts.push(`${hiddenAdded.toLocaleString()} hidden job${hiddenAdded === 1 ? "" : "s"} added`);
   if (loadAfter) {
     loadProfile(loadAfter);
     profileStatus(`${parts.join("; ")}. ${loadAfter.name} is loaded and opens by default; your earlier settings are saved as “Settings before restore”.`);
@@ -17410,7 +17683,7 @@ function init() {
   const setListHide = (target, on) => {
     hideDone[target] = on;
     hideChosen = true;
-    saveDone();
+    saveMarks();
     const pageY = window.scrollY;
     rerenderResultTables();
     $(target).querySelector("[data-hide-done]")?.focus({ preventScroll: true });
@@ -17439,8 +17712,6 @@ function init() {
     $(target).addEventListener("change", e => {
       const hide = e.target.closest("[data-hide-done]");
       if (hide) { setListHide(target, hide.checked); return; }
-      const box = e.target.closest("[data-done-key]");
-      if (box) setDone(box.dataset.doneKey, box.checked, box.dataset.label, box);
     });
     $(target).addEventListener("click", e => {
       const chip = e.target.closest("td .tip-target[title], td .tag[title]");
@@ -17448,6 +17719,10 @@ function init() {
       else if (e.target.closest("[data-clear-list]")) clearList(target);
       else if (e.target.closest("[data-undo-clear]")) undoClear(target);
       else if (e.target.closest("[data-show-done]")) setListHide(target, false);
+      else {
+        const button = e.target.closest("[data-mark-key]");
+        if (button) setMark(button.dataset.markKey, button.getAttribute("aria-pressed") === "true" ? "" : button.dataset.mark, button.dataset.label, button);
+      }
     });
   }
   // Sound messages (including the click-to-enable prompt) stay screen-reader only so the header
@@ -17473,6 +17748,14 @@ function init() {
   $("csvBtn").addEventListener("click", exportCsv);
   $("feedbackForm").addEventListener("submit", sendFeedback);
   $("tabSearch").addEventListener("click", () => setView("search"));
+  $("tabApplied").addEventListener("click", () => setView("applied"));
+  $("appliedCsvBtn").addEventListener("click", downloadAppliedLog);
+  $("appliedList").addEventListener("click", e => {
+    const remove = e.target.closest("[data-remove-applied]");
+    if (remove) removeApplied(remove.dataset.removeApplied);
+    else if (e.target.closest("[data-undo-applied]")) undoAppliedRemoval();
+  });
+  renderAppliedLog();
   $("tabAnalytics").addEventListener("click", () => setView("analytics"));
   $("tabConfig").addEventListener("click", () => setView("config"));
   $("tabFeedback").addEventListener("click", () => setView("feedback"));
