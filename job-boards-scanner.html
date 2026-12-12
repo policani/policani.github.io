@@ -2328,7 +2328,7 @@
     </section>
 
     <div class="results-tools" id="resultsTools" hidden>
-      <span class="hint">Mark a job Applied when you apply, or Hide it when it isn't for you. Applied jobs go to your job search log on the Applied tab; a hidden job's mark is dropped once its posting is 90 days old. Marks stay in this browser on this computer, even after a restart.</span>
+      <span class="hint">Mark a job Applied when you apply, or Hide it when it isn't for you. Applied jobs go to your job search log on the Applied tab; a hidden job stays hidden for 90 days after you hide it, or until its posting is 90 days old if that comes later. Marks stay in this browser on this computer, even after a restart.</span>
     </div>
     <div id="mainResults" class="card result-card"></div>
     <div id="reviewResults" class="card result-card"></div>
@@ -2408,7 +2408,7 @@
   </div>
 </section>
 
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-12" translate="no">2026-12-12</time><span translate="no">.3</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-12" translate="no">2026-12-12</time><span translate="no">.4</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 
 <script>
@@ -2843,7 +2843,7 @@ UI_STRINGS.push(
   ["after this scan", "après cette analyse", "después de este escaneo"],
   ["in the last hour", "dans la dernière heure", "en la última hora"],
   ["Hide applied and hidden", "Masquer postulées et masquées", "Ocultar postuladas y ocultas"],
-  ["Mark a job Applied when you apply, or Hide it when it isn't for you. Applied jobs go to your job search log on the Applied tab; a hidden job's mark is dropped once its posting is 90 days old. Marks stay in this browser on this computer, even after a restart.", "Marquez une offre Postulé quand vous postulez, ou Masquez-la si elle ne vous concerne pas. Les offres postulées vont dans votre journal de recherche, onglet Candidatures ; la marque d'une offre masquée disparaît quand l'offre a 90 jours. Les marques restent dans ce navigateur sur cet ordinateur, même après un redémarrage.", "Marca una oferta como Postulado cuando te postules, u Ocúltala si no es para ti. Las ofertas postuladas van a tu registro de búsqueda en la pestaña Postulaciones; la marca de una oferta oculta se borra cuando la oferta cumple 90 días. Las marcas quedan en este navegador en esta computadora, incluso tras reiniciar."],
+  ["Mark a job Applied when you apply, or Hide it when it isn't for you. Applied jobs go to your job search log on the Applied tab; a hidden job stays hidden for 90 days after you hide it, or until its posting is 90 days old if that comes later. Marks stay in this browser on this computer, even after a restart.", "Marquez une offre Postulé quand vous postulez, ou Masquez-la si elle ne vous concerne pas. Les offres postulées vont dans votre journal de recherche, onglet Candidatures ; une offre masquée le reste 90 jours après votre clic, ou jusqu'à ce que l'offre ait 90 jours si c'est plus tard. Les marques restent dans ce navigateur sur cet ordinateur, même après un redémarrage.", "Marca una oferta como Postulado cuando te postules, u Ocúltala si no es para ti. Las ofertas postuladas van a tu registro de búsqueda en la pestaña Postulaciones; una oferta oculta sigue oculta 90 días después de tu clic, o hasta que la oferta cumpla 90 días si eso ocurre después. Las marcas quedan en este navegador en esta computadora, incluso tras reiniciar."],
   ["Main Candidates", "Candidats principaux", "Candidatos principales"],
   ["At or above your Main candidate score, with a clear location", "Au score des candidats principaux ou au-dessus, avec un lieu clair", "Con tu puntuación de candidato principal o más, y una ubicación clara"],
   ["At or above your Main candidate score, with a clear location · {#0} new this scan", "Au score des candidats principaux ou au-dessus, avec un lieu clair · {0} nouveaux dans cette analyse", "Con tu puntuación de candidato principal o más, y una ubicación clara · {0} nuevos en este escaneo"],
@@ -15131,8 +15131,10 @@ function sortHeader(label, key, target) {
 // Applied and Hidden (2026-12-11) replace the single Done mark. Applied means you applied: the job
 // joins the Applied tab, a job search log that is never cleared by age, so it can back a weekly
 // report of applications (an unemployment claim, for one). Hidden means the job isn't for you: the
-// mark lasts until the posting is 90 days old (the longest Posted within, so it could not come back
-// to the lists anyway), or 90 days from the click when the board gave no posting date. Both are
+// mark lasts 90 days (the longest Posted within) from the later of the posting date and the click.
+// A posting already past 90 days can still be listed when a board lists it again, and hiding it
+// must stick: counting from the posting date alone dropped the mark the moment it was saved
+// (2026-12-12). Both are
 // kept in this browser's local storage on this computer, last across tabs, restarts and reboots,
 // and are never sent anywhere. Marked jobs sort below the others, so new matches stay on top.
 // Every Done mark saved before then became Applied, with the day it was marked as the applied day.
@@ -15147,7 +15149,7 @@ const HIDDEN_MAX = 20000;
 const appliedJobs = new Map();
 const hiddenJobs = new Map(); // job key -> { at: when marked (ms), posted: posting time (ms) or 0 }
 function hiddenExpired(mark, now = Date.now()) {
-  return (mark.posted || mark.at || now) < now - HIDDEN_KEEP_DAYS * DAY_MS;
+  return (Math.max(Number(mark.posted) || 0, Number(mark.at) || 0) || now) < now - HIDDEN_KEEP_DAYS * DAY_MS;
 }
 function pruneHidden(now = Date.now()) {
   let removed = 0;
