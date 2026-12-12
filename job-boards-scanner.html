@@ -2218,6 +2218,11 @@
           <span class="cfg-label" aria-hidden="true">Posted salary</span>
           <label class="cfg-check cfg-check-top"><input type="checkbox" id="requireSalaryRange" aria-describedby="requireSalaryRange-help"> Only show jobs with a posted salary range</label>
           <p class="cfg-help cfg-check-help" id="requireSalaryRange-help">Removes every job that does not post a salary range.</p>
+          <label class="cfg-label cfg-label-next" for="compFloorExtra" id="compFloorExtraLabel">Lower minimum with extra pay</label>
+          <p class="cfg-lead" id="compFloorExtra-help">A job whose posted range tops out below your minimum still appears when it reaches this amount and its description offers a kind of extra pay checked below. Off keeps one minimum for every job.</p>
+          <select id="compFloorExtra" aria-describedby="compFloorExtra-help"></select>
+          <label class="cfg-check"><input type="checkbox" id="extraEquity" aria-describedby="compFloorExtra-help"> Equity, such as stock options or RSUs</label>
+          <label class="cfg-check"><input type="checkbox" id="extraBonus" aria-describedby="compFloorExtra-help"> Bonus, such as an annual or performance bonus</label>
         </div>
       </div>
     </section>
@@ -2403,7 +2408,7 @@
   </div>
 </section>
 
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-12" translate="no">2026-12-12</time><span translate="no">.2</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-12" translate="no">2026-12-12</time><span translate="no">.3</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 
 <script>
@@ -2669,6 +2674,14 @@ const UI_STRINGS = [
   ["Posted salary", "Salaire affiché", "Salario publicado"],
   ["Only show jobs with a posted salary range", "Afficher seulement les offres avec une fourchette de salaire", "Mostrar solo ofertas con rango salarial publicado"],
   ["Removes every job that does not post a salary range.", "Retire toutes les offres qui n'affichent pas de fourchette de salaire.", "Elimina todas las ofertas que no publican un rango salarial."],
+  ["Lower minimum with extra pay", "Minimum réduit avec rémunération en plus", "Mínimo reducido con pago adicional"],
+  ["A job whose posted range tops out below your minimum still appears when it reaches this amount and its description offers a kind of extra pay checked below. Off keeps one minimum for every job.", "Une offre dont la fourchette affichée plafonne sous votre minimum apparaît quand même si elle atteint ce montant et que sa description offre une rémunération en plus cochée ci-dessous. Désactivé garde un seul minimum pour toutes les offres.", "Una oferta cuyo rango publicado queda por debajo de tu mínimo aparece igual si alcanza este monto y su descripción ofrece un pago adicional marcado abajo. Desactivado mantiene un solo mínimo para todas las ofertas."],
+  ["Off", "Désactivé", "Desactivado"],
+  ["Equity, such as stock options or RSUs", "Actions, comme des options d'achat ou des RSU", "Acciones, como opciones sobre acciones o RSU"],
+  ["Bonus, such as an annual or performance bonus", "Prime, comme une prime annuelle ou de performance", "Bono, como un bono anual o por desempeño"],
+  ["Posted pay is below your salary minimum but reaches your lower minimum, and the job offers equity and a bonus.", "Le salaire affiché est sous votre salaire minimum mais atteint votre minimum réduit, et l'offre comprend des actions et une prime.", "El sueldo publicado está por debajo de tu salario mínimo pero alcanza tu mínimo reducido, y la oferta incluye acciones y un bono."],
+  ["Posted pay is below your salary minimum but reaches your lower minimum, and the job offers equity.", "Le salaire affiché est sous votre salaire minimum mais atteint votre minimum réduit, et l'offre comprend des actions.", "El sueldo publicado está por debajo de tu salario mínimo pero alcanza tu mínimo reducido, y la oferta incluye acciones."],
+  ["Posted pay is below your salary minimum but reaches your lower minimum, and the job offers a bonus.", "Le salaire affiché est sous votre salaire minimum mais atteint votre minimum réduit, et l'offre comprend une prime.", "El sueldo publicado está por debajo de tu salario mínimo pero alcanza tu mínimo reducido, y la oferta incluye un bono."],
   ["Scoring", "Pointage", "Puntuación"],
   ["A job's score is the share of the available points it earns from your Role match lists and salary minimum. Only lists you fill in count, so a primary title match can score 100% when titles are all you entered.", "Le score d'une offre est la part des points disponibles qu'elle obtient de vos listes Correspondance du poste et de votre salaire minimum. Seules les listes remplies comptent : un titre principal peut obtenir 100 % si vous n'avez saisi que des titres.", "La puntuación de una oferta es la parte de los puntos disponibles que obtiene de tus listas de Coincidencia del puesto y tu salario mínimo. Solo cuentan las listas que llenes, así que un título principal puede puntuar 100 % si solo ingresaste títulos."],
   ["Main candidate score", "Score des candidats principaux", "Puntuación de candidato principal"],
@@ -3260,6 +3273,9 @@ UI_STRINGS.push(
   ["body evidence: {0}", "indices du descriptif : {0}", "evidencia en la descripción: {0}"],
   ["tools: {0}", "outils : {0}", "herramientas: {0}"],
   ["posted salary meets minimum", "le salaire affiché atteint le minimum", "el salario publicado alcanza el mínimo"],
+  ["posted salary meets the minimum with equity", "le salaire affiché atteint le minimum avec des actions", "el salario publicado alcanza el mínimo con acciones"],
+  ["posted salary meets the minimum with bonus", "le salaire affiché atteint le minimum avec une prime", "el salario publicado alcanza el mínimo con bono"],
+  ["posted salary meets the minimum with equity and bonus", "le salaire affiché atteint le minimum avec des actions et une prime", "el salario publicado alcanza el mínimo con acciones y bono"],
   ["below the Review queue score", "sous le score de la file à revoir", "por debajo de la puntuación de la cola de revisión"],
   ["meets the Main candidate score", "atteint le score des candidats principaux", "alcanza la puntuación de candidato principal"],
   ["title not on your lists", "titre absent de vos listes", "título fuera de tus listas"],
@@ -9959,6 +9975,11 @@ const RUN_DEFAULTS = {
   postingLanguages: "",
   compFloor: String(DEFAULT_COMP_FLOOR),
   requireSalaryRange: false,
+  // Lower minimum with extra pay (2026-12-12): "0" is off. Checked kinds of extra pay, found in the
+  // description, let a job whose posted range reaches this lower amount pass the salary check.
+  compFloorExtra: "0",
+  extraEquity: true,
+  extraBonus: true,
   connections: String(SOURCE_CONCURRENCY),
   scanFrom: "7",
   scanUntil: "17",
@@ -10513,7 +10534,7 @@ const BLANK_PROFILE_SETTINGS = {
   locRemote: true, locHybrid: true, locOnsite: true,
   countryPreset: "", excludeNonUsHours: false,
   tzPacific: true, tzMountain: true, tzCentral: true, tzEastern: true,
-  compFloor: "0"
+  compFloor: "0", compFloorExtra: "0"
 };
 // The points a job can earn with these lists and settings. Empty lists add nothing.
 function availablePoints(P, criteria, settings) {
@@ -10890,19 +10911,42 @@ function moneyFull(n) {
 // with the monthly figure Mexican postings usually give.
 const MXN_FLOOR_STEPS = [120000, 180000, 240000, 300000, 360000, 420000, 480000, 600000, 720000, 840000, 960000, 1200000, 1440000, 1800000, 2400000, 3000000];
 function populateCompFloorOptions(nation = "us") {
-  const el = $("compFloor");
-  if (!el) return;
   const currency = nation === "mx" ? "MXN" : "USD";
-  if (el.options.length && el.dataset.currency === currency) return;
-  const current = el.value;
-  el.dataset.currency = currency;
-  el.textContent = "";
-  el.appendChild(new Option("No minimum", "0"));
   const steps = currency === "MXN" ? MXN_FLOOR_STEPS : Array.from({ length: 24 }, (_, i) => 30000 + i * 10000);
-  steps.forEach(amount => el.appendChild(new Option(currency === "MXN"
-    ? `${moneyFull(amount)}+ a year (${moneyFull(amount / 12)} a month)` : `${moneyFull(amount)}+`, String(amount))));
-  el.value = [...el.options].some(o => o.value === current) ? current : String(currency === "USD" ? DEFAULT_COMP_FLOOR : 0);
-  if (el.selectedIndex < 0) el.value = "0";
+  for (const [id, none, fallback] of [["compFloor", "No minimum", currency === "USD" ? DEFAULT_COMP_FLOOR : 0], ["compFloorExtra", "Off", 0]]) {
+    const el = $(id);
+    if (!el) continue;
+    if (el.options.length && el.dataset.currency === currency) continue;
+    const current = el.value;
+    el.dataset.currency = currency;
+    el.textContent = "";
+    el.appendChild(new Option(none, "0"));
+    steps.forEach(amount => el.appendChild(new Option(currency === "MXN"
+      ? `${moneyFull(amount)}+ a year (${moneyFull(amount / 12)} a month)` : `${moneyFull(amount)}+`, String(amount))));
+    el.value = [...el.options].some(o => o.value === current) ? current : String(fallback);
+    if (el.selectedIndex < 0) el.value = "0";
+  }
+}
+// Extra pay named in a description (2026-12-12), for the Lower minimum with extra pay. Read in
+// context so job text that only shares the words is not counted: "pay equity", "diversity,
+// equity and inclusion" and "private equity" are not equity pay, and "Bonus points for" or
+// "a plus/bonus" lists nice-to-have skills, and a referral bonus is paid for referring others.
+const EQUITY_PAY_RE = /(?<!\w)(?:stock options?|share options?|RSUs?|restricted stock(?: units?)?|stock (?:grants?|awards?|units)|stock-based compensation|equity(?:-based)? (?:compensation|grants?|awards?|package|plan|stake|incentives?)|(?<!inclusion,? |diversity,? )(?:\+|plus|and|&) (?:meaningful |generous |competitive )?equity|equity(?:,| and| &| \+) (?:bonus|benefits))\b/i;
+const BONUS_PAY_RE = /(?<!\w)(?<!referral )(?:(?:annual|yearly|quarterly|performance(?:-based)?|discretionary|target|signing|sign-on|retention|incentive|cash|variable) bonus(?:es)?|bonus(?:es)? (?:eligible|eligibility|potential|opportunit(?:y|ies)|plan|program|structure|target)|eligib(?:le|ility) for (?:an? |annual |performance )?bonus(?:es)?|(?:\+|plus) (?:an? )?(?:annual |performance )?bonus(?:es)?|salary(?:,| and| &| \+| plus) bonus(?:es)?)\b/i;
+function extraPayKinds(body, settings) {
+  const text = String(body || "");
+  const kinds = [];
+  if (settings.extraEquity !== false && EQUITY_PAY_RE.test(text)) kinds.push("equity");
+  if (settings.extraBonus !== false && BONUS_PAY_RE.test(text)) kinds.push("bonus");
+  return kinds;
+}
+// A posted range below the minimum passes at the lower minimum when the description offers a
+// checked kind of extra pay. Returns the kinds found, or none.
+function extraPayCovers(comp, body, settings) {
+  const lower = Number(settings.compFloorExtra) || 0;
+  const floor = Number(settings.compFloor) || 0;
+  if (!lower || !floor || lower >= floor || !(comp?.low && comp?.high) || comp.high < lower) return [];
+  return extraPayKinds(body, settings);
 }
 function salaryRangeCoversSelection(comp, settings) {
   if (!settings.compFloor) return Boolean(comp?.low && comp?.high);
@@ -11015,7 +11059,10 @@ function syncLocationUi(changedId = "") {
   // Mexico's salary minimum is in pesos; a change between pesos and dollars starts the minimum over.
   const floorCurrency = $("compFloor")?.dataset.currency;
   populateCompFloorOptions(nation);
-  if (nationChanged && floorCurrency && $("compFloor").dataset.currency !== floorCurrency) $("compFloor").value = "0";
+  if (nationChanged && floorCurrency && $("compFloor").dataset.currency !== floorCurrency) {
+    $("compFloor").value = "0";
+    if ($("compFloorExtra")) $("compFloorExtra").value = "0";
+  }
   const before = normalizeMetroValue($("metroPreset").value);
   populateMetroOptions();
   let metro = normalizeMetroValue($("metroPreset").value);
@@ -12477,15 +12524,18 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
   const payCurrency = String(job.comp?.currency || homeCurrency).toUpperCase();
   const hasSalaryRange = Boolean(job.comp?.low && job.comp?.high) && payCurrency === homeCurrency;
   const salaryMatchesSelection = salaryRangeCoversSelection(job.comp, settings);
+  // Lower minimum with extra pay: below the minimum, but at the lower one with equity or a bonus.
+  const extraPay = hasSalaryRange && !salaryMatchesSelection ? extraPayCovers(job.comp, body, settings) : [];
   const evidenceCount = Math.min(bodyEvidenceHits.length, EVIDENCE_MAX);
   const salaryCounts = Number(settings.compFloor) > 0;
   gates.title = Boolean(strongTitle.length || moderateTitle.length);
   gates.evidence = evidenceCount > 0;
-  gates.salary = salaryCounts && hasSalaryRange && salaryMatchesSelection;
+  gates.salary = salaryCounts && hasSalaryRange && (salaryMatchesSelection || extraPay.length > 0);
   // Pay implies level (2026-12-12): many titles say just "Project Manager" with no Senior or
   // Director, but a posted range that reaches your salary minimum shows the level you want, so it
-  // earns the seniority points too. Unposted pay still needs a seniority word in the title.
-  const levelByPay = !seniorTitle.length && gates.salary;
+  // earns the seniority points too. Unposted pay still needs a seniority word in the title. Pay
+  // that passes only at the lower minimum with extra pay does not stand in for level.
+  const levelByPay = !seniorTitle.length && gates.salary && salaryMatchesSelection;
   gates.seniority = Boolean(seniorTitle.length) || levelByPay;
 
   if (strongTitle.length) signals.push("primary title: " + strongTitle.slice(0, 2).join(", "));
@@ -12493,7 +12543,7 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
   if (seniorTitle.length) signals.push("seniority: " + seniorTitle.slice(0, 2).join(", "));
   if (levelByPay && criteria.seniorityTerms.length) signals.push("seniority implied by posted pay");
   if (bodyEvidenceHits.length) signals.push("body evidence: " + bodyEvidenceHits.slice(0, 3).join(", "));
-  if (gates.salary) signals.push("posted salary meets minimum");
+  if (gates.salary) signals.push(salaryMatchesSelection ? "posted salary meets minimum" : "posted salary meets the minimum with " + extraPay.join(" and "));
 
   const titlePoints = Math.max(strongTitle.length ? P.primaryTitle : 0, moderateTitle.length ? P.relatedTitle : 0);
   const baseEarned = titlePoints + (gates.seniority ? P.seniority : 0) + evidenceCount * P.evidence + (gates.salary ? P.salary : 0);
@@ -12523,7 +12573,7 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
       ? { got: titleMatch, words: (strongTitle.length ? strongTitle : moderateTitle).slice(0, 2), miss: described ? 0 : pctOf(titleBest - titlePoints), ...(described ? { described: true, functionWords: functionHits.slice(0, 4) } : {}) } : null,
     level: criteria.seniorityTerms.length ? { words: seniorTitle.slice(0, 2), miss: gates.seniority ? 0 : pctOf(P.seniority), ...(levelByPay ? { byPay: true } : {}) } : null,
     evidence: criteria.bodyEvidence.length ? { n: evidenceCount, of: EVIDENCE_MAX, words: bodyEvidenceHits.slice(0, 6), miss: pctOf((EVIDENCE_MAX - evidenceCount) * P.evidence) } : null,
-    pay: salaryCounts ? { got: gates.salary, miss: 0 } : null,
+    pay: salaryCounts ? { got: gates.salary, miss: 0, ...(gates.salary && !salaryMatchesSelection ? { extra: extraPay } : {}) } : null,
     tools: (criteria.toolTerms || []).length ? { n: toolCount, of: TOOLS_MAX, words: toolHits.slice(0, 6) } : null,
   };
 
@@ -12546,7 +12596,7 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
   // dollars (US dollars outside Canada), so pay posted in another currency is not compared with it.
   stop = "pay";
   if (settings.requireSalaryRange && !hasSalaryRange) return finish("suppressed", "salary range required");
-  if (hasSalaryRange && !salaryMatchesSelection) return finish("suppressed", "posted salary range is below the selected minimum");
+  if (hasSalaryRange && !salaryMatchesSelection && !extraPay.length) return finish("suppressed", "posted salary range is below the selected minimum");
 
   stop = "place";
   const locationReason = locationScreenReason(job, settings);
@@ -14503,6 +14553,9 @@ async function runScout(criteria, interactive) {
     ...currentLocationSettings(),
     compFloor: Number($("compFloor").value || 0),
     requireSalaryRange: $("requireSalaryRange").checked,
+    compFloorExtra: Number($("compFloorExtra")?.value || 0),
+    extraEquity: $("extraEquity")?.checked !== false,
+    extraBonus: $("extraBonus")?.checked !== false,
     ...currentScoring()
   };
   scanNation = nationOf(settings.locationCountry);
@@ -14946,7 +14999,9 @@ function scoreParts(r) {
     title: { got: primary.length ? "primary" : related.length ? "related" : "", words: primary.length ? primary : related, miss: 0 },
     level: { words: level, miss: 0, ...(sig.includes("seniority implied by posted pay") ? { byPay: true } : {}) },
     evidence: { n: Math.min(evidence.length, EVIDENCE_MAX), of: EVIDENCE_MAX, words: evidence, miss: 0 },
-    pay: sig.includes("posted salary meets minimum") ? { got: true, miss: 0 } : risks.includes("compensation unknown") ? { got: false, miss: 0 } : null,
+    pay: sig.includes("posted salary meets minimum") ? { got: true, miss: 0 }
+      : sig.some(x => x.startsWith("posted salary meets the minimum with ")) ? { got: true, miss: 0, extra: sig.find(x => x.startsWith("posted salary meets the minimum with ")).slice(37).split(" and ") }
+      : risks.includes("compensation unknown") ? { got: false, miss: 0 } : null,
     tools: tools.length ? { n: Math.min(tools.length, TOOLS_MAX), of: TOOLS_MAX, words: tools } : null,
   };
 }
@@ -14968,7 +15023,11 @@ function matchDetail(r) {
   }
   if (p.level) out.push(p.level.words.length ? `Seniority word: ${p.level.words.join(", ")}.` : p.level.byPay ? "No Seniority word in the title, but the posted pay reaches your salary minimum, so the level counts." : `No Seniority word in the title.${lost(p.level.miss)}`);
   if (p.evidence) out.push(p.evidence.n ? `Body evidence: ${p.evidence.words.join(", ")}.${lost(p.evidence.miss)}` : `None of your Body evidence phrases are in the description.${lost(p.evidence.miss)}`);
-  if (p.pay) out.push(p.pay.got ? "Posted pay reaches your salary minimum." : "No pay found on the board or in the description. It doesn't count for or against the score.");
+  if (p.pay) out.push(!p.pay.got ? "No pay found on the board or in the description. It doesn't count for or against the score."
+    : !p.pay.extra ? "Posted pay reaches your salary minimum."
+    : p.pay.extra.length > 1 ? "Posted pay is below your salary minimum but reaches your lower minimum, and the job offers equity and a bonus."
+    : p.pay.extra[0] === "equity" ? "Posted pay is below your salary minimum but reaches your lower minimum, and the job offers equity."
+    : "Posted pay is below your salary minimum but reaches your lower minimum, and the job offers a bonus.");
   if (p.tools && p.tools.n) out.push(`Tools you use: ${p.tools.words.join(", ")}. Bonus points.`);
   for (const risk of r.risks || []) if (/^title risk: /.test(risk)) out.push(`Title risk: ${risk.slice(12)}.`);
   return out.join("\n");
@@ -16152,6 +16211,9 @@ function updateConfigSummary() {
   if (metro.value) parts.push(metro.options[metro.selectedIndex]?.text || metro.value);
   const floor = $("compFloor");
   if (floor.value && Number(floor.value) > 0) parts.push(`${floor.options[floor.selectedIndex]?.text || floor.value} minimum`);
+  const lower = $("compFloorExtra");
+  const extraKinds = [$("extraEquity")?.checked && "equity", $("extraBonus")?.checked && "bonus"].filter(Boolean);
+  if (Number(floor.value) > 0 && Number(lower?.value) > 0 && Number(lower.value) < Number(floor.value) && extraKinds.length) parts.push(`${lower.options[lower.selectedIndex]?.text || lower.value} with ${extraKinds.join(" or ")}`);
   if ($("requireSalaryRange").checked) parts.push("Posted salary required");
   const sources = parseSources($("sourceList").value);
   const count = sources.length;
