@@ -1868,7 +1868,7 @@
           <p>Press Enter to add each entry. Pasting several lines adds one entry per line. Double-click an entry to edit it. Matching ignores capitalization and punctuation.</p>
           <p><b>Primary titles.</b> Use one title keyword or phrase per entry. Multi-word phrases can also match titles with a short word gap, such as AI Manager matching AI Program Manager. Quotation marks are not required.</p>
           <p><b>Related titles.</b> Use one related title word or phrase per entry. These broaden discovery when the exact title varies across employers, including short word gaps in title phrases.</p>
-          <p><b>Seniority words.</b> Use one seniority word or phrase per entry. These are checked against the job title, such as Director, Principal, Lead, or Senior Manager.</p>
+          <p><b>Seniority words.</b> Use one seniority word or phrase per entry. These are checked against the job title, such as Director, Principal, Lead, or Senior Manager. A posted salary that reaches your minimum also counts as a match.</p>
           <p><b>Body evidence.</b> Use one keyword or phrase per entry. These are searched in the job description to prove the role contains work you care about, not just a matching title.</p>
           <p><b>Tools you use.</b> Use one software or tool name per entry. Each is matched as a whole word in the job description, so SAP does not match ASAP. Tools add points only to a job whose title or description already matches, and a job that names none of them loses nothing.</p>
         </div>
@@ -1898,7 +1898,7 @@
         </div>
         <div class="cfg-field">
           <label class="cfg-label" for="seniorityTerms-entry" id="seniorityTerms-lbl">Seniority words</label>
-          <p class="cfg-lead" id="seniorityTerms-help">Levels you want, such as Senior or Junior, checked in the job title. Leave it empty if level doesn't matter: once it has entries, jobs without a match score a little lower.</p>
+          <p class="cfg-lead" id="seniorityTerms-help">Levels you want, such as Senior or Junior, checked in the job title. Leave it empty if level doesn't matter: once it has entries, jobs without a match score a little lower. A posted salary that reaches your minimum also counts as a match.</p>
           <div class="chip-box" data-field="seniorityTerms" data-label="Seniority words">
             <ul class="chip-list" role="list" aria-labelledby="seniorityTerms-lbl" hidden></ul>
             <input class="chip-input" id="seniorityTerms-entry" type="text" autocomplete="off" placeholder="e.g. Director" aria-describedby="seniorityTerms-help">
@@ -2403,7 +2403,7 @@
   </div>
 </section>
 
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-12" translate="no">2026-12-12</time><span translate="no">.1</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-12" translate="no">2026-12-12</time><span translate="no">.2</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 
 <script>
@@ -2548,7 +2548,7 @@ const UI_STRINGS = [
   ["Related titles", "Titres connexes", "Títulos relacionados"],
   ["Broader title words for roles you would also consider. A match usually earns fewer points than a primary title, so these jobs tend to land in Review.", "Des mots de titre plus larges pour des postes que vous envisageriez aussi. Une correspondance rapporte en général moins de points qu'un titre principal, donc ces offres arrivent souvent dans À revoir.", "Palabras de título más amplias para puestos que también considerarías. Una coincidencia suele sumar menos puntos que un título principal, así que estas ofertas tienden a quedar en Revisión."],
   ["Seniority words", "Mots de niveau", "Palabras de nivel"],
-  ["Levels you want, such as Senior or Junior, checked in the job title. Leave it empty if level doesn't matter: once it has entries, jobs without a match score a little lower.", "Les niveaux voulus, comme Senior ou Junior, vérifiés dans le titre du poste. Laissez vide si le niveau n'importe pas : dès qu'il y a des entrées, les offres sans correspondance ont un score un peu plus bas.", "Los niveles que quieres, como Senior o Junior, revisados en el título del puesto. Déjalo vacío si el nivel no importa: en cuanto tenga entradas, las ofertas sin coincidencia puntúan un poco menos."],
+  ["Levels you want, such as Senior or Junior, checked in the job title. Leave it empty if level doesn't matter: once it has entries, jobs without a match score a little lower. A posted salary that reaches your minimum also counts as a match.", "Les niveaux voulus, comme Senior ou Junior, vérifiés dans le titre du poste. Laissez vide si le niveau n'importe pas : dès qu'il y a des entrées, les offres sans correspondance ont un score un peu plus bas. Un salaire affiché qui atteint votre minimum compte aussi comme correspondance.", "Los niveles que quieres, como Senior o Junior, revisados en el título del puesto. Déjalo vacío si el nivel no importa: en cuanto tenga entradas, las ofertas sin coincidencia puntúan un poco menos. Un salario publicado que alcanza tu mínimo también cuenta como coincidencia."],
   ["Body evidence", "Indices du descriptif", "Evidencia en la descripción"],
   ["Phrases from job descriptions that show the work fits, such as no experience required. Each matching phrase earns points, up to three phrases.", "Des expressions de descriptifs de poste qui montrent que le travail convient, comme no experience required. Chaque expression trouvée rapporte des points, jusqu'à trois expressions.", "Frases de las descripciones que muestran que el trabajo encaja, como no experience required. Cada frase encontrada suma puntos, hasta tres frases."],
   ["Points per phrase, up to 3", "Points par expression, jusqu'à 3", "Puntos por frase, hasta 3"],
@@ -2732,7 +2732,7 @@ const UI_STRINGS = [
   ["Related titles.", "Titres connexes.", "Títulos relacionados."],
   ["Use one related title word or phrase per entry. These broaden discovery when the exact title varies across employers, including short word gaps in title phrases.", "Un mot ou une expression de titre connexe par entrée. Ils élargissent la recherche quand le titre exact varie d'un employeur à l'autre, y compris avec de courts écarts entre les mots.", "Una palabra o frase de título relacionado por entrada. Amplían la búsqueda cuando el título exacto varía entre empleadores, incluso con pequeños espacios entre palabras."],
   ["Seniority words.", "Mots de niveau.", "Palabras de nivel."],
-  ["Use one seniority word or phrase per entry. These are checked against the job title, such as Director, Principal, Lead, or Senior Manager.", "Un mot ou une expression de niveau par entrée. Ils sont comparés au titre du poste, comme Director, Principal, Lead ou Senior Manager.", "Una palabra o frase de nivel por entrada. Se comparan con el título del puesto, como Director, Principal, Lead o Senior Manager."],
+  ["Use one seniority word or phrase per entry. These are checked against the job title, such as Director, Principal, Lead, or Senior Manager. A posted salary that reaches your minimum also counts as a match.", "Un mot ou une expression de niveau par entrée. Ils sont comparés au titre du poste, comme Director, Principal, Lead ou Senior Manager. Un salaire affiché qui atteint votre minimum compte aussi comme correspondance.", "Una palabra o frase de nivel por entrada. Se comparan con el título del puesto, como Director, Principal, Lead o Senior Manager. Un salario publicado que alcanza tu mínimo también cuenta como coincidencia."],
   ["Body evidence.", "Indices du descriptif.", "Evidencia en la descripción."],
   ["Use one keyword or phrase per entry. These are searched in the job description to prove the role contains work you care about, not just a matching title.", "Un mot-clé ou une expression par entrée. Ils sont recherchés dans le descriptif pour montrer que le poste comporte le travail qui vous intéresse, pas seulement un titre correspondant.", "Una palabra clave o frase por entrada. Se buscan en la descripción para comprobar que el puesto incluye el trabajo que te interesa, no solo un título que coincide."],
   ["Excluded titles.", "Titres exclus.", "Títulos excluidos."],
@@ -2986,6 +2986,7 @@ UI_STRINGS.push(
   ["Related title: {0}.", "Titre connexe : {0}.", "Título relacionado: {0}."],
   ["Seniority word: {0}.", "Mot de niveau : {0}.", "Palabra de nivel: {0}."],
   ["No seniority", "Pas de niveau", "Sin nivel"],
+  ["No Seniority word in the title, but the posted pay reaches your salary minimum, so the level counts.", "Aucun mot de niveau dans le titre, mais le salaire affiché atteint votre salaire minimum : le niveau compte.", "No hay palabra de nivel en el título, pero el salario publicado alcanza tu salario mínimo, así que el nivel cuenta."],
   ["No Seniority word in the title.", "Aucun mot de niveau dans le titre.", "No hay palabra de nivel en el título."],
   ["Evidence {0}/{1}", "Indices {0}/{1}", "Evidencia {0}/{1}"],
   ["Body evidence: {0}.", "Indices du descriptif : {0}.", "Evidencia en la descripción: {0}."],
@@ -3508,6 +3509,7 @@ UI_STRINGS.push(
   ["{#0} jobs in Main and Review", "{0} offres dans Principaux et À revoir", "{0} ofertas en Principales y Revisión"],
   ["What the jobs earned", "Ce que les offres ont obtenu", "Qué obtuvieron las ofertas"],
   ["Seniority word", "Mot de niveau", "Palabra de nivel"],
+  ["Seniority word or pay", "Mot de niveau ou salaire", "Palabra de nivel o salario"],
   ["{#0} of {#1} evidence phrases", "{0} expressions d'indices sur {1}", "{0} de {1} frases de evidencia"],
   ["No evidence phrases", "Aucune expression d'indices", "Ninguna frase de evidencia"],
   ["A tool you use", "Un outil que vous utilisez", "Una herramienta que usas"],
@@ -12478,13 +12480,18 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
   const evidenceCount = Math.min(bodyEvidenceHits.length, EVIDENCE_MAX);
   const salaryCounts = Number(settings.compFloor) > 0;
   gates.title = Boolean(strongTitle.length || moderateTitle.length);
-  gates.seniority = Boolean(seniorTitle.length);
   gates.evidence = evidenceCount > 0;
   gates.salary = salaryCounts && hasSalaryRange && salaryMatchesSelection;
+  // Pay implies level (2026-12-12): many titles say just "Project Manager" with no Senior or
+  // Director, but a posted range that reaches your salary minimum shows the level you want, so it
+  // earns the seniority points too. Unposted pay still needs a seniority word in the title.
+  const levelByPay = !seniorTitle.length && gates.salary;
+  gates.seniority = Boolean(seniorTitle.length) || levelByPay;
 
   if (strongTitle.length) signals.push("primary title: " + strongTitle.slice(0, 2).join(", "));
   if (!strongTitle.length && moderateTitle.length) signals.push("related title: " + moderateTitle.slice(0, 2).join(", "));
   if (seniorTitle.length) signals.push("seniority: " + seniorTitle.slice(0, 2).join(", "));
+  if (levelByPay && criteria.seniorityTerms.length) signals.push("seniority implied by posted pay");
   if (bodyEvidenceHits.length) signals.push("body evidence: " + bodyEvidenceHits.slice(0, 3).join(", "));
   if (gates.salary) signals.push("posted salary meets minimum");
 
@@ -12514,7 +12521,7 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
     main: mainScore,
     title: criteria.titleStrong.length || criteria.titleModerate.length
       ? { got: titleMatch, words: (strongTitle.length ? strongTitle : moderateTitle).slice(0, 2), miss: described ? 0 : pctOf(titleBest - titlePoints), ...(described ? { described: true, functionWords: functionHits.slice(0, 4) } : {}) } : null,
-    level: criteria.seniorityTerms.length ? { words: seniorTitle.slice(0, 2), miss: gates.seniority ? 0 : pctOf(P.seniority) } : null,
+    level: criteria.seniorityTerms.length ? { words: seniorTitle.slice(0, 2), miss: gates.seniority ? 0 : pctOf(P.seniority), ...(levelByPay ? { byPay: true } : {}) } : null,
     evidence: criteria.bodyEvidence.length ? { n: evidenceCount, of: EVIDENCE_MAX, words: bodyEvidenceHits.slice(0, 6), miss: pctOf((EVIDENCE_MAX - evidenceCount) * P.evidence) } : null,
     pay: salaryCounts ? { got: gates.salary, miss: 0 } : null,
     tools: (criteria.toolTerms || []).length ? { n: toolCount, of: TOOLS_MAX, words: toolHits.slice(0, 6) } : null,
@@ -14937,7 +14944,7 @@ function scoreParts(r) {
   return {
     main: null,
     title: { got: primary.length ? "primary" : related.length ? "related" : "", words: primary.length ? primary : related, miss: 0 },
-    level: { words: level, miss: 0 },
+    level: { words: level, miss: 0, ...(sig.includes("seniority implied by posted pay") ? { byPay: true } : {}) },
     evidence: { n: Math.min(evidence.length, EVIDENCE_MAX), of: EVIDENCE_MAX, words: evidence, miss: 0 },
     pay: sig.includes("posted salary meets minimum") ? { got: true, miss: 0 } : risks.includes("compensation unknown") ? { got: false, miss: 0 } : null,
     tools: tools.length ? { n: Math.min(tools.length, TOOLS_MAX), of: TOOLS_MAX, words: tools } : null,
@@ -14959,7 +14966,7 @@ function matchDetail(r) {
         ? `Function phrases: ${(t.functionWords || []).join(", ")}. The title isn't on your Primary or Related titles, so the job is scored without the title points.`
         : `The title isn't on your Primary or Related titles.${lost(t.miss)}`);
   }
-  if (p.level) out.push(p.level.words.length ? `Seniority word: ${p.level.words.join(", ")}.` : `No Seniority word in the title.${lost(p.level.miss)}`);
+  if (p.level) out.push(p.level.words.length ? `Seniority word: ${p.level.words.join(", ")}.` : p.level.byPay ? "No Seniority word in the title, but the posted pay reaches your salary minimum, so the level counts." : `No Seniority word in the title.${lost(p.level.miss)}`);
   if (p.evidence) out.push(p.evidence.n ? `Body evidence: ${p.evidence.words.join(", ")}.${lost(p.evidence.miss)}` : `None of your Body evidence phrases are in the description.${lost(p.evidence.miss)}`);
   if (p.pay) out.push(p.pay.got ? "Posted pay reaches your salary minimum." : "No pay found on the board or in the description. It doesn't count for or against the score.");
   if (p.tools && p.tools.n) out.push(`Tools you use: ${p.tools.words.join(", ")}. Bonus points.`);
@@ -15754,7 +15761,7 @@ function earnedCard(all, fmt) {
     const described = count(p => p.title?.described);
     if (described) add("Description match", described);
   }
-  if (scored("level")) add("Seniority word", count(p => p.level?.words?.length));
+  if (scored("level")) add("Seniority word or pay", count(p => p.level?.words?.length || p.level?.byPay));
   if (scored("evidence")) {
     add("At least one evidence phrase", count(p => p.evidence?.n > 0));
     add(`All ${EVIDENCE_MAX} evidence phrases`, count(p => p.evidence && Math.min(p.evidence.n, EVIDENCE_MAX) === EVIDENCE_MAX));
