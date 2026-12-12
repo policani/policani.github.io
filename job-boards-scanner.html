@@ -1333,7 +1333,7 @@
     .result-card table, .result-card thead, .result-card tbody { display:block; }
     .result-card thead tr { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:8px 10px; background:var(--raised); border-bottom:1px solid var(--divider); }
     .result-card thead th { padding:4px 9px; border:1px solid var(--line); border-radius:6px; }
-    .result-card thead th:nth-child(1), .result-card thead th:nth-child(9) { display:none; }
+    .result-card thead th:nth-child(8), .result-card thead th:nth-child(9) { display:none; }
     .result-card tbody tr { display:grid; grid-template-columns:62px minmax(0, 1fr) auto auto; grid-template-areas:"match company done link" "match role role role" "match loc pay age" "match travel travel travel"; gap:3px 12px; align-items:baseline; padding:10px 12px; border-bottom:1px solid var(--divider); }
     .result-card tbody tr:last-child { border-bottom:0; }
     .result-card tbody td { display:block; padding:0; border:0; min-width:0; }
@@ -2403,7 +2403,7 @@
   </div>
 </section>
 
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-11" translate="no">2026-12-11</time><span translate="no">.15</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-12" translate="no">2026-12-12</time><span translate="no">.1</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 
 <script>
@@ -15479,7 +15479,6 @@ function renderTable(found, title, target, emptyText) {
   tableSeen.set(target, keysNow);
   const rowClass = r => [isDone(r) && `is-done is-${markOf(r)}`, seenBefore && !seenBefore.has(resultKey(r)) && "is-arriving"].filter(Boolean).join(" ");
   const rows = sorted.map(r => `<tr data-job="${esc(resultKey(r))}"${rowClass(r) ? ` class="${rowClass(r)}"` : ""}>
-    <td class="done-cell c-done">${markButtons(r)}</td>
     <td class="nowrap c-match">${matchCell(r, target)}</td>
     <td class="nowrap c-age">${esc(formatAge(jobDate(r)) || "unknown")}${isNewJob(r) ? `<span class="tag tag-new" title="${esc(`Posted, or first seen on its board, within your New window (${newWindowHours} hours).`)}">New</span>` : ""}${isUpdatedJob(r) ? `<span class="tag tag-updated" title="${esc(`The board says this job was edited ${String(r.updatedAt).slice(0, 10)}, after it was posted ${String(r.posted || "").slice(0, 10)}.`)}">Updated</span>` : ""}${publishedLate(r) ? `<span class="tag tag-late" title="${esc(lateTip(r))}">Published late</span>` : ""}<br><span class="hint">${esc(String(jobDate(r) || "").slice(0, 10))}</span></td>
     <td class="c-company"><b translate="no"${companyLabel(r) !== r.company ? ` title="${esc(r.source)} board: ${esc(r.company)}"` : ""}>${esc(companyLabel(r))}</b><br><span class="hint">${FEED_RULES[r.source] ? `via <a href="${esc(r.sourceUrl || (/^https?:/i.test(r.url || "") && r.source !== "himalayas" ? r.url : FEED_RULES[r.source].site))}" target="_blank" rel="noreferrer">${esc(FEED_RULES[r.source].name)}</a>` : esc(r.source)}</span></td>
@@ -15487,10 +15486,10 @@ function renderTable(found, title, target, emptyText) {
     <td class="nowrap c-pay">${salaryCell(r)}</td>
     <td class="c-loc">${esc(remoteLabel(r.remote))}<br><span class="hint" translate="no">${esc(r.location || "")}</span>${riskTags(r)}</td>
     ${travelCell(r)}
+    <td class="done-cell c-done">${markButtons(r)}</td>
     <td class="c-link"><a href="${esc(applicationUrl(r))}" target="_blank" rel="noreferrer">Apply</a></td>
   </tr>`).join("");
   const head = [
-    '<th scope="col">Status</th>',
     sortHeader("Match", "match", target),
     sortHeader("Age", "age", target),
     sortHeader("Company", "company", target),
@@ -15498,6 +15497,7 @@ function renderTable(found, title, target, emptyText) {
     sortHeader("Salary", "salary", target),
     sortHeader("Location", "location", target),
     sortHeader("Travel", "travel", target),
+    '<th scope="col">Status</th>',
     sortHeader("Link", "link", target),
   ].join("");
   const sideways = $(target).querySelector(".table-scroll")?.scrollLeft || 0;
