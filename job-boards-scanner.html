@@ -2408,7 +2408,7 @@
   </div>
 </section>
 
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-12" translate="no">2026-12-12</time><span translate="no">.4</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-13" translate="no">2026-12-13</time><span translate="no">.1</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 
 <script>
@@ -10794,6 +10794,7 @@ const state = {
   newMain: new Set(),
   review: [],
   suppressed: [],
+  expiredFeedListings: new Set(),
   errors: [],
   sourceRuns: [],
   stats: {}
@@ -11593,7 +11594,10 @@ function parseSources(text) {
 }
 function ageHours(dateLike) {
   if (!dateLike) return Infinity;
-  const t = new Date(dateLike).getTime();
+  const raw = String(dateLike).trim();
+  // A date with no time could be any hour of that day: measure from its end.
+  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(raw);
+  const t = new Date(raw).getTime() + (dateOnly ? DAY_MS - 1 : 0);
   if (!Number.isFinite(t)) return Infinity;
   return Math.max(0, (Date.now() - t) / 3600000);
 }
@@ -11652,13 +11656,8 @@ function sortTable(target, key) {
   if (t) renderTable(t.list, t.title, target, t.emptyText);
 }
 function isFresh(dateLike, maxDays) {
-  if (!dateLike) return true;
-  const raw = String(dateLike).trim();
-  // A date with no time could be any hour of that day: measure from its end.
-  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(raw);
-  const t = new Date(raw).getTime() + (dateOnly ? 86400000 - 1 : 0);
-  if (!Number.isFinite(t)) return true;
-  return (Date.now() - t) / 86400000 <= maxDays;
+  const hours = ageHours(dateLike);
+  return !Number.isFinite(hours) || hours <= maxDays * 24;
 }
 // The scan drops postings outside Posted within on their date alone, so a board's fetcher skips
 // cleaning their descriptions. Same date string and test as processSource uses.
@@ -11666,7 +11665,7 @@ function bodyWanted(posted, ageDays) {
   return !(ageDays > 0) || isFresh(posted, ageDays);
 }
 function resultIsFresh(job, ageDays) {
-  return isFresh(job.rediscoveredAt || job.posted, ageDays) || newlyPublished(job);
+  return isFresh(job.posted || job.rediscoveredAt, ageDays) || newlyPublished(job);
 }
 function ageLabel(days) {
   const d = Number(days) || 0;
@@ -13568,7 +13567,7 @@ function employerHint(job) {
 }
 function sameEmployerRole(hint, copy, employer) {
   return hint.title === termNorm(employer.title) &&
-    (hint.company === employerNameKey(companyLabel(employer)) || hint.company === employerNameKey(employer.company)) &&
+    (hint.company === employerNameKey(employer.companyName) || hint.company === employerNameKey(employer.company)) &&
     comparableLocation(copy, employer) && Boolean(webPostingUrl(employer));
 }
 // Read only boards already enabled in this search. Resolve one named employer at a time through
@@ -13579,21 +13578,31 @@ function employerLookup(sources, criteria) {
   for (const src of sources) {
     if (!["ashby", "greenhouse", "lever", "recruitee", "bamboohr", "personio"].includes(src.platform) ||
         (src.platform === "lever" && norm(src.slug) === "jobgether")) continue;
-    const key = employerNameKey(src.slug);
-    if (!boards.has(key)) boards.set(key, []);
-    boards.get(key).push(src);
+    const keys = new Set([employerNameKey(src.slug)]);
+    // Greenhouse can append a number to its board token. Use the label to find candidates,
+    // then require the employer name from the ATS when the token itself doesn't match.
+    if (src.platform === "greenhouse" && /\d$/.test(src.slug)) {
+      keys.add(employerNameKey(companyLabel({ company: src.slug })));
+    }
+    for (const key of keys) {
+      if (!boards.has(key)) boards.set(key, []);
+      boards.get(key).push(src);
+    }
   }
   return async job => {
     const hint = employerHint(job);
     if (!hint) return null;
-    const sources = boards.get(hint.company) || [];
-    if (sources.length !== 1) return null;
-    const [src] = sources;
-    if (!checked.has(src)) {
-      checked.set(src, fetchSource(src, criteria, { ageDays: 0 }).catch(() => []));
+    const pending = (boards.get(hint.company) || []).map(src => {
+      if (!checked.has(src)) checked.set(src, fetchSource(src, criteria, { ageDays: 0 }).catch(() => []));
+      return checked.get(src);
+    });
+    const matches = new Map();
+    for (const rows of await Promise.all(pending)) {
+      for (const row of rows) {
+        if (!isIntermediary(row) && sameEmployerRole(hint, job, row)) matches.set(postingIdentity(row), row);
+      }
     }
-    const matches = (await checked.get(src)).filter(row => !isIntermediary(row) && sameEmployerRole(hint, job, row));
-    return matches.length === 1 ? matches[0] : null;
+    return matches.size === 1 ? matches.values().next().value : null;
   };
 }
 // The check that screened a job out (its stop), and the scan counter it adds to.
@@ -14207,6 +14216,7 @@ function resetState() {
   state.review = [];
   state.suppressed = [];
   state.suppressedAt = new Map();
+  state.expiredFeedListings.clear();
   state.errors = [];
   state.sourceRuns = [];
   state.stats = {
@@ -14235,10 +14245,10 @@ function resetState() {
   clearLog();
   updateProgress(0, 0, "Idle");
 }
-async function processSource(src, settings, criteria, findEmployer) {
+async function processSource(src, settings, criteria, findEmployer, postedWithin = settings.ageDays) {
   const label = `${src.platform}/${src.slug}`;
   const localStats = { titleMatched: 0, titleRouted: 0, bodyHydrated: 0 };
-  const result = { main: [], review: [], suppressed: [], sourceRun: null, error: null, sourceIssue: false };
+  const result = { main: [], review: [], suppressed: [], expiredFeedListings: [], sourceRun: null, error: null, sourceIssue: false };
   try {
     const jobs = await fetchSource(src, criteria, settings);
     const sourceRun = {
@@ -14255,24 +14265,29 @@ async function processSource(src, settings, criteria, findEmployer) {
       suppressed: 0
     };
     for (const job of jobs) {
-      if (!isFresh(job.posted, settings.ageDays) && !newlyPublished(job)) {
+      if (!resultIsFresh(job, postedWithin)) {
         sourceRun.stale++;
         continue;
       }
-      sourceRun.analyzed++;
       const intermediate = findEmployer && isIntermediary(job);
       let q = analyzeJob(job, settings, criteria, intermediate ? {} : localStats);
       if (intermediate) {
         const employer = q.bucket !== "suppressed" || ((q.stop === "place" || q.stop === "pay" || q.stop === "score") && q.titleMatch) ? await findEmployer(job) : null;
-        // Score the employer's own posting and retain its original date. A recent listing on
-        // a feed can surface an older, still-open requisition under Posted within.
+        // The employer's posting date governs a verified match. A fresh feed listing
+        // must not let an expired posting back into the results.
+        if (employer && !resultIsFresh(employer, postedWithin)) {
+          sourceRun.stale++;
+          result.expiredFeedListings.push(postingIdentity(job));
+          continue;
+        }
         const original = employer ? {
           ...employer,
-          rediscoveredAt: job.posted || employer.posted,
+          rediscoveredAt: employer.posted ? undefined : job.posted,
           replacedListing: postingIdentity(job)
         } : job;
         q = analyzeJob(original, settings, criteria, localStats);
       }
+      sourceRun.analyzed++;
       if (q.bucket === "main") result.main.push(q);
       else if (q.bucket === "review") result.review.push(q);
       else result.suppressed.push(q);
@@ -14304,6 +14319,7 @@ function mergeSourceResult(result) {
     state.stats.titleMatched += run.titleMatched;
     state.stats.titleRouted += run.titleRouted;
     state.stats.bodyHydrated += run.bodyHydrated;
+    for (const key of result.expiredFeedListings) state.expiredFeedListings.add(key);
     state.main.push(...result.main);
     state.review.push(...result.review);
     // Screened-out jobs are deduplicated as they arrive, keeping the best-scored copy, so the
@@ -14560,7 +14576,7 @@ async function runScout(criteria, interactive) {
   };
   scanNation = nationOf(settings.locationCountry);
   const searchScope = textFingerprint(JSON.stringify([{ ...settings, ageDays: chosenAge }, { ...criteria, sources: $("sourceList").value }]));
-  const earlier = visibleCandidates();
+  const earlier = visibleCandidates(undefined, HELD_MAX_DAYS);
   const earlierCount = earlier.main.length + earlier.review.length;
   const settingsChanged = Boolean(state.searchScope) && searchScope !== state.searchScope;
   const held = state.heldCandidates || [];
@@ -14658,7 +14674,7 @@ async function runScout(criteria, interactive) {
         result = queue.gaveUp(src.platform)
           ? { main: [], review: [], suppressed: [], error: null, sourceIssue: true,
               sourceRun: { source: label, status: "unavailable", error: "HTTP 429 (skipped: the platform kept refusing requests)" } }
-          : await processSource(src, boardSettings(src), criteria, findEmployer);
+          : await processSource(src, boardSettings(src), criteria, findEmployer, chosenAge);
       } finally { queue.release(src); }
       // A source cut off by Stop is incomplete, not broken: drop it rather than log an error.
       if (stopSignal.aborted) break;
@@ -14758,7 +14774,7 @@ function saveFoundJobs(force = false) {
   const now = Date.now();
   if (!force && now - foundJobsSavedAt < 60000) return;
   foundJobsSavedAt = now;
-  const { main, review } = visibleCandidates();
+  const { main, review } = visibleCandidates(undefined, HELD_MAX_DAYS);
   const pack = jobs => JSON.stringify({ scope: state.searchScope || "", savedAt: now, main: jobs(main), review: jobs(review), held: jobs(state.heldCandidates || []) });
   // Too large even without descriptions: results stay on the page until it closes.
   boardChecks.put("found", pack(list => list), () => boardChecks.put("found", pack(list => list.map(job => ({ ...job, body: "" })))));
@@ -14849,9 +14865,11 @@ function uniqueCandidates(main, review) {
   const mainRows = new Set(main);
   return { main: survivors.filter(row => mainRows.has(row)), review: survivors.filter(row => !mainRows.has(row)) };
 }
-function visibleCandidates(current = uniqueCandidates(state.main, state.review)) {
+function visibleCandidates(current, ageDays = Number($("ageDays").value) || HELD_MAX_DAYS) {
   const { main, review, previousCandidates } = state;
-  if (!previousCandidates) return current;
+  const eligible = job => resultIsFresh(job, ageDays) && !state.expiredFeedListings.has(postingIdentity(job));
+  if (!previousCandidates && current) return { main: current.main.filter(eligible), review: current.review.filter(eligible) };
+  if (!previousCandidates) return uniqueCandidates(main.filter(eligible), review.filter(eligible));
   // A job this search found again, or now screens out, replaces its earlier record.
   // A job a feed no longer lists is dropped.
   const freshKeys = new Set();
@@ -14859,9 +14877,9 @@ function visibleCandidates(current = uniqueCandidates(state.main, state.review))
     freshKeys.add(postingIdentity(job));
     if (job.replacedListing) freshKeys.add(job.replacedListing);
   }
-  const keep = job => !freshKeys.has(postingIdentity(job)) && !freshKeys.has(job.replacedListing) &&
+  const keep = job => eligible(job) && !freshKeys.has(postingIdentity(job)) && !freshKeys.has(job.replacedListing) &&
     !(feedListed.has(job.source) && !feedListed.get(job.source).has(job.url));
-  return uniqueCandidates([...main, ...previousCandidates.main.filter(keep)], [...review, ...previousCandidates.review.filter(keep)]);
+  return uniqueCandidates([...main.filter(eligible), ...previousCandidates.main.filter(keep)], [...review.filter(eligible), ...previousCandidates.review.filter(keep)]);
 }
 // One Review Queue. Under the default Match sort, close matches (the title matched a Primary or
 // Related title) list first, then other roles (title on neither list, here on description phrases).
