@@ -1029,6 +1029,13 @@
     list-style:none;
   }
   summary::-webkit-details-marker { display:none; }
+  /* A grouped row's postings, like a conversation: collapsed to one line until opened. */
+  details.dup-group { border-top:0; padding:0; margin:4px 0 0; font-weight:400; }
+  details.dup-group > summary { display:inline; font-size:12px; font-weight:700; }
+  details.dup-group > summary::before { content:"\25B8\00A0"; }
+  details.dup-group[open] > summary::before { content:"\25BE\00A0"; }
+  .dup-list { margin:4px 0 0; padding:0 0 0 14px; font-size:12px; color:var(--muted); }
+  .dup-list li { margin:2px 0; }
   .log {
     height:190px;
     overflow:auto;
@@ -2408,7 +2415,7 @@
   </div>
 </section>
 
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-17" translate="no">2026-12-17</time><span translate="no">.1</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-19" translate="no">2026-12-19</time><span translate="no">.1</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 
 <script>
@@ -2860,8 +2867,15 @@ UI_STRINGS.push(
   ["{#0} cleared", "{0} effacées", "{0} borradas"],
   ["1 cleared", "1 effacée", "1 borrada"],
   ["Build", "Version", "Versión"],
-  ["Possible duplicate", "Doublon possible", "Posible duplicado"],
-  ["Same requisition", "Même réquisition", "Misma requisición"],
+  ["Also posted by Jobgether", "Aussi publiée par Jobgether", "También publicada por Jobgether"],
+  ["Posted in {#0} locations", "Publiée dans {0} lieux", "Publicada en {0} ubicaciones"],
+  ["Posted {#0} times", "Publiée {0} fois", "Publicada {0} veces"],
+  ["Same requisition, {#0} postings", "Même réquisition, {0} annonces", "Misma requisición, {0} anuncios"],
+  ["Same job, {#0} postings", "Même offre, {0} annonces", "Misma oferta, {0} anuncios"],
+  ["Separate opening: different requisition", "Poste distinct : réquisition différente", "Vacante distinta: requisición diferente"],
+  ["Separate opening: different pay", "Poste distinct : rémunération différente", "Vacante distinta: salario diferente"],
+  ["Separate opening: different location", "Poste distinct : lieu différent", "Vacante distinta: ubicación diferente"],
+  ["Separate opening: different description", "Poste distinct : description différente", "Vacante distinta: descripción diferente"],
   ["Exported 1 job to CSV. Jobs marked Applied or Hidden, or cleared, are left out.", "1 offre exportée en CSV. Les offres marquées Postulé ou Masquée, ou effacées, sont exclues.", "1 oferta exportada a CSV. Se excluyen las ofertas marcadas como Postulado u Oculta, o borradas."],
   ["Exported {#0} jobs to CSV. Jobs marked Applied or Hidden, or cleared, are left out.", "{0} offres exportées en CSV. Les offres marquées Postulé ou Masquée, ou effacées, sont exclues.", "{0} ofertas exportadas a CSV. Se excluyen las ofertas marcadas como Postulado u Oculta, o borradas."],
   ["Cleared {#0} jobs from {1}. Jobs found from now on still show up.", "{0} offres effacées de {1}. Les offres trouvées à partir de maintenant s'affichent quand même.", "{0} ofertas borradas de {1}. Las ofertas encontradas a partir de ahora siguen apareciendo."],
@@ -13567,6 +13581,9 @@ function employerHint(job) {
     const title = String(job.title || "").match(/^(.{2,80}?)\s*[-–—]\s+(.+)$/);
     const named = String(job.body || "").slice(0, 240).match(/\bon behalf of (?!an? |our |the )([^.,:;!?]{2,80})[.,:;!?]/i);
     if (named) return { company: employerNameKey(named[1]), title: termNorm(job.title) };
+    // Most copies hide the employer ("on behalf of a partner company"). A hyphen in those titles is
+    // part of the job title, as in "GMP Technical Writer - Pharmaceutical", not an employer name.
+    if (/\b(?:on behalf of (?:a|our) partner|our partner is)\b/i.test(String(job.body || "").slice(0, 400))) return null;
     return title ? { company: employerNameKey(title[1]), title: termNorm(title[2]) } : null;
   }
   const company = employerNameKey(companyLabel(job));
@@ -14380,7 +14397,7 @@ function trackMainMatches(jobs) {
   let changed = false;
   let foundNew = false;
   for (const job of jobs) {
-    const rows = job.alternatePosting ? [job, job.alternatePosting] : [job];
+    const rows = jobPostings(job);
     const lastSeen = rows.some(row => seenMainMatches.has(postingIdentity(row)) || seenMainMatches.has(resultKey(row)));
     // A job marked Applied or Hidden is never new, even when a repost gives it a new posting ID or reorders its
     // places: it stays hidden, so it must not chime (Marco, 2026-12-11).
@@ -14709,8 +14726,7 @@ async function runScout(criteria, interactive) {
       let foundNew = false;
       if (result.main.length) {
         const incoming = new Set(result.main.map(postingIdentity));
-        const grouped = displayCandidates().main.filter(row => incoming.has(postingIdentity(row)) ||
-          (row.alternatePosting && incoming.has(postingIdentity(row.alternatePosting))));
+        const grouped = displayCandidates().main.filter(row => jobPostings(row).some(p => incoming.has(postingIdentity(p))));
         foundNew = trackMainMatches(grouped);
       }
       firstSeen.note(result.main, true);
@@ -14898,84 +14914,200 @@ function visibleCandidates(current, ageDays = Number($("ageDays").value) || HELD
   return uniqueCandidates([...main.filter(eligible), ...previousCandidates.main.filter(keep)], [...review.filter(eligible), ...previousCandidates.review.filter(keep)]);
 }
 // Keep the source records independent for rescoring, retention and settings changes. Group them
-// only after both postings have passed the current filters.
+// only after each posting has passed the current filters. A group is one job: the same opening
+// on two boards, one opening posted once per location on its own board, a repost, or a feed copy.
 const duplicateEvidence = new WeakMap();
 function duplicateDetails(job) {
   if (duplicateEvidence.has(job)) return duplicateEvidence.get(job);
   const body = String(job.body || "");
   const req = String(job.requisitionId || body.match(/\b(?:requisition\s*(?:id|number|#)|req\s*#)\s*[:#]?\s*([a-z\d][a-z\d_-]{2,39})\b/i)?.[1] || "").trim();
+  const description = termNorm(body);
   const details = {
     req: /\d/.test(req) ? req.toUpperCase() : "",
-    description: termNorm(body),
+    description,
     employer: employerNameKey(companyLabel(job)),
     title: termNorm(job.title),
+    // Sr. and Senior, or a "(Remote)" suffix, don't make a different job.
+    titleKey: termNorm(String(job.title || "").replace(/\bsr\.?(?=\s|$|,)/gi, "senior").replace(/\bjr\.?(?=\s|$|,)/gi, "junior"))
+      .replace(/\b(?:remote|hybrid|onsite|on site|in office|united states|usa|us)\b/g, " ").replace(/\s+/g, " ").trim(),
+    runs: null,
   };
   duplicateEvidence.set(job, details);
   return details;
 }
+// Share of five-word runs two descriptions have in common, or null when either is too short to
+// tell. Boards and feeds reformat the same text, so an exact comparison misses most copies.
+const DUPLICATE_TEXT_SHARE = 0.9;
+function descriptionRuns(details) {
+  if (!details.runs) {
+    const w = details.description.split(" ").filter(Boolean);
+    details.runs = new Set();
+    for (let i = 0; i + 5 <= w.length; i++) details.runs.add(w.slice(i, i + 5).join(" "));
+  }
+  return details.runs;
+}
+function sharedText(left, right) {
+  if (left.description.length >= 240 && left.description === right.description) return 1;
+  const a = descriptionRuns(left), b = descriptionRuns(right);
+  if (a.size < 40 || b.size < 40) return null;
+  let both = 0;
+  for (const run of a.size < b.size ? a : b) if ((a.size < b.size ? b : a).has(run)) both++;
+  return both / (a.size + b.size - both);
+}
+function samePay(a, b) {
+  const near = (x, y) => Math.abs((Number(x) || 0) - (Number(y) || 0)) <= Math.max(1, 0.01 * Math.max(Number(x) || 0, Number(y) || 0));
+  return near(a.comp.low, b.comp.low) && near(a.comp.high, b.comp.high) &&
+    (a.comp.currency || "USD") === (b.comp.currency || "USD");
+}
+function postedApartDays(a, b) {
+  const x = Date.parse(jobDate(a) || ""), y = Date.parse(jobDate(b) || "");
+  return Number.isFinite(x) && Number.isFinite(y) ? Math.abs(x - y) / DAY_MS : Infinity;
+}
+// "requisition", "description" (two boards), "locations" (one board, one posting per place),
+// "repost" (one board, same place), or "" for separate openings.
 function duplicateMatch(a, b) {
-  if (a.source === b.source) return "";
   const left = duplicateDetails(a), right = duplicateDetails(b);
-  if (left.req && right.req) return left.req === right.req ? "requisition" : "";
-  if (left.description.length < 240 || left.description !== right.description) return "";
+  if (left.req && right.req && left.req !== right.req) return "";
+  if (a.comp && b.comp && !samePay(a, b)) return "";
+  const sameBoard = a.source === b.source;
+  if (left.req && left.req === right.req && !sameBoard) return "requisition";
+  const text = sharedText(left, right);
+  if (text === null || text < DUPLICATE_TEXT_SHARE) return left.req && left.req === right.req ? "requisition" : "";
+  // One board can post an opening once per city or country. Same text and pay make it one job,
+  // shown with every place it was posted.
+  if (sameBoard) return postingLocations(a) === postingLocations(b) ? "repost" : "locations";
   // A country-wide remote label can coexist with a US city list. Distinct regions, countries
   // and work arrangements still require the shared requisition ID.
   const usRemote = (country, cities) => country.remote === "remote" && cities.remote === "remote" &&
     postingLocation(country) === "usa" && locationCountryVerdict(cities.location) === "us";
   if (!comparableLocation(a, b) && !comparableLocation(b, a) && !usRemote(a, b) && !usRemote(b, a)) return "";
-  if (a.comp && b.comp && (a.comp.low !== b.comp.low || a.comp.high !== b.comp.high ||
-      (a.comp.currency || "USD") !== (b.comp.currency || "USD"))) return "";
   return "description";
+}
+// Jobgether reposts a partner's job without the employer's name and rewrites its description.
+// Its copy is the employer's job when the title and posted pay are the same, the work
+// arrangement agrees, and the two were posted within a week of each other.
+function feedRepostMatch(feed, employer) {
+  if (!isJobgether(feed) || isIntermediary(employer)) return "";
+  const hint = employerHint(feed);
+  if (hint && hint.company !== duplicateDetails(employer).employer) return "";
+  if (duplicateDetails(feed).titleKey !== duplicateDetails(employer).titleKey) return "";
+  if (!feed.comp || !employer.comp || !samePay(feed, employer)) return "";
+  if (feed.remote !== employer.remote || postedApartDays(feed, employer) > 7) return "";
+  return "feed";
 }
 function postingDetailScore(job) {
   return Number(Boolean(job.comp?.low && job.comp?.high)) * 2 + Number(job.comp?.from === "field") +
     Number(Boolean(postingLocation(job))) * 2 + Number(Boolean(job.secondaryLocations?.length)) +
-    Number(Boolean(job.body));
+    Number(Boolean(job.body)) + Number(!isIntermediary(job)) * 4;
+}
+// Every posting a grouped row stands for, its own first.
+function jobPostings(job) {
+  return job?.alternatePostings?.length ? [job, ...job.alternatePostings] : [job];
+}
+// What the separate openings with one employer and title differ in, for the row's note.
+function openingDifference(a, b) {
+  const left = duplicateDetails(a), right = duplicateDetails(b);
+  if (left.req && right.req && left.req !== right.req) return "requisition";
+  if (a.comp && b.comp && !samePay(a, b)) return "pay";
+  const text = sharedText(left, right);
+  if (text !== null && text < DUPLICATE_TEXT_SHARE) return "description";
+  if (a.remote !== b.remote || postingLocations(a) !== postingLocations(b)) return "location";
+  return "description";
 }
 function groupCandidates({ main, review }) {
   const listings = [...main, ...review];
-  const byRole = new Map(), matches = new Map(), mainRows = new Set(main);
+  const mainRows = new Set(main);
+  const byRole = new Map(), anonymous = [];
   for (const job of listings) {
-    if (isIntermediary(job) || !job.source || !webPostingUrl(job)) continue;
-    const { employer, title } = duplicateDetails(job);
-    if (!employer || employer === "unknown" || !title) continue;
-    const key = `${employer}|${title}`;
+    if (!job.source || !webPostingUrl(job)) continue;
+    if (isJobgether(job)) { anonymous.push(job); continue; }
+    if (isIntermediary(job)) continue;
+    const { employer, titleKey } = duplicateDetails(job);
+    if (!employer || employer === "unknown" || !titleKey) continue;
+    const key = `${employer}|${titleKey}`;
     if (!byRole.has(key)) byRole.set(key, []);
     byRole.get(key).push(job);
   }
+  // Join matching postings into groups. Two groups never join when they hold different
+  // requisition numbers, so a posting with none can't bridge two openings.
+  const parent = new Map(), reqs = new Map(), how = new Map();
+  const root = job => { while (parent.get(job) !== job) job = parent.get(job); return job; };
+  const add = job => { if (!parent.has(job)) { parent.set(job, job); reqs.set(job, new Set(duplicateDetails(job).req ? [duplicateDetails(job).req] : [])); how.set(job, new Set()); } };
+  const join = (a, b, match) => {
+    const x = root(a), y = root(b);
+    if (x === y) { how.get(x).add(match); return; }
+    const rx = reqs.get(x), ry = reqs.get(y);
+    if (rx.size && ry.size && ![...rx].some(r => ry.has(r))) return;
+    parent.set(y, x);
+    for (const r of ry) rx.add(r);
+    for (const m of how.get(y)) how.get(x).add(m);
+    how.get(x).add(match);
+  };
   for (const rows of byRole.values()) {
+    if (rows.length < 2) continue;
+    rows.forEach(add);
     for (let i = 0; i < rows.length; i++) {
       for (let j = i + 1; j < rows.length; j++) {
-        const job = rows[i], other = rows[j];
-        const match = duplicateMatch(job, other);
-        if (!match) continue;
-        for (const [a, b] of [[job, other], [other, job]]) {
-          if (!matches.has(a)) matches.set(a, []);
-          matches.get(a).push({ job: b, match });
-        }
+        const match = duplicateMatch(rows[i], rows[j]);
+        if (match) join(rows[i], rows[j], match);
       }
     }
   }
-  // A same-title vacancy with more than one possible counterpart stays individually visible.
-  // Use one result per pair, retaining the eligibility, score and link from the same source.
-  const grouped = { main: [], review: [] }, used = new Set();
-  for (const job of listings) {
-    if (used.has(job)) continue;
-    const paired = matches.get(job);
-    const alt = paired?.length === 1 ? paired[0] : null;
-    let preferred = job, row = job;
-    if (alt && matches.get(alt.job).length === 1) {
-      used.add(alt.job);
-      const order = Number(mainRows.has(job)) - Number(mainRows.has(alt.job)) ||
-        postingDetailScore(job) - postingDetailScore(alt.job) ||
-        (Number(job.score) || 0) - (Number(alt.job.score) || 0) ||
-        postingIdentity(job).localeCompare(postingIdentity(alt.job));
-      if (order < 0) preferred = alt.job;
-      row = { ...preferred, alternatePosting: preferred === job ? alt.job : job, duplicateMatch: alt.match };
+  // A feed copy joins only when exactly one employer job matches it.
+  if (anonymous.length) {
+    const byTitle = new Map();
+    for (const rows of byRole.values()) for (const job of rows) {
+      const k = duplicateDetails(job).titleKey;
+      if (!byTitle.has(k)) byTitle.set(k, []);
+      byTitle.get(k).push(job);
     }
+    for (const feed of anonymous) {
+      const hits = (byTitle.get(duplicateDetails(feed).titleKey) || []).filter(job => feedRepostMatch(feed, job));
+      hits.forEach(add);
+      const groups = new Set(hits.map(root));
+      if (groups.size !== 1) continue;
+      add(feed);
+      join(hits[0], feed, "feed");
+    }
+  }
+  const members = new Map();
+  for (const job of listings) {
+    if (!parent.has(job)) continue;
+    const r = root(job);
+    if (!members.has(r)) members.set(r, []);
+    members.get(r).push(job);
+  }
+  // One row per group: the posting with the best eligibility, detail and score leads it.
+  const order = (a, b) => Number(mainRows.has(b)) - Number(mainRows.has(a)) ||
+    postingDetailScore(b) - postingDetailScore(a) || (Number(b.score) || 0) - (Number(a.score) || 0) ||
+    postingIdentity(a).localeCompare(postingIdentity(b));
+  const rowOf = new Map(), grouped = { main: [], review: [] };
+  for (const job of listings) {
+    if (rowOf.has(job)) continue;
+    const group = parent.has(job) ? members.get(root(job)) : null;
+    if (!group || group.length < 2) {
+      rowOf.set(job, job);
+      grouped[mainRows.has(job) ? "main" : "review"].push(job);
+      continue;
+    }
+    const [preferred, ...others] = [...group].sort(order);
+    const matches = how.get(root(job));
+    const row = { ...preferred, alternatePostings: others, alternatePosting: others[0],
+      duplicateMatch: ["requisition", "description", "locations", "repost", "feed"].find(m => matches.has(m)) || "description" };
+    for (const member of group) rowOf.set(member, row);
     grouped[mainRows.has(preferred) ? "main" : "review"].push(row);
   }
-  return grouped;
+  // Rows left with the same employer and title are separate openings; say what differs. Notes go
+  // on copies so the saved postings stay unchanged.
+  const notes = new Map();
+  for (const rows of byRole.values()) {
+    const shown = [...new Set(rows.map(job => rowOf.get(job)).filter(Boolean))];
+    if (shown.length < 2) continue;
+    for (const row of shown) notes.set(row, openingDifference(row, shown.find(x => x !== row)));
+  }
+  if (!notes.size) return grouped;
+  const noted = row => notes.has(row) ? { ...row, separateOpening: notes.get(row) } : row;
+  return { main: grouped.main.map(noted), review: grouped.review.map(noted) };
 }
 function displayCandidates(found = visibleCandidates()) {
   return groupCandidates(withinTravelLimit(found));
@@ -15294,10 +15426,10 @@ function postingMark(job) {
   }
   return markLoose.get(looseDoneKey(key)) || "";
 }
+// A grouped row is one job: Applied on any of its postings wins, then Hidden on any.
 function markOf(job) {
-  const own = postingMark(job);
-  const alternate = job?.alternatePosting && postingMark(job.alternatePosting);
-  return own === "applied" || alternate === "applied" ? "applied" : own || alternate || "";
+  const marks = jobPostings(job).map(postingMark);
+  return marks.includes("applied") ? "applied" : marks.find(Boolean) || "";
 }
 function isMarkedJob(job) { return Boolean(markOf(job)); }
 // Every mark as [key, marked at], Applied and Hidden together: Analytics counts both as handled.
@@ -15430,7 +15562,7 @@ function setMark(key, mark, label, button) {
   const job = table ? ((state.tables || {})[table.id]?.list || []).find(r => resultKey(r) === key) : null;
   userWork.changed();
   unmark(key);
-  if (job?.alternatePosting) unmark(resultKey(job.alternatePosting));
+  for (const other of job?.alternatePostings || []) unmark(resultKey(other));
   if (mark === "applied") appliedJobs.set(key, job ? appliedRecord(job) : { at: Date.now() });
   else if (mark === "hidden") hiddenJobs.set(key, { at: Date.now(), posted: job ? postedMs(job) : 0 });
   saveMarks();
@@ -15611,8 +15743,7 @@ function clearList(target) {
   const jobs = notCleared(list, state.tables?.[target]?.list || []);
   if (!list || !jobs.length) return;
   const now = Date.now();
-  const keys = [...new Set(jobs.flatMap(job => job.alternatePosting
-    ? [resultKey(job), resultKey(job.alternatePosting)] : [resultKey(job)]))];
+  const keys = [...new Set(jobs.flatMap(job => jobPostings(job).map(resultKey)))];
   for (const key of keys) clearedJobs[list].set(key, now);
   saveCleared();
   userWork.changed();
@@ -15643,17 +15774,34 @@ function markButtons(r) {
 function postingLocations(job) {
   return [...new Set([job.location, ...(job.secondaryLocations || [])].filter(Boolean))].join("; ");
 }
-function alternatePostingDetails(job) {
-  const other = job.alternatePosting;
-  if (!other) return "";
-  const location = postingLocations(other);
-  return `<br><span class="hint"><span translate="no">${esc(other.source)}</span> · ${esc(remoteLabel(other.remote))}${location ? ` · <span translate="no">${esc(location)}</span>` : ""}</span>`;
+function postingSourceName(job) {
+  return isJobgether(job) ? "Jobgether" : FEED_RULES[job.source]?.name || PLATFORM_NAMES[job.source] || job.source || "";
 }
-function alternateSalary(job) {
-  const other = job.alternatePosting, pay = other?.comp;
-  if (!pay || (job.comp?.low === pay.low && job.comp?.high === pay.high && job.comp?.currency === pay.currency)) return "";
-  return `<br><span class="hint" translate="no">${esc(other.source)}</span> ${salaryCell(other)}`;
+// The one-line summary of a grouped row: where the same job was posted.
+function groupSummary(job) {
+  const postings = jobPostings(job);
+  if (job.duplicateMatch === "feed" && postings.length === 2) return "Also posted by Jobgether";
+  if (new Set(postings.map(postingSourceName)).size === 1) {
+    const places = new Set(postings.map(postingLocations)).size;
+    return places > 1 ? `Posted in ${places} locations` : `Posted ${postings.length} times`;
+  }
+  return job.duplicateMatch === "requisition" ? `Same requisition, ${postings.length} postings` : `Same job, ${postings.length} postings`;
 }
+// Every posting of a grouped row, each with its board, place, pay and link.
+function groupDetails(job) {
+  if (!job.alternatePostings?.length) return "";
+  const items = jobPostings(job).map(p => {
+    const location = postingLocations(p), pay = p.comp?.display || "";
+    return `<li><span translate="no">${esc(postingSourceName(p))}</span> · ${esc(remoteLabel(p.remote))}${location ? ` · <span translate="no">${esc(location)}</span>` : ""}${pay ? ` · <span translate="no">${esc(pay)}</span>` : ""} · <a href="${esc(applicationUrl(p))}" target="_blank" rel="noreferrer">Apply</a></li>`;
+  }).join("");
+  return `<details class="dup-group"><summary>${esc(groupSummary(job))}</summary><ul class="dup-list">${items}</ul></details>`;
+}
+const SEPARATE_OPENING_NOTES = {
+  requisition: "Separate opening: different requisition",
+  pay: "Separate opening: different pay",
+  location: "Separate opening: different location",
+  description: "Separate opening: different description",
+};
 const tableHtml = new Map();
 const tableSeen = new Map();
 function renderTable(found, title, target, emptyText) {
@@ -15688,12 +15836,12 @@ function renderTable(found, title, target, emptyText) {
     <td class="nowrap c-match">${matchCell(r, target)}</td>
     <td class="nowrap c-age">${esc(formatAge(jobDate(r)) || "unknown")}${isNewJob(r) ? `<span class="tag tag-new" title="${esc(`Posted, or first seen on its board, within your New window (${newWindowHours} hours).`)}">New</span>` : ""}${isUpdatedJob(r) ? `<span class="tag tag-updated" title="${esc(`The board says this job was edited ${String(r.updatedAt).slice(0, 10)}, after it was posted ${String(r.posted || "").slice(0, 10)}.`)}">Updated</span>` : ""}${publishedLate(r) ? `<span class="tag tag-late" title="${esc(lateTip(r))}">Published late</span>` : ""}<br><span class="hint">${esc(String(jobDate(r) || "").slice(0, 10))}</span></td>
     <td class="c-company"><b translate="no"${companyLabel(r) !== r.company ? ` title="${esc(r.source)} board: ${esc(r.company)}"` : ""}>${esc(companyLabel(r))}</b><br><span class="hint">${FEED_RULES[r.source] ? `via <a href="${esc(r.sourceUrl || (/^https?:/i.test(r.url || "") && r.source !== "himalayas" ? r.url : FEED_RULES[r.source].site))}" target="_blank" rel="noreferrer">${esc(FEED_RULES[r.source].name)}</a>` : esc(r.source)}</span></td>
-    <td class="c-role"><span translate="no">${esc(r.title)}</span>${r.alternatePosting ? `<br><span class="hint">${r.duplicateMatch === "requisition" ? "Same requisition" : "Possible duplicate"}</span>` : ""}</td>
-    <td class="nowrap c-pay">${salaryCell(r)}${alternateSalary(r)}</td>
-    <td class="c-loc">${esc(remoteLabel(r.remote))}<br><span class="hint" translate="no">${esc(postingLocations(r))}</span>${riskTags(r)}${alternatePostingDetails(r)}</td>
+    <td class="c-role"><span translate="no">${esc(r.title)}</span>${groupDetails(r)}${r.separateOpening ? `<br><span class="hint">${esc(SEPARATE_OPENING_NOTES[r.separateOpening])}</span>` : ""}</td>
+    <td class="nowrap c-pay">${salaryCell(r)}</td>
+    <td class="c-loc">${esc(remoteLabel(r.remote))}<br><span class="hint" translate="no">${esc(postingLocations(r))}</span>${riskTags(r)}</td>
     ${travelCell(r)}
     <td class="done-cell c-done">${markButtons(r)}</td>
-    <td class="c-link"><a href="${esc(applicationUrl(r))}" target="_blank" rel="noreferrer">Apply</a>${r.alternatePosting ? `<br><a href="${esc(applicationUrl(r.alternatePosting))}" target="_blank" rel="noreferrer">${esc(r.alternatePosting.source)}</a>` : ""}</td>
+    <td class="c-link"><a href="${esc(applicationUrl(r))}" target="_blank" rel="noreferrer">Apply</a></td>
   </tr>`).join("");
   const head = [
     sortHeader("Match", "match", target),
@@ -16203,7 +16351,7 @@ function exportCsv() {
     "Salary Range High", "Salary Range Display", "Pay Source", "Full job description text",
     "Apply URL", "Source", "Posted Date", "First Seen On Board", "Edited On Board", "Match Score", "Confidence",
     "Travel", "Travel Wording", "Body Evidence Terms", "Risk Flags", "Review or Suppression Reason",
-    "Alternate URL", "Alternate Source", "Alternate Location", "Alternate Work Arrangement", "Alternate Salary"
+    "Other Posting URLs", "Other Posting Sources", "Other Posting Locations", "Other Posting Work Arrangements", "Other Posting Salaries"
   ];
   const lines = [headers.map(csvCell).join(",")];
   rows.forEach((r, i) => lines.push([
@@ -16229,11 +16377,8 @@ function exportCsv() {
     (r.signals || []).join("; "),
     (r.risks || []).join("; "),
     r.reason || "",
-    r.alternatePosting ? applicationUrl(r.alternatePosting) : "",
-    r.alternatePosting?.source || "",
-    r.alternatePosting ? postingLocations(r.alternatePosting) : "",
-    r.alternatePosting ? remoteLabel(r.alternatePosting.remote) : "",
-    r.alternatePosting?.comp?.display || ""
+    ...[applicationUrl, postingSourceName, postingLocations, p => remoteLabel(p.remote), p => p.comp?.display || ""]
+      .map(field => (r.alternatePostings || []).map(field).join(" | "))
   ].map(csvCell).join(",")));
   const blob = new Blob(["\ufeff" + lines.join("\r\n")], { type:"text/csv;charset=utf-8" });
   const url = URL.createObjectURL(blob);
