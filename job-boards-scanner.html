@@ -3,10 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Job Boards Scanner | Marco Policani</title>
-<meta name="description" content="Free browser tool that finds and ranks jobs from employer job boards in the United States, Canada or Mexico. Works in English, French or Spanish.">
+<title>Job Boards Scanner | Search and Rank Public Employer Jobs</title>
+<meta name="description" content="Scan public employer job boards from one browser tab. Filter by role, remote work, salary and posting age. Read and export matches without an account.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://policani.net/job-boards-scanner.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Job Boards Scanner | Search and Rank Public Employer Jobs">
+<meta property="og:description" content="Scan public employer job boards from one browser tab. Filter by role, remote work, salary and posting age. Read and export matches without an account.">
+<meta property="og:url" content="https://policani.net/job-boards-scanner.html">
+<meta property="og:image" content="https://policani.net/assets/job-boards-scanner-screenshot.webp">
+<meta property="og:image:alt" content="Job Boards Scanner showing scan progress and ranked employer postings">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Job Boards Scanner | Search and Rank Public Employer Jobs">
+<meta name="twitter:description" content="Filter and rank public employer postings, read and copy job briefs, and export a shortlist from your browser.">
+<meta name="twitter:image" content="https://policani.net/assets/job-boards-scanner-screenshot.webp">
 <style>
   /* Theme palettes share component rules. Override a component token where a classic color differs. */
   :root {
@@ -1059,6 +1069,38 @@
   .dash-head p { flex:1 1 100%; margin:0; font-size:13px; }
   .dash-count { font-size:13px; color:var(--ink); font-variant-numeric:tabular-nums; }
   .dash-flow { display:block; width:100%; height:210px; }
+  /* Sorting stream: grows past its usual height when the source column needs room.
+     Labels use the dashboard's own type: small uppercase keys, bold counts, theme colors. */
+  .dash-stream { position:relative; height:clamp(150px, 16.667vh, 220px); margin:0 0 8px; overflow:hidden; }
+  .dash-stream .dash-flow { position:absolute; inset:0; width:100%; height:100%; }
+  .ds-hud { position:absolute; top:0; display:flex; align-items:baseline; gap:6px; font-size:13px; line-height:1.2; color:var(--ink); white-space:nowrap; font-variant-numeric:tabular-nums; pointer-events:none; }
+  .ds-hud .k { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  .ds-hud b { font-weight:700; }
+  .ds-hud .sep { color:var(--muted); }
+  .ds-l { left:0; }
+  .ds-r { right:0; }
+  .ds-r b { color:var(--green); font-size:15px; }
+  .dash-stream.narrow .ds-hud .wide { display:none; }
+  .ds-lab { position:absolute; transform:translateX(-50%); text-align:center; font-size:12px; line-height:1.25; white-space:nowrap; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .ds-lab b { display:block; font-size:14px; font-weight:700; color:var(--ink); }
+  .ds-lab.rev b { color:var(--amber); }
+  .dash-stream.inl .ds-lab b { display:inline; margin-right:5px; }
+  .dash-stream.tight .ds-lab span { display:none; }
+  .dash-stream.tight .ds-lab b { font-size:12px; }
+  .ds-src { position:absolute; left:0; display:flex; justify-content:space-between; gap:6px; height:14px; font-size:11px; line-height:14px; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums; transition:color .3s; pointer-events:none; }
+  .ds-src span { min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  .ds-src b { font-weight:600; }
+  .ds-src.on { color:var(--ink); }
+  .ds-src.on b { color:var(--accent-strong); }
+  .flow-help { position:relative; margin:0 0 0 auto; padding:0; border:0; align-self:center; }
+  .flow-help summary { display:grid; place-items:center; width:24px; height:24px; cursor:pointer;
+    list-style:none; border:1px solid var(--line); border-radius:50%; color:var(--accent-strong); font-weight:700; }
+  .flow-help summary::-webkit-details-marker { display:none; }
+  .flow-help p { position:absolute; top:calc(100% + 6px); right:0; z-index:2; box-sizing:border-box;
+    width:min(17rem, 71vw); padding:9px 11px; border:1px solid var(--line); border-radius:7px;
+    background:var(--paper); box-shadow:var(--shadow); color:var(--ink); }
+  .dash-stream.narrow .ds-src { display:none; }
+  .dash-stream .ds-gl { pointer-events:none; }
   /* The scan strip and the Checking now card share a row; the card drops below on a narrow window. */
   .dash-row { display:flex; flex-wrap:wrap; gap:14px; align-items:stretch; }
   .dash-flow-card { flex:999 1 640px; }
@@ -1748,6 +1790,27 @@
     .config-view details.cfg-how summary::before { transition:none; }
   }
 
+  .job-brief { position:fixed; inset:0 0 0 auto; margin:0; box-sizing:border-box;
+    width:min(42rem, 100%); max-width:none; height:100%; max-height:none; padding:0;
+    border:0; border-left:1px solid var(--line); background:var(--paper); color:var(--ink); box-shadow:var(--shadow); }
+  .job-brief::backdrop { background:rgba(0,0,0,.38); }
+  .job-brief[open] { display:flex; flex-direction:column; }
+  .job-brief-head, .job-brief-actions { padding:14px clamp(16px, 4vw, 28px); background:var(--paper); }
+  .job-brief-head { display:flex; justify-content:space-between; gap:16px; align-items:flex-start; border-bottom:1px solid var(--line); }
+  .job-brief-head h2 { margin:0; font-size:clamp(1.15rem, 3vw, 1.35rem); line-height:1.25;
+    letter-spacing:normal; text-transform:none; overflow-wrap:anywhere; }
+  .job-brief-head p, .job-brief-actions p { margin:4px 0 0; }
+  .job-brief-main { flex:1 1 auto; overflow:auto; overscroll-behavior:contain; padding:16px clamp(16px, 4vw, 28px); }
+  .job-brief-main h3 { margin-top:20px; }
+  .job-brief-facts { margin:0; display:grid; grid-template-columns:max-content minmax(0, 1fr); gap:.45em .85em; }
+  .job-brief-facts dt { font-weight:700; }
+  .job-brief-facts dd { margin:0; overflow-wrap:anywhere; }
+  .job-brief-description { white-space:pre-wrap; line-height:1.6; overflow-wrap:anywhere; }
+  .job-brief-actions { border-top:1px solid var(--line); padding-bottom:max(14px, env(safe-area-inset-bottom)); }
+  .job-brief-buttons { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
+  .job-brief textarea { width:100%; box-sizing:border-box; margin-top:8px; }
+  .job-row-actions { display:inline-flex; align-items:center; gap:10px; white-space:nowrap; }
+  @media (max-width:620px) { .job-brief { width:100%; border:0; } }
 </style>
 <script id="themeEarly">try { const t = localStorage.getItem("jobBoardsScannerTheme"); if (t) document.documentElement.dataset.theme = t; } catch (e) { /* the default theme */ }</script>
 </head>
@@ -1780,22 +1843,22 @@
       <label class="sr-only" for="themeSelect">Theme</label>
       <select id="themeSelect" title="Theme">
         <button><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 3.5a8.5 8.5 0 0 0 0 17c1.2 0 1.9-.8 1.9-1.8 0-.5-.2-.9-.5-1.3-.3-.3-.5-.8-.5-1.2 0-1 .8-1.8 1.8-1.8h2.1a4.7 4.7 0 0 0 4.7-4.7C21.5 6.9 17.3 3.5 12 3.5z"/><g fill="currentColor"><circle cx="7.6" cy="12.2" r="1.3"/><circle cx="9" cy="7.9" r="1.3"/><circle cx="13.4" cy="6.9" r="1.3"/><circle cx="17" cy="9.6" r="1.3"/></g></svg></button>
-        <option value="light" data-flow-color="Blue"><span class="theme-swatches sw-light" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Classic Day</option>
-        <option value="dark" data-flow-color="Blue"><span class="theme-swatches sw-dark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Classic Night</option>
-        <option value="warm-gray" data-flow-color="Teal"><span class="theme-swatches sw-warm-gray" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Warm Gray</option>
-        <option value="charcoal" data-flow-color="Teal"><span class="theme-swatches sw-charcoal" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Charcoal</option>
-        <option value="charcoal-inverse" data-flow-color="Teal" selected><span class="theme-swatches sw-charcoal-inverse" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Charcoal Inverse</option>
-        <option value="ice-blue" data-flow-color="Blue"><span class="theme-swatches sw-ice-blue" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Ice Blue</option>
-        <option value="electric-cyan" data-flow-color="Blue"><span class="theme-swatches sw-electric-cyan" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Electric Cyan</option>
-        <option value="forest-lime" data-flow-color="Cream"><span class="theme-swatches sw-forest-lime" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Forest &amp; Lime</option>
-        <option value="moss-parchment" data-flow-color="Black"><span class="theme-swatches sw-moss-parchment" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Moss &amp; Parchment</option>
-        <option value="meadow-walnut" data-flow-color="Brown"><span class="theme-swatches sw-meadow-walnut" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Meadow &amp; Walnut</option>
-        <option value="sky-navy" data-flow-color="Sky"><span class="theme-swatches sw-sky-navy" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Sky &amp; Navy</option>
-        <option value="plum-lilac" data-flow-color="Plum"><span class="theme-swatches sw-plum-lilac" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Plum &amp; Lilac</option>
-        <option value="blush-mauve" data-flow-color="Mauve"><span class="theme-swatches sw-blush-mauve" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Blush &amp; Mauve</option>
-        <option value="rose-cocoa" data-flow-color="Rose"><span class="theme-swatches sw-rose-cocoa" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Rose &amp; Cocoa</option>
-        <option value="linen-taupe" data-flow-color="Taupe"><span class="theme-swatches sw-linen-taupe" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Linen &amp; Taupe</option>
-        <option value="espresso-cream" data-flow-color="Rust"><span class="theme-swatches sw-espresso-cream" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Espresso &amp; Cream</option>
+        <option value="light"><span class="theme-swatches sw-light" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Classic Day</option>
+        <option value="dark"><span class="theme-swatches sw-dark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Classic Night</option>
+        <option value="warm-gray"><span class="theme-swatches sw-warm-gray" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Warm Gray</option>
+        <option value="charcoal"><span class="theme-swatches sw-charcoal" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Charcoal</option>
+        <option value="charcoal-inverse" selected><span class="theme-swatches sw-charcoal-inverse" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Charcoal Inverse</option>
+        <option value="ice-blue"><span class="theme-swatches sw-ice-blue" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Ice Blue</option>
+        <option value="electric-cyan"><span class="theme-swatches sw-electric-cyan" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Electric Cyan</option>
+        <option value="forest-lime"><span class="theme-swatches sw-forest-lime" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Forest &amp; Lime</option>
+        <option value="moss-parchment"><span class="theme-swatches sw-moss-parchment" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Moss &amp; Parchment</option>
+        <option value="meadow-walnut"><span class="theme-swatches sw-meadow-walnut" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Meadow &amp; Walnut</option>
+        <option value="sky-navy"><span class="theme-swatches sw-sky-navy" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Sky &amp; Navy</option>
+        <option value="plum-lilac"><span class="theme-swatches sw-plum-lilac" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Plum &amp; Lilac</option>
+        <option value="blush-mauve"><span class="theme-swatches sw-blush-mauve" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Blush &amp; Mauve</option>
+        <option value="rose-cocoa"><span class="theme-swatches sw-rose-cocoa" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Rose &amp; Cocoa</option>
+        <option value="linen-taupe"><span class="theme-swatches sw-linen-taupe" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Linen &amp; Taupe</option>
+        <option value="espresso-cream"><span class="theme-swatches sw-espresso-cream" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Espresso &amp; Cream</option>
       </select>
       <label class="sr-only" for="langSelect">Language</label>
       <select id="langSelect" translate="no" title="Language">
@@ -2161,7 +2224,7 @@
           <option value="90">90 days</option>
           </select>
           <label class="cfg-label cfg-label-next" for="newHours">New</label>
-          <p class="cfg-lead" id="newHours-help">Some employers create a job on one date and publish it days or weeks later, and some job boards list it under the date it was created. A job counts as new from the time it first appears on a board the scanner already checks, and stays in your results this long, even when the board's date is older than Posted within. A board's first check learns the jobs already on it, so only jobs that appear after that count.</p>
+          <p class="cfg-lead" id="newHours-help">New uses the date reported by the board. An older-dated job that first appears on a board already being checked gets a Newly seen badge for this window, even outside Posted within. Its displayed age still comes from the board.</p>
           <select id="newHours" aria-describedby="newHours-help">
           <option value="0">Off</option>
           <option value="4">4 hours</option>
@@ -2312,9 +2375,18 @@
       <div class="dash-card dash-flow-card">
         <div class="dash-head">
           <h3>This scan: every posting it reads, and where it stops</h3>
-          <p><span id="flowDotColor">Teal</span> dots are postings moving through your filters. Each pile is what one check removed. Green dots are Main candidates. It starts over with each scan; the tiles above follow your own work.</p>
+          <details class="flow-help">
+            <summary aria-label="About the scan animation">?</summary>
+            <p>Bands show what each filter set aside. Amber is Review. Green is Main Candidates.</p>
+          </details>
         </div>
-        <canvas class="dash-flow" id="dFlow" aria-hidden="true"></canvas>
+        <div class="dash-stream" id="dStream">
+          <canvas class="dash-flow" id="dFlow" aria-hidden="true"></canvas>
+          <div class="ds-hud ds-l"><span class="k">Postings read</span><b id="dsRead" translate="no">0</b><span class="wide" id="dsNow" hidden><span class="sep">&middot;</span> <span class="k">Checking now</span> <b id="dsNowName" translate="no"></b></span></div>
+          <div class="ds-hud ds-r"><span class="k">Main candidates</span><b id="dsMain" translate="no">0</b></div>
+          <div id="dStreamSrc"></div>
+          <div id="dStreamLabs"></div>
+        </div>
         <p class="sr-only" id="dFlowText"></p>
         <div class="progress-wrap">
           <div class="progress-meta">
@@ -2415,7 +2487,29 @@
   </div>
 </section>
 
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-19" translate="no">2026-12-19</time><span translate="no">.1</span></footer>
+<dialog class="job-brief" id="jobBrief" aria-labelledby="jobBriefTitle">
+  <header class="job-brief-head">
+    <div><h2 id="jobBriefTitle" tabindex="-1" translate="no"></h2><p id="jobBriefCompany" translate="no"></p></div>
+    <form method="dialog"><button class="secondary" type="submit">Close</button></form>
+  </header>
+  <div class="job-brief-main" id="jobBriefScroll">
+    <dl class="job-brief-facts" id="jobBriefFacts"></dl>
+    <p id="jobBriefListing" role="status" hidden></p>
+    <button class="secondary" id="jobBriefCheck" type="button" hidden>Check current listing</button>
+    <h3>Job description</h3>
+    <div class="job-brief-description" id="jobBriefDescription" translate="no"></div>
+    <details><summary>Match details</summary><p class="job-brief-description" id="jobBriefMatch"></p></details>
+  </div>
+  <footer class="job-brief-actions">
+    <div class="job-brief-buttons">
+      <button class="secondary" id="copyJobBrief" type="button">Copy job brief</button>
+      <a id="jobBriefApply" target="_blank" rel="noopener noreferrer">Apply</a>
+    </div>
+    <p id="jobBriefStatus" role="status"></p>
+    <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
+  </footer>
+</dialog>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-20" translate="no">2026-12-20</time><span translate="no">.2</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 
 <script>
@@ -3517,6 +3611,32 @@ UI_STRINGS.push(
 UI_STRINGS.push(
   ["Travel", "Déplacements", "Viajes"],
   ["Updated", "Modifiée", "Actualizada"],
+  ["Read job", "Lire l’offre", "Leer la oferta"],
+  ["Read", "Lire", "Leer"],
+  ["Close", "Fermer", "Cerrar"],
+  ["Newly seen", "Repérée récemment", "Detectada recientemente"],
+  ["Posted within your New window, based on the board's date.", "Publiée dans la période Nouveautés, selon la date du site.", "Publicada dentro del plazo de novedades, según la fecha del portal."],
+  ["First seen on this board {0}. The board gives an older date or no posting date.", "Repérée sur ce site le {0}. Le site indique une date plus ancienne ou aucune date de publication.", "Detectada en este portal el {0}. El portal indica una fecha anterior o no da fecha de publicación."],
+  ["The board reported an edit.", "Le site signale une modification.", "El portal indica que se editó."],
+  ["New uses the date reported by the board. An older-dated job that first appears on a board already being checked gets a Newly seen badge for this window, even outside Posted within. Its displayed age still comes from the board.", "Nouveau se base sur la date indiquée par le site. Une offre datée d’avant qui apparaît sur un site déjà suivi est signalée comme récemment repérée pendant cette période, même si elle dépasse la période de publication. Son âge affiché reste celui indiqué par le site.", "Nuevo se basa en la fecha del portal. Si aparece una oferta con fecha anterior en un portal ya supervisado, se marca como detectada recientemente durante este plazo, aunque quede fuera del filtro de publicación. La antigüedad mostrada sigue siendo la del portal."],
+  ["Board date", "Date du site", "Fecha del portal"],
+  ["First seen on board", "Premier repérage sur le site", "Primera detección en el portal"],
+  ["Board edit date", "Date de modification sur le site", "Fecha de edición en el portal"],
+  ["Source", "Source", "Fuente"],
+  ["Search match", "Correspondance avec la recherche", "Coincidencia con la búsqueda"],
+  ["Other posting", "Autre publication", "Otra publicación"],
+  ["Match details", "Détails de la correspondance", "Detalles de la coincidencia"],
+  ["Copy job brief", "Copier le résumé de l’offre", "Copiar la ficha de la oferta"],
+  ["Job brief text", "Texte du résumé de l’offre", "Texto de la ficha de la oferta"],
+  ["Job brief copied.", "Résumé de l’offre copié.", "Ficha de la oferta copiada."],
+  ["Select and copy the brief below.", "Sélectionnez puis copiez le résumé ci-dessous.", "Selecciona y copia la ficha de abajo."],
+  ["The scanner has no description for this posting.", "Le scanner ne dispose pas de la description de cette offre.", "El escáner no tiene la descripción de esta oferta."],
+  ["Check current listing", "Vérifier la publication actuelle", "Comprobar la publicación actual"],
+  ["Checking the employer board…", "Vérification sur le site de l’employeur…", "Comprobando el portal del empleador…"],
+  ["Last listed on an employer board", "Dernier repérage sur un site employeur", "Última detección en un portal del empleador"],
+  ["Listed on an employer board", "Publiée sur un site employeur", "Publicada en un portal del empleador"],
+  ["Missing from the checked employer boards", "Absente des sites employeurs vérifiés", "Ausente de los portales del empleador comprobados"],
+  ["Could not verify the current listing", "Impossible de vérifier la publication actuelle", "No se pudo comprobar la publicación actual"],
   ["The board says this job was edited {0}, after it was posted {1}.", "Le site indique que cette offre a été modifiée le {0}, après sa publication le {1}.", "El portal indica que esta oferta se editó el {0}, después de publicarse el {1}."],
   ["Unknown", "Inconnu", "Desconocido"],
   ["None", "Aucun", "Ninguno"],
@@ -3569,7 +3689,8 @@ UI_STRINGS.push(
 );
 // Search tiles (your own work) and Analytics > Scanner activity (2026-12-09).
 UI_STRINGS.push(
-  ["dots are postings moving through your filters. Each pile is what one check removed. Green dots are Main candidates. It starts over with each scan; the tiles above follow your own work.", "sont les offres qui traversent vos filtres. Chaque pile est ce qu'une vérification a retiré. Les points verts sont les candidats principaux. Il repart de zéro à chaque analyse ; les tuiles ci-dessus suivent votre propre travail.", "son las ofertas que pasan por tus filtros. Cada pila es lo que quitó una comprobación. Los puntos verdes son candidatos principales. Empieza de nuevo con cada escaneo; los recuadros de arriba siguen tu propio trabajo."],
+  ["About the scan animation", "À propos de l’animation", "Acerca de la animación del escaneo"],
+  ["Bands show what each filter set aside. Amber is Review. Green is Main Candidates.", "Les bandes montrent les offres écartées par chaque filtre. L’ambre indique les offres à revoir et le vert les candidats principaux.", "Las bandas muestran lo que descartó cada filtro. El ámbar indica las ofertas para revisar y el verde los candidatos principales."],
   ["Waiting for you", "En attente de vous", "Esperándote"],
   ["Main Candidates and listed Review Queue roles you haven't marked Applied or Hidden, or cleared. The line shows how many were waiting at the end of each day.", "Les candidats principaux et les postes listés de la file à revoir que vous n'avez ni marqués Postulé ou Masquée, ni retirés. La courbe montre combien attendaient à la fin de chaque jour.", "Los candidatos principales y los puestos listados de la cola de revisión que no marcaste como Postulado u Oculta ni quitaste. La línea muestra cuántos esperaban al final de cada día."],
   ["Posted in the last day", "Publiées depuis un jour", "Publicadas en el último día"],
@@ -3867,15 +3988,18 @@ function publishedLate(job) {
 }
 // The New tag in the Age column: a job whose age (jobDate) is inside the New window.
 function isNewJob(job) {
-  const date = jobDate(job);
-  return newWindowHours > 0 && Boolean(date) && Number.isFinite(Date.parse(date)) && isFresh(date, newWindowHours / 24);
+  // Older Greenhouse records stored edit and publication dates in the same field.
+  if (job.source === "greenhouse" && !job.postedDateBasis && !job.updatedAt) return false;
+  const posted = Date.parse(jobDate(job));
+  const age = Date.now() - posted;
+  return newWindowHours > 0 && age >= 0 && age <= newWindowHours * HOUR_MS;
 }
 function newlyPublished(job) {
   return publishedLate(job) && newWindowHours > 0 && isFresh(job.arrivedAt, newWindowHours / 24);
 }
-// The date a job's age counts from: when it first appeared for a job published late, else the board's.
+// Display, sorting and posting-age metrics use the board's date, never the discovery or edit time.
 function jobDate(job) {
-  return publishedLate(job) ? job.arrivedAt : job.posted;
+  return job.postedDateBasis === "updated" ? "" : job.posted || "";
 }
 // Updated (2026-12-11): only Greenhouse and Recruitee say when a job was last edited (updated_at);
 // Lever, Ashby, SmartRecruiters, Workable, Breezy, Rippling, Workday and the rest give only a posted
@@ -12824,6 +12948,8 @@ function greenhouseJob(slug, j, ageDays) {
   const remote = remoteClass(j.location?.name, body);
   const job = baseJob(slug, j.title || "", "greenhouse", greenhouseUrl(slug, j), j.location?.name || "", posted, body, comp, remote, j.company_name);
   if (j.requisition_id) job.requisitionId = String(j.requisition_id).trim();
+  job.postedDateBasis = j.first_published ? "published" : j.updated_at ? "updated" : "unknown";
+  if (j.id) job.boardListedAt = Date.now();
   return withUpdate(job, j.updated_at);
 }
 async function fetchGreenhouse(slug, ageDays) {
@@ -12836,7 +12962,7 @@ async function fetchGreenhouse(slug, ageDays) {
     state.stats.detailsFetched += raw.length ? 1 : 0;
     const jobs = raw.map(j => {
       const job = greenhouseJob(slug, j, ageDays);
-      if (job.body) kept.set(j.id, j.updated_at, { body: job.body, pay: j.pay_input_ranges || null });
+      if (job.body) kept.set(j.id, j.updated_at, { body: job.body, pay: j.pay_input_ranges || null, published: j.first_published || "" });
       return job;
     });
     await kept.close(ageDays > 0 ? new Set(raw.filter(isFreshJob).map(j => String(j.id))) : null);
@@ -12848,7 +12974,9 @@ async function fetchGreenhouse(slug, ageDays) {
   const details = new Map();
   for (const j of fresh) {
     const hit = await kept.get(j.id, j.updated_at);
-    if (hit) details.set(j.id, { ...j, keptBody: hit.body, pay_input_ranges: hit.pay });
+    if (hit && (j.first_published || Object.hasOwn(hit, "published"))) {
+      details.set(j.id, { ...j, keptBody: hit.body, pay_input_ranges: hit.pay, first_published: j.first_published || hit.published });
+    }
   }
   state.stats.detailsReused += details.size;
   const missing = fresh.filter(j => !details.has(j.id));
@@ -12865,7 +12993,7 @@ async function fetchGreenhouse(slug, ageDays) {
           requisition_id: d.requisition_id || j.requisition_id };
         details.set(j.id, job);
         const body = words(d.content || "");
-        if (body) kept.set(j.id, j.updated_at, { body, pay: d.pay_input_ranges || null });
+        if (body) kept.set(j.id, j.updated_at, { body, pay: d.pay_input_ranges || null, published: job.first_published || "" });
         job.keptBody = body;
       }
     };
@@ -13633,7 +13761,6 @@ function employerLookup(sources, criteria) {
 // The check that screened a job out (its stop), and the scan counter it adds to.
 const DROP_STATS = { hard: "dropHard", place: "dropPlace", pay: "dropPay", travel: "dropTravel", score: "dropScore" };
 // The scan flow's one-word labels (when the full ones don't fit) and its short counts: 7.4k, 77k, 1.2M.
-const SHORT_FLOW_LABELS = ["Read", "Age", "Score", "Exclusions", "Pay", "Location", "Travel"];
 function shortCount(n) {
   n = Math.round(n);
   const one = (v, unit) => `${v.toLocaleString(undefined, { maximumFractionDigits: v < 10 ? 1 : 0 })}${unit}`;
@@ -13664,185 +13791,578 @@ const scanDash = (() => {
   const names = list => list.length > 3 ? `${list.length} platforms` : list.map(name).join(" and ");
   const reduced = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches:false };
 
-  // Filter flow. Postings enter on the left; each check sends the ones it removes down into its
-  // pile. Pile heights use a log scale so a pile of 50 stays visible beside one of 500,000.
+  // Sorting stream.
+  // Postings stream in from the platforms this scan is checking, cross a scan line, and each check
+  // peels its share of the stream down into a pool. The six filter pools sit largest first, left to
+  // right, and slide to a new place when their counts change order (Marco, 2026-12-19); Review stays
+  // last. Each band's thickness follows its own count on one compressed scale (square root, every
+  // band at least a thin visible step), so the largest pool always takes the widest pour and the
+  // checks after the first two still read as narrowing. One
+  // point per posting: a board's burst has one point per posting it returned, and each
+  // point joins a pool as it reaches the stream, drawn from that pool's new count, so over a scan
+  // every pool gets its own number of points; green points are the Main candidates found.
+  // Platforms (Marco, 2026-12-19): named tags down the left with postings read this scan; each
+  // board that answers sends its postings down its platform's lane as one burst, sized by what it
+  // returned, and lights the lane.
+  // Drawing stops at 600 points on screen (about 270 postings a second); past that, extra postings
+  // are counted but not drawn. About 30 frames a second, only while a scan runs and the tab is
+  // visible. Colors come from the page theme; dark themes glow (additive light), light themes don't.
   const flow = (() => {
-    let cv = null, cx = null, L = null, raf = 0, lastFrame = 0, lastRead = 0, carry = 0, inflight = 0, C = null;
-    const parts = [], pops = [];
+    let box = null, cv = null, cx = null, bgc = null, bgx = null, L = null, raf = 0, lastFrame = 0,
+      inflight = 0, C = null, dark = true, clock = 0, S = null, shape = "", mainPulse = 0, prev = null, lastDraw = 0, gliding = false;
+    let order = [0, 1, 2, 3, 4, 5]; // filter pools by place, left to right
+    const SOURCE_FIRST_Y = 28, SOURCE_ROW = 15, SOURCE_BOTTOM = 14;
+    const sourceMinHeight = (narrow, count) => `${!narrow && count ? SOURCE_FIRST_Y + (count - 1) * SOURCE_ROW + SOURCE_BOTTOM : 0}px`;
+    const parts = [], nodes = [];
     let counts = { read:0, old:0, inRange:0, hard:0, place:0, pay:0, travel:0, score:0, main:0, review:0 };
-    const PMAX = Math.log10(2e6);
+    const PILES = ["old", "score", "hard", "pay", "place", "travel"];
+    const FULL = ["Posted before your date range", "Score below Review", "Your hard stops", "Below your salary minimum", "Outside your location", "Over your Travel limit", "Review"];
+    const SHORT = ["Age", "Score", "Exclusions", "Pay", "Location", "Travel", "Review"];
+    const postsBy = new Map(); // postings read this scan, by platform
+    const queue = [0, 0, 0, 0, 0, 0, 0]; // new postings per pool not yet drawn (below 0: drawn ahead of the count)
+    const gates = FULL.map(() => ({ x:0, px:0, tp:0, bot:0, th:0, mid:0, pulse:0, gp:0, v:0 }));
+    const bez = (a, b, c, d, t) => { const u = 1 - t; return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d; };
+    const values = () => [...PILES.map(k => counts[k] || 0), counts.review || 0];
+    // GPU engine. WebGL draws every posting: each one's
+    // path from its platform lane, along the stream and down its filter's ribbon is worked out on the
+    // graphics card from its start time, so bursts are never capped. (Mounds of landed postings under
+    // each bin were tried and removed, Marco 2026-12-19: "a bit distracting".) Without WebGL the 2D
+    // points take over.
+    const gpu = (() => {
+      const N = 65536, F = 8; // in-flight ring size, floats per posting
+      let gl = null, cvs = null, pP = null, bP = null, head = 0, lo = N, hi = 0, add = false;
+      const data = new Float32Array(N * F), uP = {};
+      const VS_P = `
+attribute vec4 aA; attribute vec4 aB;
+uniform float uTime, uX0, uMx, uEnd, uPy, uBx, uV, uDpr, uSlotH, uMainY;
+uniform vec2 uRes;
+uniform float uNodeY[16]; uniform float uLaneY[16]; uniform float uGateX[8]; uniform float uBandTp[8]; uniform float uBandTh[8];
+uniform vec3 uDot, uFall, uAcc, uAmber, uGreen;
+varying vec4 vCol;
+float bz(float a, float b, float c, float d, float t) { float u = 1.0 - t; return u*u*u*a + 3.0*u*u*t*b + 3.0*u*t*t*c + t*t*t*d; }
+void main() {
+  float t = uTime - aA.x;
+  vec2 p = vec2(-999.0); float sz = 0.0; vec4 col = vec4(0.0);
+  if (aA.x > 0.0 && t >= 0.0) {
+    int node = int(aA.y + 0.5); int k = int(aA.z + 0.5); float type = aA.w, ft = aB.w;
+    float ny = uNodeY[node], ly = uLaneY[node] + aB.x * uSlotH * 0.7, m = (uX0 + uMx) * 0.5;
+    float yb = type > 1.5 ? uMainY : uBandTp[k] + aB.y * max(0.8, uBandTh[k]);
+    float v = uV * aB.z, a = 0.9;
+    vec3 c = uDot;
+    sz = type > 1.5 ? 7.0 : type > 0.5 ? 4.6 : 2.6;
+    if (t < ft) { float f = t / ft; p = vec2(bz(uX0, m, m, uMx, f), bz(ny, ny, ly, ly, f)); }
+    else {
+      float t1 = t - ft, x = uMx + v * t1, y = mix(ly, yb, 1.0 - exp(-5.0 * t1));
+      c = t1 < 0.08 ? uAcc : type > 1.5 ? uGreen : type > 0.5 ? uAmber : uFall;
+      if (type > 1.5) { if (x < uEnd) p = vec2(x, y); }
+      else {
+        float gx = uGateX[k];
+        if (x < gx) p = vec2(x, y);
+        else {
+          float tg = (gx - uMx) / v, ay = mix(ly, yb, 1.0 - exp(-5.0 * tg)), px = gx + uBx;
+          float ex = px + (uBandTp[k] + uBandTh[k] * 0.5 - ay) * 0.8, dur = (uPy - ay + uBx) / (v * 0.9), f = (t1 - tg) / dur;
+          if (f < 1.0) { p = vec2(bz(gx, gx + uBx * 0.9, ex, ex, f), bz(ay, ay, ay + (uPy - ay) * 0.25, uPy, f)); a *= 1.0 - f * 0.35; }
+        }
+      }
+    }
+    col = vec4(c, a);
+  }
+  gl_Position = vec4(p.x / uRes.x * 2.0 - 1.0, 1.0 - p.y / uRes.y * 2.0, 0.0, 1.0);
+  gl_PointSize = p.x < -500.0 ? 0.0 : sz * uDpr;
+  vCol = col;
+}`;
+      const FS_P = `precision mediump float; varying vec4 vCol;
+void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard; gl_FragColor = vec4(vCol.rgb, vCol.a * smoothstep(1.0, 0.45, r)); }`;
+      function program(vs, fs) {
+        const mk = (type, src) => { const sh = gl.createShader(type); gl.shaderSource(sh, src); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh)); return sh; };
+        const pr = gl.createProgram(); gl.attachShader(pr, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr);
+        if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr));
+        return pr;
+      }
+      function locs(pr, out, names) { for (const n of names) out[n] = gl.getUniformLocation(pr, n); }
+      function init(box, under) {
+        try {
+          cvs = document.createElement("canvas"); cvs.className = "dash-flow ds-gl"; cvs.setAttribute("aria-hidden", "true");
+          gl = cvs.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: false });
+          if (!gl) throw new Error("no WebGL");
+          pP = program(VS_P, FS_P);
+          locs(pP, uP, ["uTime", "uX0", "uMx", "uEnd", "uPy", "uBx", "uV", "uDpr", "uSlotH", "uMainY", "uRes", "uNodeY", "uLaneY", "uGateX", "uBandTp", "uBandTh", "uDot", "uFall", "uAcc", "uAmber", "uGreen"]);
+          bP = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bP); gl.bufferData(gl.ARRAY_BUFFER, data.byteLength, gl.DYNAMIC_DRAW);
+          cvs.addEventListener("webglcontextlost", e => { e.preventDefault(); gl = null; cvs.remove(); });
+          under.after(cvs);
+          return true;
+        } catch (e) { gl = null; if (cvs) cvs.remove(); cvs = null; return false; }
+      }
+      function resize(w, h, dpr) { if (!gl) return; cvs.width = Math.round(w * dpr); cvs.height = Math.round(h * dpr); gl.viewport(0, 0, cvs.width, cvs.height); }
+      function theme(isDark) { add = isDark; }
+      // One posting into the ring: start time, platform row, pool, type (0 posting, 1 Review, 2 Main),
+      // lane jitter, place in its band, speed, and fan-in time.
+      function spawn(t0, node, k, type, j, frac, spd, ft) {
+        const o = head * F;
+        data[o] = t0; data[o + 1] = node; data[o + 2] = k; data[o + 3] = type; data[o + 4] = j; data[o + 5] = frac; data[o + 6] = spd; data[o + 7] = ft;
+        lo = Math.min(lo, head); hi = Math.max(hi, head + 1);
+        head = (head + 1) % N;
+        if (head === 0) { flush(); }
+      }
+      function flush() {
+        if (!gl || hi <= lo) { lo = N; hi = 0; return; }
+        gl.bindBuffer(gl.ARRAY_BUFFER, bP);
+        gl.bufferSubData(gl.ARRAY_BUFFER, lo * F * 4, data.subarray(lo * F, hi * F));
+        lo = N; hi = 0;
+      }
+      function clear() { data.fill(0); lo = 0; hi = N; head = 0; flush(); }
+      const v3 = c => c.map(n => n / 255);
+      function render(U) {
+        if (!gl) return;
+        flush();
+        gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, add ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
+        gl.useProgram(pP);
+        gl.bindBuffer(gl.ARRAY_BUFFER, bP);
+        const aA = gl.getAttribLocation(pP, "aA"), aB = gl.getAttribLocation(pP, "aB");
+        gl.enableVertexAttribArray(aA); gl.vertexAttribPointer(aA, 4, gl.FLOAT, false, F * 4, 0);
+        gl.enableVertexAttribArray(aB); gl.vertexAttribPointer(aB, 4, gl.FLOAT, false, F * 4, 16);
+        const f1 = (n, v) => gl.uniform1f(uP[n], v);
+        f1("uTime", U.time); f1("uX0", U.x0); f1("uMx", U.mx); f1("uEnd", U.end); f1("uPy", U.py); f1("uBx", U.bx); f1("uV", U.v); f1("uDpr", U.dpr); f1("uSlotH", U.slotH); f1("uMainY", U.mainY);
+        gl.uniform2f(uP.uRes, U.w, U.h);
+        gl.uniform1fv(uP.uNodeY, U.nodeY); gl.uniform1fv(uP.uLaneY, U.laneY); gl.uniform1fv(uP.uGateX, U.gateX); gl.uniform1fv(uP.uBandTp, U.bandTp); gl.uniform1fv(uP.uBandTh, U.bandTh);
+        gl.uniform3fv(uP.uDot, v3(U.dot)); gl.uniform3fv(uP.uFall, v3(U.fall)); gl.uniform3fv(uP.uAcc, v3(U.acc)); gl.uniform3fv(uP.uAmber, v3(U.amber)); gl.uniform3fv(uP.uGreen, v3(U.green));
+        gl.drawArrays(gl.POINTS, 0, N);
+        gl.disableVertexAttribArray(aA); gl.disableVertexAttribArray(aB);
+      }
+      return { init, resize, theme, spawn, clear, render, get on() { return Boolean(gl); } };
+    })();
+    // Postings each pool still has in flight (landing times): Main candidates in flight are held back
+    // from the count, and drawing continues until the last one lands.
+    const pend = [[], [], [], [], [], [], [], []], pendHead = [0, 0, 0, 0, 0, 0, 0, 0];
+    let RGB = null;
+    const pendN = k => pend[k].length - pendHead[k];
+    function landTick() {
+      for (let k = 0; k < 8; k++) {
+        const q = pend[k];
+        while (pendHead[k] < q.length && q[pendHead[k]] <= clock) pendHead[k]++;
+        if (pendHead[k] > 4096) { q.splice(0, pendHead[k]); pendHead[k] = 0; }
+      }
+    }
+    // One posting's start on the GPU; it joins its pool now and lands at a known time.
+    function gpuBurst(n, delay, type, k) {
+      const spd = type === 2 ? 1.25 : 0.9 + Math.random() * 0.2, ft = L.lane * (0.95 + Math.random() * 0.1), t0 = clock + delay;
+      const v = L.v * spd, frac = Math.random();
+      if (type === 2) { pend[7].push(t0 + ft + (L.end - L.mx) / v); }
+      else {
+        const g = gates[k], yb = g.tp + frac * Math.max(0.8, g.th);
+        pend[k].push(t0 + ft + (g.tx - L.mx) / v + (L.py - yb + L.bx) / (v * 0.9));
+      }
+      gpu.spawn(Math.max(0.001, t0), n.i, type === 2 ? 0 : k, type === 2 ? 2 : k === 6 ? 1 : 0, Math.random() - 0.5, frac, spd, ft);
+    }
     function init() {
-      cv = $("dFlow");
+      box = $("dStream"); cv = $("dFlow");
       cx = cv && cv.getContext ? cv.getContext("2d") : null;
-      if (!cx) { cv = null; return; }
+      if (!cx || !box) { cv = null; cx = null; return; }
+      bgc = document.createElement("canvas"); bgx = bgc.getContext("2d");
+      if (!reduced.matches) gpu.init(box, cv);
       palette();
-      // A resize drops the dots in flight, so Main candidates still on their way count again at once.
-      if (window.ResizeObserver) new ResizeObserver(() => { L = null; parts.length = 0; inflight = 0; draw(); }).observe(cv);
+      if (window.ResizeObserver) new ResizeObserver(() => { L = null; parts.length = 0; inflight = 0; draw(); }).observe(box);
       else window.addEventListener("resize", () => { L = null; draw(); });
       draw();
     }
-    // Colors follow the page theme (light or dark).
+    // A token's color as [r, g, b], read back from a 1px canvas so any CSS color works.
+    function rgb(color) {
+      const t = document.createElement("canvas"); t.width = t.height = 1;
+      const x = t.getContext("2d"); x.fillStyle = "#000"; x.fillStyle = color; x.fillRect(0, 0, 1, 1);
+      const d = x.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2]];
+    }
+    function sprite([r, g, b]) {
+      const s = document.createElement("canvas"); s.width = s.height = 64;
+      const x = s.getContext("2d"), k = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+      k.addColorStop(0, `rgba(${r},${g},${b},1)`); k.addColorStop(0.3, `rgba(${r},${g},${b},.35)`); k.addColorStop(1, `rgba(${r},${g},${b},0)`);
+      x.fillStyle = k; x.fillRect(0, 0, 64, 64); return s;
+    }
+    // Colors follow the page theme.
     function palette() {
-      const css = getComputedStyle(document.documentElement);
-      const color = token => css.getPropertyValue(token).trim();
-      C = { ink:color("--ink"), muted:color("--muted"), line:color("--line"), accent:color("--accent-strong"),
-        green:color("--green"), band:color("--flow-band"), gate:color("--flow-gate"),
-        pileTop:color("--flow-pile-top"), pileBottom:color("--flow-pile-bottom"), dot:color("--flow-dot"),
-        fall:color("--flow-fall"), trail:color("--flow-trail"), bucket:color("--flow-bucket") };
+      const css = getComputedStyle(document.documentElement), color = t => css.getPropertyValue(t).trim();
+      C = { ink:color("--ink"), muted:color("--muted"), line:color("--line"), paper:color("--paper"), accent:color("--accent-strong"),
+        green:color("--green"), amber:color("--amber"), band:color("--flow-band"), gate:color("--flow-gate"),
+        pile:color("--flow-pile-top"), dot:color("--flow-dot"), fall:color("--flow-fall") };
+      const [r, g, b] = rgb(C.paper);
+      dark = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 < 0.45;
+      S = { green:sprite(rgb(C.green)), amber:sprite(rgb(C.amber)), pile:sprite(rgb(C.pile)), accent:sprite(rgb(C.accent)), dot:sprite(rgb(C.dot)),
+        white:sprite(dark ? [235, 255, 248] : rgb(C.accent)) };
+      RGB = { dot:rgb(C.dot), fall:rgb(C.fall), acc:dark ? [200, 255, 240] : rgb(C.accent), amber:rgb(C.amber), green:rgb(C.green), pile:rgb(C.pile) };
+      gpu.theme(dark);
+      shape = "";
     }
     function layout() {
-      const W = cv.clientWidth;
-      if (!W) return null;
-      const narrow = W < 640, dpr = window.devicePixelRatio || 1;
-      const x0 = 8, xEnd = W - (narrow ? 84 : 150);
-      // Six checks: date range, score, hard stops, salary, location, travel.
-      const g = [0.12, 0.27, 0.42, 0.57, 0.72, 0.86].map(f => x0 + (xEnd - x0) * f);
-      // Labels shrink before they stagger (2026-12-11): with less room than the full labels need,
-      // they shorten to one word (Age, Score, Exclusions...) and counts to 7.4k or 77k. Only when
-      // even those don't fit between two checks do they take two staggered rows, above the band and
-      // under the piles.
-      const gap = g[1] - g[0], short = narrow || gap < 140;
-      cx.font = "12px system-ui,-apple-system,Segoe UI,sans-serif";
-      const word = Math.max(...SHORT_FLOW_LABELS.map(t => cx.measureText(uiText(t)).width), cx.measureText("888.8k").width);
-      const stagger = short && gap < word + 10, top = stagger ? 28 : 0, bottom = stagger ? 82 : 52;
-      // Compact strip (2026-12-11): about 210px tall on a wide window.
-      const H = (narrow ? 250 : 158) + top + bottom;
-      if (cv.style.height !== H + "px") cv.style.height = H + "px";
-      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-      cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      return { W, H, narrow, short, stagger, x0, xEnd, g, y0: 66 + top, hs: [30, 21, 16, 12, 9, 7, 5], pTop: (narrow ? 132 : 104) + top, pBot: H - bottom };
+      const w = box.clientWidth, narrow = w < 560;
+      const providers = new Set([...(run?.platforms?.keys() || []), ...postsBy.keys()]);
+      const minHeight = sourceMinHeight(narrow, providers.size);
+      if (box.style.minHeight !== minHeight) box.style.minHeight = minHeight;
+      const h = box.clientHeight;
+      if (!w || !h) return null;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      for (const c of [cv, bgc]) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+      gpu.resize(w, h, dpr);
+      const pad = 4;
+      const l = { w, h, dpr, narrow };
+      l.top = Math.max(26, Math.round(h * 0.22)); l.Tm = h * (narrow ? 0.34 : 0.38);
+      l.tagW = narrow ? 0 : Math.round(Math.max(118, Math.min(150, w * 0.14)));
+      l.x0 = narrow ? pad + 3 : l.tagW + 8; l.mx = l.x0 + Math.max(narrow ? 50 : 44, w * 0.06); l.sx = l.mx; // the scan line marks the mouth, where the funnel begins (Marco, 2026-12-19)
+      l.lane = (l.mx - l.x0) / (Math.max(110, Math.min(300, w / 4)) * 0.75) + 0.2;
+      l.g0 = l.sx + Math.max(18, w * 0.035) + Math.max(24, w * 0.045); l.g1 = w - pad - (narrow ? 34 : Math.max(70, w * 0.075));
+      l.bx = Math.max(10, w * 0.018); l.end = w - pad - 6;
+      l.sp = (l.g1 - l.g0) / 6;
+      // Labels: full names when there's room, then one-word names, then counts alone (short form),
+      // staggered into two rows on the narrowest screens.
+      l.mode = l.sp >= 172 ? "full" : l.sp >= 66 ? "short" : "count";
+      l.inline = l.mode === "short" && h < 160 && l.sp >= 118;
+      l.stagger = l.mode === "count" && l.sp < 50;
+      l.py = h - (l.inline ? 24 : l.stagger ? 44 : 42);
+      l.v = Math.max(110, Math.min(300, w / 4));
+      l.poolR = Math.min(28, h * 0.14);
+      L = l;
+      place(true);
+      box.classList.toggle("narrow", narrow);
+      box.classList.toggle("tight", l.mode === "count");
+      box.classList.toggle("inl", l.inline);
+      L = l; shape = ""; nodes.length = 0;
+      labels();
+      return l;
     }
-    function half(x) {
-      let h = L.hs[0];
-      for (let i = 0; i < L.g.length; i++) {
-        const d = x - L.g[i];
-        if (d >= 16) h = L.hs[i + 1];
-        else if (d > 0) h = L.hs[i] + (L.hs[i + 1] - L.hs[i]) * d / 16;
-      }
-      return h;
-    }
-    const pileH = n => (L.pBot - L.pTop) * Math.max(0.02, Math.log10(n + 1) / PMAX);
-    const piles = () => [counts.old, counts.score, counts.hard, counts.pay, counts.place, counts.travel];
-    // What still flows after each check: read, in date range, scored Review or higher, past hard
-    // stops, salary, location, travel.
-    const flowing = () => {
-      const c = counts, f = [c.read, c.inRange];
-      for (const k of ["score", "hard", "pay", "place", "travel"]) f.push(f[f.length - 1] - c[k]);
-      return f;
-    };
-    // Where a posting stops, in the same shares as the scan so far. One that passes every check
-    // (a Main candidate or a Review job) flows on to the end.
-    function fate() {
-      const f = flowing(), removed = piles(), guess = [0.97, 0.9, 0.3, 0.2, 0.6, 0.05];
-      for (let i = 0; i < 6; i++) if (Math.random() < (f[i] > 0 ? removed[i] / f[i] : guess[i])) return i;
-      return 6;
-    }
-    function spawn(main) {
-      parts.push({ x: L.x0, off: (Math.random() * 2 - 1) * 0.85, main, fate: main ? 6 : fate(), stage: 0, fall: false, vx: main ? 420 : 110 + Math.random() * 70, vy: 0, y: L.y0 });
-      if (main) inflight++;
-    }
-    function step(dt) {
-      for (let i = parts.length - 1; i >= 0; i--) {
-        const p = parts[i];
-        if (!p.fall) {
-          p.x += p.vx * dt;
-          p.y = L.y0 + p.off * half(p.x);
-          if (p.stage < L.g.length && p.x >= L.g[p.stage]) { if (p.stage === p.fate) { p.fall = true; p.vx = 10 + Math.random() * 30; p.vy = -20 * Math.random(); } else p.stage++; }
-          if (p.x >= L.xEnd) { parts.splice(i, 1); if (p.main) { inflight--; pops.push({ a: 0 }); } }
-        } else {
-          p.vy += 520 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
-          if (p.y >= L.pBot - pileH(piles()[p.fate] || 0)) parts.splice(i, 1);
+    // Filter pools largest first. A pool passes its left neighbor only once it is clearly larger
+    // (3% and 5 postings), so near-ties don't swap back and forth.
+    function sortPools() {
+      const v = values();
+      for (let moved = true, guard = 0; moved && guard < 12; guard++) {
+        moved = false;
+        for (let i = 0; i + 1 < order.length; i++) {
+          const a = order[i], b = order[i + 1];
+          if (v[b] > v[a] * 1.03 + 5) { order[i] = b; order[i + 1] = a; moved = true; }
         }
       }
-      for (let i = pops.length - 1; i >= 0; i--) { pops[i].a += dt; if (pops[i].a > 0.9) pops.splice(i, 1); }
+      place(false);
     }
-    function fit(text, max) {
-      text = uiText(text);
-      if (cx.measureText(text).width <= max) return text;
-      let s = text;
-      while (s.length > 1 && cx.measureText(s + "…").width > max) s = s.slice(0, -1);
-      return s + "…";
+    // Each pool's place on the stream: x moves toward tx while drawing (snap = jump there).
+    function place(snap) {
+      if (!L) return;
+      [...order, 6].forEach((k, slot) => {
+        const g = gates[k];
+        g.slot = slot; g.tx = L.g0 + (L.g1 - L.g0) * slot / 6;
+        if (snap || !g.x) g.x = g.tx;
+        g.px = g.x + L.bx;
+      });
     }
-    function wrap(text, x, y, max) {
-      text = uiText(text);
-      let line = "", yy = y;
-      for (const word of text.split(" ")) {
-        const trial = line ? line + " " + word : word;
-        if (cx.measureText(trial).width > max && line) { cx.fillText(line, x, yy); line = word; yy += 14; } else line = trial;
+    // Band thickness from each pool's own count, square root for all of them, scaled so
+    // the bands fill the channel; a pool with postings keeps at least a thin step. Top edge level.
+    function bands() {
+      const v = values(), mainN = Math.max(0, counts.main || 0), total = v.reduce((a, b) => a + b, 0) + mainN;
+      const seq = [...order, 6], root = n => (n > 0 ? Math.sqrt(n) : 0);
+      const sum = seq.reduce((a, k) => a + root(v[k]), 0) + root(mainN);
+      const th = k => (!total ? (k === seq[0] ? L.Tm - 1.2 : 0) : v[k] > 0 ? Math.max(1.4, L.Tm * root(v[k]) / sum) : 0);
+      const H = new Array(8);
+      H[7] = mainN > 0 ? Math.max(1.4, L.Tm * root(mainN) / sum) : 1.2;
+      for (let i = 6; i >= 0; i--) H[i] = H[i + 1] + th(seq[i]);
+      seq.forEach((k, i) => {
+        const g = gates[k];
+        g.v = v[k]; g.bot = L.top + H[i]; g.tp = L.top + H[i + 1]; g.th = g.bot - g.tp; g.mid = (g.tp + g.bot) / 2;
+      });
+      L.mTop = L.top; L.mth = H[7]; L.mBot = L.top + H[7]; L.total = total;
+      const key = H.map(n => n.toFixed(1)).join() + gates.map(g => g.x.toFixed(0)).join() + nodes.map(n => n.y.toFixed(0)).join() + (dark ? "d" : "l");
+      if (key !== shape) { shape = key; background(); }
+    }
+    // One tag per platform down the left edge. The stream grows to keep every desktop row readable.
+    // Phones show the points without names.
+    function syncNodes() {
+      if (!run || !run.platforms) return;
+      if (nodes.length && nodes.run === run) return;
+      const all = [...new Set([...run.platforms.keys(), ...postsBy.keys()])];
+      if (box.style.minHeight !== sourceMinHeight(L.narrow, all.length) && !layout()) return;
+      nodes.length = 0; nodes.run = run; nodes.byP = new Map();
+      const size = p => (run.platforms.get(p)?.total || 0);
+      all.sort((a, b) => size(b) - size(a)).forEach(p => nodes.push({ p, label: name(p) }));
+      nodes.forEach((node, i) => {
+        Object.assign(node, { i, slot: i, lane: 0, led: 0, ping: -9 });
+        node.y = node.ty = rowY(i);
+        nodes.byP.set(node.p, node);
+      });
+      $("dStreamSrc").innerHTML = L.narrow ? "" : nodes.map((node, i) =>
+        `<div class="ds-src" id="dsSrc${i}" style="top:${(node.y - 7).toFixed(1)}px;left:8px;width:${L.tagW - 8}px"><span translate="no">${node.label}</span><b translate="no" id="dsSrcN${i}">0</b></div>`).join("");
+      sortNodes(true);
+      shape = "";
+    }
+    function rowY(slot) {
+      const n = nodes.length;
+      if (L.narrow) return L.h * 0.22 + L.h * 0.6 * (n > 1 ? slot / (n - 1) : 0.5);
+      return SOURCE_FIRST_Y + slot * SOURCE_ROW;
+    }
+    // Postings each platform's boards returned this scan, so the tags add up to Postings read.
+    const postsOf = node => postsBy.get(node.p) || 0;
+    // Tags by postings read this scan, largest at the top. A tag passes the one above it only once clearly ahead (3% and 20 postings). Tags and
+    // their lanes glide to the new row.
+    function sortNodes(snap) {
+      const list = [...nodes].sort((a, b) => a.slot - b.slot);
+      for (let moved = true, guard = 0; moved && guard < 20; guard++) {
+        moved = false;
+        for (let i = 0; i + 1 < list.length; i++) {
+          if (postsOf(list[i + 1]) > postsOf(list[i]) * 1.03 + 20) { [list[i], list[i + 1]] = [list[i + 1], list[i]]; moved = true; }
+        }
       }
-      cx.fillText(line, x, yy);
+      list.forEach((node, slot) => { node.slot = slot; node.ty = rowY(slot); if (snap) node.y = node.ty; });
+    }
+    // Where a platform's lane meets the stream: lanes spread evenly across the stream's mouth in tag
+    // order, for however
+    // many platforms the scan reads. slot = the height each lane has at the mouth.
+    function laneEnd(n) {
+      const top = L.mTop, h = Math.max(1, gates[order[0]].bot - top), slot = h / Math.max(1, nodes.length);
+      return { y: top + (n.slot + 0.5) * slot, slot };
+    }
+    function background() {
+      const g = bgx, { w, h } = L;
+      g.setTransform(L.dpr, 0, 0, L.dpr, 0, 0); g.clearRect(0, 0, w, h);
+      g.globalAlpha = dark ? 0.35 : 0.5; g.fillStyle = C.line;
+      for (let x = 10; x < w; x += 18) for (let y = 9; y < h; y += 18) g.fillRect(x, y, 1, 1);
+      g.globalAlpha = 1;
+      // Fan-in from each platform to the stream.
+      const m = (L.x0 + L.mx) / 2;
+      g.strokeStyle = C.gate; g.lineWidth = 1;
+      nodes.forEach(n => { const ly = laneEnd(n).y; g.globalAlpha = 0.28; g.beginPath(); g.moveTo(L.x0, n.y); g.bezierCurveTo(m, n.y, m, ly, L.mx, ly); g.stroke(); });
+      g.globalAlpha = 1;
+      // The stream, stepping thinner at each check.
+      // Eight steps from the mouth to the end, one per stretch between checks, each fainter than the
+      // one before: fully opaque at the mouth, 30% at the end (Marco, 2026-12-19).
+      const seq = [...order, 6].map(k => gates[k]);
+      const xs = [L.mx, ...seq.map(b => b.x), L.end], bots = [seq[0].bot, ...seq.map(b => b.tp)];
+      bots[bots.length - 1] = L.mBot;
+      for (let i = 0; i < xs.length - 1; i++) {
+        const fade = 1 - 0.7 * i / (xs.length - 2), wd = xs[i + 1] - xs[i], ht = bots[i] - L.mTop;
+        if (wd <= 0 || ht <= 0) continue;
+        g.globalAlpha = fade; g.fillStyle = C.band; g.fillRect(xs[i], L.mTop, wd, ht);
+        g.globalAlpha = fade * (dark ? 0.1 : 0.08); g.fillStyle = C.accent; g.fillRect(xs[i], L.mTop, wd, ht);
+      }
+      // The stream's stepped lower edge, so each narrowing reads even where the stream is thin.
+      g.beginPath(); g.moveTo(L.mx, seq[0].bot);
+      seq.forEach(b => { g.lineTo(b.x, b.bot); g.lineTo(b.x, b.tp); });
+      g.lineTo(L.end, L.mBot);
+      g.globalAlpha = dark ? 0.5 : 0.6; g.strokeStyle = C.accent; g.lineWidth = 1; g.stroke();
+      g.globalAlpha = 1;
+      g.fillStyle = C.accent; g.globalAlpha = 0.55; g.fillRect(L.sx, L.mTop - 0.5, L.end - L.sx, 1);
+      // Branches peeling down into pools, a tick at each check.
+      gates.forEach((b, k) => {
+        if (b.th > 0 && L.total) {
+          g.strokeStyle = k < 6 ? C.pile : C.amber; g.globalAlpha = k < 6 ? (dark ? 0.09 : 0.14) : 0.22; g.lineWidth = b.th; g.lineCap = "butt";
+          g.beginPath(); g.moveTo(b.x, b.mid); g.bezierCurveTo(b.x + L.bx * 0.9, b.mid, b.px, b.mid + (L.py - b.mid) * 0.25, b.px, L.py); g.stroke();
+        }
+        g.globalAlpha = 0.7; g.fillStyle = C.gate; g.fillRect(b.x - 0.5, L.mTop - 5, 1, Math.max(b.bot, L.mBot) - L.mTop + 9);
+        g.globalAlpha = k < 6 ? 0.55 : 0.75; g.strokeStyle = k < 6 ? C.pile : C.amber; g.lineWidth = 1;
+        g.beginPath(); g.ellipse(b.px, L.py, Math.max(3, b.th * 0.55), 2, 0, 0, 7); g.stroke();
+      });
+      g.globalAlpha = 1;
+      nodes.forEach(n => { g.fillStyle = C.paper; g.strokeStyle = C.gate; g.lineWidth = 1; g.beginPath(); g.arc(L.x0, n.y, 2.6, 0, 7); g.fill(); g.stroke(); });
+      g.strokeStyle = C.green; g.lineWidth = 1.5; g.beginPath(); g.arc(L.end, L.mTop + L.mth / 2, 4, 0, 7); g.stroke();
+    }
+    function labels() {
+      const html = gates.map((g, k) => `<div class="ds-lab${k === 6 ? " rev" : ""}" id="dsLab${k}"><b translate="no" id="dsVal${k}">0</b><span>${uiText(L.mode === "full" ? FULL[k] : SHORT[k])}</span></div>`).join("");
+      $("dStreamLabs").innerHTML = html;
+      placeLabels();
+    }
+    function placeLabels() {
+      gates.forEach((g, k) => {
+        const el = $(`dsLab${k}`);
+        if (!el) return;
+        const left = `${g.px.toFixed(1)}px`, top = `${(L.py + 8 + (L.stagger && g.slot % 2 ? 15 : 0)).toFixed(1)}px`;
+        if (el.style.left !== left) el.style.left = left;
+        if (el.style.top !== top) el.style.top = top;
+      });
+    }
+    function hud() {
+      const v = values(), count = L && L.mode === "count" ? shortCount : fmt;
+      gates.forEach((g, k) => {
+        const el = $(`dsVal${k}`);
+        if (el) { const t = count(v[k]); if (el.textContent !== t) el.textContent = t; }
+        const lab = $(`dsLab${k}`), tip = `${uiText(FULL[k])}: ${fmt(v[k])}`;
+        if (lab && lab.title !== tip) lab.title = tip;
+      });
+      const put = (id, t) => { const el = $(id); if (el && el.textContent !== t) el.textContent = t; };
+      if (run && run.platforms && L && !L.narrow) nodes.forEach((node, i) => {
+        put(`dsSrcN${i}`, fmt(postsOf(node)));
+        const el = $(`dsSrc${i}`), on = clock - node.ping < 0.6;
+        if (el && el.classList.contains("on") !== on) el.classList.toggle("on", on);
+      });
+      put("dsRead", fmt(counts.read || 0));
+      put("dsMain", fmt(Math.max(0, (counts.main || 0) - inflight)));
+      const last = run && !run.endedAt && run.feed && run.feed[0];
+      const now = $("dsNow");
+      if (now && now.hidden !== !last) now.hidden = !last;
+      if (last) put("dsNowName", name(last.platform));
+    }
+    // One point of a board's burst. Postings (k = -1) choose their pool when they reach the stream;
+    // Main candidates (k = 7) are known from the start.
+    function burst(n, f0, main) {
+      const end = laneEnd(n);
+      parts.push({ n, k: main ? 7 : -1, ph:0, f:f0, ft:L.lane * (0.95 + Math.random() * 0.1), j:(Math.random() * 2 - 1) * 2.5,
+        ly: end.y + (Math.random() - 0.5) * end.slot * 0.7, yb: main ? L.mTop + L.mth / 2 : 0, x:L.x0, y:n.y,
+        v:L.v * (main ? 1.25 : 0.9 + Math.random() * 0.2), sc:0 });
+      if (main) inflight++;
+    }
+    // The pool a posting joins: from the pools' new counts, in proportion; when the counts haven't
+    // caught up with the boards yet, by this scan's shares, and that pool's count is drawn down later.
+    function take() {
+      const pos = queue.map(n => Math.max(0, n)), sum = pos.reduce((a, b) => a + b, 0);
+      const w = sum > 0 ? pos : values(), tot = w.reduce((a, b) => a + b, 0);
+      let k = 0;
+      if (tot > 0) { let r = Math.random() * tot; for (; k < 6; k++) { r -= w[k]; if (r < 0) break; } }
+      queue[k] = Math.max(-600, queue[k] - 1);
+      return k;
+    }
+    // A board answered: its postings leave its platform's tag together along the lane.
+    function board(platform, fetched, main) {
+      postsBy.set(platform, (postsBy.get(platform) || 0) + (fetched || 0));
+      if (!cx || reduced.matches || document.hidden) return;
+      if (!L) layout();
+      if (!L) return;
+      syncNodes();
+      // A platform the tags don't list yet gets its own row.
+      if (nodes.byP && !nodes.byP.has(platform)) { nodes.run = null; syncNodes(); }
+      const n = nodes.byP && nodes.byP.get(platform);
+      if (!n) return;
+      n.ping = clock; n.led = 1; n.lane = Math.min(1, n.lane + 0.3 + Math.min(0.5, fetched / 150));
+      if (gpu.on) {
+        const spread = Math.min(0.6, 0.05 + fetched / 500) * L.lane;
+        for (let i = 0; i < Math.min(fetched, 20000); i++) gpuBurst(n, Math.random() * spread, 0, take());
+        for (let i = 0; i < Math.min(main || 0, 50); i++) gpuBurst(n, Math.random() * spread, 2, 7);
+        kick();
+        return;
+      }
+      const count = Math.max(0, Math.min(fetched, 600 - parts.length, 300)), spread = Math.min(0.45, 0.05 + count / 500);
+      for (let i = 0; i < count; i++) burst(n, -Math.random() * spread, false);
+      for (let i = 0; i < Math.min(main || 0, 50); i++) burst(n, -Math.random() * spread, true);
+      kick();
+    }
+    function step(dt) {
+      clock += dt;
+      landTick();
+      // Lanes and tags fade between answers; a busy platform's lane stays lit.
+      for (const n of nodes) { n.lane *= Math.exp(-dt / 0.8); n.led = Math.max(0, n.led - dt * 2); }
+      gates.forEach(g => { g.pulse = Math.max(0, g.pulse - dt * 1.5); g.gp = Math.max(0, g.gp - dt * 3); });
+      mainPulse = Math.max(0, mainPulse - dt * 2);
+      const m = (L.x0 + L.mx) / 2;
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i];
+        if (p.ph === 0) {
+          p.f += dt / p.ft;
+          if (p.f < 0) continue;
+          if (p.f < 1) { const t = p.f; p.x = bez(L.x0, m, m, L.mx, t); p.y = bez(p.n.y, p.n.y, p.ly, p.ly, t) + p.j * (1 - t); continue; }
+          p.ph = 1; p.x = L.mx; p.y = p.ly;
+          if (p.k < 0) { p.k = take(); const g = gates[p.k]; p.yb = g.tp + Math.random() * Math.max(0.8, g.th); }
+        }
+        if (p.ph === 1) {
+          p.x += p.v * dt;
+          p.y += (p.yb - p.y) * Math.min(1, dt * 5);
+          if (!p.sc && p.x >= L.sx) p.sc = clock;
+          if (p.k < 7 && p.x >= gates[p.k].x) {
+            const b = gates[p.k];
+            p.ph = 2; p.f = 0; p.ax = b.x; p.ay = p.y; p.ex = b.px + (b.mid - p.y) * 0.8; p.dur = (L.py - p.y + L.bx) / (p.v * 0.9); b.gp = 1;
+          } else if (p.k === 7 && p.x >= L.end) { parts.splice(i, 1); inflight = Math.max(0, inflight - 1); mainPulse = 1; }
+          continue;
+        }
+        p.f += dt / p.dur;
+        if (p.f >= 1) { const b = gates[p.k]; b.pulse = Math.min(1, b.pulse + (p.k < 2 ? 0.04 : 0.35)); parts.splice(i, 1); continue; }
+        const t = p.f; p.x = bez(p.ax, p.ax + L.bx * 0.9, p.ex, p.ex, t); p.y = bez(p.ay, p.ay, p.ay + (L.py - p.ay) * 0.25, L.py, t);
+      }
     }
     function draw() {
       if (!cx) return;
-      if (!L) L = layout();
+      if (!L) layout();
       if (!L) return;
-      const { W, H, narrow, short, stagger, x0, xEnd, g, y0, hs, pBot } = L, c = counts;
-      const count = short ? shortCount : fmt;
-      cx.clearRect(0, 0, W, H);
-      cx.beginPath();
-      for (let x = x0; x <= xEnd; x += 3) cx.lineTo(x, y0 - half(x));
-      for (let x = xEnd; x >= x0; x -= 3) cx.lineTo(x, y0 + half(x));
-      cx.closePath();
-      cx.fillStyle = C.band; cx.fill();
-      cx.setLineDash([3, 3]); cx.strokeStyle = C.gate; cx.lineWidth = 1.5;
-      g.forEach((gx, i) => { cx.beginPath(); cx.moveTo(gx, y0 - hs[i] - 4); cx.lineTo(gx, y0 + hs[i] + 4); cx.stroke(); });
-      cx.setLineDash([]);
-      // What is still flowing after each check. Staggered labels alternate rows, so each has room up
-      // to the label after next.
-      const f = flowing();
-      const stages = [[x0, short ? "Read" : "Postings read", f[0]], [g[0] + 6, short ? "Age" : "Posted in your date range", f[1]],
-        [g[1] + 6, short ? "Score" : "Score Review or higher", f[2]], [g[2] + 6, short ? "Exclusions" : "Past your hard stops", f[3]],
-        [g[3] + 6, short ? "Pay" : "Meet your salary minimum", f[4]], [g[4] + 6, short ? "Location" : "Fit your location", f[5]],
-        [g[5] + 6, short ? "Travel" : "Within your Travel limit", c.main + c.review]];
-      const edge = i => i < g.length ? g[i] : xEnd + 4;
-      cx.textBaseline = "alphabetic"; cx.textAlign = "left";
-      stages.forEach(([x, label, v], i) => {
-        const up = stagger && i % 2 === 0 ? 28 : 0;
-        const room = (stagger ? (i + 1 < g.length ? g[i + 1] : W) : edge(i)) - x - 6;
-        cx.font = "12px system-ui,-apple-system,Segoe UI,sans-serif"; cx.fillStyle = C.muted; cx.fillText(fit(label, Math.min(room, W - x - 4)), x, y0 - hs[0] - 22 - up);
-        cx.font = `700 ${narrow ? 12 : 14}px system-ui,-apple-system,Segoe UI,sans-serif`; cx.fillStyle = C.accent; cx.fillText(count(Math.max(0, v)), x, y0 - hs[0] - 7 - up);
-      });
-      // What each check removed.
-      const pileNames = short ? ["Age", "Score", "Exclusions", "Pay", "Location", "Travel"]
-        : ["Posted before your date range", "Score below Review", "Your hard stops", "Below your salary minimum", "Outside your location", "Over your Travel limit"];
-      const pw = Math.min(104, (g[1] - g[0]) * 0.7);
-      piles().forEach((v, i) => {
-        const h = pileH(v), x = g[i] - pw / 2, y = pBot - h, r = Math.min(6, h, pw / 2);
-        const grad = cx.createLinearGradient(0, y, 0, pBot);
-        grad.addColorStop(0, C.pileTop); grad.addColorStop(1, C.pileBottom);
-        cx.fillStyle = grad;
-        cx.beginPath(); cx.moveTo(x, pBot); cx.lineTo(x, y + r); cx.quadraticCurveTo(x, y, x + r, y); cx.lineTo(x + pw - r, y); cx.quadraticCurveTo(x + pw, y, x + pw, y + r); cx.lineTo(x + pw, pBot); cx.closePath(); cx.fill();
-        cx.textAlign = "center";
-        const down = stagger && i % 2 ? 30 : 0;
-        cx.font = `700 ${narrow ? 12 : 14}px system-ui,-apple-system,Segoe UI,sans-serif`; cx.fillStyle = C.ink; cx.fillText(count(v), g[i], pBot + 18 + down);
-        cx.font = "12px system-ui,-apple-system,Segoe UI,sans-serif"; cx.fillStyle = C.muted; wrap(pileNames[i], g[i], pBot + 34 + down, (g[1] - g[0]) * (stagger ? 1.84 : 0.92));
-      });
-      cx.textAlign = "left";
-      cx.strokeStyle = C.line; cx.lineWidth = 1;
-      cx.beginPath(); cx.moveTo(x0, pBot + 0.5); cx.lineTo(xEnd + 8, pBot + 0.5); cx.stroke();
-      for (const p of parts) {
-        if (p.main) {
-          cx.strokeStyle = C.trail; cx.lineWidth = 3;
-          cx.beginPath(); cx.moveTo(p.x - 22, p.y); cx.lineTo(p.x, p.y); cx.stroke();
-          cx.fillStyle = C.green; cx.beginPath(); cx.arc(p.x, p.y, 4.5, 0, 7); cx.fill();
-        } else {
-          cx.fillStyle = p.fall ? C.fall : C.dot;
-          cx.fillRect(p.x - 1.2, p.y - 1.2, 2.4, 2.4);
-        }
+      syncNodes();
+      // Pools glide to a new place over about half a second.
+      const t = performance.now(), gap = lastDraw ? (t - lastDraw) / 1000 : 1;
+      lastDraw = t;
+      let moving = false;
+      for (const g of gates) {
+        if (g.tx === undefined) continue;
+        g.x = gap > 0.5 || reduced.matches || Math.abs(g.tx - g.x) < 0.5 ? g.tx : g.x + (g.tx - g.x) * (1 - Math.exp(-gap * 6));
+        g.px = g.x + L.bx;
+        if (g.x !== g.tx) moving = true;
       }
-      // Main candidates: the end of the flow.
-      const bx = xEnd + (W - xEnd) / 2, r = narrow ? 26 : 30;
-      pops.forEach(p => { cx.globalAlpha = 1 - p.a / 0.9; cx.strokeStyle = C.green; cx.lineWidth = 2; cx.beginPath(); cx.arc(bx, y0, r + p.a * 36, 0, 7); cx.stroke(); cx.globalAlpha = 1; });
-      cx.fillStyle = C.bucket; cx.strokeStyle = C.green; cx.lineWidth = 1.5;
-      cx.beginPath(); cx.arc(bx, y0, r, 0, 7); cx.fill(); cx.stroke();
-      cx.textAlign = "center";
-      cx.fillStyle = C.green; cx.font = `800 ${narrow ? 20 : 24}px system-ui,-apple-system,Segoe UI,sans-serif`;
-      cx.fillText(fit(fmt(Math.max(0, c.main - inflight)), r * 1.8), bx, y0 + (narrow ? 7 : 8));
-      cx.font = "12px system-ui,-apple-system,Segoe UI,sans-serif"; cx.fillStyle = C.ink;
-      const [mainLine1, mainLine2 = ""] = uiText("Main candidates").split(" ");
-      cx.fillText(mainLine1, bx, y0 + r + 16); cx.fillText(mainLine2, bx, y0 + r + 30);
-      cx.fillStyle = C.muted; cx.fillText(uiText(`Review ${fmt(c.review)}`), bx, y0 + r + 52);
-      cx.textAlign = "left";
+      for (const n of nodes) {
+        if (n.ty === undefined) continue;
+        n.y = gap > 0.5 || reduced.matches || Math.abs(n.ty - n.y) < 0.3 ? n.ty : n.y + (n.ty - n.y) * (1 - Math.exp(-gap * 6));
+        if (n.y !== n.ty) moving = true;
+        const el = !L.narrow && $(`dsSrc${n.i}`), top = `${(n.y - 7).toFixed(1)}px`;
+        if (el && el.style.top !== top) el.style.top = top;
+      }
+      placeLabels();
+      bands();
+      gliding = moving;
+      const { w, h } = L, x = cx;
+      x.setTransform(L.dpr, 0, 0, L.dpr, 0, 0);
+      x.globalCompositeOperation = "source-over"; x.globalAlpha = 1;
+      x.clearRect(0, 0, w, h);
+      x.drawImage(bgc, 0, 0, w, h);
+      x.globalCompositeOperation = dark ? "lighter" : "source-over";
+      // Pools, sized by what each check set aside this scan.
+      const big = Math.max(1, ...gates.map(g => g.v));
+      gates.forEach((b, k) => {
+        if (!b.v) return;
+        const R = 3 + L.poolR * Math.sqrt(b.v / big) + b.pulse * 3;
+        x.globalAlpha = (k < 6 ? (dark ? 0.32 : 0.45) : 0.6) + b.pulse * 0.25;
+        x.drawImage(k < 6 ? S.pile : S.amber, b.px - R * 1.7, L.py - R * 0.6, R * 3.4, R * 1.2);
+      });
+      // Lanes light while a platform's postings travel them.
+      const m = (L.x0 + L.mx) / 2;
+      for (const n of nodes) {
+        if (n.lane < 0.03) continue;
+        const ly = laneEnd(n).y;
+        x.globalAlpha = Math.min(0.7, n.lane * 0.6); x.strokeStyle = C.dot; x.lineWidth = 1 + n.lane * 1.5;
+        x.beginPath(); x.moveTo(L.x0, n.y); x.bezierCurveTo(m, n.y, m, ly, L.mx, ly); x.stroke();
+      }
+      for (const p of parts) {
+        if (p.ph === 0 && p.f < 0) continue;
+        // Point sizes step up with what a posting became (Marco, 2026-12-19): postings set aside stay
+        // fine grain, Review points are larger, and Main candidates are a solid round dot.
+        if (p.k === 7) {
+          x.globalAlpha = 0.45; x.drawImage(S.green, p.x - 34, p.y - 5, 36, 10);
+          x.globalAlpha = 0.9; x.drawImage(S.green, p.x - 12, p.y - 12, 24, 24);
+          x.globalAlpha = 1; x.fillStyle = C.green; x.beginPath(); x.arc(p.x, p.y, 3.3, 0, 7); x.fill();
+          if (dark) { x.fillStyle = "#effff8"; x.beginPath(); x.arc(p.x, p.y, 1.6, 0, 7); x.fill(); }
+          continue;
+        }
+        if (!p.sc) { x.globalAlpha = dark ? 0.75 : 0.85; x.fillStyle = C.dot; x.fillRect(p.x - 1.25, p.y - 1.25, 2.5, 2.5); continue; }
+        const age = clock - p.sc;
+        if (age < 0.07) { x.globalAlpha = 0.9; x.fillStyle = C.accent; x.fillRect(p.x - 1.5, p.y - 1.5, 3, 3); continue; }
+        if (p.k < 6) { x.globalAlpha = (dark ? 0.6 : 0.7) * (p.ph === 2 ? 1 - p.f * 0.6 : 1); x.fillStyle = C.fall; x.fillRect(p.x - 1.25, p.y - 1.25, 2.5, 2.5); }
+        else { x.globalAlpha = 0.45; x.drawImage(S.amber, p.x - 8, p.y - 8, 16, 16); x.globalAlpha = 1; x.fillStyle = C.amber; x.beginPath(); x.arc(p.x, p.y, 2, 0, 7); x.fill(); }
+      }
+      // A check flashes as it sets postings aside.
+      gates.forEach(b => { if (b.gp > 0) { x.globalAlpha = b.gp * 0.45; x.fillStyle = C.accent; x.fillRect(b.x - 0.5, L.mTop - 5, 1, Math.max(b.bot, L.mBot) - L.mTop + 9); } });
+      // The scan line, with a point sweeping it while the scan runs.
+      const live = Boolean(run && !run.endedAt), s0 = L.mTop - 7, s1 = gates[order[0]].bot + 7;
+      x.globalAlpha = live ? 0.3 : 0.15; x.drawImage(S.accent, L.sx - 10, s0 - 6, 20, s1 - s0 + 12);
+      x.globalAlpha = live ? 0.85 : 0.45; x.fillStyle = C.accent; x.fillRect(L.sx - 0.5, s0, 1, s1 - s0);
+      if (live && !reduced.matches) { const sy = s0 + (Math.sin(clock * 3.2) * 0.5 + 0.5) * (s1 - s0); x.globalAlpha = 0.9; x.drawImage(S.white, L.sx - 9, sy - 9, 18, 18); }
+      // Main candidates: the end of the stream.
+      const mr = 6 + mainPulse * 12, my = L.mTop + L.mth / 2;
+      x.globalAlpha = 0.4 + mainPulse * 0.5; x.drawImage(S.green, L.end - mr, my - mr, mr * 2, mr * 2);
+      // Platform nodes light with traffic and ring each time one of their boards answers.
+      for (const n of nodes) if (n.led > 0.05) { x.globalAlpha = n.led * 0.5; x.drawImage(S.dot, L.x0 - 7, n.y - 7, 14, 14); }
+      x.globalAlpha = 1; x.globalCompositeOperation = "source-over"; x.lineWidth = 1; x.strokeStyle = C.accent;
+      for (const n of nodes) { const a = 1 - (clock - n.ping) / 0.7; if (a > 0) { x.globalAlpha = a * 0.6; x.beginPath(); x.arc(L.x0, n.y, 3 + 9 * (1 - a), 0, 7); x.stroke(); } }
+      x.globalAlpha = 1;
+      if (gpu.on) renderGpu();
+      hud();
+    }
+    function renderGpu() {
+      const nodeY = new Float32Array(16), laneY = new Float32Array(16);
+      for (const n of nodes) { nodeY[n.i] = n.y; laneY[n.i] = laneEnd(n).y; }
+      const gx = new Float32Array(8), tp = new Float32Array(8), th = new Float32Array(8);
+      gates.forEach((g, k) => { gx[k] = g.x; tp[k] = g.tp; th[k] = g.th; });
+      gpu.render({
+        w:L.w, h:L.h, dpr:L.dpr, time:clock, x0:L.x0, mx:L.mx, end:L.end, py:L.py, bx:L.bx, v:L.v,
+        slotH:nodes.length ? Math.max(1, gates[order[0]].bot - L.mTop) / nodes.length : 1, mainY:L.mTop + L.mth / 2,
+        nodeY, laneY, gateX:gx, bandTp:tp, bandTh:th,
+        dot:RGB.dot, fall:RGB.fall, acc:RGB.acc, amber:RGB.amber, green:RGB.green
+      });
+      inflight = pendN(7);
     }
     function frame(now) {
       raf = 0;
@@ -13850,36 +14370,32 @@ const scanDash = (() => {
       if (now - lastFrame >= 32) {
         const dt = Math.min(0.1, (now - (lastFrame || now)) / 1000);
         lastFrame = now;
-        if (!L) L = layout();
+        if (!L) layout();
         if (L) {
-          if (counts.read > lastRead) {
-            carry += (counts.read - lastRead) * 0.08;
-            let n = Math.min(30, Math.floor(carry));
-            carry -= Math.floor(carry);
-            while (n-- > 0 && parts.length < 600) spawn(false);
-          }
-          lastRead = counts.read;
           step(dt);
           draw();
         }
       }
-      if ((run && !run.endedAt) || parts.length || pops.length) raf = requestAnimationFrame(frame);
+      if (!raf && ((run && !run.endedAt) || parts.length || gliding || pend.some((q, k) => pendN(k) > 0))) raf = requestAnimationFrame(frame);
     }
     function kick() { if (cx && !raf && !reduced.matches && !document.hidden) { lastFrame = 0; raf = requestAnimationFrame(frame); } }
     function update(next) {
       counts = next;
+      if (L) { sortPools(); if (nodes.length) sortNodes(false); }
+      // New postings per pool since the last refresh. The first refresh after the page opens
+      // mid-scan, or while the tab is hidden, only takes the counts in (no flood of old postings).
+      const v = values();
+      if (prev && !document.hidden && !reduced.matches) v.forEach((n, k) => { if (n > prev[k]) queue[k] += n - prev[k]; });
+      prev = v;
+      // Postings a board returned past what the screen can draw are counted, not drawn.
+      for (let k = 0; k < 7; k++) queue[k] = Math.max(-600, Math.min(600, queue[k]));
       if (reduced.matches || !raf) draw();
       kick();
     }
-    function reset() { parts.length = 0; pops.length = 0; inflight = 0; lastRead = 0; carry = 0; }
-    function found(n) {
-      if (!cx || reduced.matches || document.hidden) return;
-      if (!L) L = layout();
-      if (L) for (let i = 0; i < Math.min(n, 6); i++) spawn(true);
-      kick();
-    }
+    function reset() { gpu.clear(); for (let k = 0; k < 8; k++) { pend[k].length = 0; pendHead[k] = 0; }
+      parts.length = 0; inflight = 0; queue.fill(0); postsBy.clear(); prev = [0, 0, 0, 0, 0, 0, 0]; nodes.length = 0; nodes.run = null; shape = ""; }
     function retheme() { if (cx) { palette(); draw(); } }
-    return { init, update, reset, found, kick, retheme };
+    return { init, update, reset, board, kick, retheme };
   })();
 
   // Board checks, counted three ways: this tab's session (sessionStorage, so a reload keeps it; it
@@ -14003,7 +14519,7 @@ const scanDash = (() => {
         if (/^(?:Rate limited|Timed out|Other source error|Blocked or unavailable source)$/.test(classifySourceRun(sourceRun || {}))) p.refused++;
       }
     }
-    if (main) flow.found(main);
+    flow.board(src.platform, ok ? sourceRun.fetched || 0 : 0, main);
     // Checking now: the last few boards checked, newest first.
     const reason = ok ? "" : classifySourceRun(sourceRun || {});
     run.feed.unshift({ name: src.parts?.[2] || companyLabel({ company: String(src.slug).split(/[./|]/)[0] }), platform: src.platform, ok,
@@ -15289,7 +15805,168 @@ function riskTags(r) {
   }).join("");
 }
 function lateTip(r) {
-  return `The board dates this job ${String(r.posted || "").slice(0, 10) || "with no date"}, but it first appeared on the board ${String(r.arrivedAt).slice(0, 10)}: it was published after the date the board gives it.`;
+  return `First seen on this board ${String(r.arrivedAt).slice(0, 10)}. The board gives an older date or no posting date.`;
+}
+function jobAgeCell(job) {
+  const posted = jobDate(job);
+  const fresh = isNewJob(job) ? `<span class="tag tag-new" title="Posted within your New window, based on the board's date.">New</span>` : "";
+  const seen = newlyPublished(job) ? `<span class="tag tag-late" title="${esc(lateTip(job))}">Newly seen</span>` : "";
+  const edited = isUpdatedJob(job) || job.postedDateBasis === "updated" && isNewJob({ posted: job.posted });
+  const updated = edited ? `<span class="tag tag-updated" title="The board reported an edit.">Updated</span>` : "";
+  const date = String(posted || "").slice(0, 10);
+  return `<td class="nowrap c-age">${esc(formatAge(posted) || "Unknown")}${fresh}${seen}${updated}${date ? `<br><span class="hint">${esc(date)}</span>` : ""}</td>`;
+}
+
+function briefDescription(job) {
+  // Older cached descriptions are plain text. Break long blocks at sentence boundaries for reading.
+  const text = String(job.body || "").replace(/(?<![.!?])([.!?])\s*\.(?=\s|$)/g, "$1\n\n").trim();
+  if (!text) return "";
+  const paragraphs = [];
+  let line = "";
+  for (const block of text.split(/\n\s*\n/)) {
+    for (const sentence of block.trim().split(/(?<=[.!?])\s+(?=[A-ZÀ-Ý])/u)) {
+      line = line ? `${line} ${sentence}` : sentence;
+      if (line.length >= 360) { paragraphs.push(line); line = ""; }
+    }
+    if (line) { paragraphs.push(line); line = ""; }
+  }
+  return paragraphs.join("\n\n");
+}
+function briefFacts(job) {
+  const t = travelInfo(job);
+  const posted = jobDate(job);
+  const location = postingLocations(job);
+  const arrangement = remoteLabel(job.remote);
+  return [
+    ["Location", norm(location).startsWith(norm(arrangement)) ? location : [uiText(arrangement), location].filter(Boolean).join(" · ")],
+    ["Salary", job.comp?.display || uiText("Unknown")],
+    ["Travel", String(t.quote || uiText(travelLabel(t))).replace(/([.!?])\.$/, "$1")],
+    ["Board date", posted ? String(posted).slice(0, 10) : uiText("Unknown")],
+    ["First seen on board", job.arrivedAt ? String(job.arrivedAt).slice(0, 10) : ""],
+    ["Board edit date", String(job.updatedAt || (job.postedDateBasis === "updated" ? job.posted : "") || "").slice(0, 10)],
+    ["Source", postingSourceName(job)],
+    ["Search match", Number.isFinite(job.score) ? `${job.score}%` : ""]
+  ].filter(([, value]) => value);
+}
+function jobBriefText(job) {
+  const alt = (job.alternatePostings || []).map(webPostingUrl).filter(Boolean);
+  return [`# ${job.title} — ${companyLabel(job)}`,
+    ...briefFacts(job).map(([label, value]) => `${uiText(label)}: ${value}`),
+    ...(webPostingUrl(job) ? [`${uiText("Apply")}: ${webPostingUrl(job).href}`] : []),
+    ...alt.map(url => `${uiText("Other posting")}: ${url.href}`),
+    `\n## ${uiText("Match details")}\n${matchDetail(job).split("\n").map(uiText).join("\n")}`,
+    `\n## ${uiText("Job description")}\n${briefDescription(job) || uiText("The scanner has no description for this posting.")}`
+  ].join("\n");
+}
+
+function greenhouseListingTargets(job) {
+  const boards = new Map();
+  for (const row of jobPostings(job)) {
+    const id = row.source === "greenhouse" && postingIdentity(row).match(/^greenhouse:(\d+)$/)?.[1];
+    if (!id || !row.company) continue;
+    if (!boards.has(row.company)) boards.set(row.company, new Map());
+    boards.get(row.company).set(id, row);
+  }
+  return boards;
+}
+async function greenhouseListing(job, read = ghFetchJson) {
+  const boards = greenhouseListingTargets(job);
+  let incomplete = [...boards.values()].reduce((n, rows) => n + rows.size, 0) !== jobPostings(job).length;
+  for (const [board, rows] of boards) {
+    try {
+      const data = await read(`https://boards-api.greenhouse.io/v1/boards/${encodeURIComponent(board)}/jobs`);
+      const listed = Array.isArray(data?.jobs) ? data.jobs : [];
+      for (const item of listed) {
+        const row = rows.get(String(item?.id));
+        if (row) return { status: "listed", row };
+      }
+      if (!Array.isArray(data?.jobs) || data.meta?.total !== listed.length || listed.some(item => !/^\d+$/.test(String(item?.id)))) incomplete = true;
+    } catch {
+      incomplete = true;
+    }
+  }
+  return { status: incomplete || !boards.size ? "unknown" : "missing" };
+}
+
+let briefSelection = null;
+function openJobBrief(job, button, target) {
+  const dialog = $("jobBrief");
+  briefSelection = { job, button, target };
+  $("jobBriefTitle").textContent = job.title;
+  $("jobBriefCompany").textContent = companyLabel(job);
+  $("jobBriefFacts").replaceChildren(...briefFacts(job).flatMap(([label, value]) => {
+    const term = document.createElement("dt"), detail = document.createElement("dd");
+    term.textContent = uiText(label);
+    detail.textContent = value;
+    detail.translate = false;
+    return [term, detail];
+  }));
+  const description = briefDescription(job);
+  $("jobBriefDescription").textContent = description || uiText("The scanner has no description for this posting.");
+  $("jobBriefMatch").textContent = matchDetail(job).split("\n").map(uiText).join("\n");
+  dialog.querySelector("details").open = false;
+  const observedAt = Math.max(...jobPostings(job).map(row => Number(row.boardListedAt) || 0));
+  $("jobBriefListing").hidden = !observedAt;
+  $("jobBriefListing").textContent = observedAt ? briefListingMessage("Last listed on an employer board", observedAt) : "";
+  $("jobBriefCheck").hidden = !greenhouseListingTargets(job).size;
+  $("jobBriefCheck").disabled = false;
+  $("jobBriefStatus").textContent = "";
+  $("jobBriefCopyText").hidden = true;
+  $("jobBriefCopyText").value = "";
+  setBriefApply(job);
+  dialog.showModal();
+  $("jobBriefScroll").scrollTop = 0;
+  $("jobBriefTitle").focus({ preventScroll: true });
+}
+function setBriefApply(job) {
+  const url = webPostingUrl(job), link = $("jobBriefApply");
+  link.hidden = !url;
+  if (url) link.href = url.href;
+  else link.removeAttribute("href");
+}
+function briefListingMessage(message, at = Date.now()) {
+  const time = new Date(at).toLocaleString(uiLocale(), { dateStyle: "medium", timeStyle: "short" });
+  return `${uiText(message)} · ${time}`;
+}
+function initJobBrief() {
+  $("jobBrief").addEventListener("close", () => {
+    const current = briefSelection;
+    briefSelection = null;
+    if (!current) return;
+    const { job, button, target } = current;
+    const opener = button.isConnected ? button : [...$(target).querySelectorAll("[data-read-job]")]
+      .find(el => el.dataset.readJob === postingIdentity(job));
+    (opener || $("tabSearch")).focus({ preventScroll: true });
+  });
+  $("copyJobBrief").addEventListener("click", async () => {
+    const selection = briefSelection;
+    const text = jobBriefText(selection.job);
+    try {
+      await navigator.clipboard.writeText(text);
+      if (briefSelection === selection) $("jobBriefStatus").textContent = uiText("Job brief copied.");
+    } catch {
+      if (briefSelection !== selection) return;
+      const field = $("jobBriefCopyText");
+      field.value = text;
+      field.hidden = false;
+      field.focus();
+      field.select();
+      $("jobBriefStatus").textContent = uiText("Select and copy the brief below.");
+    }
+  });
+  $("jobBriefCheck").addEventListener("click", async () => {
+    const selection = briefSelection;
+    const status = $("jobBriefListing");
+    $("jobBriefCheck").disabled = true;
+    status.hidden = false;
+    status.textContent = uiText("Checking the employer board…");
+    const result = await greenhouseListing(selection.job);
+    if (briefSelection !== selection) return;
+    const message = result.status === "listed" ? "Listed on an employer board" : result.status === "missing" ? "Missing from the checked employer boards" : "Could not verify the current listing";
+    status.textContent = briefListingMessage(message);
+    if (result.row) setBriefApply(result.row);
+    $("jobBriefCheck").disabled = false;
+  });
 }
 // A job's travel reading: kept from when it was scored, or read now for jobs found before Travel was added.
 const TRAVEL_UNREAD = { kind: "unknown", low: null, high: null, quote: "", read: false };
@@ -15834,14 +16511,14 @@ function renderTable(found, title, target, emptyText) {
   const rowClass = r => [isDone(r) && `is-done is-${markOf(r)}`, seenBefore && !seenBefore.has(resultKey(r)) && "is-arriving"].filter(Boolean).join(" ");
   const rows = sorted.map(r => `<tr data-job="${esc(resultKey(r))}"${rowClass(r) ? ` class="${rowClass(r)}"` : ""}>
     <td class="nowrap c-match">${matchCell(r, target)}</td>
-    <td class="nowrap c-age">${esc(formatAge(jobDate(r)) || "unknown")}${isNewJob(r) ? `<span class="tag tag-new" title="${esc(`Posted, or first seen on its board, within your New window (${newWindowHours} hours).`)}">New</span>` : ""}${isUpdatedJob(r) ? `<span class="tag tag-updated" title="${esc(`The board says this job was edited ${String(r.updatedAt).slice(0, 10)}, after it was posted ${String(r.posted || "").slice(0, 10)}.`)}">Updated</span>` : ""}${publishedLate(r) ? `<span class="tag tag-late" title="${esc(lateTip(r))}">Published late</span>` : ""}<br><span class="hint">${esc(String(jobDate(r) || "").slice(0, 10))}</span></td>
+    ${jobAgeCell(r)}
     <td class="c-company"><b translate="no"${companyLabel(r) !== r.company ? ` title="${esc(r.source)} board: ${esc(r.company)}"` : ""}>${esc(companyLabel(r))}</b><br><span class="hint">${FEED_RULES[r.source] ? `via <a href="${esc(r.sourceUrl || (/^https?:/i.test(r.url || "") && r.source !== "himalayas" ? r.url : FEED_RULES[r.source].site))}" target="_blank" rel="noreferrer">${esc(FEED_RULES[r.source].name)}</a>` : esc(r.source)}</span></td>
     <td class="c-role"><span translate="no">${esc(r.title)}</span>${groupDetails(r)}${r.separateOpening ? `<br><span class="hint">${esc(SEPARATE_OPENING_NOTES[r.separateOpening])}</span>` : ""}</td>
     <td class="nowrap c-pay">${salaryCell(r)}</td>
     <td class="c-loc">${esc(remoteLabel(r.remote))}<br><span class="hint" translate="no">${esc(postingLocations(r))}</span>${riskTags(r)}</td>
     ${travelCell(r)}
     <td class="done-cell c-done">${markButtons(r)}</td>
-    <td class="c-link"><a href="${esc(applicationUrl(r))}" target="_blank" rel="noreferrer">Apply</a></td>
+    <td class="c-link"><span class="job-row-actions"><button type="button" class="link-btn" data-read-job="${esc(postingIdentity(r))}" aria-label="${esc(`${uiText("Read job")} ${r.title}`)}" aria-haspopup="dialog">Read</button><a href="${esc(applicationUrl(r))}" target="_blank" rel="noreferrer">Apply</a></span></td>
   </tr>`).join("");
   const head = [
     sortHeader("Match", "match", target),
@@ -16367,9 +17044,9 @@ function exportCsv() {
     words(r.body || ""),
     applicationUrl(r),
     r.source,
-    r.posted || "",
+    jobDate(r),
     r.arrivedAt || "",
-    r.updatedAt || "",
+    r.updatedAt || (r.postedDateBasis === "updated" ? r.posted : ""),
     r.score,
     r.confidence,
     travelLabel(travelInfo(r)),
@@ -16432,7 +17109,6 @@ function initThemePicker() {
   const apply = () => {
     document.documentElement.dataset.theme = picker.value;
     picker.title = `${uiText("Theme")}: ${picker.selectedOptions[0]?.textContent.trim() || ""}`;
-    $("flowDotColor").textContent = picker.selectedOptions[0].dataset.flowColor;
     scanDash.retheme();
   };
   const defaultTheme = picker.value;
@@ -18074,6 +18750,12 @@ function init() {
       if (hide) { setListHide(target, hide.checked); return; }
     });
     $(target).addEventListener("click", e => {
+      const reader = e.target.closest("[data-read-job]");
+      if (reader) {
+        const job = state.tables?.[target]?.list.find(row => postingIdentity(row) === reader.dataset.readJob);
+        if (job) openJobBrief(job, reader, target);
+        return;
+      }
       const chip = e.target.closest("td .tip-target[title], td .tag[title]");
       if (chip && TOUCH_ONLY.matches) toggleCellTip(chip);
       else if (e.target.closest("[data-clear-list]")) clearList(target);
@@ -18106,6 +18788,7 @@ function init() {
   $("stopBtn").addEventListener("click", stopScout);
   $("resetBtn").addEventListener("click", resetAllSettings);
   $("csvBtn").addEventListener("click", exportCsv);
+  initJobBrief();
   $("feedbackForm").addEventListener("submit", sendFeedback);
   $("tabSearch").addEventListener("click", () => setView("search"));
   $("tabApplied").addEventListener("click", () => setView("applied"));
