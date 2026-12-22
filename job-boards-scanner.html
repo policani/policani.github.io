@@ -982,7 +982,6 @@
   button:where(:hover:not(:disabled)) { background:var(--primary-hover); }
   button.secondary { border-color:var(--secondary-line); background:var(--paper); color:var(--secondary-ink); }
   button.secondary:hover:not(:disabled) { border-color:var(--secondary-hover-line, var(--secondary-line)); background:var(--secondary-hover); }
-  .cfg-menu > summary:hover { border-color:var(--secondary-hover-line, var(--menu-line)); background:var(--secondary-hover); }
   button.warn { border-color:var(--amber-line); background:var(--amber-soft); color:var(--amber); }
   button:disabled { opacity:.55; cursor:default; }
   :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
@@ -1383,7 +1382,7 @@
     .result-card thead tr { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:8px 10px; background:var(--raised); border-bottom:1px solid var(--divider); }
     .result-card thead th { padding:4px 9px; border:1px solid var(--line); border-radius:6px; }
     .result-card thead th:nth-child(8), .result-card thead th:nth-child(9) { display:none; }
-    .result-card tbody tr { display:grid; grid-template-columns:62px minmax(0, 1fr) auto auto; grid-template-areas:"match company done link" "match role role role" "match loc pay age" "match travel travel travel"; gap:3px 12px; align-items:baseline; padding:10px 12px; border-bottom:1px solid var(--divider); }
+    .result-card tbody tr { display:grid; grid-template-columns:62px minmax(0, 1fr) auto auto; grid-template-areas:"match company link done" "match role role role" "match loc pay age" "match travel travel travel"; gap:3px 12px; align-items:baseline; padding:10px 12px; border-bottom:1px solid var(--divider); }
     .result-card tbody tr:last-child { border-bottom:0; }
     .result-card tbody td { display:block; padding:0; border:0; min-width:0; }
     .result-card td.c-match { grid-area:match; align-self:start; white-space:normal; overflow-wrap:break-word; }
@@ -1634,23 +1633,24 @@
   .cfg-status { min-height:1.6em; margin:8px 0 10px; font-size:.75rem; line-height:1.5; color:var(--ink); display:flex; align-items:flex-start; gap:6px; }
   .cfg-status.is-saved { color:var(--muted); }
   .cfg-status svg { color:var(--green); flex:none; margin-top:2px; }
-  .cfg-profiles { margin:12px 0 0; padding:12px 16px; }
-  .cfg-profile-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px 10px; }
-  .config-view .cfg-profile-title { margin:0; font-size:.875rem; font-weight:600; color:var(--ink); white-space:nowrap; }
-  .config-view #profileSelect { flex:1 1 16rem; width:auto; min-width:12rem; max-width:26rem; }
-  .cfg-profile-actions, .cfg-profile-name, .cfg-profile-file { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
-  .config-view .cfg-profile-name input { width:16rem; max-width:100%; }
-  .cfg-profile-file { margin-left:auto; }
-  .cfg-profile-bar button, .cfg-menu > summary { display:block; padding:7px 11px; font-size:.8125rem; line-height:1.25; }
-  .cfg-menu { position:relative; margin:0; padding:0; border:0; }
-  .cfg-menu > summary { margin:0; list-style:none; border:1px solid var(--menu-line); border-radius:7px; background:var(--paper); color:var(--secondary-ink); font-weight:700; cursor:pointer; }
-  .cfg-menu > summary::-webkit-details-marker { display:none; }
-  .cfg-menu > summary::after { content:" \25BE"; }
-  .cfg-menu-list { position:absolute; z-index:20; top:calc(100% + 4px); left:0; display:flex; flex-direction:column; min-width:15rem; padding:4px; background:var(--paper); border:1px solid var(--line); border-radius:8px; box-shadow:var(--shadow); }
-  .cfg-menu-list button { border:0; background:none; color:var(--ink); font-weight:600; text-align:left; padding:8px 10px; border-radius:5px; }
-  .cfg-menu-list button:hover:not(:disabled) { background:var(--soft); }
-  #profileCurrent, #profileStatus { overflow-wrap:anywhere; max-width:none; }
-  #profileStatus:empty { display:none; }
+  .cfg-profile-grid { display:grid; grid-template-columns:minmax(0, 1.2fr) minmax(0, 1fr); gap:12px; margin:12px 0 0; }
+  .cfg-profile-grid .cfg-profiles { padding:16px; min-width:0; }
+  .cfg-profiles .cfg-profile-title { margin:0 0 8px; font-size:1rem; color:var(--ink); }
+  .cfg-profiles .cfg-section-line { display:block; max-width:none; overflow-wrap:anywhere; margin:8px 0; }
+  .cfg-profile-bar, .cfg-profile-actions, .cfg-profile-name { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  .config-view .cfg-profiles select, .config-view .cfg-profile-name input { flex:1 1 14rem; min-width:0; width:auto; max-width:100%; }
+  .cfg-profiles button { padding:7px 11px; font-size:.8125rem; line-height:1.4; white-space:normal; }
+  .cfg-profile-disclosure { margin-top:8px; padding:0; border-top:1px solid var(--line); }
+  .cfg-profile-disclosure > summary { display:flex; align-items:center; gap:8px; padding:8px 0; min-height:32px; font-size:.85rem; font-weight:600; cursor:pointer; color:var(--accent-strong); }
+  .cfg-profile-disclosure > summary::before { content:""; border-left:5px solid currentColor; border-top:4px solid transparent; border-bottom:4px solid transparent; }
+  .cfg-profile-disclosure[open] > summary::before { transform:rotate(90deg); }
+  .cfg-profile-disclosure > summary:hover { text-decoration:underline; }
+  .cfg-profiles :is(button, summary, select, input):focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  .cfg-profile-name, .cfg-backup-review { margin-top:10px; }
+  .cfg-backup-review { padding:10px 12px; border:1px solid var(--line); border-radius:7px; }
+  .cfg-backup-review p { margin-top:0; }
+  .cfg-profiles .cfg-profile-status:empty { margin:0 !important; }
+  @media (max-width:800px) { .cfg-profile-grid { grid-template-columns:minmax(0, 1fr); } }
 
   .cfg-section { background:var(--paper); border:1px solid var(--line); border-left:3px solid var(--line); border-radius:8px; box-shadow:var(--shadow); padding:20px; }
   .cfg-section.cfg-scores { border-left-color:var(--green-line); }
@@ -1883,38 +1883,64 @@
       <p class="cfg-start" id="cfgStart" hidden><b>Start here.</b> Add at least one Primary or Related title below, adjust your filters, then click the magnifying glass to start Continuous Scan.</p>
     </div>
   </div>
-  <section class="cfg-section cfg-profiles" id="profilePanel" aria-labelledby="profileTitle">
-    <div class="cfg-profile-bar">
-      <label class="cfg-profile-title" id="profileTitle" for="profileSelect">Search profile</label>
-      <select id="profileSelect" aria-describedby="profileNote"></select>
-      <div class="cfg-profile-actions" id="profileActions">
-        <button type="button" class="secondary" id="profileHome" hidden>Back to default</button>
-        <button type="button" class="secondary" id="profileSaveAs">Save as new…</button>
-        <details class="cfg-menu" id="profileMenu">
-          <summary>More</summary>
-          <div class="cfg-menu-list">
-            <button type="button" id="profileDefault">Open this profile by default</button>
-            <button type="button" id="profileRename">Rename…</button>
-            <button type="button" id="profileDelete">Delete</button>
+  <div class="cfg-profile-grid" id="profilePanel">
+    <section class="cfg-section cfg-profiles" aria-labelledby="profileTitle">
+      <h3 class="cfg-profile-title" id="profileTitle">Search profiles</h3>
+      <div class="cfg-profile-bar">
+        <label class="cfg-label" for="profileSelect">Active profile</label>
+        <select id="profileSelect" aria-describedby="profileNote"></select>
+      </div>
+      <p class="cfg-section-line" id="profileNote"></p>
+      <div id="profileActions">
+        <details class="cfg-profile-disclosure" id="profileMenu">
+          <summary>Manage profiles</summary>
+          <div class="cfg-profile-actions">
+            <button type="button" class="secondary" id="profileNew">New blank profile…</button>
+            <button type="button" class="secondary" id="profileSaveAs">Duplicate active profile…</button>
+            <button type="button" class="secondary" id="profileRename">Rename…</button>
+            <button type="button" class="secondary" id="profileDefault">Open this profile by default</button>
+            <button type="button" class="secondary" id="profileDelete">Delete this profile</button>
+          </div>
+        </details>
+        <details class="cfg-profile-disclosure" id="profileExamples">
+          <summary>Browse examples</summary>
+          <div class="cfg-profile-bar">
+            <label class="sr-only" for="profileExampleSelect">Example profile</label>
+            <select id="profileExampleSelect"></select>
+            <button type="button" class="secondary" id="profileExampleUse" disabled>Use example</button>
           </div>
         </details>
       </div>
-      <form class="cfg-profile-name" id="profileNameForm" hidden>
-        <label class="sr-only" for="profileName" id="profileNameLabel">New profile name</label>
-        <input id="profileName" type="text" maxlength="80" autocomplete="off" required>
-        <button type="submit" class="secondary" id="profileNameOk">Save</button>
-        <button type="button" class="secondary" id="profileNameCancel">Cancel</button>
+      <form id="profileNameForm" hidden>
+        <label class="cfg-label" for="profileName" id="profileNameLabel">New profile name</label>
+        <div class="cfg-profile-name">
+          <input id="profileName" type="text" maxlength="80" autocomplete="off" required>
+          <button type="submit" class="secondary" id="profileNameOk">Create profile</button>
+          <button type="button" class="secondary" id="profileNameCancel">Cancel</button>
+        </div>
       </form>
-      <div class="cfg-profile-file" role="group" aria-label="Backup file">
-        <button type="button" class="secondary" id="backupSave" aria-describedby="backupHelp">Back up to file…</button>
-        <button type="button" class="secondary" id="backupRestore" aria-describedby="backupHelp">Restore from file…</button>
+      <p class="cfg-section-line cfg-profile-status" id="profileStatus" role="status" aria-atomic="true"></p>
+    </section>
+    <section class="cfg-section cfg-profiles" aria-labelledby="backupTitle">
+      <h3 class="cfg-profile-title" id="backupTitle">Backup and recovery</h3>
+      <p class="cfg-section-line" id="backupHelp">One file includes all your profiles, Applied log and Hidden jobs. Choose where to save it.</p>
+      <div class="cfg-profile-actions">
+        <button type="button" class="secondary" id="backupSave" aria-describedby="backupHelp">Save backup file…</button>
+        <button type="button" class="secondary" id="backupRestore" aria-describedby="backupHelp">Import backup file…</button>
         <input type="file" id="backupFile" accept=".json,application/json" hidden>
       </div>
-    </div>
-    <p class="cfg-section-line" id="profileCurrent"><span id="profileNote"></span> <span id="backupLast"></span></p>
-    <p class="sr-only" id="backupHelp">A backup file holds every profile, your Applied log and your Hidden jobs. Restoring only adds: it never replaces or deletes a profile.</p>
-    <p class="cfg-section-line" id="profileStatus" role="status"></p>
-  </section>
+      <p class="cfg-section-line" id="backupLast"></p>
+      <div class="cfg-backup-review" id="backupReview" hidden>
+        <p class="cfg-section-line" id="backupFileSummary"></p>
+        <p class="cfg-section-line">Import adds profiles and job records from this file. Your current profiles are kept.</p>
+        <div class="cfg-profile-actions">
+          <button type="button" class="secondary" id="backupConfirm" aria-describedby="backupFileSummary">Import this backup</button>
+          <button type="button" class="secondary" id="backupCancel">Cancel</button>
+        </div>
+      </div>
+      <p class="cfg-section-line cfg-profile-status" id="backupStatus" role="status" aria-atomic="true"></p>
+    </section>
+  </div>
   <nav class="cfg-jump" id="cfgJump" aria-label="Configuration sections">
     <a href="#secRole">Role match</a>
     <a href="#secScoring">Scoring</a>
@@ -2509,7 +2535,7 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-20" translate="no">2026-12-20</time><span translate="no">.2</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-21" translate="no">2026-12-21</time><span translate="no">.1</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 
 <script>
@@ -2592,7 +2618,16 @@ const UI_STRINGS = [
 
   // Configuration: profiles
   ["Settings save automatically in this browser. Continuous Scan uses them and switches to the Search view.", "Les réglages sont enregistrés automatiquement dans ce navigateur. L'analyse continue les utilise et passe à la vue Recherche.", "La configuración se guarda automáticamente en este navegador. El escaneo continuo la usa y cambia a la vista Búsqueda."],
-  ["Search profile", "Profil de recherche", "Perfil de búsqueda"],
+  ["Search profiles", "Profils de recherche", "Perfiles de búsqueda"],
+  ["Active profile", "Profil actif", "Perfil activo"],
+  ["Manage profiles", "Gérer les profils", "Administrar perfiles"],
+  ["New blank profile…", "Nouveau profil vierge…", "Nuevo perfil en blanco…"],
+  ["Duplicate active profile…", "Dupliquer le profil actif…", "Duplicar el perfil activo…"],
+  ["Browse examples", "Parcourir les exemples", "Explorar ejemplos"],
+  ["Example profile", "Profil d’exemple", "Perfil de ejemplo"],
+  ["Choose an example", "Choisir un exemple", "Elige un ejemplo"],
+  ["Use example", "Utiliser cet exemple", "Usar ejemplo"],
+  ["Create profile", "Créer le profil", "Crear perfil"],
   ["My search (default)", "Ma recherche (par défaut)", "Mi búsqueda (predeterminada)"],
   ["My search", "Ma recherche", "Mi búsqueda"],
   ["{0} (default)", "{0} (par défaut)", "{0} (predeterminado)"],
@@ -2601,8 +2636,6 @@ const UI_STRINGS = [
   ["French and Spanish titles and phrases were added to this example.", "Des titres et expressions en français et en espagnol ont été ajoutés à cet exemple.", "Se agregaron títulos y frases en francés y en español a este ejemplo."],
   ["French titles and phrases were added to this example.", "Des titres et expressions en français ont été ajoutés à cet exemple.", "Se agregaron títulos y frases en francés a este ejemplo."],
   ["Spanish titles and phrases were added to this example.", "Des titres et expressions en espagnol ont été ajoutés à cet exemple.", "Se agregaron títulos y frases en español a este ejemplo."],
-  ["Back to default", "Revenir au profil par défaut", "Volver al predeterminado"],
-  ["Save as new…", "Enregistrer comme nouveau…", "Guardar como nuevo…"],
   ["More", "Plus", "Más"],
   ["Open this profile by default", "Ouvrir ce profil par défaut", "Abrir este perfil por defecto"],
   ["Rename…", "Renommer…", "Cambiar nombre…"],
@@ -2612,9 +2645,12 @@ const UI_STRINGS = [
   ["New profile name", "Nom du nouveau profil", "Nombre del nuevo perfil"],
   ["Save", "Enregistrer", "Guardar"],
   ["Cancel", "Annuler", "Cancelar"],
-  ["Back up to file…", "Sauvegarder dans un fichier…", "Respaldar en un archivo…"],
-  ["Restore from file…", "Restaurer depuis un fichier…", "Restaurar desde un archivo…"],
-  ["Backup file", "Fichier de sauvegarde", "Archivo de respaldo"],
+  ["Backup and recovery", "Sauvegarde et récupération", "Copia de seguridad y recuperación"],
+  ["Save backup file…", "Enregistrer la sauvegarde…", "Guardar copia de seguridad…"],
+  ["Import backup file…", "Importer une sauvegarde…", "Importar copia de seguridad…"],
+  ["One file includes all your profiles, Applied log and Hidden jobs. Choose where to save it.", "Un seul fichier contient tous vos profils, votre journal des candidatures et vos offres masquées. Choisissez où l’enregistrer.", "Un archivo incluye todos tus perfiles, tu registro de postulaciones y tus ofertas ocultas. Elige dónde guardarlo."],
+  ["Import adds profiles and job records from this file. Your current profiles are kept.", "L’importation ajoute les profils et le suivi des offres de ce fichier. Vos profils actuels sont conservés.", "La importación agrega perfiles y registros de ofertas de este archivo. Se conservan tus perfiles actuales."],
+  ["Import this backup", "Importer cette sauvegarde", "Importar esta copia"],
   ["Switch to {0}", "Passer à {0}", "Cambiar a {0}"],
   ["Edits save to this profile automatically. Opens by default.", "Les modifications sont enregistrées automatiquement dans ce profil. S'ouvre par défaut.", "Los cambios se guardan automáticamente en este perfil. Se abre por defecto."],
   ["Edits save to this profile automatically.", "Les modifications sont enregistrées automatiquement dans ce profil.", "Los cambios se guardan automáticamente en este perfil."],
@@ -2625,7 +2661,6 @@ const UI_STRINGS = [
   ["Last backup: {0}, {1}", "Dernière sauvegarde : {0}, {1}", "Último respaldo: {0}, {1}"],
   ["saved as {0}.", "enregistrée sous {0}.", "guardado como {0}."],
   ["downloaded as {0}.", "téléchargée sous {0}.", "descargado como {0}."],
-  ["A backup file holds every profile, your Applied log and your Hidden jobs. Restoring only adds: it never replaces or deletes a profile.", "Un fichier de sauvegarde contient tous les profils, votre journal des candidatures et vos offres masquées. La restauration ne fait qu'ajouter : elle ne remplace ni ne supprime jamais un profil.", "Un archivo de respaldo guarda todos los perfiles, tu registro de postulaciones y tus ofertas ocultas. Restaurar solo agrega: nunca reemplaza ni elimina un perfil."],
   ["Saved settings unavailable", "Réglages enregistrés indisponibles", "Configuración guardada no disponible"],
   ["Current settings", "Réglages actuels", "Configuración actual"],
   ["Settings before restore", "Réglages avant restauration", "Configuración antes de restaurar"],
@@ -3478,8 +3513,15 @@ UI_STRINGS.push(
   ["Profile could not be saved. {0}", "Impossible d'enregistrer le profil. {0}", "No se pudo guardar el perfil. {0}"],
   ["Profile could not be saved.", "Impossible d'enregistrer le profil.", "No se pudo guardar el perfil."],
   ["Your latest change has not been saved yet. Check the settings message below, then try again.", "Votre dernière modification n'est pas encore enregistrée. Consultez le message sur les réglages ci-dessous, puis réessayez.", "Tu último cambio aún no se ha guardado. Revisa el mensaje de configuración de abajo y vuelve a intentarlo."],
-  ["Backup saved as {0}. Keep it somewhere you back up, such as Documents or a synced folder.", "Sauvegarde enregistrée sous {0}. Gardez-la dans un endroit sauvegardé, comme Documents ou un dossier synchronisé.", "Respaldo guardado como {0}. Guárdalo en un lugar respaldado, como Documentos o una carpeta sincronizada."],
-  ["Backup downloaded as {0}. Move it from your Downloads folder to somewhere you keep files, such as Documents.", "Sauvegarde téléchargée sous {0}. Déplacez-la du dossier Téléchargements vers un endroit où vous gardez vos fichiers, comme Documents.", "Respaldo descargado como {0}. Muévelo de tu carpeta Descargas a un lugar donde guardes tus archivos, como Documentos."],
+  ["Backup saved as {0}.", "Sauvegarde enregistrée sous {0}.", "Copia guardada como {0}."],
+  ["Could not save {0}. Try saving to another folder.", "Impossible d’enregistrer {0}. Essayez un autre dossier.", "No se pudo guardar {0}. Intenta guardarlo en otra carpeta."],
+  ["Download requested for {0}. Check your browser’s Downloads list for the file and its location.", "Téléchargement demandé pour {0}. Consultez la liste des téléchargements du navigateur pour trouver le fichier et son emplacement.", "Se solicitó la descarga de {0}. Consulta la lista de descargas del navegador para ver el archivo y su ubicación."],
+  ["The Save dialog could not open. Try again.", "Impossible d’ouvrir la boîte d’enregistrement. Réessayez.", "No se pudo abrir el cuadro de guardado. Inténtalo de nuevo."],
+  ["The Open dialog could not open. Try again.", "Impossible d’ouvrir le sélecteur de fichiers. Réessayez.", "No se pudo abrir el selector de archivos. Inténtalo de nuevo."],
+  ["Could not read {0}. Choose the file again.", "Impossible de lire {0}. Sélectionnez de nouveau le fichier.", "No se pudo leer {0}. Vuelve a seleccionar el archivo."],
+  ["{0} contains 1 profile.", "{0} contient 1 profil.", "{0} contiene 1 perfil."],
+  ["{0} contains {#1} profiles.", "{0} contient {1} profils.", "{0} contiene {1} perfiles."],
+  ["Stop the current scan and turn off Continuous Scan before importing a backup.", "Arrêtez l’analyse en cours et désactivez l’analyse continue avant d’importer une sauvegarde.", "Detén el escaneo actual y desactiva el escaneo continuo antes de importar una copia de seguridad."],
   ["{0} is not a Job Boards Scanner backup file. Nothing was changed.", "{0} n'est pas un fichier de sauvegarde de Job Boards Scanner. Rien n'a été modifié.", "{0} no es un archivo de respaldo de Job Boards Scanner. No se cambió nada."],
   ["The backup could not be restored. {0}", "Impossible de restaurer la sauvegarde. {0}", "No se pudo restaurar el respaldo. {0}"],
   ["{#0} profile restored ({1})", "{0} profil restauré ({1})", "{0} perfil restaurado ({1})"],
@@ -3487,9 +3529,10 @@ UI_STRINGS.push(
   ["{#0} applied job added", "{0} candidature ajoutée", "{0} postulación agregada"],
   ["{#0} applied jobs added", "{0} candidatures ajoutées", "{0} postulaciones agregadas"],
   ["{1} is loaded and opens by default; your earlier settings are saved as “Settings before restore”.", "{1} est chargé et s'ouvre par défaut ; vos réglages précédents sont enregistrés sous « Réglages avant restauration ».", "{1} está cargado y se abre por defecto; tu configuración anterior se guardó como «Configuración antes de restaurar»."],
-  ["Choose one from the Search profile menu to use it.", "Choisissez-en un dans le menu Profil de recherche pour l'utiliser.", "Elige uno en el menú Perfil de búsqueda para usarlo."],
+  ["Choose an imported profile from the Active profile list to use it.", "Pour utiliser un profil importé, choisissez-le dans la liste Profil actif.", "Para usar un perfil importado, selecciónalo en la lista Perfil activo."],
   ["The profiles in this backup are already here.", "Les profils de cette sauvegarde sont déjà ici.", "Los perfiles de este respaldo ya están aquí."],
-  ["Everything in this backup is already here. Nothing was changed.", "Tout le contenu de cette sauvegarde est déjà ici. Rien n'a été modifié.", "Todo lo de este respaldo ya está aquí. No se cambió nada."],
+  ["No new profiles or job marks to import.", "Aucun nouveau profil ni marquage d’offre à importer.", "No hay perfiles ni marcas de ofertas nuevos para importar."],
+  ["{0} is ready. Add titles to start searching.", "{0} est prêt. Ajoutez des intitulés pour lancer la recherche.", "{0} está listo. Agrega títulos para iniciar la búsqueda."],
   ["Profile could not be loaded. {0}", "Impossible de charger le profil. {0}", "No se pudo cargar el perfil. {0}"],
   ["{0} example loaded with your location, salary and sources. The next scan refreshes results.", "Exemple {0} chargé avec votre lieu, votre salaire et vos sources. La prochaine analyse actualise les résultats.", "Ejemplo {0} cargado con tu ubicación, salario y fuentes. El próximo escaneo actualiza los resultados."],
   ["Profile renamed to {0}.", "Profil renommé en {0}.", "Perfil renombrado a {0}."],
@@ -10670,11 +10713,8 @@ const STARTER_PROFILE = PERSONAL_PROFILE_NAME
 const PROFILE_TEMPLATE_GROUPS = PUBLIC_PROFILE_GROUPS;
 const PROFILE_TEMPLATES = PROFILE_TEMPLATE_GROUPS.flatMap(([, templates]) => templates);
 const BLANK_PROFILE_SETTINGS = {
-  titleStrong: [], titleModerate: [], seniorityTerms: [], bodyEvidence: [], toolTerms: [], titleExclude: [], bodyExclude: [], employerExclude: [],
-  locRemote: true, locHybrid: true, locOnsite: true,
-  countryPreset: "", excludeNonUsHours: false,
-  tzPacific: true, tzMountain: true, tzCentral: true, tzEastern: true,
-  compFloor: "0", compFloorExtra: "0"
+  titleStrong: [], titleModerate: [], seniorityTerms: [], bodyEvidence: [], toolTerms: [],
+  functionPhrases: [], titleExclude: [], bodyExclude: [], employerExclude: []
 };
 // The points a job can earn with these lists and settings. Empty lists add nothing.
 function availablePoints(P, criteria, settings) {
@@ -11068,16 +11108,37 @@ function populateCompFloorOptions(nation = "us") {
     if (el.selectedIndex < 0) el.value = "0";
   }
 }
-// Extra pay named in a description (2026-12-12), for the Lower minimum with extra pay. Read in
-// context so job text that only shares the words is not counted: "pay equity", "diversity,
-// equity and inclusion" and "private equity" are not equity pay, and "Bonus points for" or
-// "a plus/bonus" lists nice-to-have skills, and a referral bonus is paid for referring others.
-const EQUITY_PAY_RE = /(?<!\w)(?:stock options?|share options?|RSUs?|restricted stock(?: units?)?|stock (?:grants?|awards?|units)|stock-based compensation|equity(?:-based)? (?:compensation|grants?|awards?|package|plan|stake|incentives?)|(?<!inclusion,? |diversity,? )(?:\+|plus|and|&) (?:meaningful |generous |competitive )?equity|equity(?:,| and| &| \+) (?:bonus|benefits))\b/i;
+// Equity counts when the posting names a stock instrument, explicitly offers equity, or
+// lists it with pay. Check the surrounding clause for exclusions and job duties.
+const STOCK_PAY_TERMS = String.raw`(?:stock options?|share options?|RSUs?|restricted stock(?: units?)?|stock (?:grants?|awards?|units)|stock-based compensation)`;
+const EQUITY_TERMS = String.raw`equity(?:[- ]based)?(?: (?:compensation|grants?|awards?|package|stake|incentives?))?`;
+const EQUITY_QUALIFIER = String.raw`(?:(?:an?|any|employee|meaningful|generous|competitive) )*`;
+const EQUITY_COMP_ITEM = String.raw`(?:(?:annual |performance |target |cash )?bonus(?:es)?|(?:full |competitive |comprehensive )?benefits|commission)`;
+const EQUITY_COMP_SEPARATOR = String.raw`(?:[,+:&]\s*(?:(?:and|plus)\s+)?|\b(?:and|plus)\s+)`;
+const EQUITY_COMP_AMOUNT = String.raw`(?:USD\s*)?\$\s*\d[\d,.]*(?:\s*k)?`;
+const EQUITY_COMP_RANGE = String.raw`(?:\s+(?:range(?:\s+(?:is|of))?|is|of))?(?:\s*:?\s*${EQUITY_COMP_AMOUNT}(?:\s*(?:[-–—]|\bto\b)\s*${EQUITY_COMP_AMOUNT})?)?`;
+const STOCK_PAY_RE = new RegExp(String.raw`\b${STOCK_PAY_TERMS}\b`, "i");
+const EQUITY_OFFER_RE = new RegExp(String.raw`\b(?:(?:eligib(?:le|ility) for|eligible to receive|we (?:also )?(?:offer|provide|grant)|(?:you|this role|the role) (?:will receive|receives?|can earn)|(?:compensation|pay) (?:also )?includes?)\s+${EQUITY_QUALIFIER}${EQUITY_TERMS}\b|${EQUITY_TERMS}\s*(?::\s*(?:yes|included|offered|available)|(?:is|are)\s+(?:included|offered|provided|available))\b)`, "i");
+const EQUITY_PAY_LIST_RE = new RegExp(String.raw`\b(?:salary|base pay|(?:total |cash |competitive )compensation|compensation(?=\s*:)|(?:annual |target |performance )bonus(?:es)?)\b${EQUITY_COMP_RANGE}\s*(?:${EQUITY_COMP_SEPARATOR}${EQUITY_COMP_ITEM}\s*)*${EQUITY_COMP_SEPARATOR}${EQUITY_QUALIFIER}${EQUITY_TERMS}\b`, "i");
+const EQUITY_OTHER_CONTEXT_RE = /\bequity\s*(?:,\s*)?(?:(?:and|or|&)\s+)?(?:inclusion|diversity|belonging|accessibility|access|initiatives|in (?:pay|hiring|our workplace))\b/i;
+const EQUITY_CANDIDATE_TERMS = String.raw`(?:${STOCK_PAY_TERMS}|${EQUITY_TERMS})`;
+const EQUITY_EXCLUDED_RE = new RegExp(String.raw`\b(?:(?:no|without|not eligible for|ineligible for|(?:(?:do|does|will) not|doesn['’]t|won['’]t) (?:offer|include|provide|receive))\s+${EQUITY_QUALIFIER}${EQUITY_CANDIDATE_TERMS}\b|${EQUITY_CANDIDATE_TERMS}\s*(?::\s*(?:no|none|n/a)|(?:(?:is|are)\s+)?not (?:included|offered|provided|available)|(?:is|are)\s+unavailable)\b)`, "i");
+const EQUITY_DUTIES_RE = new RegExp(String.raw`\b(?:experience (?:in|with|designing|managing|administering)|manag(?:e[sd]?|ing|ement of)|(?:administer|design|process|audit|track)(?:s|ed|ing)?)\b[^.!?;]{0,42}\b${EQUITY_CANDIDATE_TERMS}\b`, "i");
+function offersEquity(text) {
+  return text.split(/[\n;!?]|\.(?=\s|$)/).some(clause => {
+    if (EQUITY_EXCLUDED_RE.test(clause)) return false;
+    const otherContext = EQUITY_OTHER_CONTEXT_RE.test(clause);
+    if (!otherContext && EQUITY_OFFER_RE.test(clause)) return true;
+    if (EQUITY_DUTIES_RE.test(clause)) return false;
+    return STOCK_PAY_RE.test(clause) || (!otherContext && EQUITY_PAY_LIST_RE.test(clause));
+  });
+}
+// Skill bonuses and referral bonuses do not count as pay for this role.
 const BONUS_PAY_RE = /(?<!\w)(?<!referral )(?:(?:annual|yearly|quarterly|performance(?:-based)?|discretionary|target|signing|sign-on|retention|incentive|cash|variable) bonus(?:es)?|bonus(?:es)? (?:eligible|eligibility|potential|opportunit(?:y|ies)|plan|program|structure|target)|eligib(?:le|ility) for (?:an? |annual |performance )?bonus(?:es)?|(?:\+|plus) (?:an? )?(?:annual |performance )?bonus(?:es)?|salary(?:,| and| &| \+| plus) bonus(?:es)?)\b/i;
 function extraPayKinds(body, settings) {
   const text = String(body || "");
   const kinds = [];
-  if (settings.extraEquity !== false && EQUITY_PAY_RE.test(text)) kinds.push("equity");
+  if (settings.extraEquity !== false && offersEquity(text)) kinds.push("equity");
   if (settings.extraBonus !== false && BONUS_PAY_RE.test(text)) kinds.push("bonus");
   return kinds;
 }
@@ -16517,8 +16578,8 @@ function renderTable(found, title, target, emptyText) {
     <td class="nowrap c-pay">${salaryCell(r)}</td>
     <td class="c-loc">${esc(remoteLabel(r.remote))}<br><span class="hint" translate="no">${esc(postingLocations(r))}</span>${riskTags(r)}</td>
     ${travelCell(r)}
-    <td class="done-cell c-done">${markButtons(r)}</td>
     <td class="c-link"><span class="job-row-actions"><button type="button" class="link-btn" data-read-job="${esc(postingIdentity(r))}" aria-label="${esc(`${uiText("Read job")} ${r.title}`)}" aria-haspopup="dialog">Read</button><a href="${esc(applicationUrl(r))}" target="_blank" rel="noreferrer">Apply</a></span></td>
+    <td class="done-cell c-done">${markButtons(r)}</td>
   </tr>`).join("");
   const head = [
     sortHeader("Match", "match", target),
@@ -16528,8 +16589,8 @@ function renderTable(found, title, target, emptyText) {
     sortHeader("Salary", "salary", target),
     sortHeader("Location", "location", target),
     sortHeader("Travel", "travel", target),
-    '<th scope="col">Status</th>',
     sortHeader("Link", "link", target),
+    '<th scope="col">Status</th>',
   ].join("");
   const sideways = $(target).querySelector(".table-scroll")?.scrollLeft || 0;
   const note = RESULT_NOTES[target] || "";
@@ -18088,8 +18149,7 @@ function restoreDefaultSources() {
   $("sourceList").dispatchEvent(new Event("change", { bubbles: true }));
   if (!criteriaSaveFailed) setStatus("Default source list restored.", { sticky: true });
 }
-// Search profiles: one menu lists your profiles and the examples. Choosing one switches to it
-// right away; edits save to the active profile automatically.
+// Saved profiles switch immediately. An example creates a saved copy only when confirmed.
 const profileById = id => profileLibrary.entries.find(profile => profile.id === id);
 // The saved copy an example opens, once it has been chosen.
 const exampleCopy = template => profileLibrary.entries.find(profile => profile.template === template.name);
@@ -18101,7 +18161,7 @@ function withExampleTools(profile) {
   const template = PROFILE_TEMPLATES.find(t => t.name === profile.template);
   return { ...settings, toolTerms: [...(template.settings.toolTerms || [])] };
 }
-let profileNameMode = null; // "new" or "rename" while the name field is open
+let profileNameMode = null;
 function profileStatus(message) {
   $("profileStatus").textContent = message;
 }
@@ -18119,18 +18179,20 @@ function exampleSettings(template) {
   if (nation !== "other") Object.assign(settings, withLanguageTerms(settings, template.name, chosenLanguages($("postingLanguages").value, nation)));
   return settings;
 }
-function closeProfileName() {
+function cancelProfileName() {
+  const trigger = { blank: "profileNew", duplicate: "profileSaveAs", rename: "profileRename" }[profileNameMode];
   profileNameMode = null;
   renderProfileControls();
+  if (trigger) $(trigger).focus();
 }
 function openProfileName(mode) {
   const active = profileById(activeProfileId);
   if (!active) return;
-  $("profileMenu").open = false;
   profileNameMode = mode;
   $("profileNameLabel").textContent = mode === "rename" ? `New name for ${active.name}` : "Name for the new profile";
-  $("profileName").value = mode === "rename" ? active.name : availableProfileName(`${active.name} copy`);
-  $("profileNameOk").textContent = mode === "rename" ? "Rename" : "Save";
+  $("profileName").value = mode === "rename" ? active.name
+    : mode === "duplicate" ? availableProfileName(`${active.name} copy`) : "";
+  $("profileNameOk").textContent = mode === "rename" ? "Rename" : "Create profile";
   profileStatus("");
   renderProfileControls();
   $("profileName").focus();
@@ -18151,49 +18213,65 @@ function renderProfileControls() {
     return;
   }
   const isDefault = profile => profile?.id === profileLibrary.defaultId;
-  const label = (name, profile) => name + (isDefault(profile) ? " (default)" : "");
-  const own = profileLibrary.entries.filter(profile => !isExampleCopy(profile))
-    .sort((a, b) => isDefault(b) - isDefault(a));
-  if (own.length) {
-    const group = document.createElement("optgroup");
-    group.label = "Your profiles";
-    own.forEach(profile => group.append(new Option(label(profile.name, profile), profile.id)));
-    select.append(group);
-  }
+  const saved = [...profileLibrary.entries].sort((a, b) => isDefault(b) - isDefault(a));
+  saved.forEach(profile => select.add(new Option(profile.name + (isDefault(profile) ? " (default)" : ""), profile.id)));
+  select.value = active.id;
+  const onDefault = isDefault(active);
+  const example = isExampleCopy(active);
+  $("profileDefault").disabled = onDefault;
+  $("profileDelete").textContent = example ? "Start this example over" : "Delete this profile";
+  $("profileDelete").disabled = onDefault && !example;
+  $("profileNote").textContent = "Edits save to this profile automatically. "
+    + (onDefault ? "Opens by default." : `${profileById(profileLibrary.defaultId).name} opens by default.`);
+}
+function initProfileExamples() {
+  const select = $("profileExampleSelect");
+  select.add(new Option("Choose an example", ""));
   for (const [groupLabel, templates] of PROFILE_TEMPLATE_GROUPS) {
     const group = document.createElement("optgroup");
     group.label = `Examples: ${groupLabel}`;
     for (const template of templates) {
-      const copy = exampleCopy(template);
-      group.append(new Option(label(template.name, copy), copy ? copy.id : "template:" + PROFILE_TEMPLATES.indexOf(template)));
+      group.append(new Option(template.name, String(PROFILE_TEMPLATES.indexOf(template))));
     }
     select.append(group);
   }
-  select.value = active.id;
-  const onDefault = isDefault(active);
-  const example = isExampleCopy(active);
-  $("profileHome").hidden = onDefault;
-  $("profileHome").title = `Switch to ${profileById(profileLibrary.defaultId).name}`;
-  $("profileDefault").disabled = onDefault;
-  $("profileDelete").textContent = example ? "Start this example over" : "Delete this profile";
-  $("profileDelete").disabled = onDefault && !example;
-  const defaultName = profileById(profileLibrary.defaultId).name;
-  $("profileNote").textContent = (example ? `Example: your edits save to your copy of ${active.template}. ` : "Edits save to this profile automatically. ")
-    + (onDefault ? "Opens by default." : `${defaultName} opens by default.`);
+  const use = $("profileExampleUse");
+  select.addEventListener("change", () => { use.disabled = !select.value; });
+  use.addEventListener("click", () => {
+    const template = select.value ? PROFILE_TEMPLATES[Number(select.value)] : null;
+    if (!template || !canLoadProfile()) return;
+    try {
+      assertProfileLibraryCurrent();
+    } catch (e) {
+      profileStatus("Profile could not be loaded. " + (e?.message || e));
+      return;
+    }
+    const saved = exampleCopy(template);
+    const profile = saved || createProfile(availableProfileName(template.name), exampleSettings(template), template.name);
+    if (!profile) return;
+    loadProfile(profile, saved ? undefined : `${template.name} example loaded with your location, salary and sources. The next scan refreshes results.`);
+    select.value = "";
+    use.disabled = true;
+    $("profileExamples").open = false;
+    $("profileSelect").focus();
+  });
 }
-function canLoadProfile() {
+function canLoadProfile(importing = false) {
   if (runController || continuousSearch) {
-    profileStatus("Stop the current scan and turn off Continuous Scan before switching profiles.");
+    if (importing) backupStatus("Stop the current scan and turn off Continuous Scan before importing a backup.");
+    else profileStatus("Stop the current scan and turn off Continuous Scan before switching profiles.");
     return false;
   }
   if (!flushPendingSave()) {
-    profileStatus("Save your current settings before switching profiles. Check the settings message below.");
+    if (importing) backupStatus("Your latest change has not been saved yet. Check the settings message below, then try again.");
+    else profileStatus("Save your current settings before switching profiles. Check the settings message below.");
     return false;
   }
   return true;
 }
 function loadProfile(profile, message = `${profile.name} loaded. The next scan refreshes results.`) {
   activeProfileId = profile.id;
+  profileNameMode = null;
   cancelPendingSave();
   criteriaSaveFailed = false;
   metroEditorOpen = false;
@@ -18238,11 +18316,18 @@ function ensureDefaultProfile() {
   const profile = createProfile(PERSONAL_PROFILE_NAME || "My search", profileSnapshot());
   if (profile) activeProfileId = profile.id;
 }
-// Backup file: profiles and Applied and Hidden marks, saved where the person chooses. Chromium browsers open the
-// system Save dialog (File Explorer, Finder); others save through their usual download prompt.
-// Restoring only adds: profiles come in as new entries and Applied and Hidden marks merge, so nothing is lost.
+// The matching picker ID lets the browser remember one folder for saving and importing backups.
 const BACKUP_KIND = "job-boards-scanner-backup";
 const BACKUP_KEY = `${STORAGE_KEY}:lastBackup`;
+const BACKUP_PICKER = {
+  id: BACKUP_KIND,
+  startIn: "documents",
+  types: [{ description: "Job Boards Scanner backup", accept: { "application/json": [".json"] } }]
+};
+let pendingBackup = null;
+function backupStatus(message) {
+  $("backupStatus").textContent = message;
+}
 function newProfileId() {
   return crypto.getRandomValues(new Uint32Array(4)).join("-");
 }
@@ -18275,29 +18360,36 @@ function noteBackup(text) {
 }
 async function saveBackupFile() {
   if (!flushPendingSave()) {
-    profileStatus("Your latest change has not been saved yet. Check the settings message below, then try again.");
+    backupStatus("Your latest change has not been saved yet. Check the settings message below, then try again.");
     return;
   }
   const text = JSON.stringify(backupData(), null, 2);
   const name = backupFileName();
+  let handle;
   if (window.showSaveFilePicker) {
     try {
-      const handle = await window.showSaveFilePicker({
-        id: "job-boards-scanner-backup",
-        suggestedName: name,
-        startIn: "documents",
-        types: [{ description: "Job Boards Scanner backup", accept: { "application/json": [".json"] } }]
-      });
-      const writable = await handle.createWritable();
+      handle = await window.showSaveFilePicker({ ...BACKUP_PICKER, suggestedName: name });
+    } catch (e) {
+      if (e?.name === "AbortError") return;
+      if (e?.name !== "SecurityError") {
+        backupStatus("The Save dialog could not open. Try again.");
+        return;
+      }
+    }
+  }
+  if (handle) {
+    let writable;
+    try {
+      writable = await handle.createWritable();
       await writable.write(text);
       await writable.close();
       noteBackup(`saved as ${handle.name}.`);
-      profileStatus(`Backup saved as ${handle.name}. Keep it somewhere you back up, such as Documents or a synced folder.`);
-      return;
-    } catch (e) {
-      if (e?.name === "AbortError") return;
-      // The Save dialog is not allowed here: fall back to the browser's download.
+      backupStatus(`Backup saved as ${handle.name}.`);
+    } catch {
+      try { await writable?.abort(); } catch { /* the browser already closed the file */ }
+      backupStatus(`Could not save ${handle.name}. Try saving to another folder.`);
     }
+    return;
   }
   const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
   const link = Object.assign(document.createElement("a"), { href: url, download: name });
@@ -18305,8 +18397,7 @@ async function saveBackupFile() {
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
-  noteBackup(`downloaded as ${name}.`);
-  profileStatus(`Backup downloaded as ${name}. Move it from your Downloads folder to somewhere you keep files, such as Documents.`);
+  backupStatus(`Download requested for ${name}. Check your browser’s Downloads list for the file and its location.`);
 }
 function readBackup(text) {
   const data = JSON.parse(text);
@@ -18320,17 +18411,53 @@ function readBackup(text) {
     : Object.fromEntries(Object.entries(obj(done.marks)).map(([key, at]) => [key, { at: Number(at) || 0 }]));
   const hidden = obj(done.hidden);
   if (!entries.length && !Object.keys(applied).length && !Object.keys(hidden).length) throw new Error("empty backup");
-  return { entries, defaultId: data.defaultId, applied, hidden, hide: data.done?.hide === true };
+  return { entries, defaultId: data.defaultId, applied, hidden, hide: done.hide === true ? true : obj(done.hide) };
 }
-async function restoreBackupFile(file) {
-  if (!file || !canLoadProfile()) return;
-  let backup;
+function closeBackupReview() {
+  pendingBackup = null;
+  $("backupReview").hidden = true;
+  $("backupRestore").focus();
+}
+async function openBackupFile() {
+  if (!canLoadProfile(true)) return;
+  if (window.showOpenFilePicker) {
+    let handle;
+    try {
+      [handle] = await window.showOpenFilePicker(BACKUP_PICKER);
+    } catch (e) {
+      if (e?.name === "AbortError") return;
+      if (e?.name !== "SecurityError") {
+        backupStatus("The Open dialog could not open. Try again.");
+        return;
+      }
+    }
+    if (handle) {
+      try {
+        await reviewBackupFile(await handle.getFile());
+      } catch {
+        backupStatus(`Could not read ${handle.name}. Choose the file again.`);
+      }
+      return;
+    }
+  }
+  $("backupFile").click();
+}
+async function reviewBackupFile(file) {
+  if (!file) return;
+  closeBackupReview();
   try {
-    backup = readBackup(await file.text());
+    pendingBackup = readBackup(await file.text());
   } catch {
-    profileStatus(`${file.name} is not a Job Boards Scanner backup file. Nothing was changed.`);
+    backupStatus(`${file.name} is not a Job Boards Scanner backup file. Nothing was changed.`);
     return;
   }
+  const count = pendingBackup.entries.length;
+  $("backupFileSummary").textContent = count === 1 ? `${file.name} contains 1 profile.` : `${file.name} contains ${count} profiles.`;
+  backupStatus("");
+  $("backupReview").hidden = false;
+  $("backupConfirm").focus();
+}
+function importBackup(backup) {
   const existing = activeProfileId ? profileLibrary.entries : [];
   const taken = new Set(existing.map(p => p.name.toLowerCase()));
   const uniqueName = base => {
@@ -18339,16 +18466,25 @@ async function restoreBackupFile(file) {
     taken.add(name.toLowerCase());
     return name;
   };
-  const sameSettings = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const added = [];
   let restoredDefaultId = null;
   for (const entry of backup.entries) {
-    const twin = existing.find(p => p.name.toLowerCase() === entry.name.trim().toLowerCase() && sameSettings(p.settings, entry.settings));
+    const base = entry.name.trim();
+    const original = base.slice(0, 80).toLowerCase();
+    const numbered = `${base.slice(0, 74).toLowerCase()} (`;
+    const settings = compactProfile(entry).settings;
+    const serialized = JSON.stringify(settings);
+    const twin = existing.concat(added).find(p => {
+      const name = p.name.toLowerCase();
+      const sameName = name === original ||
+        (name.startsWith(numbered) && /^\d+\)$/.test(name.slice(numbered.length)));
+      return sameName && JSON.stringify(p.settings) === serialized;
+    });
     if (twin) {
       if (entry.id === backup.defaultId) restoredDefaultId = twin.id;
       continue;
     }
-    const profile = { id: newProfileId(), name: uniqueName(entry.name), settings: entry.settings };
+    const profile = { id: newProfileId(), name: uniqueName(entry.name), settings };
     // An example copy stays linked to its example unless this browser already has one.
     if (typeof entry.template === "string" && !existing.concat(added).some(p => p.template === entry.template)) profile.template = entry.template;
     added.push(profile);
@@ -18368,7 +18504,7 @@ async function restoreBackupFile(file) {
       loadAfter = profileLibrary.entries.find(p => p.id === defaultId);
     }
   } catch (e) {
-    profileStatus("The backup could not be restored. " + (e?.message || e));
+    backupStatus("The backup could not be restored. " + (e?.message || e));
     return;
   }
   // Restoring only adds: a job already marked here keeps its mark, though an Applied mark without
@@ -18403,25 +18539,38 @@ async function restoreBackupFile(file) {
   if (hiddenAdded) parts.push(`${hiddenAdded.toLocaleString()} hidden job${hiddenAdded === 1 ? "" : "s"} added`);
   if (loadAfter) {
     loadProfile(loadAfter);
-    profileStatus(`${parts.join("; ")}. ${loadAfter.name} is loaded and opens by default; your earlier settings are saved as “Settings before restore”.`);
+    backupStatus(`${parts.join("; ")}. ${loadAfter.name} is loaded and opens by default; your earlier settings are saved as “Settings before restore”.`);
   } else if (added.length) {
     renderProfileControls();
-    profileStatus(`${parts.join("; ")}. Choose one from the Search profile menu to use it.`);
+    backupStatus(`${parts.join("; ")}. Choose an imported profile from the Active profile list to use it.`);
   } else {
-    profileStatus(parts.length ? `${parts.join("; ")}. The profiles in this backup are already here.` : "Everything in this backup is already here. Nothing was changed.");
+    backupStatus(parts.length ? `${parts.join("; ")}. The profiles in this backup are already here.` : "No new profiles or job marks to import.");
   }
 }
 function initProfileControls() {
   ensureDefaultProfile();
   $("backupSave").addEventListener("click", saveBackupFile);
-  $("backupRestore").addEventListener("click", () => $("backupFile").click());
+  $("backupRestore").addEventListener("click", openBackupFile);
   $("backupFile").addEventListener("change", async e => {
     const file = e.target.files?.[0];
     e.target.value = "";
-    await restoreBackupFile(file);
+    await reviewBackupFile(file);
+  });
+  $("backupConfirm").addEventListener("click", () => {
+    if (!pendingBackup || !canLoadProfile(true)) return;
+    const backup = pendingBackup;
+    closeBackupReview();
+    importBackup(backup);
+  });
+  $("backupCancel").addEventListener("click", closeBackupReview);
+  $("backupReview").addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    e.preventDefault();
+    closeBackupReview();
   });
   showLastBackup();
   if (settingsStorageProblem) profileStatus(settingsStorageProblem);
+  initProfileExamples();
   $("profileSelect").addEventListener("change", () => {
     const value = $("profileSelect").value;
     const revert = message => {
@@ -18435,34 +18584,18 @@ function initProfileControls() {
     } catch (e) {
       return revert("Profile could not be loaded. " + (e?.message || e));
     }
-    if (value.startsWith("template:")) {
-      const template = PROFILE_TEMPLATES[Number(value.slice("template:".length))];
-      if (!template) return revert();
-      const profile = createProfile(availableProfileName(template.name), exampleSettings(template), template.name);
-      if (!profile) return revert();
-      loadProfile(profile, `${template.name} example loaded with your location, salary and sources. The next scan refreshes results.`);
-      return;
-    }
     const profile = profileById(value);
     if (profile) loadProfile(profile);
     else revert();
   });
-  $("profileHome").addEventListener("click", () => {
-    const profile = profileById(profileLibrary.defaultId);
-    if (!profile || profile.id === activeProfileId || !canLoadProfile()) return;
-    loadProfile(profile);
-  });
-  $("profileSaveAs").addEventListener("click", () => openProfileName("new"));
+  $("profileNew").addEventListener("click", () => openProfileName("blank"));
+  $("profileSaveAs").addEventListener("click", () => openProfileName("duplicate"));
   $("profileRename").addEventListener("click", () => openProfileName("rename"));
-  $("profileNameCancel").addEventListener("click", () => {
-    closeProfileName();
-    $("profileSaveAs").focus();
-  });
+  $("profileNameCancel").addEventListener("click", cancelProfileName);
   $("profileNameForm").addEventListener("keydown", e => {
     if (e.key !== "Escape") return;
     e.preventDefault();
-    closeProfileName();
-    $("profileSaveAs").focus();
+    cancelProfileName();
   });
   $("profileNameForm").addEventListener("submit", e => {
     e.preventDefault();
@@ -18484,30 +18617,29 @@ function initProfileControls() {
         writeProfileLibrary({ ...profileLibrary, entries });
         profileNameMode = null;
         renderProfileControls();
+        $("profileSelect").focus();
         profileStatus(`Profile renamed to ${name}.`);
       } catch (err) {
         profileStatus("Profile could not be renamed. " + (err?.message || err));
       }
       return;
     }
-    if (!flushPendingSave()) {
-      profileStatus("Your latest change has not been saved yet. Check the settings message below, then try again.");
-      return;
-    }
-    const profile = createProfile(name, profileSnapshot());
+    if (!canLoadProfile()) return;
+    const settings = profileSnapshot();
+    const blank = profileNameMode === "blank";
+    if (blank) Object.assign(settings, BLANK_PROFILE_SETTINGS);
+    const profile = createProfile(name, settings);
     if (!profile) return;
-    activeProfileId = profile.id;
-    profileNameMode = null;
-    renderProfileControls();
-    profileStatus(`Saved as ${profile.name}. Edits now save to ${profile.name}.`);
+    loadProfile(profile, blank ? `${profile.name} is ready. Add titles to start searching.` : `Saved as ${profile.name}. Edits now save to ${profile.name}.`);
+    $("profileSelect").focus();
   });
   $("profileDefault").addEventListener("click", () => {
     const profile = profileById(activeProfileId);
-    $("profileMenu").open = false;
     if (!profile) return;
     try {
       writeProfileLibrary({ ...profileLibrary, defaultId: profile.id });
       renderProfileControls();
+      $("profileSelect").focus();
       profileStatus(`${profile.name} will open by default.`);
     } catch (e) {
       profileStatus("Default profile could not be changed. " + (e?.message || e));
@@ -18515,7 +18647,6 @@ function initProfileControls() {
   });
   $("profileDelete").addEventListener("click", () => {
     const profile = profileById(activeProfileId);
-    $("profileMenu").open = false;
     if (!profile || !canLoadProfile()) return;
     const template = isExampleCopy(profile) && PROFILE_TEMPLATES.find(t => t.name === profile.template);
     try {
@@ -18524,6 +18655,7 @@ function initProfileControls() {
         const settings = exampleSettings(template);
         writeProfileLibrary({ ...profileLibrary, entries: profileLibrary.entries.map(p => p.id === profile.id ? { ...p, settings } : p) });
         loadProfile(profileById(profile.id), `${template.name} example restored to the original.`);
+        $("profileSelect").focus();
         return;
       }
       if (profile.id === profileLibrary.defaultId) return;
@@ -18531,19 +18663,19 @@ function initProfileControls() {
       writeProfileLibrary({ ...profileLibrary, entries: profileLibrary.entries.filter(entry => entry.id !== profile.id) });
       const home = profileById(profileLibrary.defaultId);
       loadProfile(home, `${profile.name} deleted. ${home.name} is loaded.`);
+      $("profileSelect").focus();
     } catch (e) {
       profileStatus("Profile could not be changed. " + (e?.message || e));
     }
   });
-  // The More menu closes on Escape or a click elsewhere.
-  document.addEventListener("click", e => {
-    if (!$("profileMenu").contains(e.target)) $("profileMenu").open = false;
-  });
-  $("profileMenu").addEventListener("keydown", e => {
-    if (e.key !== "Escape" || !$("profileMenu").open) return;
-    $("profileMenu").open = false;
-    $("profileMenu").querySelector("summary").focus();
-  });
+  for (const id of ["profileMenu", "profileExamples"]) {
+    const disclosure = $(id);
+    disclosure.addEventListener("keydown", e => {
+      if (e.key !== "Escape" || !disclosure.open) return;
+      disclosure.open = false;
+      disclosure.querySelector("summary").focus();
+    });
+  }
   renderProfileControls();
 }
 function initConfigWidgets() {
