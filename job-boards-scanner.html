@@ -1351,12 +1351,57 @@
   tr.is-done > td { background:var(--done-bg); }
   tr.is-done > td:not(.done-cell) { color:var(--done-ink); opacity:var(--done-opacity); }
   /* Applied and Hide on each job (2026-12-11): the pressed button is the job's mark. */
-  .mark-btns { display:inline-flex; gap:4px; }
-  .mark-btn { padding:3px 8px; min-height:0; font-size:12px; font-weight:600; border-radius:6px; border-color:var(--line); background:var(--paper); color:var(--accent-strong); white-space:nowrap; }
-  .mark-btn:where(:hover:not(:disabled)) { background:var(--soft); }
-  .mark-btn[aria-pressed="true"] { border-color:var(--accent-strong); background:var(--accent-strong); color:var(--paper); }
-  .mark-btn[aria-pressed="true"]:where(:hover) { background:var(--accent-strong); }
-  .mark-applied[aria-pressed="true"]::before { content:"\2713\00a0"; }
+  .mark-btns { display:inline-flex; align-items:center; gap:6px; }
+  .mark-btn { display:inline-flex; align-items:center; gap:6px; min-height:28px; padding:0 6px; border:1px solid transparent; border-radius:6px; background:none; color:var(--muted); font:inherit; font-size:13px; font-weight:500; white-space:nowrap; }
+  .mark-btn:where(:hover:not(:disabled)) { background:var(--soft); color:var(--ink); }
+  .mark-btn svg { flex:none; }
+  .mark-box { flex:none; display:inline-grid; place-items:center; box-sizing:border-box; width:15px; height:15px; border:1.5px solid var(--control-line); border-radius:3px; background:var(--paper); color:var(--paper); }
+  .mark-box svg { visibility:hidden; }
+  .mark-applied:hover .mark-box { border-color:var(--accent); }
+  .mark-btn[aria-pressed="true"] { color:var(--ink); font-weight:700; }
+  .mark-applied[aria-pressed="true"] .mark-box { border-color:var(--accent-strong); background:var(--accent-strong); }
+  .mark-applied[aria-pressed="true"] .mark-box svg { visibility:visible; }
+  .mark-hidden[aria-pressed="true"] { border-color:var(--control-line); }
+  /* Apply is the one outlined control on a row: it leaves for the posting. */
+  a.apply-btn { display:inline-flex; align-items:center; gap:4px; box-sizing:border-box; min-height:28px; padding:0 9px; border:1px solid var(--control-line); border-radius:6px; background:var(--paper); color:var(--accent-strong); font-weight:700; text-decoration:none; white-space:nowrap; }
+  a.apply-btn:hover { border-color:var(--accent); background:var(--accent-soft); }
+  a.apply-btn[hidden] { display:none; }
+  .result-card td.c-link .job-row-actions, .result-card td.c-done .mark-btns { margin:-4px 0; }
+  .result-card td.c-link .link-btn { min-height:28px; }
+  /* The last job opened with Read or Apply, so it is easy to find again. */
+  .result-card tr.is-current:not(.is-done) > td { background:var(--accent-soft); }
+  .result-card tr.is-current:not(.is-done) > td:first-child { box-shadow:inset 3px 0 0 var(--accent); }
+  /* What the last mark did, with Undo. Fixed to the window, so rows never shift for it. */
+  .mark-toast { position:fixed; z-index:7; left:50%; bottom:18px; transform:translateX(-50%); display:flex; align-items:center; gap:14px; box-sizing:border-box; width:max-content; max-width:min(640px, calc(100% - 32px)); margin:0; padding:10px 14px; border:1px solid var(--control-line); border-radius:8px; background:var(--paper); color:var(--ink); font-size:13.5px; box-shadow:0 6px 24px rgba(0,0,0,.28); }
+  .mark-toast[hidden] { display:none; }
+  .mark-toast span { min-width:0; overflow-wrap:anywhere; }
+  .mark-toast button.link-btn { flex:none; min-height:28px; font-weight:700; }
+  /* Wide window: both tables use the same column widths, so every column lines up between the
+     lists and holds still as jobs arrive or leave. */
+  @container results (min-width:1400px) {
+    .result-card table { table-layout:fixed; }
+    .result-card th:nth-child(1) { width:108px; } .result-card th:nth-child(2) { width:126px; }
+    .result-card th:nth-child(3) { width:14%; } .result-card th:nth-child(5) { width:118px; }
+    .result-card th:nth-child(6) { width:13%; } .result-card th:nth-child(7) { width:98px; }
+    .result-card th:nth-child(8) { width:138px; } .result-card th:nth-child(9) { width:196px; }
+    :lang(fr) .result-card th:nth-child(8), :lang(es) .result-card th:nth-child(8) { width:160px; }
+    :lang(fr) .result-card th:nth-child(9), :lang(es) .result-card th:nth-child(9) { width:226px; }
+    :lang(fr) .result-card th:nth-child(2), :lang(es) .result-card th:nth-child(2) { width:136px; }
+    :lang(fr) .result-card th:nth-child(7), :lang(es) .result-card th:nth-child(7) { width:124px; }
+    .result-card td { overflow-wrap:break-word; }
+    .result-card td.c-loc .tag.risk, .result-card td.c-age .tag-late { white-space:normal; }
+    .result-card td.c-age, .result-card td.c-pay, .result-card td.c-match, .result-card td.c-travel { white-space:normal; }
+  }
+  /* French and Spanish labels are longer: below that width the two marks stack inside the row. */
+  @container results (min-width:1060.02px) and (max-width:1399.98px) {
+    :lang(fr) .result-card .mark-btns, :lang(es) .result-card .mark-btns { flex-direction:column; align-items:flex-start; gap:0; }
+    :lang(fr) .result-card .job-row-actions, :lang(es) .result-card .job-row-actions { gap:6px; }
+    :lang(fr) .result-card a.apply-btn, :lang(es) .result-card a.apply-btn { padding:0 6px; }
+    :lang(fr) .result-card td.c-done, :lang(es) .result-card td.c-done { padding-right:4px; }
+  }
+  @container results (min-width:1060.02px) {
+    .result-card th:nth-child(9), .result-card td.c-done { border-left:1px solid var(--divider); padding-left:14px; }
+  }
   /* Applied tab: the job search log, a week to a table. */
   .applied-view { display:flex; flex-direction:column; gap:14px; }
   .applied-view > .view-head { margin:0; }
@@ -1402,8 +1447,11 @@
     .result-card tr.is-done { background:var(--done-bg); }
   }
   @container results (max-width:560px) {
-    .result-card tbody tr { grid-template-columns:64px minmax(0, 1fr) auto; grid-template-areas:"match company link" "match role role" "match loc loc" "match pay age" "match travel travel" "match done done"; }
-    .result-card td.c-done { justify-self:start; padding-top:2px; }
+    .result-card tbody tr { grid-template-columns:64px minmax(0, 1fr) auto auto; column-gap:8px; grid-template-areas:"match company company company" "match role role role" "match loc loc loc" "match pay pay age" "match travel travel travel" "link link done done"; }
+    .result-card td.c-link { justify-self:start; padding-top:8px; }
+    .result-card td.c-done { justify-self:end; padding-top:8px; }
+    :lang(fr) .result-card tbody tr, :lang(es) .result-card tbody tr { grid-template-areas:"match company company company" "match role role role" "match loc loc loc" "match pay pay age" "match travel travel travel" "link link link link" "done done done done"; }
+    :lang(fr) .result-card td.c-done, :lang(es) .result-card td.c-done { justify-self:start; margin-left:-6px; }
   }
   .diag-grid { display:grid; grid-template-columns:repeat(3,minmax(120px,1fr)); gap:8px; }
   .diag-item { border:1px solid var(--diagnostic-line); border-radius:8px; padding:8px; background:var(--diagnostic-bg); }
@@ -1807,7 +1855,9 @@
   .job-brief-facts dd { margin:0; overflow-wrap:anywhere; }
   .job-brief-description { white-space:pre-wrap; line-height:1.6; overflow-wrap:anywhere; }
   .job-brief-actions { border-top:1px solid var(--line); padding-bottom:max(14px, env(safe-area-inset-bottom)); }
-  .job-brief-buttons { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
+  .job-brief-buttons { display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; }
+  .job-brief-buttons #copyJobBrief { margin-left:auto; }
+  .job-brief-buttons a.apply-btn, .job-brief-buttons .mark-btn { min-height:36px; }
   .job-brief textarea { width:100%; box-sizing:border-box; margin-top:8px; }
   .job-row-actions { display:inline-flex; align-items:center; gap:10px; white-space:nowrap; }
   @media (max-width:620px) { .job-brief { width:100%; border:0; } }
@@ -2433,7 +2483,7 @@
     </section>
 
     <div class="results-tools" id="resultsTools" hidden>
-      <span class="hint">Mark a job Applied when you apply, or Hide it when it isn't for you. Applied jobs go to your job search log on the Applied tab; a hidden job stays hidden for 90 days after you hide it, or until its posting is 90 days old if that comes later. Marks stay in this browser on this computer, even after a restart.</span>
+      <span class="hint">Apply opens the posting in a new tab and records nothing here. After you apply, check I applied to save the job to your log on the Applied tab. Hide removes a job that isn't for you for 90 days, or until its posting is 90 days old if that comes later. Marks stay in this browser on this computer, even after a restart.</span>
     </div>
     <div id="mainResults" class="card result-card"></div>
     <div id="reviewResults" class="card result-card"></div>
@@ -2528,15 +2578,17 @@
   </div>
   <footer class="job-brief-actions">
     <div class="job-brief-buttons">
+      <a class="apply-btn" id="jobBriefApply" target="_blank" rel="noopener noreferrer"><span>Apply</span><svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M9 7h8v8"/></svg></a>
+      <span id="jobBriefMarks"></span>
       <button class="secondary" id="copyJobBrief" type="button">Copy job brief</button>
-      <a id="jobBriefApply" target="_blank" rel="noopener noreferrer">Apply</a>
     </div>
     <p id="jobBriefStatus" role="status"></p>
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-21" translate="no">2026-12-21</time><span translate="no">.1</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-22" translate="no">2026-12-22</time><span translate="no">.1</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
+<p class="mark-toast" id="markToast" hidden></p>
 
 <script>
 const UI_STRINGS = [
@@ -2923,7 +2975,7 @@ UI_STRINGS.push(
   ["Download log", "Télécharger le journal", "Descargar registro"],
   ["Download every applied job as a CSV file", "Télécharger toutes les candidatures dans un fichier CSV", "Descargar todas las postulaciones en un archivo CSV"],
   ["Your job search log: every job you marked Applied, newest first, by week (Sunday to Saturday). Applied jobs stay here until you remove them.", "Votre journal de recherche d'emploi : chaque offre marquée Postulé, de la plus récente à la plus ancienne, par semaine (du dimanche au samedi). Les candidatures restent ici jusqu'à ce que vous les retiriez.", "Tu registro de búsqueda de empleo: cada oferta que marcaste como Postulado, de la más reciente a la más antigua, por semana (de domingo a sábado). Las postulaciones quedan aquí hasta que las quites."],
-  ["No applied jobs yet. Mark a job Applied in Main Candidates or the Review Queue and it shows up here.", "Aucune candidature pour l'instant. Marquez une offre Postulé dans les candidats principaux ou la file à revoir et elle apparaît ici.", "Aún no hay postulaciones. Marca una oferta como Postulado en los candidatos principales o la cola de revisión y aparecerá aquí."],
+  ["No applied jobs yet. Check I applied on a job in Main Candidates or the Review Queue and it shows up here.", "Aucune candidature pour l'instant. Cochez J'ai postulé pour une offre dans les candidats principaux ou la file à revoir et elle apparaît ici.", "Aún no hay postulaciones. Marca Ya me postulé en una oferta de los candidatos principales o la cola de revisión y aparecerá aquí."],
   ["Week of {0}", "Semaine du {0}", "Semana del {0}"],
   ["Details not saved", "Détails non enregistrés", "Detalles no guardados"],
   ["Posting", "Offre", "Oferta"],
@@ -2979,7 +3031,6 @@ UI_STRINGS.push(
   ["after this scan", "après cette analyse", "después de este escaneo"],
   ["in the last hour", "dans la dernière heure", "en la última hora"],
   ["Hide applied and hidden", "Masquer postulées et masquées", "Ocultar postuladas y ocultas"],
-  ["Mark a job Applied when you apply, or Hide it when it isn't for you. Applied jobs go to your job search log on the Applied tab; a hidden job stays hidden for 90 days after you hide it, or until its posting is 90 days old if that comes later. Marks stay in this browser on this computer, even after a restart.", "Marquez une offre Postulé quand vous postulez, ou Masquez-la si elle ne vous concerne pas. Les offres postulées vont dans votre journal de recherche, onglet Candidatures ; une offre masquée le reste 90 jours après votre clic, ou jusqu'à ce que l'offre ait 90 jours si c'est plus tard. Les marques restent dans ce navigateur sur cet ordinateur, même après un redémarrage.", "Marca una oferta como Postulado cuando te postules, u Ocúltala si no es para ti. Las ofertas postuladas van a tu registro de búsqueda en la pestaña Postulaciones; una oferta oculta sigue oculta 90 días después de tu clic, o hasta que la oferta cumpla 90 días si eso ocurre después. Las marcas quedan en este navegador en esta computadora, incluso tras reiniciar."],
   ["Main Candidates", "Candidats principaux", "Candidatos principales"],
   ["At or above your Main candidate score, with a clear location", "Au score des candidats principaux ou au-dessus, avec un lieu clair", "Con tu puntuación de candidato principal o más, y una ubicación clara"],
   ["At or above your Main candidate score, with a clear location · {#0} new this scan", "Au score des candidats principaux ou au-dessus, avec un lieu clair · {0} nouveaux dans cette analyse", "Con tu puntuación de candidato principal o más, y una ubicación clara · {0} nuevos en este escaneo"],
@@ -3656,6 +3707,15 @@ UI_STRINGS.push(
   ["Updated", "Modifiée", "Actualizada"],
   ["Read job", "Lire l’offre", "Leer la oferta"],
   ["Read", "Lire", "Leer"],
+  ["Open", "Ouvrir", "Abrir"],
+  ["Mark", "Marquer", "Marcar"],
+  ["I applied", "J'ai postulé", "Ya me postulé"],
+  ["Hidden", "Masquée", "Oculta"],
+  ["Saved to your Applied log:", "Enregistrée dans votre journal de candidatures :", "Guardada en tu registro de postulaciones:"],
+  ["Hidden for 90 days:", "Masquée pendant 90 jours :", "Oculta durante 90 días:"],
+  ["Removed from your Applied log:", "Retirée de votre journal de candidatures :", "Quitada de tu registro de postulaciones:"],
+  ["Shown again:", "De nouveau affichée :", "Visible de nuevo:"],
+  ["Apply opens the posting in a new tab and records nothing here. After you apply, check I applied to save the job to your log on the Applied tab. Hide removes a job that isn't for you for 90 days, or until its posting is 90 days old if that comes later. Marks stay in this browser on this computer, even after a restart.", "Postuler ouvre l'offre dans un nouvel onglet et n'enregistre rien ici. Après avoir postulé, cochez J'ai postulé pour ajouter l'offre à votre journal, onglet Candidatures. Masquer retire une offre qui ne vous concerne pas pendant 90 jours, ou jusqu'à ce qu'elle ait 90 jours si c'est plus tard. Les marques restent dans ce navigateur sur cet ordinateur, même après un redémarrage.", "Postularse abre la oferta en una pestaña nueva y no registra nada aquí. Después de postularte, marca Ya me postulé para guardar la oferta en tu registro, en la pestaña Postulaciones. Ocultar quita una oferta que no es para ti durante 90 días, o hasta que la oferta cumpla 90 días si eso ocurre después. Las marcas quedan en este navegador en esta computadora, incluso tras reiniciar."],
   ["Close", "Fermer", "Cerrar"],
   ["Newly seen", "Repérée récemment", "Detectada recientemente"],
   ["Posted within your New window, based on the board's date.", "Publiée dans la période Nouveautés, selon la date du site.", "Publicada dentro del plazo de novedades, según la fecha del portal."],
@@ -15975,6 +16035,7 @@ function openJobBrief(job, button, target) {
   $("jobBriefCopyText").hidden = true;
   $("jobBriefCopyText").value = "";
   setBriefApply(job);
+  $("jobBriefMarks").innerHTML = markButtons(job);
   dialog.showModal();
   $("jobBriefScroll").scrollTop = 0;
   $("jobBriefTitle").focus({ preventScroll: true });
@@ -15998,6 +16059,18 @@ function initJobBrief() {
     const opener = button.isConnected ? button : [...$(target).querySelectorAll("[data-read-job]")]
       .find(el => el.dataset.readJob === postingIdentity(job));
     (opener || $("tabSearch")).focus({ preventScroll: true });
+  });
+  // Marking from the reader closes it and marks the job's row, as its own button would.
+  $("jobBriefMarks").addEventListener("click", e => {
+    const button = e.target.closest("[data-mark-key]");
+    if (!button || !briefSelection) return;
+    const { markKey, mark, label } = button.dataset, { target } = briefSelection;
+    const next = button.getAttribute("aria-pressed") === "true" ? "" : mark;
+    const rowButton = [...$(target).querySelectorAll(`[data-mark="${mark}"]`)].find(el => el.dataset.markKey === markKey);
+    if (!rowButton) return;
+    briefSelection = null;
+    $("jobBrief").close();
+    setMark(markKey, next, label, rowButton);
   });
   $("copyJobBrief").addEventListener("click", async () => {
     const selection = briefSelection;
@@ -16291,8 +16364,57 @@ function unmark(key) {
 // Marking a job re-sorts it, but the page stays where you were: focus moves to the same button
 // now in the clicked row's place (the next job), without scrolling. Clicking a job's pressed button
 // again takes the mark off. A job is Applied or Hidden, never both.
+const MARK_REPEAT_MS = 400;
+let lastMark = null, lastMarkAt = 0, markToastTimer = 0;
+function showMarkToast(text, label) {
+  const box = $("markToast");
+  box.replaceChildren();
+  const line = document.createElement("span"), lead = document.createElement("b"), job = document.createElement("span"), undo = document.createElement("button");
+  lead.textContent = text;
+  job.textContent = ` ${label}`;
+  job.translate = false;
+  line.append(lead, job);
+  undo.type = "button";
+  undo.className = "link-btn";
+  undo.textContent = "Undo";
+  undo.addEventListener("click", undoMark);
+  box.append(line, undo);
+  box.hidden = false;
+  holdMarkToast();
+}
+// The message stays 30 seconds, and longer while the pointer or keyboard focus is on it.
+function holdMarkToast() {
+  clearTimeout(markToastTimer);
+  markToastTimer = setTimeout(() => {
+    const box = $("markToast");
+    if (box.matches(":hover, :focus-within")) { holdMarkToast(); return; }
+    box.hidden = true;
+    lastMark = null;
+  }, APPLIED_UNDO_MS);
+}
+// Undo puts back exactly what the last mark changed: an earlier Applied record keeps its date.
+function undoMark() {
+  if (!lastMark) return;
+  const { keys, applied, hidden, label, target, key } = lastMark;
+  lastMark = null;
+  clearTimeout(markToastTimer);
+  $("markToast").hidden = true;
+  userWork.changed();
+  for (const k of keys) unmark(k);
+  for (const [k, m] of applied) appliedJobs.set(k, m);
+  for (const [k, m] of hidden) hiddenJobs.set(k, m);
+  saveMarks();
+  if (target) lastOpened[target] = key;
+  rerenderResultTables();
+  renderAppliedLog();
+  const row = target && [...$(target).querySelectorAll("tr[data-job]")].find(tr => tr.dataset.job === key);
+  (row?.querySelector("[data-read-job]") || $("tabSearch"))?.focus({ preventScroll: true });
+  row?.scrollIntoView({ block: "nearest" });
+  announce(`${label} restored.`);
+}
 function setMark(key, mark, label, button) {
   const table = button?.closest("#mainResults, #reviewResults");
+  const appliedBefore = new Map(appliedJobs), hiddenBefore = new Map(hiddenJobs);
   const kind = button?.dataset.mark || mark;
   const buttons = () => table ? [...table.querySelectorAll(`[data-mark-key][data-mark="${kind}"]`)] : [];
   const at = buttons().indexOf(button);
@@ -16303,9 +16425,13 @@ function setMark(key, mark, label, button) {
   for (const other of job?.alternatePostings || []) unmark(resultKey(other));
   if (mark === "applied") appliedJobs.set(key, job ? appliedRecord(job) : { at: Date.now() });
   else if (mark === "hidden") hiddenJobs.set(key, { at: Date.now(), posted: job ? postedMs(job) : 0 });
+  const applied = [...appliedBefore].filter(([k, m]) => appliedJobs.get(k) !== m), hidden = [...hiddenBefore].filter(([k, m]) => hiddenJobs.get(k) !== m);
+  lastMark = { key, label, target: table?.id || "", applied, hidden, keys: [key, ...(job?.alternatePostings || []).map(resultKey)] };
+  lastMarkAt = Date.now();
   saveMarks();
   rerenderResultTables();
   renderAppliedLog();
+  showMarkToast(mark === "applied" ? "Saved to your Applied log:" : mark === "hidden" ? "Hidden for 90 days:" : applied.length ? "Removed from your Applied log:" : "Shown again:", label);
   const now = buttons();
   (now[Math.min(Math.max(at, 0), now.length - 1)] || table?.querySelector("[data-hide-done]"))?.focus({ preventScroll: true });
   window.scrollTo(window.scrollX, pageY);
@@ -16345,7 +16471,7 @@ function renderAppliedLog() {
   const undo = lastAppliedRemoval && Date.now() < lastAppliedRemoval.until
     ? `<p class="clear-note">Removed ${esc(lastAppliedRemoval.label)} from the log. <button type="button" class="link-btn" data-undo-applied>Undo</button></p>` : "";
   if (!rows.length) {
-    box.innerHTML = `${undo}<div class="empty">No applied jobs yet. Mark a job Applied in Main Candidates or the Review Queue and it shows up here.</div>`;
+    box.innerHTML = `${undo}<div class="empty">No applied jobs yet. Check I applied on a job in Main Candidates or the Review Queue and it shows up here.</div>`;
     return;
   }
   const weeks = new Map();
@@ -16503,11 +16629,21 @@ function undoClear(target) {
   $(target).querySelector("[data-clear-list]")?.focus({ preventScroll: true });
   announce(`Restored ${jobCount(n)} to ${CLEAR_TITLES[list]}.`);
 }
-// A job's Applied and Hide buttons; the pressed one shows its mark, and pressing it again clears it.
+const APPLY_ARROW = '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M9 7h8v8"/></svg>';
+const MARK_BOX = '<span class="mark-box" aria-hidden="true"><svg viewBox="0 0 24 24" width="11" height="11" focusable="false"><path fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>';
+const MARK_EYE = '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M4 4l16 16M9.9 5.7A9.6 9.6 0 0 1 12 5.5c5 0 8.3 4.2 9.3 6.5a13 13 0 0 1-2.6 3.6M6.4 7.5A13.300 13.300 0 0 0 2.700 12c1 2.300 4.300 6.500 9.300 6.500a9.500 9.500 0 0 0 4.200-1M9.900 10a3 3 0 0 0 4.200 4.200"/></svg>';
+// The last job opened with Read or Apply in each list; its row keeps a light highlight.
+const lastOpened = {};
+function noteOpened(target, key) {
+  lastOpened[target] = key;
+  for (const row of $(target).querySelectorAll("tr[data-job]")) row.classList.toggle("is-current", row.dataset.job === key);
+}
+// A job's two marks. I applied is a check box (it records what you did); Hide puts the job away.
+// Pressing a set mark again clears it.
 function markButtons(r) {
   const key = esc(resultKey(r)), label = esc(`${r.title} at ${companyLabel(r)}`), mark = markOf(r);
-  const button = (kind, text) => `<button type="button" class="mark-btn mark-${kind}" data-mark="${kind}" data-mark-key="${key}" data-label="${label}" aria-pressed="${mark === kind}">${text}</button>`;
-  return `<span class="mark-btns">${button("applied", "Applied")}${button("hidden", "Hide")}</span>`;
+  const button = (kind, text, icon) => `<button type="button" class="mark-btn mark-${kind}" data-mark="${kind}" data-mark-key="${key}" data-label="${label}" aria-pressed="${mark === kind}" aria-label="${esc(uiText(text))}: ${label}">${icon}<span>${text}</span></button>`;
+  return `<span class="mark-btns">${button("applied", "I applied", MARK_BOX)}${button("hidden", mark === "hidden" ? "Hidden" : "Hide", MARK_EYE)}</span>`;
 }
 function postingLocations(job) {
   return [...new Set([job.location, ...(job.secondaryLocations || [])].filter(Boolean))].join("; ");
@@ -16569,7 +16705,7 @@ function renderTable(found, title, target, emptyText) {
   // Jobs that joined this list since it was last drawn slide in; nothing does on the first draw.
   const seenBefore = tableSeen.get(target), keysNow = new Set(found.map(resultKey));
   tableSeen.set(target, keysNow);
-  const rowClass = r => [isDone(r) && `is-done is-${markOf(r)}`, seenBefore && !seenBefore.has(resultKey(r)) && "is-arriving"].filter(Boolean).join(" ");
+  const rowClass = r => [isDone(r) && `is-done is-${markOf(r)}`, seenBefore && !seenBefore.has(resultKey(r)) && "is-arriving", lastOpened[target] === resultKey(r) && "is-current"].filter(Boolean).join(" ");
   const rows = sorted.map(r => `<tr data-job="${esc(resultKey(r))}"${rowClass(r) ? ` class="${rowClass(r)}"` : ""}>
     <td class="nowrap c-match">${matchCell(r, target)}</td>
     ${jobAgeCell(r)}
@@ -16578,7 +16714,7 @@ function renderTable(found, title, target, emptyText) {
     <td class="nowrap c-pay">${salaryCell(r)}</td>
     <td class="c-loc">${esc(remoteLabel(r.remote))}<br><span class="hint" translate="no">${esc(postingLocations(r))}</span>${riskTags(r)}</td>
     ${travelCell(r)}
-    <td class="c-link"><span class="job-row-actions"><button type="button" class="link-btn" data-read-job="${esc(postingIdentity(r))}" aria-label="${esc(`${uiText("Read job")} ${r.title}`)}" aria-haspopup="dialog">Read</button><a href="${esc(applicationUrl(r))}" target="_blank" rel="noreferrer">Apply</a></span></td>
+    <td class="c-link"><span class="job-row-actions"><button type="button" class="link-btn" data-read-job="${esc(postingIdentity(r))}" aria-label="${esc(`${uiText("Read job")} ${r.title}`)}" aria-haspopup="dialog">Read</button><a class="apply-btn" data-apply-link href="${esc(applicationUrl(r))}" target="_blank" rel="noreferrer" aria-label="${esc(`${uiText("Apply")}: ${r.title} at ${companyLabel(r)}`)}"><span>Apply</span>${APPLY_ARROW}</a></span></td>
     <td class="done-cell c-done">${markButtons(r)}</td>
   </tr>`).join("");
   const head = [
@@ -16589,8 +16725,8 @@ function renderTable(found, title, target, emptyText) {
     sortHeader("Salary", "salary", target),
     sortHeader("Location", "location", target),
     sortHeader("Travel", "travel", target),
-    sortHeader("Link", "link", target),
-    '<th scope="col">Status</th>',
+    sortHeader("Open", "link", target),
+    '<th scope="col">Mark</th>',
   ].join("");
   const sideways = $(target).querySelector(".table-scroll")?.scrollLeft || 0;
   const note = RESULT_NOTES[target] || "";
@@ -18885,9 +19021,11 @@ function init() {
       const reader = e.target.closest("[data-read-job]");
       if (reader) {
         const job = state.tables?.[target]?.list.find(row => postingIdentity(row) === reader.dataset.readJob);
-        if (job) openJobBrief(job, reader, target);
+        if (job) { noteOpened(target, resultKey(job)); openJobBrief(job, reader, target); }
         return;
       }
+      const applyLink = e.target.closest("[data-apply-link]");
+      if (applyLink) { noteOpened(target, applyLink.closest("tr").dataset.job); return; }
       const chip = e.target.closest("td .tip-target[title], td .tag[title]");
       if (chip && TOUCH_ONLY.matches) toggleCellTip(chip);
       else if (e.target.closest("[data-clear-list]")) clearList(target);
@@ -18895,7 +19033,8 @@ function init() {
       else if (e.target.closest("[data-show-done]")) setListHide(target, false);
       else {
         const button = e.target.closest("[data-mark-key]");
-        if (button) setMark(button.dataset.markKey, button.getAttribute("aria-pressed") === "true" ? "" : button.dataset.mark, button.dataset.label, button);
+        // Rows move up after a mark, so a double-click or a held key must not mark the next job too.
+        if (button && Date.now() - lastMarkAt > MARK_REPEAT_MS) setMark(button.dataset.markKey, button.getAttribute("aria-pressed") === "true" ? "" : button.dataset.mark, button.dataset.label, button);
       }
     });
   }
