@@ -2590,7 +2590,7 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-23" translate="no">2026-12-23</time><span translate="no">.1</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-23" translate="no">2026-12-23</time><span translate="no">.2</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 <p class="mark-toast" id="markToast" hidden></p>
 
@@ -2905,7 +2905,7 @@ const UI_STRINGS = [
   ["One-time code to apply", "Code à usage unique pour postuler", "Código de un solo uso para postularse"],
   ["Account needed to apply", "Compte requis pour postuler", "Se necesita cuenta para postularse"],
   ["Aggregate boards (off by default)", "Agrégateurs d'offres (désactivés par défaut)", "Agregadores de empleo (desactivados de forma predeterminada)"],
-  ["These sites relist jobs from many employers. Turning one on may add duplicates of jobs the scanner already finds on employers' own boards, and an older job can show a newer date. When the scanner can't match a job to the employer's board, Apply opens the aggregate site first.", "Ces sites republient les offres de nombreux employeurs. En activer un peut ajouter des doublons d'offres déjà trouvées sur les sites des employeurs, et une offre ancienne peut afficher une date plus récente. Quand l'outil ne peut pas relier une offre au site de l'employeur, Postuler ouvre d'abord l'agrégateur.", "Estos sitios vuelven a publicar ofertas de muchos empleadores. Activar uno puede añadir duplicados de ofertas que ya se encuentran en los portales de los empleadores, y una oferta antigua puede mostrar una fecha más reciente. Cuando la herramienta no puede vincular una oferta con el portal del empleador, Postularse abre primero el agregador."],
+  ["Off by default because these sites relist other employers' jobs. They often repeat jobs the scanner already finds on employers' own boards, sometimes with a newer date, and Apply opens their page first, which can mean a sign-up and a human check before the employer's application. Turn one on to search more widely. The scanner hides copies it can match to an employer board you scan.", "Désactivés par défaut, car ces sites republient les offres d'autres employeurs. Ils répètent souvent des offres déjà trouvées sur les sites des employeurs, parfois avec une date plus récente, et Postuler ouvre d'abord leur page, ce qui peut imposer une inscription et une vérification humaine avant la candidature de l'employeur. Activez-en un pour élargir la recherche. L'outil masque les copies qu'il peut relier au site d'un employeur que vous analysez.", "Desactivados de forma predeterminada porque estos sitios vuelven a publicar ofertas de otros empleadores. A menudo repiten ofertas que ya se encuentran en los portales de los empleadores, a veces con una fecha más reciente, y Postularse abre primero su página, lo que puede exigir registrarse y pasar una verificación humana antes de la postulación del empleador. Activa uno para ampliar la búsqueda. La herramienta oculta las copias que puede vincular con el portal de un empleador que escaneas."],
   ["Jobs across Europe, many in Germany.", "Offres dans toute l'Europe, dont beaucoup en Allemagne.", "Ofertas en toda Europa, muchas en Alemania."],
   ["Remote jobs worldwide. Asks you to sign up before it opens the employer's application.", "Offres en télétravail dans le monde entier. Demande de s'inscrire avant d'ouvrir la candidature de l'employeur.", "Empleos remotos en todo el mundo. Pide registrarse antes de abrir la postulación del empleador."],
   ["Remote jobs worldwide. Lists each job 24 hours after posting.", "Offres en télétravail dans le monde entier. Affiche chaque offre 24 heures après sa publication.", "Empleos remotos en todo el mundo. Muestra cada oferta 24 horas después de su publicación."],
@@ -4035,7 +4035,7 @@ const APPLY_GROUPS = [
   ["feed", "Aggregate boards (off by default)"]
 ];
 const AGGREGATE_PLATFORMS = Object.keys(PLATFORM_APPLY).filter(platform => PLATFORM_APPLY[platform] === "feed").sort();
-const AGGREGATE_HELP = "These sites relist jobs from many employers. Turning one on may add duplicates of jobs the scanner already finds on employers' own boards, and an older job can show a newer date. When the scanner can't match a job to the employer's board, Apply opens the aggregate site first.";
+const AGGREGATE_HELP = "Off by default because these sites relist other employers' jobs. They often repeat jobs the scanner already finds on employers' own boards, sometimes with a newer date, and Apply opens their page first, which can mean a sign-up and a human check before the employer's application. Turn one on to search more widely. The scanner hides copies it can match to an employer board you scan.";
 const AGGREGATE_ABOUT = {
   arbeitnow: "Jobs across Europe, many in Germany.",
   himalayas: "Remote jobs worldwide. Asks you to sign up before it opens the employer's application.",
@@ -4754,6 +4754,7 @@ function splitSourceText(text) {
 // CC0 1.0), and Latmay (https://huggingface.co/datasets/latmay/ats-career-page-urls, CC BY 4.0),
 // cross-checked against https://github.com/pa-nuzz/company-dataset. Only board identifiers were imported.
 const GH_SOURCE_SLUGS = splitSourceText(`
+zinier
 smartsheet figma gitlab aha asana airtable pendo hubspot mixpanel qualtrics remote degreed lattice brex gongio salesloft showpad 6sense invoca five9 crossbeam cresta partnerstack dialpad impact braze klaviyo listrak bombora labelbox anthropic databricks starburst fivetran intercom chainguard cloudflare verkada onetrust samsara okta zscaler axonius jfrog veracode logicmonitor postman workato celigo carta newrelic payoneer gusto melio faire flexport fourkites collibra nice project44 anaplan wrike modernhealth affirm calm coursera udemy udacity skillsoft 2u justworks pagerduty zuora stripe toast twilio sendbird vonage zenvia algolia elastic bandwidth bird fastspring ivalua solarwinds learnupon chargepoint icon netcracker flexe make alloy bob checkr conga datadog guidde honeycomb hyperproof instabase laika mixmax packlink pandadoc pirateship reachdesk relativity sendcloud sterling stitch taxbit workstream launchdarkly zenoti descript netlify grafanalabs boulevard homelight buildkite buildkite-talent-community upgrade echodynecorp hopskipdrive aiserajobs omadahealth talkdesk2 mntn hs headspaceproviders gofundme placementsio snorkelai paveakatroveinformationtechnologies whalarinc sourcegraph91 mdclarity extrahopnetworks reddit trustwill astranis xealth casago scopely robinhood dropbox pinterest discord instacart airbnb lyft chime sofi squarespace roblox
 coinbase duolingo fastly scaleai xai vercel peloton
 mongodb cockroachlabs twitch seatgeek sweetgreen roku circleci zoominfo gemini
@@ -5515,6 +5516,7 @@ zando zealsjp zeffy zengrc zephyr zephyrhome zetasummerinternship zeusfireandsec
 zupinnovation zuub zyngaearlycareers
 `);
 const ASHBY_SOURCE_SLUGS = splitSourceText(`
+refoldai
 ashby linear fellow tango dovetail orbit sierra perplexity harvey cohere orca langchain drata oneleet wrapbook numeric camunda ramp vanta abacum notion 1password temporal plane inngest amplitude posthog fullstory prometheus sentry prefect astronomer conductor windmill kestra anyscale modal airbyte coalesce sesame lightdash deel pave cube compa persona sardine homebase socure kira anrok convey hyperscience nanonets kustomer lemlist helpscout paddle stytch workos gorgias clerk absorblms angi atlan capchase clearco clickup datafold demandbase docebo echo expensify g2 gainsight hopper jobber kiwi kong leapsome mosaic mural n8n openai orum plaid planhat procurify runway sift snowflake snyk spendesk synthesia thumbtack vitally whatnot writer zapier zip tilthq chilipiper alchemy virtahealth betterup hiya frontcareers pinecone assembledhq Maven-agi pearpop read-ai cinder rula revenuecat goteleport hinge-health
 replit supabase anysphere
 triggerdev rerun spruceid
@@ -6760,6 +6762,7 @@ zhushihuishegoat ZhuShiHuiSheMs ZhuShiHuiSheNsline ZhuShiHuiSheSKcargo ZhuShiHui
 Zooz ZorggroepDeStellingwerven Zoulovits-KontogeorgouLawFirm ZOYICorporation ZULINE2020SL ZuluLogisticsSL1 ZumbrotaHealthServices1 ZwillingJAHenckelsCanadaLtd Zyper
 `);
 const LEVER_SOURCE_SLUGS = splitSourceText(`
+evry-health
 15five 360learning acceldata accurate alloy atlassian brilliant contentsquare conversica cornerstone coupa deputy emburse floqast highspot kpler loadsmart logrocket matillion metabase mindtickle onit outreach palantir pigment saviynt snaplogic sonatype tecton terminus topdesk trinet veeva oleria-security panopto doubledown perforce
 spotify 
 epoch-ai idmworks
@@ -13868,10 +13871,13 @@ function employerHint(job) {
   const title = termNorm(job.title);
   return company && company !== "unknown" && title ? { company, title } : null;
 }
-function sameEmployerRole(hint, copy, employer) {
+function sameEmployerTitle(hint, employer) {
   return hint.title === termNorm(employer.title) &&
     (hint.company === employerNameKey(employer.companyName) || hint.company === employerNameKey(employer.company)) &&
-    comparableLocation(copy, employer) && Boolean(webPostingUrl(employer));
+    Boolean(webPostingUrl(employer));
+}
+function sameEmployerRole(hint, copy, employer) {
+  return sameEmployerTitle(hint, employer) && comparableLocation(copy, employer);
 }
 // Read only boards already enabled in this search. Resolve one named employer at a time through
 // its public ATS data, sharing pending reads across feed workers. The normal scan still runs on
@@ -13892,21 +13898,26 @@ function employerLookup(sources, criteria) {
       boards.get(key).push(src);
     }
   }
-  return async job => {
+  const employerRows = async hint => (await Promise.all((boards.get(hint.company) || []).map(src => {
+    if (!checked.has(src)) checked.set(src, fetchSource(src, criteria, { ageDays: 0 }).catch(() => []));
+    return checked.get(src);
+  }))).flat().filter(row => !isIntermediary(row));
+  const find = async job => {
     const hint = employerHint(job);
     if (!hint) return null;
-    const pending = (boards.get(hint.company) || []).map(src => {
-      if (!checked.has(src)) checked.set(src, fetchSource(src, criteria, { ageDays: 0 }).catch(() => []));
-      return checked.get(src);
-    });
     const matches = new Map();
-    for (const rows of await Promise.all(pending)) {
-      for (const row of rows) {
-        if (!isIntermediary(row) && sameEmployerRole(hint, job, row)) matches.set(postingIdentity(row), row);
-      }
+    for (const row of await employerRows(hint)) {
+      if (sameEmployerRole(hint, job, row)) matches.set(postingIdentity(row), row);
     }
     return matches.size === 1 ? matches.values().next().value : null;
   };
+  // Whether the employer's own board lists a feed's job, by employer and exact title. Location is
+  // left out: feeds give a country where the employer names a city or a region.
+  find.lists = async job => {
+    const hint = employerHint(job);
+    return Boolean(hint) && (await employerRows(hint)).some(row => sameEmployerTitle(hint, row));
+  };
+  return find;
 }
 // The check that screened a job out (its stop), and the scan counter it adds to.
 const DROP_STATS = { hard: "dropHard", place: "dropPlace", pay: "dropPay", travel: "dropTravel", score: "dropScore" };
@@ -14948,6 +14959,7 @@ async function processSource(src, settings, criteria, findEmployer, postedWithin
       fetched: jobs.length,
       analyzed: 0,
       stale: 0,
+      duplicates: 0,
       titleMatched: 0,
       titleRouted: 0,
       bodyHydrated: 0,
@@ -14963,7 +14975,16 @@ async function processSource(src, settings, criteria, findEmployer, postedWithin
       const intermediate = findEmployer && isIntermediary(job);
       let q = analyzeJob(job, settings, criteria, intermediate ? {} : localStats);
       if (intermediate) {
-        const employer = q.bucket !== "suppressed" || ((q.stop === "place" || q.stop === "pay" || q.stop === "score") && q.titleMatch) ? await findEmployer(job) : null;
+        const worthChecking = q.bucket !== "suppressed" || ((q.stop === "place" || q.stop === "pay" || q.stop === "score") && q.titleMatch);
+        // The feeds' terms send Apply through their own link, so a feed's row never takes the
+        // employer's link. When a board in this search lists the job, the feed's copy is dropped and
+        // the employer's posting, read and screened with that board, stands on its own (2026-12-23).
+        if (FEED_RULES[job.source] && worthChecking && await findEmployer.lists(job)) {
+          sourceRun.duplicates++;
+          result.expiredFeedListings.push(postingIdentity(job));
+          continue;
+        }
+        const employer = worthChecking && !FEED_RULES[job.source] ? await findEmployer(job) : null;
         // The employer's posting date governs a verified match. A fresh feed listing
         // must not let an expired posting back into the results.
         if (employer && !resultIsFresh(employer, postedWithin)) {
