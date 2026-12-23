@@ -1885,7 +1885,7 @@
     <div class="tb-group tb-scan">
     <label class="sr-only" for="ageDaysTop">Posted within</label>
     <span class="age-field"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></g></svg><select id="ageDaysTop" class="toolbar-age-select" title="Same setting as Posted within in Configuration"></select></span>
-    <button type="button" class="icon-btn" id="continuousBtn" aria-pressed="false" aria-describedby="continuousHelp" title="Continuous Scan: Off. Click to scan now and keep scanning during your scan hours."><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><g class="scan-glass" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></g></svg><svg class="scan-play" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="sr-only">Continuous Scan</span></button>
+    <button type="button" class="icon-btn" id="continuousBtn" aria-pressed="false" aria-describedby="continuousHelp" title="Stopped. Click to scan now and keep scanning during your scan hours."><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><g class="scan-glass" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></g></svg><svg class="scan-play" viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" focusable="false"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="sr-only">Continuous Scan</span></button>
     <button type="button" class="warn icon-btn" id="stopBtn" disabled title="Stop the scan"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg><span class="sr-only">Stop</span></button>
     </div>
     <span class="tb-sep" aria-hidden="true"></span>
@@ -1922,7 +1922,7 @@
       </select>
     </div>
   </div>
-  <p class="sr-only" id="continuousHelp">Turning Continuous Scan on starts a search now using your Posted within window, then starts the next scan 30 seconds after each one finishes (and at least 15 minutes after it started), repeating only during your Continuous Scan hours (set in Configuration), while this tab is open and awake. Each repeat checks your whole Posted within window again, so a job an employer lists late, under an earlier posting date, is still found. Turning it off lets a scan already in progress finish.</p>
+  <p class="sr-only" id="continuousHelp">Turning Continuous Scan on starts a search now using your Posted within window, then starts the next scan 30 seconds after each one finishes (and at least 15 minutes after it started), repeating only during your Continuous Scan hours (set in Configuration), while this tab is open and awake. Each repeat checks your whole Posted within window again, so a job an employer lists late, under an earlier posting date, is still found. Boards that have matched you before are read first. Stop turns it off, and until you click Stop it starts by itself the next time you open this page.</p>
   <p class="sr-only" id="soundHelp">On by default. New Main Candidates chime in any search mode; the Review Queue does not. Turning alerts on plays a test chime.</p>
   <p class="scan-status" id="soundStatus" role="status"></p>
   <p class="scan-status" id="continuousStatus" role="status"></p>
@@ -2590,7 +2590,7 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-23" translate="no">2026-12-23</time><span translate="no">.3</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-23" translate="no">2026-12-23</time><span translate="no">.4</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 <p class="mark-toast" id="markToast" hidden></p>
 
@@ -2627,10 +2627,9 @@ const UI_STRINGS = [
   ["Searching…", "Recherche…", "Buscando…"],
   ["Stopping…", "Arrêt…", "Deteniendo…"],
   ["Continuous Scan", "Analyse continue", "Escaneo continuo"],
-  ["Continuous Scan: Off. Click to scan now and keep scanning during your scan hours.", "Analyse continue : désactivée. Cliquez pour analyser maintenant et continuer pendant vos heures d'analyse.", "Escaneo continuo: desactivado. Haz clic para escanear ahora y seguir escaneando en tu horario de escaneo."],
-  ["Continuous Scan: On. Click to turn it off.", "Analyse continue : activée. Cliquez pour la désactiver.", "Escaneo continuo: activado. Haz clic para desactivarlo."],
-  ["Continuous Scan: On, searching now. Click to turn it off; this scan still finishes.", "Analyse continue : activée, recherche en cours. Cliquez pour la désactiver ; cette analyse se termine quand même.", "Escaneo continuo: activado, buscando ahora. Haz clic para desactivarlo; este escaneo termina igualmente."],
-  ["Searching now. Continuous Scan is off, so this is the last scan. Click to keep scanning.", "Recherche en cours. L'analyse continue est désactivée : c'est la dernière analyse. Cliquez pour continuer à analyser.", "Buscando ahora. El escaneo continuo está desactivado, así que este es el último escaneo. Haz clic para seguir escaneando."],
+  ["Stopped. Click to scan now and keep scanning during your scan hours.", "À l'arrêt. Cliquez pour analyser maintenant et continuer pendant vos heures d'analyse.", "Detenido. Haz clic para escanear ahora y seguir escaneando en tu horario de escaneo."],
+  ["On, waiting for the next scan. Click Stop to stop.", "En marche, en attente de la prochaine analyse. Cliquez sur Arrêter pour l'arrêter.", "Activo, a la espera del próximo escaneo. Haz clic en Detener para detenerlo."],
+  ["Scanning. Click Stop to stop.", "Analyse en cours. Cliquez sur Arrêter pour l'arrêter.", "Escaneando. Haz clic en Detener para detenerlo."],
   ["Continuous Scan is starting…", "L'analyse continue démarre…", "El escaneo continuo está iniciando…"],
   ["Stop the scan", "Arrêter l'analyse", "Detener el escaneo"],
   [": Off", " : désactivé", ": desactivado"],
@@ -2660,9 +2659,9 @@ const UI_STRINGS = [
   ["Rose & Cocoa", "Rose et cacao", "Rosa y cacao"],
   ["Linen & Taupe", "Lin et taupe", "Lino y topo"],
   ["Espresso & Cream", "Expresso et crème", "Espresso y crema"],
-  ["Turning Continuous Scan on starts a search now using your Posted within window, then starts the next scan 30 seconds after each one finishes (and at least 15 minutes after it started), repeating only during your Continuous Scan hours (set in Configuration), while this tab is open and awake. Each repeat checks your whole Posted within window again, so a job an employer lists late, under an earlier posting date, is still found. Turning it off lets a scan already in progress finish.",
-   "Activer l'analyse continue lance une recherche maintenant avec votre date de publication, puis lance l'analyse suivante 30 secondes après la fin de chacune (et au moins 15 minutes après son début), uniquement pendant vos heures d'analyse continue (réglées dans Configuration), tant que cet onglet reste ouvert et actif. Chaque reprise vérifie de nouveau toute votre date de publication, pour trouver aussi une offre mise en ligne tard sous une date de publication antérieure. La désactiver laisse finir une analyse déjà en cours.",
-   "Activar el escaneo continuo inicia una búsqueda ahora con tu fecha de publicación y luego inicia el siguiente escaneo 30 segundos después de que termine cada uno (y al menos 15 minutos después de que empezó), solo durante tu horario de escaneo continuo (definido en Configuración), mientras esta pestaña esté abierta y activa. Cada repetición vuelve a revisar toda tu fecha de publicación, para encontrar también una oferta publicada tarde con una fecha de publicación anterior. Desactivarlo deja terminar un escaneo en curso."],
+  ["Turning Continuous Scan on starts a search now using your Posted within window, then starts the next scan 30 seconds after each one finishes (and at least 15 minutes after it started), repeating only during your Continuous Scan hours (set in Configuration), while this tab is open and awake. Each repeat checks your whole Posted within window again, so a job an employer lists late, under an earlier posting date, is still found. Boards that have matched you before are read first. Stop turns it off, and until you click Stop it starts by itself the next time you open this page.",
+   "Activer l'analyse continue lance une recherche maintenant avec votre date de publication, puis lance l'analyse suivante 30 secondes après la fin de chacune (et au moins 15 minutes après son début), uniquement pendant vos heures d'analyse continue (réglées dans Configuration), tant que cet onglet reste ouvert et actif. Chaque reprise vérifie de nouveau toute votre date de publication, pour trouver aussi une offre mise en ligne tard sous une date de publication antérieure. Les sites qui ont déjà donné des résultats sont lus en premier. Le bouton Arrêter la désactive ; tant que vous ne cliquez pas dessus, elle démarre d'elle-même à la prochaine ouverture de cette page.",
+   "Activar el escaneo continuo inicia una búsqueda ahora con tu fecha de publicación y luego inicia el siguiente escaneo 30 segundos después de que termine cada uno (y al menos 15 minutos después de que empezó), solo durante tu horario de escaneo continuo (definido en Configuración), mientras esta pestaña esté abierta y activa. Cada repetición vuelve a revisar toda tu fecha de publicación, para encontrar también una oferta publicada tarde con una fecha de publicación anterior. Los portales que ya te dieron resultados se leen primero. El botón Detener lo desactiva; mientras no lo pulses, empieza por sí solo la próxima vez que abras esta página."],
   ["On by default. New Main Candidates chime in any search mode; the Review Queue does not. Turning alerts on plays a test chime.",
    "Activées par défaut. Les nouveaux candidats principaux déclenchent un carillon dans tous les modes de recherche ; la file à revoir, non. Activer les alertes joue un carillon d'essai.",
    "Activadas por defecto. Los nuevos candidatos principales suenan en cualquier modo de búsqueda; la cola de revisión no. Al activar las alertas suena un tono de prueba."],
@@ -3032,7 +3031,6 @@ UI_STRINGS.push(
   ["{#0} a minute now", "{0} par minute en ce moment", "{0} por minuto ahora"],
   ["shows after your first new match", "s'affiche après votre première nouvelle correspondance", "aparece tras tu primera coincidencia nueva"],
   ["Time to next scan", "Avant la prochaine analyse", "Para el próximo escaneo"],
-  ["Continuous Scan is off", "L'analyse continue est désactivée", "El escaneo continuo está desactivado"],
   ["at the pace so far", "au rythme actuel", "al ritmo actual"],
   ["{#0} new this scan", "{0} nouveaux dans cette analyse", "{0} nuevos en este escaneo"],
   ["this scan ends in about {0}", "cette analyse se termine dans environ {0}", "este escaneo termina en unos {0}"],
@@ -3078,7 +3076,7 @@ UI_STRINGS.push(
   ["No scan yet", "Aucune analyse pour l'instant", "Aún no hay escaneo"],
   ["No scans yet", "Aucune analyse pour l'instant", "Aún no hay escaneos"],
   ["Next scan", "Prochaine analyse", "Próximo escaneo"],
-  ["None planned: Continuous Scan is off.", "Aucune prévue : l'analyse continue est désactivée.", "Ninguno previsto: el escaneo continuo está desactivado."],
+  ["None planned: the scanner is stopped.", "Aucune prévue : l'analyse est à l'arrêt.", "Ninguno previsto: el escáner está detenido."],
   ["None planned. Turn on Continuous Scan to scan back to back, {0}.", "Aucune prévue. Activez l'analyse continue pour enchaîner les analyses, {0}.", "Ninguno previsto. Activa el escaneo continuo para escanear seguido, {0}."],
   ["Starts 30 seconds after this one ends, and at least 15 minutes after it started (Continuous Scan).", "Commence 30 secondes après la fin de celle-ci, et au moins 15 minutes après son début (analyse continue).", "Empieza 30 segundos después de que termine este, y al menos 15 minutos después de que empezó (escaneo continuo)."],
   ["Scan hours end at {0}, so the next one starts at {1}.", "Les heures d'analyse finissent à {0} : la prochaine commence à {1}.", "El horario de escaneo termina a las {0}, así que el siguiente empieza a las {1}."],
@@ -3546,19 +3544,23 @@ UI_STRINGS.push(
   ["Select at least one work arrangement. With none selected, every job is screened out.", "Choisissez au moins un mode de travail. Sans aucun, toutes les offres sont écartées.", "Elige al menos una modalidad de trabajo. Sin ninguna, se descartan todas las ofertas."],
   ["Add at least one source to run a search.", "Ajoutez au moins une source pour lancer une recherche.", "Agrega al menos una fuente para buscar."],
   ["Switch on at least one platform in Sources to run a search.", "Activez au moins une plateforme dans Sources pour lancer une recherche.", "Activa al menos una plataforma en Fuentes para buscar."],
-  ["Continuous Scan was on when this scanner last closed, so it is back on.", "L'analyse continue était activée à la dernière fermeture : elle est réactivée.", "El escaneo continuo estaba activado la última vez que se cerró, así que se reactivó."],
+  ["The scanner started when this page opened. Click Stop to stop it.", "L'analyse a démarré à l'ouverture de cette page. Cliquez sur Arrêter pour l'arrêter.", "El escáner empezó al abrir esta página. Haz clic en Detener para detenerlo."],
+  ["Another scanner tab is already scanning, so this one is stopped. To scan here, close the other tab, then click the magnifying glass.", "Un autre onglet analyse déjà : celui-ci est à l'arrêt. Pour analyser ici, fermez l'autre onglet, puis cliquez sur la loupe.", "Otra pestaña ya está escaneando, así que esta está detenida. Para escanear aquí, cierra la otra pestaña y luego haz clic en la lupa."],
+  ["Reading 1 board first, because it has matched you before.", "Lecture d'un site en premier, car il a déjà donné des résultats.", "Se lee primero un portal, porque ya te dio resultados."],
+  ["Reading {#0} boards first, because they have matched you before.", "Lecture de {0} sites en premier, car ils ont déjà donné des résultats.", "Se leen primero {0} portales, porque ya te dieron resultados."],
+  ["Stopped.", "À l'arrêt.", "Detenido."],
   ["Continuous Scan is on ({0}). The next scan starts when this one finishes. Keep this tab open and awake.", "L'analyse continue est activée ({0}). La prochaine analyse commence à la fin de celle-ci. Gardez cet onglet ouvert et actif.", "El escaneo continuo está activado ({0}). El próximo escaneo empieza cuando termine este. Mantén esta pestaña abierta y activa."],
   ["Continuous Scan is on. Scan hours end at {0}, so the next scan starts at {1}.", "L'analyse continue est activée. Les heures d'analyse finissent à {0} : la prochaine commence à {1}.", "El escaneo continuo está activado. El horario termina a las {0}, así que el próximo escaneo empieza a las {1}."],
   ["Continuous Scan is on ({0}). Next scan at {1}. Keep this tab open and awake.", "L'analyse continue est activée ({0}). Prochaine analyse à {1}. Gardez cet onglet ouvert et actif.", "El escaneo continuo está activado ({0}). Próximo escaneo a las {1}. Mantén esta pestaña abierta y activa."],
   ["Continuous Scan stopped. Check titles and sources in Configuration.", "Analyse continue arrêtée. Vérifiez les titres et les sources dans Configuration.", "Escaneo continuo detenido. Revisa los títulos y las fuentes en Configuración."],
-  ["Stop the current scan and turn off Continuous Scan before resetting settings.", "Arrêtez l'analyse en cours et désactivez l'analyse continue avant de réinitialiser les réglages.", "Detén el escaneo actual y desactiva el escaneo continuo antes de restablecer la configuración."],
+  ["Stop the scanner before resetting settings.", "Arrêtez l'analyse avant de réinitialiser les réglages.", "Detén el escáner antes de restablecer la configuración."],
   ["Reset the current search settings to the scanner defaults? This replaces the current keywords, filters, and source list.", "Rétablir les réglages de recherche par défaut ? Cela remplace les mots-clés, filtres et liste de sources actuels.", "¿Restablecer la configuración de búsqueda predeterminada? Esto reemplaza las palabras clave, los filtros y la lista de fuentes actuales."],
   ["Settings reset to defaults.", "Réglages rétablis par défaut.", "Configuración restablecida a los valores predeterminados."],
   ["Restore the default source list? Sources you added or removed will be lost.", "Rétablir la liste de sources par défaut ? Les sources ajoutées ou retirées seront perdues.", "¿Restablecer la lista de fuentes predeterminada? Se perderán las fuentes que agregaste o quitaste."],
   ["Default source list restored.", "Liste de sources par défaut rétablie.", "Lista de fuentes predeterminada restablecida."],
   ["New name for {0}", "Nouveau nom pour {0}", "Nuevo nombre para {0}"],
   ["Name for the new profile", "Nom du nouveau profil", "Nombre del nuevo perfil"],
-  ["Stop the current scan and turn off Continuous Scan before switching profiles.", "Arrêtez l'analyse en cours et désactivez l'analyse continue avant de changer de profil.", "Detén el escaneo actual y desactiva el escaneo continuo antes de cambiar de perfil."],
+  ["Stop the scanner before switching profiles.", "Arrêtez l'analyse avant de changer de profil.", "Detén el escáner antes de cambiar de perfil."],
   ["Save your current settings before switching profiles. Check the settings message below.", "Enregistrez vos réglages actuels avant de changer de profil. Consultez le message sur les réglages ci-dessous.", "Guarda tu configuración actual antes de cambiar de perfil. Revisa el mensaje de configuración de abajo."],
   ["{0} loaded. The next scan refreshes results.", "{0} chargé. La prochaine analyse actualise les résultats.", "{0} cargado. El próximo escaneo actualiza los resultados."],
   ["A profile already uses that name. Choose a different name.", "Un profil porte déjà ce nom. Choisissez un autre nom.", "Ya hay un perfil con ese nombre. Elige otro nombre."],
@@ -3575,7 +3577,7 @@ UI_STRINGS.push(
   ["Could not read {0}. Choose the file again.", "Impossible de lire {0}. Sélectionnez de nouveau le fichier.", "No se pudo leer {0}. Vuelve a seleccionar el archivo."],
   ["{0} contains 1 profile.", "{0} contient 1 profil.", "{0} contiene 1 perfil."],
   ["{0} contains {#1} profiles.", "{0} contient {1} profils.", "{0} contiene {1} perfiles."],
-  ["Stop the current scan and turn off Continuous Scan before importing a backup.", "Arrêtez l’analyse en cours et désactivez l’analyse continue avant d’importer une sauvegarde.", "Detén el escaneo actual y desactiva el escaneo continuo antes de importar una copia de seguridad."],
+  ["Stop the scanner before importing a backup.", "Arrêtez l'analyse avant d'importer une sauvegarde.", "Detén el escáner antes de importar una copia de seguridad."],
   ["{0} is not a Job Boards Scanner backup file. Nothing was changed.", "{0} n'est pas un fichier de sauvegarde de Job Boards Scanner. Rien n'a été modifié.", "{0} no es un archivo de respaldo de Job Boards Scanner. No se cambió nada."],
   ["The backup could not be restored. {0}", "Impossible de restaurer la sauvegarde. {0}", "No se pudo restaurar el respaldo. {0}"],
   ["{#0} profile restored ({1})", "{0} profil restauré ({1})", "{0} perfil restaurado ({1})"],
@@ -4679,8 +4681,8 @@ function requestSignal(timeout) {
 }
 // The magnifying glass is Continuous Scan. It is filled while Continuous Scan is on, shows a moving bar
 // along its bottom edge until the first board answers, then searches in a small loop while a scan runs.
-// Clicking it while a scan runs turns Continuous Scan off or back on; the scan itself keeps going.
-// Stop is solid while it can stop a scan and shows the moving bar until the scan has wrapped up.
+// Clicking it while the scanner is on changes nothing: Stop is the only way to turn it off.
+// Stop is solid while the scanner is on and shows the moving bar until the scan has wrapped up.
 // When a scan ends, the magnifying glass pulses green.
 let runStarting = false, readyTimer = 0, scanPhase = "";
 function updateScanButton() {
@@ -4690,11 +4692,9 @@ function updateScanButton() {
   // change is set.
   const title = scanPhase === "stopping" ? "Stopping\u2026"
     : scanPhase === "starting" ? "Continuous Scan is starting\u2026"
-    : scanPhase === "running" ? (continuousSearch
-      ? "Continuous Scan: On, searching now. Click to turn it off; this scan still finishes."
-      : "Searching now. Continuous Scan is off, so this is the last scan. Click to keep scanning.")
-    : continuousSearch ? "Continuous Scan: On. Click to turn it off."
-    : "Continuous Scan: Off. Click to scan now and keep scanning during your scan hours.";
+    : scanPhase === "running" ? "Scanning. Click Stop to stop."
+    : continuousSearch ? "On, waiting for the next scan. Click Stop to stop."
+    : "Stopped. Click to scan now and keep scanning during your scan hours.";
   if (scan.title !== title && scan.title !== uiText(title)) scan.title = title;
 }
 function setRunButtons(running, phase = "") {
@@ -4706,7 +4706,7 @@ function setRunButtons(running, phase = "") {
   scan.classList.remove("is-ready");
   scan.setAttribute("aria-busy", String(phase === "starting"));
   updateScanButton();
-  stop.disabled = !running || phase === "stopping" || (phase === "starting" && !runController);
+  stop.disabled = !(running || continuousSearch) || phase === "stopping" || (phase === "starting" && !runController);
   stop.classList.toggle("is-busy", phase === "stopping");
   stop.setAttribute("aria-busy", String(phase === "stopping"));
   const stopTitle = phase === "stopping" ? "Stopping\u2026" : "Stop the scan";
@@ -4728,8 +4728,19 @@ const nextPaint = () => new Promise(resolve => {
   requestAnimationFrame(go);
 });
 function stopScout() {
+  // Between scans there is nothing to finish: just turn off.
+  if (!runController && continuousSearch && !runStarting) {
+    continuousSearch = false;
+    rememberScanOn(false);
+    $("continuousStatus").textContent = "";
+    scheduleContinuousSearch();
+    setRunButtons(false);
+    announce("Stopped.");
+    return;
+  }
   if (!runController || runController.signal.aborted || runController.stopRequested) return;
   continuousSearch = false;
+  rememberScanOn(false);
   $("continuousStatus").textContent = "";
   scheduleContinuousSearch();
   const controller = runController;
@@ -14846,7 +14857,7 @@ void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
     if (live && continuousSearch && Number.isFinite(eta)) wait = nextInScanHours(Math.max(now + eta + CONTINUOUS_GAP_MS, run.startedAt + CONTINUOUS_MIN_CYCLE_MS)) - now;
     else if (!live && next) wait = Math.max(0, next - now);
     if (Number.isFinite(wait)) parts.push(`next scan in ${clock(wait)}`);
-    else if (!continuousSearch) parts.push("Continuous Scan is off");
+    else if (!continuousSearch) parts.push("Stopped");
     // Each piece is its own element, so the page language translates them one at a time.
     const line = parts.length ? ["In this browser:", ...parts] : [], key = line.join("|");
     if (els.aLifetime && els.aLifetime.dataset.en !== key && !$("analyticsView").hidden) {
@@ -15308,7 +15319,9 @@ async function runScout(criteria, interactive) {
   const findEmployer = employerLookup(readable, criteria);
   const unreadable = criteria.sources.length - readable.length;
   const waiting = readable.map(src => [src, feedWaitUntil(src)]).filter(([, until]) => until);
-  const sources = rotateRolled(waiting.length ? readable.filter(src => !feedWaitUntil(src)) : readable);
+  const rotated = rotateRolled(waiting.length ? readable.filter(src => !feedWaitUntil(src)) : readable);
+  const first = boardsToReadFirst(rotated);
+  const sources = readFirst(rotated, first);
   const continuingPlatforms = new Set(sources.filter(src => rollFrom.get(src.platform) === boardKey(src)).map(src => src.platform));
   const continuing = continuingPlatforms.size;
   notePassStarts(sources, continuingPlatforms);
@@ -15317,6 +15330,7 @@ async function runScout(criteria, interactive) {
   if (settingsChanged && screened.checked) log(`Settings changed since the last search: the ${screened.checked} earlier results were checked again with the new settings. ${keptCount} qualify and stay listed while this search runs; ${screened.held.length} are set aside and come back if a later change lets them through. Applied and Hidden marks stay.`);
   else if (keepEarlier) log(`Keeping ${earlierCount} earlier results; a job found again updates its earlier record.`);
   log(`Sources: ${sources.length}.`);
+  if (first.size) log(first.size === 1 ? "Reading 1 board first, because it has matched you before." : `Reading ${first.size.toLocaleString()} boards first, because they have matched you before.`);
   if (unreadable) log("Himalayas is left out: its job feed can't be read from a web page. Remove the himalayas line in Configuration > Sources to stop this note.");
   if (continuing) log(`${continuing} ${continuing === 1 ? "platform continues" : "platforms continue"} where the last scan stopped, so ${continuing === 1 ? "its" : "their"} boards not yet checked come first.`);
   if (waiting.length) log(`Not checked this scan, to stay within each site's API terms: ${waiting.map(([src, until]) => `${FEED_RULES[src.platform].name} (next after ${new Date(until).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })})`).join(", ")}.`);
@@ -15340,9 +15354,11 @@ async function runScout(criteria, interactive) {
   const noteRoll = () => {
     const at = queue.resumeAt();
     for (const src of unfinished) {
+      if (first.has(src)) continue;
       const prior = at.get(src.platform);
       if (!prior || sources.indexOf(src) < sources.indexOf(prior)) at.set(src.platform, src);
     }
+    keepListPlace(at, rotated, first);
     for (const platform of new Set(sources.map(src => src.platform))) rollFrom.delete(platform);
     for (const [platform, src] of at) rollFrom.set(platform, boardKey(src));
     saveRoll();
@@ -15413,6 +15429,7 @@ async function runScout(criteria, interactive) {
       }
       firstSeen.note(result.main, true);
       firstSeen.note(result.review, false);
+      matchBoards.note(src, result);
       completed++;
       if (completed === 1 && !runController?.stopRequested) setRunButtons(true);
       updateProgress(completed, sources.length, `Completed ${label}`);
@@ -17392,6 +17409,115 @@ function initThemePicker() {
     try { localStorage.setItem(THEME_KEY, picker.value); } catch { /* applies for this visit */ }
   });
 }
+// Boards that have matched before go first in every scan (2026-12-23). Each scan continues a long
+// platform where the last one stopped, so a Greenhouse board waited for thousands of others to come
+// around, and a job could be a day old before the scanner first read it. In an 11-day check, 145 of
+// 173 fresh Main matches came from a board that had matched before. A board that matches joins.
+const MATCH_BOARDS_KEY = `${STORAGE_KEY}:matchBoards`;
+// They fill up to the first 9 of a scan's 15 minutes, so one read late in that stretch is only about
+// 6 minutes old when the next scan starts. At 12 minutes those boards were read every other scan.
+const FIRST_BOARD_RECHECK_MS = 5 * 60 * 1000;
+const FIRST_BOARD_SHARE = 0.6;                 // of a scan's pace on one platform; the rest keeps the full list moving
+const matchBoards = (() => {
+  let boards = {};
+  try {
+    const saved = JSON.parse(localStorage.getItem(MATCH_BOARDS_KEY) || "{}");
+    if (saved && typeof saved === "object" && !Array.isArray(saved)) boards = saved;
+  } catch { /* learned again from the next matches */ }
+  return {
+    has: key => boards[key] >= Date.now() - FIRST_SEEN_DAYS * DAY_MS,
+    note(src, result, now = Date.now()) {
+      if (!result.main.length && !result.review.some(reviewTitleMatched)) return;
+      const key = boardKey(src);
+      if (boards[key] >= now - DAY_MS) return; // written at most once a day per board
+      boards[key] = now;
+      for (const [k, at] of Object.entries(boards)) if (!(at >= now - FIRST_SEEN_DAYS * DAY_MS)) delete boards[k];
+      try { localStorage.setItem(MATCH_BOARDS_KEY, JSON.stringify(boards)); } catch { /* kept for this page */ }
+    },
+  };
+})();
+// Boards that go first with or without a match. None here; a build with its own order names them.
+function alwaysFirst(src) { return false; }
+// The boards to read first this scan: longest unread first, at most FIRST_BOARD_SHARE of what each
+// platform's remembered pace allows in one scan.
+function boardsToReadFirst(sources, now = Date.now()) {
+  // Matches found before boards were noted are known by the company part of their key.
+  const matched = new Set(Object.keys(firstSeen.records()).map(key => key.split("|")[0]));
+  const due = new Map();
+  for (const src of sources) {
+    if (FEED_RULES[src.platform]) continue;
+    const key = boardKey(src);
+    if (!matchBoards.has(key) && !matched.has(norm(src.slug)) && !alwaysFirst(src)) continue;
+    const at = boardChecks.lastAt(key) || 0;
+    if (now - at < FIRST_BOARD_RECHECK_MS) continue;
+    (due.get(src.platform) || due.set(src.platform, []).get(src.platform)).push({ src, at });
+  }
+  const first = new Set();
+  for (const [platform, list] of due) {
+    const room = rememberedRate(platform) * PACE_CRUISE * (CONTINUOUS_MIN_CYCLE_MS / 1000) * FIRST_BOARD_SHARE;
+    list.sort((a, b) => a.at - b.at);
+    for (const { src } of list.slice(0, Number.isFinite(room) ? Math.max(1, Math.floor(room)) : undefined)) first.add(src);
+  }
+  return first;
+}
+// Each platform's own places in the list, refilled with its first boards ahead of the others.
+function readFirst(sources, first) {
+  if (!first.size) return sources;
+  const lists = new Map();
+  for (const src of first) (lists.get(src.platform) || lists.set(src.platform, []).get(src.platform)).push(src);
+  for (const src of sources) if (!first.has(src) && lists.has(src.platform)) lists.get(src.platform).push(src);
+  const used = new Map();
+  return sources.map(src => {
+    const list = lists.get(src.platform);
+    if (!list) return src;
+    const i = used.get(src.platform) || 0;
+    used.set(src.platform, i + 1);
+    return list[i];
+  });
+}
+// The place each platform continues from is its place in the full list, never one of the boards read
+// first: a scan stopped among those would otherwise move the full list back to them.
+function keepListPlace(at, rotated, first) {
+  for (const [platform, src] of at) {
+    if (!first.has(src)) continue;
+    const next = rotated.find(s => s.platform === platform && !first.has(s));
+    if (next) at.set(platform, next);
+  }
+}
+
+// The 20 clean minutes that raise a platform's pace (PACE_PROBE_MS) carry over from scan to scan.
+// Continuous Scan starts a new scan about every 15 minutes, and each one used to restart the count,
+// so a pace cut by one bad day stayed low.
+const paceCarry = new Map();
+const PACE_CARRY_MS = 5 * 60 * 1000;
+function paceSince(platform, now = Date.now()) {
+  const last = paceCarry.get(platform);
+  return last && !last.gaveUp && now - last.nextStart < PACE_CARRY_MS ? last.raisedAt : now;
+}
+
+// Full speed while the window is covered or another tab is in front. Browsers fire a hidden page's
+// timers once a minute, and the pace between boards is a timer: in a test on 2026-12-23 a hidden scanner
+// fell from 224 boards a minute to 8. A worker's timers are not slowed. The held lock asks the browser
+// not to freeze the page while the scanner is on.
+let releaseScanLock = null;
+function holdScanLock() {
+  if (!continuousSearch) { releaseScanLock?.(); releaseScanLock = null; return; }
+  if (releaseScanLock || !navigator.locks?.request) return;
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  releaseScanLock = release;
+  navigator.locks.request(`${STORAGE_KEY}:scanning`, { mode: "shared" }, () => held).catch(() => { releaseScanLock = null; });
+}
+function hiddenTick() {
+  if (!document.hidden || !continuousSearch) return;
+  if (activeQueue) activeQueue.wake();
+  else if (!runStarting && !runController && nextScanAt() <= Date.now()) startSearch("scheduled");
+}
+let hiddenTicker = null;
+try {
+  hiddenTicker = new Worker(URL.createObjectURL(new Blob(["setInterval(() => postMessage(0), 250);"], { type: "text/javascript" })));
+  hiddenTicker.onmessage = hiddenTick;
+} catch { /* no worker: a hidden scanner runs at the browser's slower pace */ }
 // Views: Search (results, the default once a title is set), Applied (the job search log), Analytics
 // (Run Report and Run Log), Configuration and Feedback.
 const VIEWS = [["search", "tabSearch", "resultsView"], ["applied", "tabApplied", "appliedView"], ["analytics", "tabAnalytics", "analyticsView"], ["config", "tabConfig", "configView"], ["feedback", "tabFeedback", "feedbackView"]];
@@ -17794,10 +17920,11 @@ function platformQueue(sources, connections, signal, canRoll = () => false) {
       // ceiling: the rate (boards a second) that drew a refusal; rate: the pace now.
       const ceiling = rememberedRate(src.platform), rate = ceiling * PACE_CRUISE;
       tune.set(src.platform, { busy: 0, limit: Math.min(2, cap), slowStart: !Number.isFinite(ceiling), cutAt: -Infinity, best: Infinity, trouble: Infinity, pausedUntil: 0, streak: 0, answered: 0,
-        floor, ceiling, rate, gap: Math.max(floor, Number.isFinite(rate) ? 1000 / rate : 0), raisedAt: Date.now(), refusals: 0, nextStart: 0, starts: [] });
+        floor, ceiling, rate, gap: Math.max(floor, Number.isFinite(rate) ? 1000 / rate : 0), raisedAt: paceSince(src.platform), refusals: 0, nextStart: 0, starts: [] });
     }
     lists.get(src.platform).items.push(index);
   });
+  for (const [platform, t] of tune) paceCarry.set(platform, t);
   let total = 0, globalLimit = connections, globalCutAt = -Infinity, peak = 0;
   const queueStartedAt = Date.now();
   // Wake waiting connections when the minimum cycle is reached, so a scan can end then.
@@ -18076,7 +18203,7 @@ function platformQueue(sources, connections, signal, canRoll = () => false) {
     }
     return out;
   }
-  return { cap, take, release, success, retry, pushback, pageLag, snapshot, status, trusted, gaveUp, refusedOnce, mayRoll, cycleEndsIn, rolled: () => rolled, resumeAt };
+  return { cap, wake, take, release, success, retry, pushback, pageLag, snapshot, status, trusted, gaveUp, refusedOnce, mayRoll, cycleEndsIn, rolled: () => rolled, resumeAt };
 }
 function currentConnections() {
   const n = Math.round(scoreInput("connections", SOURCE_CONCURRENCY));
@@ -18217,13 +18344,12 @@ function nextScanAt() {
   if (!continuousSearch || runController) return 0;
   return nextInScanHours(Math.max(Date.now(), lastSearchEndedAt + CONTINUOUS_GAP_MS, lastSearchStartedAt + CONTINUOUS_MIN_CYCLE_MS));
 }
-// Continuous Scan comes back on by itself when the scanner reopens after its tab or the browser
-// closed while it was on (a browser restart or crash). While it is on, the tab notes the time
-// every 30 seconds; a scanner opened within 15 minutes of the last note turns it back on. A note
-// still being renewed belongs to another scanner tab that is scanning, so that one keeps the job.
+// The scanner remembers whether it was on or stopped. Left on, it starts by itself the next time it
+// opens; a first visit waits for a click. While it is on, the tab notes the time every 30 seconds, so
+// a second scanner tab can tell that this one is scanning and stay stopped.
+const SCAN_ON_KEY = `${STORAGE_KEY}:scanOn`;
 const CONTINUOUS_KEY = `${STORAGE_KEY}:continuousScanOn`;
 const CONTINUOUS_BEAT_MS = 30 * 1000;
-const CONTINUOUS_RESUME_MS = 15 * 60 * 1000;
 let continuousNoted = false;
 function noteContinuousScan() {
   try {
@@ -18238,23 +18364,44 @@ function noteContinuousScan() {
     // Storage unavailable: Continuous Scan simply stays off after a restart.
   }
 }
+function rememberScanOn(on) {
+  try { localStorage.setItem(SCAN_ON_KEY, on ? "1" : "0"); } catch { /* the next visit starts stopped */ }
+}
+function startsOnOpen() {
+  try {
+    const saved = localStorage.getItem(SCAN_ON_KEY);
+    // Before this was saved, a note left behind meant the scanner closed while it was on.
+    return saved === null ? Boolean(localStorage.getItem(CONTINUOUS_KEY)) : saved === "1";
+  } catch { return false; }
+}
+// Two tabs scanning would double every request, so a second tab stays stopped and says why. A closed
+// or reloaded tab removes its note (pagehide), so the next one starts at once; after a crash it waits
+// for the note to age.
 function resumeContinuousScan(seenAt = 0) {
+  if (continuousSearch || runController || runStarting || !startsOnOpen() || !hasRoleTitles()) return;
   let at = 0;
   try { at = Number(localStorage.getItem(CONTINUOUS_KEY)) || 0; } catch {}
-  if (!at || (seenAt && at !== seenAt)) return;
-  const age = Date.now() - at;
-  if (age > CONTINUOUS_RESUME_MS || continuousSearch || runController || !hasRoleTitles()) return;
-  const stale = CONTINUOUS_BEAT_MS * 2.5;
-  if (age < stale) {
+  const age = Date.now() - at, stale = CONTINUOUS_BEAT_MS * 2.5;
+  if (at && age < stale) {
+    if (seenAt && at !== seenAt) {
+      $("continuousStatus").textContent = "Another scanner tab is already scanning, so this one is stopped. To scan here, close the other tab, then click the magnifying glass.";
+      return;
+    }
     setTimeout(() => resumeContinuousScan(at), stale - age + 1000);
     return;
   }
-  log("Continuous Scan was on when this scanner last closed, so it is back on.");
+  log("The scanner started when this page opened. Click Stop to stop it.");
   startSearch("start-continuous");
 }
+window.addEventListener("pagehide", () => {
+  if (!continuousNoted) return;
+  try { localStorage.removeItem(CONTINUOUS_KEY); } catch {}
+  continuousNoted = false;
+});
 function scheduleContinuousSearch() {
   clearTimeout(continuousTimer);
   noteContinuousScan();
+  holdScanLock();
   const status = $("continuousStatus");
   const say = message => { if (status.textContent !== message && status.textContent !== uiText(message)) status.textContent = message; };
   updateScanButton();
@@ -18272,23 +18419,14 @@ function scheduleContinuousSearch() {
   const delay = Math.max(0, next - Date.now());
   continuousTimer = setTimeout(() => (delay > HOUR_MS ? scheduleContinuousSearch() : startSearch("scheduled")), Math.min(delay, HOUR_MS));
 }
+// On or stopped, nothing in between (2026-12-23). Clicking the magnifying glass during a scan used to
+// turn Continuous Scan off while the scan kept running, so a scanner that looked on was on its last scan.
 function toggleContinuousSearch() {
+  if (continuousSearch) return; // Already on: Stop is the only off switch.
   $("continuousStatus").textContent = "";
-  if (continuousSearch) {
-    continuousSearch = false;
-    scheduleContinuousSearch();
-    return;
-  }
-  // Turning it on always starts a scan now. Scan hours only keep it from repeating outside them,
-  // so it never keeps scanning overnight by accident.
-  if (!runController && !runStarting) {
-    startSearch("start-continuous");
-    return;
-  }
-  continuousSearch = true;
-  scheduleContinuousSearch();
+  startSearch("start-continuous");
 }
-async function startSearch(mode = "manual") {
+async function startSearch(mode) {
   const scheduled = mode === "scheduled";
   if (runController || runStarting || (scheduled && !continuousSearch)) return;
   if (scheduled && nextScanAt() > Date.now() + 1000) {
@@ -18312,6 +18450,7 @@ async function startSearch(mode = "manual") {
     return;
   }
   if (!scheduled) {
+    rememberScanOn(true);
     setView("search");
     announce("Search view. Search started.");
   }
@@ -18338,7 +18477,7 @@ async function startSearch(mode = "manual") {
 }
 function resetAllSettings() {
   if (runController || continuousSearch) {
-    setStatus("Stop the current scan and turn off Continuous Scan before resetting settings.", { sticky: true });
+    setStatus("Stop the scanner before resetting settings.", { sticky: true });
     return;
   }
   if (!confirm("Reset the current search settings to the scanner defaults? This replaces the current keywords, filters, and source list.")) return;
@@ -18471,8 +18610,8 @@ function initProfileExamples() {
 }
 function canLoadProfile(importing = false) {
   if (runController || continuousSearch) {
-    if (importing) backupStatus("Stop the current scan and turn off Continuous Scan before importing a backup.");
-    else profileStatus("Stop the current scan and turn off Continuous Scan before switching profiles.");
+    if (importing) backupStatus("Stop the scanner before importing a backup.");
+    else profileStatus("Stop the scanner before switching profiles.");
     return false;
   }
   if (!flushPendingSave()) {
