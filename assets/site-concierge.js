@@ -1,7 +1,6 @@
 (function () {
   const linkedinUrl = "https://www.linkedin.com/in/marcpolicani";
-  const emailParts = ["policani", "outlook", "com"];
-  const emailAddress = `${emailParts[0]}@${emailParts[1]}.${emailParts[2]}`;
+  const inbox = "bW9jLmtvb2x0dW9AaW5hY2lsb3A=";
 
   // Links are written from the site root; resolve them against this script's folder so they
   // work from pages at any depth.
@@ -23,7 +22,19 @@
 
   function getMailtoHref() {
     const subject = encodeURIComponent("Role inquiry from policani.net");
-    return `mailto:${emailAddress}?subject=${subject}`;
+    return `mailto:${atob(inbox).split("").reverse().join("")}?subject=${subject}`;
+  }
+
+  // The draft link points at the contact form until it is used.
+  function buildDraftLink() {
+    const link = buildLink("Open email draft", new URL("contact.html#message", siteRoot).href, "primary-action");
+    link.removeAttribute("target");
+    link.removeAttribute("rel");
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      window.location.href = getMailtoHref();
+    });
+    return link;
   }
 
   function buildLink(label, href, className) {
@@ -66,7 +77,7 @@
 
     const primaryActions = createElement("div", "concierge-actions");
     primaryActions.append(
-      buildLink("Open email draft", getMailtoHref(), "primary-action"),
+      buildDraftLink(),
       buildLink("LinkedIn", linkedinUrl)
     );
     body.append(primaryActions);
