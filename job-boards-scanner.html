@@ -1720,6 +1720,9 @@
   .config-view .cfg-platform-row { display:flex; flex-wrap:wrap; gap:6px 20px; }
   .config-view .cfg-platform { display:inline-flex; align-items:center; gap:7px; min-height:24px; font-size:.8125rem; color:var(--ink); cursor:pointer; }
   .config-view .cfg-platform span { color:var(--muted); font-variant-numeric:tabular-nums; }
+  .config-view .cfg-aggregate { display:grid; grid-template-columns:8rem minmax(0, 1fr); gap:0 12px; align-items:center; }
+  .config-view .cfg-aggregate .cfg-help, .config-view #aggregateHelp { margin:0; }
+  @media (max-width:640px) { .config-view .cfg-aggregate { grid-template-columns:minmax(0, 1fr); } .config-view .cfg-aggregate .cfg-help { padding-left:20px; } }
   .cfg-section-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; }
   .config-view .cfg-section-title { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin:0; font-size:1rem; font-weight:600; line-height:1.3; color:var(--ink); }
   .cfg-section-line { margin-top:4px !important; font-size:.8125rem; line-height:1.45; color:var(--muted); max-width:80ch; }
@@ -2402,7 +2405,8 @@
           <dt>Most job boards</dt><dd><code>greenhouse|company-slug</code> <span>also ashby, lever, recruitee, workable, breezy, bamboohr, personio, rippling</span></dd>
           <dt>SmartRecruiters</dt><dd><code>smartrecruiters|CompanySlug</code></dd>
           <dt>ADP</dt><dd><code>adp|career-center-id|Company</code> <span>the <code>cid</code> in a workforcenow.adp.com career center address</span></dd>
-          <dt>Remote-job feeds</dt><dd><code>remotive|remote-keyword-discovery</code> <code>arbeitnow|remote-board</code> <code>jobicy|remote-board</code> <code>getonbrd|title-search</code></dd>
+          <dt>Get on Board</dt><dd><code>getonbrd|title-search</code></dd>
+          <dt>Aggregate boards</dt><dd><code>remotive|remote-keyword-discovery</code> <code>arbeitnow|remote-board</code> <code>jobicy|remote-board</code></dd>
           <dt>Comments</dt><dd>Lines starting with <code>#</code> are ignored.</dd>
         </dl>
         <textarea id="sourceList" class="cfg-source-list" aria-describedby="sourceList-help sourcesRequired"></textarea>
@@ -2586,7 +2590,7 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-22" translate="no">2026-12-22</time><span translate="no">.1</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-23" translate="no">2026-12-23</time><span translate="no">.1</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 <p class="mark-toast" id="markToast" hidden></p>
 
@@ -2900,13 +2904,17 @@ const UI_STRINGS = [
   ["No sign-in to apply", "Candidature sans connexion", "Postularse sin iniciar sesión"],
   ["One-time code to apply", "Code à usage unique pour postuler", "Código de un solo uso para postularse"],
   ["Account needed to apply", "Compte requis pour postuler", "Se necesita cuenta para postularse"],
-  ["Job feeds (each employer's own application)", "Flux d'offres (candidature propre à chaque employeur)", "Fuentes de ofertas (postulación propia de cada empleador)"],
+  ["Aggregate boards (off by default)", "Agrégateurs d'offres (désactivés par défaut)", "Agregadores de empleo (desactivados de forma predeterminada)"],
+  ["These sites relist jobs from many employers. Turning one on may add duplicates of jobs the scanner already finds on employers' own boards, and an older job can show a newer date. When the scanner can't match a job to the employer's board, Apply opens the aggregate site first.", "Ces sites republient les offres de nombreux employeurs. En activer un peut ajouter des doublons d'offres déjà trouvées sur les sites des employeurs, et une offre ancienne peut afficher une date plus récente. Quand l'outil ne peut pas relier une offre au site de l'employeur, Postuler ouvre d'abord l'agrégateur.", "Estos sitios vuelven a publicar ofertas de muchos empleadores. Activar uno puede añadir duplicados de ofertas que ya se encuentran en los portales de los empleadores, y una oferta antigua puede mostrar una fecha más reciente. Cuando la herramienta no puede vincular una oferta con el portal del empleador, Postularse abre primero el agregador."],
+  ["Jobs across Europe, many in Germany.", "Offres dans toute l'Europe, dont beaucoup en Allemagne.", "Ofertas en toda Europa, muchas en Alemania."],
+  ["Remote jobs worldwide. Asks you to sign up before it opens the employer's application.", "Offres en télétravail dans le monde entier. Demande de s'inscrire avant d'ouvrir la candidature de l'employeur.", "Empleos remotos en todo el mundo. Pide registrarse antes de abrir la postulación del empleador."],
+  ["Remote jobs worldwide. Lists each job 24 hours after posting.", "Offres en télétravail dans le monde entier. Affiche chaque offre 24 heures après sa publication.", "Empleos remotos en todo el mundo. Muestra cada oferta 24 horas después de su publicación."],
   ["Source list", "Liste des sources", "Lista de fuentes"],
   ["Use one source per line. At least one source is required before a search can run. Supported formats are shown below; each platform has its own source identifier.", "Une source par ligne. Au moins une source est nécessaire pour lancer une recherche. Les formats acceptés sont indiqués ci-dessous ; chaque plateforme a son propre identifiant de source.", "Una fuente por línea. Se necesita al menos una fuente para buscar. Los formatos admitidos se muestran abajo; cada plataforma tiene su propio identificador de fuente."],
   ["Most job boards", "La plupart des sites d'emploi", "La mayoría de los portales"],
   ["also ashby, lever, recruitee, workable, breezy, bamboohr, personio, rippling", "aussi ashby, lever, recruitee, workable, breezy, bamboohr, personio, rippling", "también ashby, lever, recruitee, workable, breezy, bamboohr, personio, rippling"],
   ["the <code>cid</code> in a workforcenow.adp.com career center address", "le <code>cid</code> dans l'adresse d'un portail carrières workforcenow.adp.com", "el <code>cid</code> en la dirección de un portal de empleo de workforcenow.adp.com"],
-  ["Remote-job feeds", "Flux d'offres en télétravail", "Fuentes de empleos remotos"],
+  ["Aggregate boards", "Agrégateurs d'offres", "Agregadores de empleo"],
   ["Comments", "Commentaires", "Comentarios"],
   ["Lines starting with <code>#</code> are ignored.", "Les lignes commençant par <code>#</code> sont ignorées.", "Las líneas que empiezan con <code>#</code> se ignoran."],
   ["Restore default list", "Rétablir la liste par défaut", "Restablecer la lista predeterminada"],
@@ -4017,14 +4025,23 @@ const PLATFORM_CONNECTION_CAP = { workable: 4, rippling: 3, adp: 4 };
 // What applying takes on each platform, for the groups in Configuration > Sources. Platforms not
 // listed take no sign-in (some offer an optional profile, as Greenhouse does). "code": a one-time
 // code by email or text, no password. "account": the employer's site asks for an account first.
-// "feed": a job feed whose postings link to each employer's own application.
+// "feed": an aggregate board, which relists other employers' jobs. Its rows open its own page first,
+// so these are off by default (Marco, 2026-12-23); see withAggregatesOff.
 const PLATFORM_APPLY = { adp: "code", himalayas: "feed", remotive: "feed", arbeitnow: "feed", jobicy: "feed", getonbrd: "account" };
 const APPLY_GROUPS = [
   ["none", "No sign-in to apply"],
   ["code", "One-time code to apply"],
   ["account", "Account needed to apply"],
-  ["feed", "Job feeds (each employer's own application)"]
+  ["feed", "Aggregate boards (off by default)"]
 ];
+const AGGREGATE_PLATFORMS = Object.keys(PLATFORM_APPLY).filter(platform => PLATFORM_APPLY[platform] === "feed").sort();
+const AGGREGATE_HELP = "These sites relist jobs from many employers. Turning one on may add duplicates of jobs the scanner already finds on employers' own boards, and an older job can show a newer date. When the scanner can't match a job to the employer's board, Apply opens the aggregate site first.";
+const AGGREGATE_ABOUT = {
+  arbeitnow: "Jobs across Europe, many in Germany.",
+  himalayas: "Remote jobs worldwide. Asks you to sign up before it opens the employer's application.",
+  jobicy: "Remote jobs worldwide. Asks you to sign up before it opens the employer's application.",
+  remotive: "Remote jobs worldwide. Lists each job 24 hours after posting."
+};
 // Cruise control (2026-12-04). A platform that refuses requests (HTTP 429, or a failed request where
 // it had answered before) has found its limit: the scanner remembers the rate that drew the refusal
 // and holds that platform to a steady pace below it, instead of speeding back up into the next
@@ -10227,8 +10244,8 @@ const RUN_DEFAULTS = {
   scanFrom: "7",
   scanUntil: "17",
   // Platforms switched off in Configuration > Sources, comma-separated. Their lines stay in the
-  // source list and are skipped at scan time.
-  sourcesOff: "",
+  // source list and are skipped at scan time. Aggregate boards start off.
+  sourcesOff: AGGREGATE_PLATFORMS.join(","),
 };
 const FALLBACK_METRO_PRESETS = {
   seattle: [
@@ -11544,6 +11561,7 @@ function readCriteriaFields() {
   return data;
 }
 function profileSnapshot(data = readCriteriaFields()) {
+  data.aggregateDefaults = true;
   // Keep default catalogs compact: the default list is not stored, and a list built from it is
   // stored as its changes. A list of mostly your own boards is stored exactly, including an empty list.
   if (data.sourceList === DEFAULTS.sourceList.join("\n")) delete data.sourceList;
@@ -11566,6 +11584,7 @@ function writeLegacyCriteria(data) {
   assertLegacyCriteriaCurrent();
   if (localStorage.getItem(PROFILES_KEY) !== null) throw new Error("A profile was saved in another tab. Reload this page to use it.");
   data.sourceDefaultsRemoved = removedDefaultSources($("sourceList").value);
+  data.aggregateDefaults = true;
   const raw = JSON.stringify(data);
   localStorage.setItem(STORAGE_KEY, raw);
   legacyCriteriaRaw = raw;
@@ -11771,6 +11790,7 @@ function applyCriteria(stored) {
     let current = Object.hasOwn(stored, key) ? stored[key] : val;
     if (key === "metroPreset") current = normalizeMetroValue(current);
     if (key === "ageDays") current = postedWithinOption(el, current);
+    if (key === "sourcesOff" && Object.hasOwn(stored, key)) current = withAggregatesOff(stored, current);
     // A saved metro area from the other country's list is added for now; syncLocationUi then lists the right country's areas.
     if (key === "metroPreset" && current && ![...el.options].some(o => o.value === String(current))) el.add(new Option(metroPresetTitle(current) || String(current), String(current)));
     if (el.type === "checkbox") el.checked = current === true || current === "true";
@@ -11828,6 +11848,15 @@ function currentCriteria() {
     ...(lines("employerExclude").length ? { employerExclude: lines("employerExclude") } : {}),
     sources: parseSources($("sourceList").value).filter(src => !platformsOff().has(src.platform))
   };
+}
+// Settings saved before aggregate boards were off by default (2026-12-23) get them switched off once;
+// a later choice to turn one on is kept. A list made only of aggregate boards is left as it is, so
+// that search still has something to check.
+function withAggregatesOff(stored, value) {
+  if (stored.aggregateDefaults) return value;
+  const own = stored.sourceList == null ? [] : parseSources(stored.sourceList);
+  if (own.length && own.every(src => AGGREGATE_PLATFORMS.includes(src.platform))) return value;
+  return [...new Set([...String(value || "").split(","), ...AGGREGATE_PLATFORMS].map(x => x.trim()))].filter(Boolean).sort().join(",");
 }
 function platformsOff() {
   return new Set(String($("sourcesOff")?.value || "").split(",").map(x => x.trim().toLowerCase()).filter(Boolean));
@@ -17549,8 +17578,10 @@ function refreshSourceSummary() {
   const box = $("sourcePlatforms");
   const list = [...byPlatform.entries()].sort((a, b) => b[1] - a[1]);
   const switchHtml = ([platform, n]) => `<label class="cfg-platform"><input type="checkbox" data-platform="${esc(platform)}"${off.has(platform) ? "" : " checked"}> ${esc(PLATFORM_NAMES[platform] || platform)} <span>${n.toLocaleString()}</span></label>`;
+  const aggregateHtml = ([platform]) => `<div class="cfg-aggregate"><label class="cfg-platform"><input type="checkbox" data-platform="${esc(platform)}" aria-describedby="aggregateHelp about-${esc(platform)}"${off.has(platform) ? "" : " checked"}> ${esc(PLATFORM_NAMES[platform] || platform)}</label><p class="cfg-help" id="about-${esc(platform)}">${esc(AGGREGATE_ABOUT[platform] || "")}</p></div>`;
   const html = APPLY_GROUPS.map(([group, label]) => {
     const members = list.filter(([platform]) => (PLATFORM_APPLY[platform] || "none") === group);
+    if (group === "feed" && members.length) return `<div class="cfg-platform-group" role="group" aria-label="${esc(label)}"><span class="cfg-platform-group-label" aria-hidden="true">${esc(label)}</span><p class="cfg-help" id="aggregateHelp">${esc(AGGREGATE_HELP)}</p>${members.map(aggregateHtml).join("")}</div>`;
     return members.length ? `<div class="cfg-platform-group" role="group" aria-label="${esc(label)}"><span class="cfg-platform-group-label" aria-hidden="true">${esc(label)}</span><div class="cfg-platform-row">${members.map(switchHtml).join("")}</div></div>` : "";
   }).join("");
   if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; }
@@ -18307,7 +18338,7 @@ function profileStatus(message) {
 function exampleSettings(template) {
   const current = profileSnapshot();
   const keep = Object.fromEntries(Object.keys(RUN_DEFAULTS).filter(key => key in current).map(key => [key, current[key]]));
-  const settings = { ...DEFAULTS, ...template.settings, ...keep };
+  const settings = { ...DEFAULTS, ...template.settings, ...keep, aggregateDefaults: true };
   delete settings.sourceList;
   if ("sourceList" in current) settings.sourceList = current.sourceList;
   if ("sourceChanges" in current) settings.sourceChanges = current.sourceChanges;
