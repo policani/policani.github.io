@@ -1889,7 +1889,7 @@
     <button type="button" class="warn icon-btn" id="stopBtn" disabled title="Stop the scan"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg><span class="sr-only">Stop</span></button>
     </div>
     <span class="tb-sep" aria-hidden="true"></span>
-    <button type="button" class="secondary icon-btn icon-quiet" id="csvBtn" title="Download Main Candidates and the Review Queue as a CSV file. Jobs marked Applied or Hidden, or cleared, are left out."><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 15.5v3A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-3"/></g></svg><span class="sr-only">Export</span></button>
+    <button type="button" class="secondary icon-btn icon-quiet" id="csvBtn" title="Download Main Candidates and the Review Queue as a CSV file, with the jobs you applied to. Hidden and cleared jobs are left out."><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M4.5 15.5v3A1.5 1.5 0 0 0 6 20h12a1.5 1.5 0 0 0 1.5-1.5v-3"/></g></svg><span class="sr-only">Export</span></button>
     <span class="tb-sep" aria-hidden="true"></span>
     <div class="tb-group tb-prefs">
     <button type="button" class="icon-btn icon-quiet sound-toggle" id="soundBtn" aria-pressed="false" aria-describedby="soundHelp" title="Sound Alerts: Off. Click to turn them on."><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" focusable="false"><path fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" d="M3.5 9.3h3.6L11.6 5.6v12.8l-4.5-3.7H3.5z"/><g class="snd-waves" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14.8 9.2a4 4 0 0 1 0 5.6"/><path d="M17.6 6.5a7.8 7.8 0 0 1 0 11"/></g><g class="snd-mute" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M15.5 9.5l5 5M20.5 9.5l-5 5"/></g></svg><span class="sr-only">Sound Alerts</span></button>
@@ -2590,7 +2590,7 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-23" translate="no">2026-12-23</time><span translate="no">.2</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-23" translate="no">2026-12-23</time><span translate="no">.3</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 <p class="mark-toast" id="markToast" hidden></p>
 
@@ -2641,7 +2641,7 @@ const UI_STRINGS = [
   ["Sound Alerts: Off. Click to turn them on.", "Alertes sonores : désactivées. Cliquez pour les activer.", "Alertas sonoras: desactivadas. Haz clic para activarlas."],
   ["Stop", "Arrêter", "Detener"],
   ["Export", "Exporter", "Exportar"],
-  ["Download Main Candidates and the Review Queue as a CSV file. Jobs marked Applied or Hidden, or cleared, are left out.", "Télécharge les candidats principaux et la file à revoir dans un fichier CSV. Les offres marquées Postulé ou Masquée, ou effacées, sont exclues.", "Descarga los candidatos principales y la cola de revisión en un archivo CSV. Las ofertas marcadas como Postulado u Oculta, o borradas, se omiten."],
+  ["Download Main Candidates and the Review Queue as a CSV file, with the jobs you applied to. Hidden and cleared jobs are left out.", "Télécharge les candidats principaux et la file à revoir dans un fichier CSV, avec les offres où vous avez postulé. Les offres masquées ou effacées sont exclues.", "Descarga los candidatos principales y la cola de revisión en un archivo CSV, con las ofertas a las que te postulaste. Se omiten las ofertas ocultas o borradas."],
   ["Theme", "Thème", "Tema"],
   ["Language", "Langue", "Idioma"],
   ["Classic Day", "Jour classique", "Día clásico"],
@@ -3064,8 +3064,9 @@ UI_STRINGS.push(
   ["Separate opening: different pay", "Poste distinct : rémunération différente", "Vacante distinta: salario diferente"],
   ["Separate opening: different location", "Poste distinct : lieu différent", "Vacante distinta: ubicación diferente"],
   ["Separate opening: different description", "Poste distinct : description différente", "Vacante distinta: descripción diferente"],
-  ["Exported 1 job to CSV. Jobs marked Applied or Hidden, or cleared, are left out.", "1 offre exportée en CSV. Les offres marquées Postulé ou Masquée, ou effacées, sont exclues.", "1 oferta exportada a CSV. Se excluyen las ofertas marcadas como Postulado u Oculta, o borradas."],
-  ["Exported {#0} jobs to CSV. Jobs marked Applied or Hidden, or cleared, are left out.", "{0} offres exportées en CSV. Les offres marquées Postulé ou Masquée, ou effacées, sont exclues.", "{0} ofertas exportadas a CSV. Se excluyen las ofertas marcadas como Postulado u Oculta, o borradas."],
+  ["Exported {#0} job to CSV: {#1} to review, {#2} applied. Hidden and cleared jobs are left out.", "{0} offre exportée en CSV : {1} à examiner, {2} avec candidature. Les offres masquées ou effacées sont exclues.", "{0} oferta exportada a CSV: {1} por revisar, {2} con postulación. Se omiten las ofertas ocultas o borradas."],
+  ["Exported {#0} jobs to CSV: {#1} to review, {#2} applied. Hidden and cleared jobs are left out.", "{0} offres exportées en CSV : {1} à examiner, {2} avec candidature. Les offres masquées ou effacées sont exclues.", "{0} ofertas exportadas a CSV: {1} por revisar, {2} con postulación. Se omiten las ofertas ocultas o borradas."],
+  ["Nothing to export yet. Main Candidates and the Review Queue have no jobs to review and none you applied to.", "Rien à exporter pour le moment. Les candidats principaux et la file à revoir ne contiennent aucune offre à examiner ni aucune offre où vous avez postulé.", "Aún no hay nada que exportar. Los candidatos principales y la cola de revisión no tienen ofertas por revisar ni ofertas a las que te hayas postulado."],
   ["Cleared {#0} jobs from {1}. Jobs found from now on still show up.", "{0} offres effacées de {1}. Les offres trouvées à partir de maintenant s'affichent quand même.", "{0} ofertas borradas de {1}. Las ofertas encontradas a partir de ahora siguen apareciendo."],
   ["Cleared {#0} job from {1}. Jobs found from now on still show up.", "{0} offre effacée de {1}. Les offres trouvées à partir de maintenant s'affichent quand même.", "{0} oferta borrada de {1}. Las ofertas encontradas a partir de ahora siguen apareciendo."],
   ["Restored {#0} jobs to {1}.", "{0} offres rétablies dans {1}.", "{0} ofertas restauradas en {1}."],
@@ -3555,12 +3556,6 @@ UI_STRINGS.push(
   ["Settings reset to defaults.", "Réglages rétablis par défaut.", "Configuración restablecida a los valores predeterminados."],
   ["Restore the default source list? Sources you added or removed will be lost.", "Rétablir la liste de sources par défaut ? Les sources ajoutées ou retirées seront perdues.", "¿Restablecer la lista de fuentes predeterminada? Se perderán las fuentes que agregaste o quitaste."],
   ["Default source list restored.", "Liste de sources par défaut rétablie.", "Lista de fuentes predeterminada restablecida."],
-  ["Exported {#0} job to CSV.", "{0} offre exportée en CSV.", "Se exportó {0} oferta a CSV."],
-  ["Exported {#0} jobs to CSV.", "{0} offres exportées en CSV.", "Se exportaron {0} ofertas a CSV."],
-  ["Exported {#0} job to CSV; {#1} marked Applied or Hidden was left out.", "{0} offre exportée en CSV ; {1} marquée Postulé ou Masquée a été exclue.", "Se exportó {0} oferta a CSV; se omitió {1} marcada como Postulado u Oculta."],
-  ["Exported {#0} jobs to CSV; {#1} marked Applied or Hidden was left out.", "{0} offres exportées en CSV ; {1} marquée Postulé ou Masquée a été exclue.", "Se exportaron {0} ofertas a CSV; se omitió {1} marcada como Postulado u Oculta."],
-  ["Exported {#0} jobs to CSV; {#1} marked Applied or Hidden were left out.", "{0} offres exportées en CSV ; {1} marquées Postulé ou Masquée ont été exclues.", "Se exportaron {0} ofertas a CSV; se omitieron {1} marcadas como Postulado u Oculta."],
-  ["Exported {#0} job to CSV; {#1} marked Applied or Hidden were left out.", "{0} offre exportée en CSV ; {1} marquées Postulé ou Masquée ont été exclues.", "Se exportó {0} oferta a CSV; se omitieron {1} marcadas como Postulado u Oculta."],
   ["New name for {0}", "Nouveau nom pour {0}", "Nuevo nombre para {0}"],
   ["Name for the new profile", "Nom du nouveau profil", "Nombre del nuevo perfil"],
   ["Stop the current scan and turn off Continuous Scan before switching profiles.", "Arrêtez l'analyse en cours et désactivez l'analyse continue avant de changer de profil.", "Detén el escaneo actual y desactiva el escaneo continuo antes de cambiar de perfil."],
@@ -16405,6 +16400,7 @@ function rerenderResultTables() {
     const table = (state.tables || {})[target];
     if (table && $(target).childElementCount) renderTable(table.list, table.title, target, table.emptyText);
   }
+  updateExportButton({ main: state.tables?.mainResults?.list || [], review: state.tables?.reviewResults?.list || [] });
 }
 // Removes a job's mark, including one saved under the same places in another order.
 function unmark(key) {
@@ -17242,7 +17238,7 @@ function render(full = true) {
   const hasResults = Boolean(shown.main.length + shown.review.length);
   $("resultsTools").hidden = !hasResults;
   // Export stays focusable with nothing to export, so its tooltip still says what it does.
-  $("csvBtn").setAttribute("aria-disabled", String(!hasResults));
+  updateExportButton(found);
   renderTable(main, "Main Candidates", "mainResults", "No main candidates under the current filters.");
   renderCoachPanel(splitReview(review).other);
   renderTable(review, "Review Queue", "reviewResults", "No review candidates under the current filters.");
@@ -17256,31 +17252,63 @@ function csvCell(v) {
   const s = String(v ?? "");
   return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
-// Exports what is still to work: Main Candidates, then Review close matches, then other roles.
-// Jobs marked Applied or Hidden and jobs cleared from their list are left out. A short note in the corner says
-// how many rows the file holds, since a download alone gives no count.
+// When a job was marked Applied, from any of its postings, including a mark saved under the same
+// places in another order. 0 when it isn't marked Applied.
+function appliedAt(job) {
+  let at = 0;
+  for (const key of jobPostings(job).map(resultKey)) {
+    const mark = appliedJobs.get(key) || [...appliedJobs].find(([k]) => looseDoneKey(k) === looseDoneKey(key))?.[1];
+    at = Math.max(at, Number(mark?.at) || 0);
+  }
+  return at;
+}
+// What the CSV holds (2026-12-23): in Main Candidates, then Review close matches, then other roles,
+// every job still to review, then every job marked Applied. Hidden jobs are left out, and so are
+// cleared ones, unless you applied: Clear also takes applied jobs off the list, and they still count.
+function exportRows(found = displayCandidates()) {
+  const shown = shownCandidates(found);
+  const pick = list => {
+    const open = new Set(shown[list]);
+    return [...found[list].filter(job => open.has(job) && !isMarkedJob(job)), ...found[list].filter(job => markOf(job) === "applied")];
+  };
+  const { close, other } = splitReview(pick("review"));
+  return [...pick("main").map(job => ({ job, list: "Main" })), ...close.map(job => ({ job, list: "Review: close match" })),
+    ...other.map(job => ({ job, list: "Review: other role" }))];
+}
+function updateExportButton(found) {
+  $("csvBtn").setAttribute("aria-disabled", String(!exportRows(found).length));
+}
+// A short note in the corner says how many rows the file holds, since a download alone gives no
+// count. With no rows it says so instead of saving a file with only a header row.
 let exportStatusTimer;
+function showExportStatus(text) {
+  const status = $("exportStatus");
+  status.textContent = text;
+  clearTimeout(exportStatusTimer);
+  exportStatusTimer = setTimeout(() => { status.textContent = ""; }, 8000);
+}
 function exportCsv() {
-  if ($("csvBtn").getAttribute("aria-disabled") === "true") return;
-  const { main, review } = shownCandidates();
-  const { close, other } = splitReview(review);
-  const all = [...main, ...close, ...other];
-  const rows = all.filter(job => !isMarkedJob(job));
-  const skipped = all.length - rows.length;
-  const found = displayCandidates();
-  const cleared = found.main.length + found.review.length - all.length;
-  log(`Exported ${rows.length} job${rows.length === 1 ? "" : "s"} to CSV${skipped ? `; ${skipped} marked Applied or Hidden ${skipped === 1 ? "was" : "were"} left out` : ""}${cleared ? `; ${cleared} cleared ${cleared === 1 ? "was" : "were"} left out` : ""}.`);
+  const rows = exportRows();
+  if (!rows.length) {
+    showExportStatus("Nothing to export yet. Main Candidates and the Review Queue have no jobs to review and none you applied to.");
+    return;
+  }
+  const applied = rows.filter(({ job }) => markOf(job) === "applied").length;
+  const summary = `Exported ${rows.length} job${rows.length === 1 ? "" : "s"} to CSV: ${rows.length - applied} to review, ${applied} applied. Hidden and cleared jobs are left out.`;
+  log(summary);
   const headers = [
-    "Row #", "List", "Company Name", "Job Title", "Company Location", "Location Classification",
+    "Row #", "List", "Status", "Date Applied", "Company Name", "Job Title", "Company Location", "Location Classification",
     "Salary Range High", "Salary Range Display", "Pay Source", "Full job description text",
     "Apply URL", "Source", "Posted Date", "First Seen On Board", "Edited On Board", "Match Score", "Confidence",
     "Travel", "Travel Wording", "Body Evidence Terms", "Risk Flags", "Review or Suppression Reason",
     "Other Posting URLs", "Other Posting Sources", "Other Posting Locations", "Other Posting Work Arrangements", "Other Posting Salaries"
   ];
   const lines = [headers.map(csvCell).join(",")];
-  rows.forEach((r, i) => lines.push([
+  rows.forEach(({ job: r, list }, i) => lines.push([
     i + 1,
-    main.includes(r) ? "Main" : reviewTitleMatched(r) ? "Review: close match" : "Review: other role",
+    list,
+    markOf(r) === "applied" ? "Applied" : "To review",
+    appliedAt(r) ? isoDay(appliedAt(r)) : "",
     companyLabel(r),
     r.title,
     postingLocations(r),
@@ -17313,10 +17341,7 @@ function exportCsv() {
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
-  const status = $("exportStatus");
-  status.textContent = `Exported ${rows.length} job${rows.length === 1 ? "" : "s"} to CSV. Jobs marked Applied or Hidden, or cleared, are left out.`;
-  clearTimeout(exportStatusTimer);
-  exportStatusTimer = setTimeout(() => { status.textContent = ""; }, 8000);
+  showExportStatus(summary);
 }
 // Header icons name themselves in a title tooltip, which browsers show on hover only. Keyboard focus
 // gets a visible copy below the control; Escape or leaving the control hides it.
