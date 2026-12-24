@@ -1,6 +1,5 @@
 (function () {
   const linkedinUrl = "https://www.linkedin.com/in/marcpolicani";
-  const inbox = "bW9jLmtvb2x0dW9AaW5hY2lsb3A=";
 
   // Links are written from the site root; resolve them against this script's folder so they
   // work from pages at any depth.
@@ -20,20 +19,9 @@
     return element;
   }
 
-  function getMailtoHref() {
-    const subject = encodeURIComponent("Role inquiry from policani.net");
-    return `mailto:${atob(inbox).split("").reverse().join("")}?subject=${subject}`;
-  }
-
-  // The draft link points at the contact form until it is used.
-  function buildDraftLink() {
-    const link = buildLink("Open email draft", new URL("contact.html#message", siteRoot).href, "primary-action");
+  function contactForm() {
+    const link = buildLink("Use the contact form", new URL("contact.html#message", siteRoot).href, "primary-action");
     link.removeAttribute("target");
-    link.removeAttribute("rel");
-    link.addEventListener("click", (event) => {
-      event.preventDefault();
-      window.location.href = getMailtoHref();
-    });
     return link;
   }
 
@@ -71,13 +59,13 @@
 
     const body = createElement("div", "concierge-body");
     body.append(
-      createElement("p", "", "Have a role, interview request, or useful connection? Open an email draft and write it your way."),
-      createElement("p", "", "Helpful context: role title, company, posting link, work model, and what the role needs to solve.")
+      createElement("p", "", "Have a fully remote role in mind? Share the posting or describe what needs to change."),
+      createElement("p", "", "A company name, role and posting link are enough to start.")
     );
 
     const primaryActions = createElement("div", "concierge-actions");
     primaryActions.append(
-      buildDraftLink(),
+      contactForm(),
       buildLink("LinkedIn", linkedinUrl)
     );
     body.append(primaryActions);
@@ -89,7 +77,7 @@
     });
     body.append(linkList);
 
-    const note = createElement("p", "concierge-note", "Static helper only. Nothing is sent until you choose your email app.");
+    const note = createElement("p", "concierge-note", "You can also reach me through LinkedIn.");
     panel.append(header, body, note);
 
     const toggle = createElement("button", "concierge-toggle", "");

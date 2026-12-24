@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "pagefindVersion": "1.5.2",
-  "fingerprint": "de5a6fedec1e",
+  "fingerprint": "65678edcf0f0",
   "htmlUrls": [
     "/",
     "/artifacts.html",
@@ -62,6 +62,7 @@
     "/orbit-raiders.html",
     "/pmo-portfolio-governance-leader.html",
     "/resources/",
+    "/resources/dispatch-review.html",
     "/resources/memventory.html",
     "/walkthroughs/ai-idea-to-governed-artifact-lifecycle.html",
     "/walkthroughs/approved-intent-to-chartered-delivery-start.html",

@@ -1,5 +1,5 @@
 (() => {
-  const SEARCH_INDEX_VERSION = "de5a6fedec1e";
+  const SEARCH_INDEX_VERSION = "65678edcf0f0";
   const PAGE_SIZE = 10;
   const form = document.querySelector("[data-site-search-form]");
   const input = document.querySelector("[data-site-search-input]");
@@ -118,7 +118,7 @@
       addPagination(total);
     } catch (error) {
       console.error("Portfolio search failed", error);
-      status.textContent = "Search could not load. Browse the Library, Cases, Methods, or Labs from the navigation above.";
+      status.textContent = "Search could not load. Browse Cases, Projects or the Library from the menu.";
     }
   };
 
@@ -153,7 +153,7 @@
       await render();
     } catch (error) {
       console.error("Portfolio search initialization failed", error);
-      status.textContent = "Search could not load. Browse the Library, Cases, Methods, or Labs from the navigation above.";
+      status.textContent = "Search could not load. Browse Cases, Projects or the Library from the menu.";
     }
   };
 

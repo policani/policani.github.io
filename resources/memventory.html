@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Memventory — Visual Second Brain | Marco Policani</title>
-<meta name="description" content="Memventory helps people and teams keep AI context continuous across projects while preserving the local guidance that makes each piece of work distinct.">
+<title>Memventory Team | Review shared AI knowledge with Marco Policani</title>
+<meta name="description" content="Explore a portable Markdown knowledge base for Claude, Codex and Cursor. Try a sample review and see how proposed changes become shared facts.">
 <meta name="author" content="Marco Policani">
 <meta name="robots" content="index, follow">
-<meta property="og:title" content="Memventory — Visual Second Brain | Marco Policani">
-<meta property="og:description" content="Keep AI context continuous across projects without flattening the local guidance that makes work distinct.">
+<meta property="og:title" content="Memventory Team | Review shared AI knowledge with Marco Policani">
+<meta property="og:description" content="Explore a portable Markdown knowledge base for Claude, Codex and Cursor. Try a sample review and see how proposed changes become shared facts.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://policani.net/resources/memventory.html">
 <meta name="twitter:card" content="summary">
@@ -30,48 +30,26 @@
 .sbc-feature .sbc-copy p{margin:0;color:var(--muted,#5a6473)}
 .sbc-pills{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
 </style>
+<link rel="stylesheet" href="../assets/portfolio-2027.css?v=2">
+<script defer src="../assets/portfolio-signal-field.js?v=2027-motion"></script>
+<script defer src="../assets/portfolio-hero-filament.js?v=2027-motion"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
 
-<nav class="local-nav" aria-label="Top-level portfolio sections">
-  <div class="nav-inner">
-    <a class="nav-title" href="../index.html">Marco Policani</a>
-    <div class="nav-links">
-      <a href="../pmo-portfolio-governance-leader.html">Profile</a>
-      <a href="../operating-history.html">Cases</a>
-      <a href="../artifacts.html">Methods</a>
-      <a href="../governance/index.html">Library</a>
-      <a href="../resources/">Labs</a>
-      <a href="../contact.html">Contact</a>
-      <a class="nav-search-link" href="/search.html" aria-label="Search" title="Search"><span aria-hidden="true">⌕</span></a>
-    </div>
-  </div>
-</nav>
+<nav class="mp-nav" aria-label="Portfolio" data-pagefind-ignore><div><a class="mp-name" href="../index.html">Marco Policani</a><div class="mp-links"><a href="../pmo-portfolio-governance-leader.html">Profile</a><a href="../operating-history.html">Cases</a><a href="index.html">Projects</a><a href="../governance/index.html">Library</a><a href="../search.html">Search</a><a href="../contact.html">Contact</a></div></div></nav>
 
-<header class="hero" data-parallax-travel="140">
-<div class="portfolio-hero-filament-bg" aria-hidden="true">
-<canvas class="portfolio-hero-filament-canvas"></canvas>
-</div>
-<div class="hero-inner">
-<div class="hero-copy">
-<p class="eyebrow">Memventory · Visual Second Brain</p>
-<h1>Keep the context. Keep the boundaries.</h1>
-<p class="subhead">Memventory helps people and teams carry decisions, preferences, and project context across AI tools, so they do not have to restate what matters whenever work moves to a new task or session. It preserves the local guidance that makes each piece of work distinct—without an account, database, or platform lock-in.</p>
-<div class="actions">
-<a class="button primary" href="#views">See the views</a>
-<a class="button" href="https://github.com/policani/portable-cross-agent-second-brain" target="_blank" rel="noopener noreferrer">Get it on GitHub</a>
-</div>
-</div>
-</div>
-</header>
+<header class="hero mp-intro" data-portfolio-motion><div class="portfolio-hero-filament-bg" aria-hidden="true"></div><div class="hero-inner"><div class="hero-copy"><p class="eyebrow">Memventory · Marco Policani</p><h1>Who decides what an AI assistant remembers?</h1><p class="subhead">I built Memventory so decisions can travel between Claude, Codex and Cursor. In the team edition, a person checks proposed updates before they become shared facts.</p><div class="actions"><a class="button primary" href="#memory-check">Try a review</a><a class="button" href="#views">Explore the console</a><a class="button" href="https://github.com/policani/portable-cross-agent-second-brain">Get Memventory Team</a></div></div></div></header>
 
 <main id="main">
+<section class="section-white mp-story" id="memory-check" aria-labelledby="memory-heading"><div class="section-inner"><h2 id="memory-heading">Would you accept this update?</h2><div class="mp-sample"><div><p class="section-kicker">Fictional team note</p><p>The release lead wrote, “Friday is our target, pending signoff from support.”</p><p><strong>Proposed memory</strong><br>Support approved the Friday release.</p></div><div><p>What should the team record?</p><div class="actions"><button type="button" data-review="accept">Accept as written</button><button type="button" data-review="revise">Keep Friday tentative</button></div><p role="status" id="memory-result">Choose an option to see my review.</p></div></div>
+ <p><a href="../walkthroughs/ai-idea-to-governed-artifact-lifecycle.html">How I review AI tools →</a> &nbsp; <a href="dispatch-review.html#decision">Decide whether to fund a pilot →</a></p>
+ <script>document.querySelectorAll('[data-review]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-review]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.querySelector('#memory-result').textContent=b.dataset.review==='revise'?'Keep the source and its condition. Friday is a target. Support signoff is still open.':'The source gives a target date. Accepting this version would turn a request into approval. Send it back for correction.'})</script></div></section>
 
 <section class="section-white" aria-labelledby="hero-shots-heading">
 <div class="section-inner">
 <p class="section-kicker">The visual layer</p>
-<h2 id="hero-shots-heading">One second brain, several clear ways to explore it.</h2>
+<h2 id="hero-shots-heading">Find the decision and check its source.</h2>
 <div class="sbc-hero-carousel">
 <div class="resource-preview-carousel" aria-label="Memventory Team Management Console preview">
 <a class="is-active" href="#views" aria-label="Memventory Team Management Console">
@@ -91,7 +69,7 @@
 </div>
 <div class="proof-box">
 <h3>What changes</h3>
-<p>Decisions and preferences remain available across tools, while project-level ways of working stay attached to the project. That means people spend less time restating context, with clearer handoffs and fewer avoidable context mistakes—without turning a local rule into a global one.</p>
+<p>Decisions and preferences remain available across tools, while project-level ways of working stay attached to the project. For example, a rule for one project stays local even when the team switches tools.</p>
 </div>
 </div>
 </section>
@@ -166,7 +144,7 @@
 <div class="repo-links">
 <a href="https://github.com/policani/portable-cross-agent-second-brain" target="_blank" rel="noopener noreferrer">Memventory Team</a>
 <a href="https://github.com/policani/portable-cross-agent-second-brain-personal" target="_blank" rel="noopener noreferrer">Memventory Personal</a>
-<a href="../resources/">Labs</a>
+<a href="../resources/">Projects</a>
 <a href="../contact.html">Contact</a>
 </div>
 </div>
@@ -174,15 +152,12 @@
 </section>
 </main>
 
-<footer>
-<div class="section-inner">
-<p>Marco Policani | <a href="../index.html">Portfolio overview</a> | <a href="../resources/">Labs</a> | <a href="https://github.com/policani" target="_blank" rel="noopener noreferrer">GitHub</a> | <a href="https://www.linkedin.com/in/marcpolicani" target="_blank" rel="noopener noreferrer">LinkedIn</a></p>
-</div>
-</footer>
-<script src="../assets/hero-parallax.js?v=20260715-ia" defer></script>
-<script src="../assets/portfolio-signal-field.js?v=20260613-signalfield" defer></script>
-<script src="../assets/portfolio-hero-filament.js?v=20260613-signalfield" defer></script>
+
+
+
+
 <script src="../assets/resource-carousel.js?v=20260701" defer></script>
 <script data-goatcounter="https://policani.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<footer class="mp-foot" data-pagefind-ignore><div><div><strong>Marco Policani</strong><span>Fully remote · Pacific time</span></div><nav aria-label="More work"><a href="../pmo-portfolio-governance-leader.html">Profile</a><a href="../operating-history.html">Case studies</a><a href="../artifacts.html">Methods</a><a href="index.html">Projects</a><a href="../governance/index.html">Articles</a><a href="https://github.com/policani">GitHub</a><a href="https://www.linkedin.com/in/marcpolicani/">LinkedIn</a><a href="../contact.html#message">Contact</a></nav></div></footer>
 </body>
 </html>

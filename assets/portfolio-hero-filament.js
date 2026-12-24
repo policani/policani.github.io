@@ -2,7 +2,7 @@
   const host = document.querySelector(".portfolio-hero-filament-bg");
   if (!host || !window.PortfolioSignalField) return;
 
-  window.PortfolioSignalField.create(host, {
+  const field = window.PortfolioSignalField.create(host, {
     backgroundStart: "#1a1a1a",
     backgroundEnd: "#000061",
     gradientTopLeft: "#1a1a1a",
@@ -43,4 +43,58 @@
       ["STAGE", "BV", "FUND", "DEC", "FORE", "OUT"]
     ]
   });
+  const banner = host.closest("[data-portfolio-motion]");
+  if (!banner) return;
+
+  const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let inView = true;
+  let paused = false;
+  // Use the live banner's travel calculation without installing its old navigation.
+  const desktop = window.matchMedia("(min-width: 981px)");
+  const travel = Number.parseFloat(banner.dataset.parallaxTravel || "200");
+  let scheduled = 0;
+  function updateShift() {
+    scheduled = 0;
+    if (banner.tagName !== "HEADER") return;
+    if (motion.matches || !desktop.matches) {
+      banner.style.removeProperty("--hero-shift");
+      return;
+    }
+    if (paused || !inView || document.hidden) return;
+    const rect = banner.getBoundingClientRect();
+    const fraction = Math.max(0, Math.min(1, -rect.top / Math.max(1, rect.height)));
+    banner.style.setProperty("--hero-shift", Math.round(fraction * travel) + "px");
+  }
+  function requestShift() {
+    if (!scheduled) scheduled = requestAnimationFrame(updateShift);
+  }
+  if (banner.tagName === "HEADER") {
+    window.addEventListener("scroll", requestShift, {passive: true});
+    window.addEventListener("resize", requestShift);
+  }
+  const control = document.createElement("button");
+  control.type = "button";
+  control.className = "mp-motion";
+  banner.appendChild(control);
+  const sync = () => {
+    requestShift();
+    const label = paused ? "Play banner animation" : "Pause banner animation";
+    control.setAttribute("aria-label", label);
+    control.title = label;
+    const path = paused ? "M5 3v18l15-9Z" : "M5 4h5v16H5zM14 4h5v16h-5z";
+    control.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>';
+    if (paused || !inView || motion.matches || document.hidden) field.pause();
+    else field.resume();
+  };
+  control.addEventListener("click", () => { paused = !paused; sync(); });
+  document.addEventListener("visibilitychange", sync);
+  motion.addEventListener("change", () => { field.reduceMotion = motion.matches; sync(); });
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(banner);
+  }
+  sync();
 }());
