@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Job Boards Scanner | Search and Rank Public Employer Jobs</title>
-<meta name="description" content="Scan public employer job boards from one browser tab. Filter by role, remote work, salary and posting age. Read and export matches without an account.">
+<title>Job Boards Scanner | Search employer job boards without an account</title>
+<meta name="description" content="Find jobs directly on employer career sites. Filter by title, location, remote work and pay, review uncertain matches and export a shortlist in your browser.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://policani.net/job-boards-scanner.html">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Job Boards Scanner | Search and Rank Public Employer Jobs">
-<meta property="og:description" content="Scan public employer job boards from one browser tab. Filter by role, remote work, salary and posting age. Read and export matches without an account.">
+<meta property="og:title" content="Job Boards Scanner | Search employer job boards without an account">
+<meta property="og:description" content="Find jobs directly on employer career sites. Filter by title, location, remote work and pay, review uncertain matches and export a shortlist in your browser.">
 <meta property="og:url" content="https://policani.net/job-boards-scanner.html">
 <meta property="og:image" content="https://policani.net/assets/job-boards-scanner-screenshot.webp">
 <meta property="og:image:alt" content="Job Boards Scanner showing scan progress and ranked employer postings">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Job Boards Scanner | Search and Rank Public Employer Jobs">
-<meta name="twitter:description" content="Filter and rank public employer postings, read and copy job briefs, and export a shortlist from your browser.">
+<meta name="twitter:title" content="Job Boards Scanner | Search employer job boards without an account">
+<meta name="twitter:description" content="Find jobs directly on employer career sites. Filter by title, location, remote work and pay, review uncertain matches and export a shortlist in your browser.">
 <meta name="twitter:image" content="https://policani.net/assets/job-boards-scanner-screenshot.webp">
 <style>
   /* Theme palettes share component rules. Override a component token where a classic color differs. */
@@ -1586,6 +1586,10 @@
   /* A visible tooltip for keyboard focus, where the browser shows no title tooltip. */
   .export-status { position:fixed; z-index:6; right:16px; bottom:16px; max-width:calc(100% - 32px); margin:0; padding:9px 12px; border:1px solid var(--line); border-radius:8px; background:var(--paper); color:var(--ink); box-shadow:var(--shadow); }
   .export-status:empty { display:none; }
+  .scanner-head { display:flex; flex-wrap:wrap; gap:4px 12px; align-items:baseline; justify-content:space-between; }
+  .scanner-story { font-size:.8125rem; line-height:1.5; margin:0; }
+  .scanner-story span { display:none; }
+  html:lang(en) .scanner-story [lang="en"], html:lang(fr) .scanner-story [lang="fr"], html:lang(es) .scanner-story [lang="es"] { display:inline; }
   .build-stamp { margin:20px 0 12px; padding:0 16px; color:var(--muted); font-size:12px; }
   .focus-tip { position:fixed; z-index:20; max-width:280px; padding:5px 8px; border-radius:5px; background:var(--ink); color:var(--paper); font-size:12px; line-height:1.35; pointer-events:none; box-shadow:0 4px 12px rgba(0, 0, 0, .25); }
   html { scroll-padding-top:56px; }
@@ -1639,6 +1643,12 @@
   /* View tabs: four icons, one selected style (2026-12-05 header pass). Nothing else in the header uses it. */
   .tabs button { display:inline-flex; align-items:center; justify-content:center; min-width:44px; padding:0 13px; line-height:0;
     background:transparent; border:0; border-top:3px solid transparent; border-bottom:3px solid transparent; border-radius:0; color:var(--muted); font-size:13px; }
+  @media (max-width:439px) {
+    .topbar .tabs button { min-width:clamp(30px,calc(20vw - 38px),44px); padding-inline:4px; }
+    .topbar .tb-prefs { gap:1px; }
+    .topbar .tb-prefs select { padding-inline:4px; }
+    .topbar:has(.tabs) { padding-inline:6px; column-gap:2px; }
+  }
   .tabs button:hover { color:var(--accent-strong); background:var(--tab-hover); }
   .tabs button[aria-selected="true"] { background:var(--tab-selected); color:var(--accent-strong); border-bottom-color:var(--accent-strong); }
   .tabs button:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
@@ -1934,6 +1944,7 @@
       <h2 class="cfg-page-title view-title">Configuration</h2>
       <p class="cfg-intro view-intro">Settings save automatically in this browser. Continuous Scan uses them and switches to the Search view.</p>
       <p class="cfg-start" id="cfgStart" hidden><b>Start here.</b> Add at least one Primary or Related title below, adjust your filters, then click the magnifying glass to start Continuous Scan.</p>
+      <a class="scanner-story" translate="no" href="https://policani.net/pmo-portfolio-governance-leader.html?utm_source=job-boards-scanner#scanner" target="_blank" rel="noopener noreferrer"><span lang="en">How pay filters work · Marco Policani&nbsp;↗</span><span lang="fr">Le filtre de salaire · Marco Policani&nbsp;↗</span><span lang="es">El filtro salarial · Marco Policani&nbsp;↗</span></a>
     </div>
   </div>
   <div class="cfg-profile-grid" id="profilePanel">
@@ -2443,7 +2454,7 @@
 <div class="sr-only" id="cfgAnnounce" aria-live="polite" aria-atomic="true"></div>
 
 <main class="results-view" id="resultsView" role="tabpanel" aria-labelledby="tabSearch">
-  <div class="view-head"><h2 class="view-title">Search</h2></div>
+  <div class="view-head scanner-head"><h2 class="view-title">Search</h2><a class="scanner-story" translate="no" href="https://policani.net/pmo-portfolio-governance-leader.html?utm_source=job-boards-scanner#scanner" target="_blank" rel="noopener noreferrer"><span lang="en">How pay filters work · Marco Policani&nbsp;↗</span><span lang="fr">Le filtre de salaire · Marco Policani&nbsp;↗</span><span lang="es">El filtro salarial · Marco Policani&nbsp;↗</span></a></div>
     <section class="dash" id="scanDash" aria-label="Scan dashboard">
       <div class="dash-beat" id="dashBeat">
         <div class="dash-tile" title="Main Candidates and listed Review Queue roles you haven't marked Applied or Hidden, or cleared. The line shows how many were waiting at the end of each day."><svg class="dash-spark" id="uWaitSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Waiting for you<em class="dash-spark-key">per day</em></span><b id="uWait">&ndash;</b><small id="uWaitSub"></small></div>

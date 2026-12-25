@@ -73,6 +73,13 @@ $broken = @()
 foreach ($file in $changedHtml) {
     $dir = Split-Path -Parent (Resolve-Path $file)
     $html = Get-Content $file -Raw -Encoding UTF8
+    # Dynamic links in JavaScript templates have no file path until rendering.
+    # Keep opening script tags (including src) and literal links in templates.
+    $html = [regex]::Replace($html, '(?is)(<script\b[^>]*>)(.*?)(</script\s*>)', {
+        param($scriptBlock)
+        $body = [regex]::Replace($scriptBlock.Groups[2].Value, '(?i)(?:href|src)\s*=\s*"\$\{[^"]*"', '')
+        $scriptBlock.Groups[1].Value + $body + $scriptBlock.Groups[3].Value
+    })
     $linkMatches = [regex]::Matches($html, '(?:href|src)\s*=\s*"([^"]+)"')
     foreach ($m in $linkMatches) {
         $link = $m.Groups[1].Value

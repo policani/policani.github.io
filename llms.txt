@@ -1,9 +1,8 @@
 # Marco Policani Portfolio
 
-> Public portfolio for Marco Policani: PMO leadership, portfolio governance, program operations, executive cadence, delivery readiness, value realization, AI workflow governance, and public-safe operating artifacts.
+> Marco Policani builds and leads PMOs and manages portfolios, programs and projects. He works fully remotely on Pacific time.
 
-Marco Policani leads enterprise programs and portfolios, builds PMOs and runs product adoption work. His independent projects include Job Boards Scanner, Memventory and a field service AI simulation. He works fully remotely on Pacific time.
-
+At Avalara, Marco established a project portfolio management office and built a framework for comparing proposals. Executives made funding decisions. At Microsoft, he set up a PMO for 90 concurrent pilots across 30 customer sites. His independent projects include Job Boards Scanner, Memventory and a field service simulation.
 
 AI scope boundary: Marco's AI work is AI-enabled workflow governance, artifact lifecycle governance, human review gates, reliance boundaries, and accountable use. It is not model ownership, ML engineering, platform ownership, or production SaaS ownership.
 
@@ -11,10 +10,10 @@ Page-scope note: each linked page is a self-contained description of its subject
 
 ## Primary Pages
 
-- [Home](https://policani.net/): Executive-facing overview for Marco Policani's Program Manager, Project Manager, PMO Manager, and Portfolio Manager role fit, backed by portfolio governance, delivery readiness, and operating evidence.
-- [Contact](https://policani.net/contact.html): Contact page for hiring managers and recruiters reaching Marco Policani about remote Program Manager, Project Manager, PMO Manager, Portfolio Manager, and senior PMO or portfolio-governance roles. Marco works fully remotely on Pacific time. The site does not publish direct email or phone details.
-- [Program, Project, PMO & Portfolio Manager](https://policani.net/pmo-portfolio-governance-leader.html): Hiring-leader entry point for Marco Policani's Program Manager, Project Manager, PMO Manager, and Portfolio Manager role fit, proof signals, and the operating problems he is built to solve.
-- [Cases](https://policani.net/operating-history.html): Ten named case studies supporting Program Manager, Project Manager, PMO Manager, and Portfolio Manager role evaluation across Microsoft, T-Mobile, Avalara, Doosan GridTech, and MISO Energy, with resume-stated figures.
+- [Home](https://policani.net/): PMO leadership at Avalara, portfolio management at T-Mobile, program management at Microsoft and project delivery at Avalara.
+- [Contact](https://policani.net/contact.html): Discuss fully remote PMO, portfolio, program or project management roles with Marco Policani.
+- [Leadership profile](https://policani.net/pmo-portfolio-governance-leader.html): Evidence for PMO Manager, Portfolio Manager, Program Manager and Project Manager roles, with recommendations from sponsors and colleagues.
+- [Cases](https://policani.net/operating-history.html): Ten case studies from Microsoft, T-Mobile, Avalara, Doosan GridTech and MISO Energy.
 - [Methods](https://policani.net/artifacts.html): Client-safe walkthroughs and reusable modules showing how ambiguous work becomes governable.
 - [Governance Library](https://policani.net/governance/): Public library of finished field notes and white papers on portfolio and delivery governance, AI operating governance, and work, adoption, and judgment. This is the canonical reader-facing destination for finished thought leadership that should not require reading raw GitHub markdown.
 - [Portfolio & Delivery Governance](https://policani.net/governance/#portfolio-delivery): Library chapter on capacity, priorities, readiness, investment health, and value realization.
@@ -82,12 +81,12 @@ Page-scope note: each linked page is a self-contained description of its subject
 
 ## Case Study Pages
 
-- [Doosan GridTech: Sequencing software, construction, and security under capital constraint](https://policani.net/engagements/doosan-gridtech.html): Three concurrent utility-scale battery storage deployments, next-generation platform development, and cybersecurity planning — one constrained engineering organization, one integrated sequencing model.
+- [Doosan GridTech](https://policani.net/engagements/doosan-gridtech.html): Marco coordinated software and cybersecurity planning with testing and site deadlines for three battery storage deployments.
 - [T-Mobile: Resetting portfolio signal across Revenue Technology](https://policani.net/engagements/tmobile-revenue-technology.html): A revenue-critical portfolio of ~500 initiatives with distorted work-in-progress and year-long delivery cycles, reset to readiness-gated flow — without re-platforming anything.
 - [Microsoft: Compressing finance-critical validation cycles in Commerce Finance](https://policani.net/engagements/microsoft-commerce-finance.html): User-acceptance cycles for billing- and revenue-recognition systems ran six to nine months. A front-loaded readiness model brought them to 30–45 days.
 - [Microsoft: Closing a GDPR blind spot across acquired entities](https://policani.net/engagements/microsoft-gdpr-remediation.html): Compliance validation had not yet extended to suppliers supporting acquired companies. Nine months of structured remediation closed the gap without disrupting live operations.
 - [MISO Energy: Structuring R&D demand for executive comparison](https://policani.net/engagements/miso-rd-portfolio.html): Project ideas arrived organically from engineers and sponsors with no consolidated inventory and no shared evaluation criteria. The first structured R&D portfolio framework changed the conversation.
-- [Avalara: Forming a PPMO during acquisition-driven hypergrowth](https://policani.net/engagements/avalara-ppmo.html): Sixfold growth in three years, 500–700 initiatives in motion, and no unified capital view. A CIO/CFO-sponsored governance overlay created the first enterprise portfolio baseline.
+- [Avalara PPMO](https://policani.net/engagements/avalara-ppmo.html): Marco established a portfolio office and a common evaluation process for 500 to 700 active and proposed initiatives.
 - [Avalara: Stabilizing billing integrity across acquired platforms](https://policani.net/engagements/avalara-billing.html): Acquired back-end engines calculated usage charges differently. A phased, governed transformation converged them on one transparent calculation model without disrupting live billing.
 - [Microsoft: Governing the Software Assurance Planning Services platform](https://policani.net/engagements/microsoft-software-assurance.html): A program family that had outgrown its governance — multibillion-dollar contract exposure, nine-figure voucher liability — consolidated into one globally governed, partner-delivered platform.
 - [Microsoft: Converting partner readiness into SharePoint 2010 launch evidence](https://policani.net/engagements/microsoft-sharepoint-evidence.html): Broad partner participation, no mechanism to turn it into market-facing proof, and a fixed conference deadline. A structured evidence program closed the gap at launch scale.
