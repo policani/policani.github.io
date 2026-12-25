@@ -2715,7 +2715,7 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-23" translate="no">2026-12-23</time><span translate="no">.5</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-25" translate="no">2026-12-25</time><span translate="no">.1</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 <p class="mark-toast" id="markToast" hidden></p>
 
@@ -12266,11 +12266,26 @@ function parseComp(text, from = "description") {
   const { context, single, marked, ...best } = found[0];
   return best;
 }
+// "No relocation required" and "Relocation required: No" are not a requirement to move.
+const NO_RELOCATION_RX = /\b(?:no|without|zero)\s+(?:any\s+)?(?:[\w-]+\s+(?:or|nor)\s+)?relocation\s+required\b|\brelocation\s+required\s*[:?]\s*(?:no|none|n\/a)\b(?!\s+remote)/gi;
+// A location that names only a part of the United States ("US East Coast", "Midwest", "West Coast -
+// United States", "US, CST") is not a city, so it doesn't make a job onsite. Compass names and time
+// zones are also used abroad ("South East", "EST"), so they count only beside a US name.
+const US_AREA_RX = /\b(?:(?:east|eastern|west|western|gulf) (?:coast|seaboard)|mid ?west(?:ern)?|mid atlantic|new england|pacific northwest)\b/g;
+const US_COMPASS_RX = /\b(?:(?:north|south) ?(?:east|west)(?:ern)?|(?:pacific|mountain|central|eastern)(?: standard| daylight)?(?: time)?|pst|pdt|pt|mst|mdt|cst|cdt|est|edt|et|east|west)\b/g;
+const US_AREA_FILLER_RX = /\b(?:united states(?: of america)?|u s a|u s|usa|us|remote|time ?zones?|time|hours|regions?|area|based|only|preferred|anywhere|the|of|in|or|and)\b/g;
+function namesOnlyUsArea(loc) {
+  const l = norm(loc);
+  const rest = l.replace(US_AREA_RX, " ");
+  if (rest === l && !explicitUsLocation(loc)) return false;
+  const left = rest.replace(US_COMPASS_RX, " ");
+  return left !== l && !left.replace(US_AREA_FILLER_RX, " ").trim();
+}
 function remoteClass(location, body, workplaceType = "") {
   // Mexico searches read Spanish work models ("Remoto", "Híbrido", "Presencial") as their English names.
   const spanish = scanNation === "mx";
   const loc = spanish ? spanishWorkModel(location) : String(location || "");
-  const bodyText = spanish ? spanishWorkModel(body) : String(body || "");
+  const bodyText = (spanish ? spanishWorkModel(body) : String(body || "")).replace(NO_RELOCATION_RX, " ");
   const text = `${loc} ${bodyText}`;
   const declared = norm(spanish ? spanishWorkModel(workplaceType) : workplaceType);
   // Canada and Mexico searches swap in their own lists; the US lists below are unchanged.
@@ -12298,7 +12313,7 @@ function remoteClass(location, body, workplaceType = "") {
   const locUsRemote = home ? home.home.test(loc) || (hasRemoteInLocation && home.isPlace(loc)) : /\b(us-remote|remote us|remote - us|remote, us|remote, united states|remote \(us\)|remote within the united states|remote role based in the us)\b/i.test(loc) ||
     (hasRemoteInLocation && /\b(united states|usa|u\.s\.|us)\b/i.test(loc));
   const genericUsLocation = home ? home.generic.test(loc) : /^\s*(united states|usa|u\.s\.|us)\s*$/i.test(loc);
-  const specificLocation = Boolean(loc.trim()) && !hasRemoteInLocation && !genericUsLocation;
+  const specificLocation = Boolean(loc.trim()) && !hasRemoteInLocation && !genericUsLocation && (home || !namesOnlyUsArea(loc));
   if (declared === "hybrid" || /\bhybrid\b/i.test(loc) || hybridRequirement.test(bodyText)) return "hybrid";
   if (/^(?:on site|onsite|in office|office based)$/.test(declared)) return "onsite";
   if (/\b(onsite|on-site|office-based|in-office|relocation required|local candidates only|commute to|three days per week|two days per week|office days)\b/i.test(loc)) return "onsite";
@@ -12681,6 +12696,8 @@ function usEligibilityReason(job, langs = NATION_LANGUAGES.us) {
   // residency requirement counts too, including "continental", "contiguous" and "lower 48".
   if (/\b(?:remote (?:from|within|in|across|anywhere in) |work remotely (?:from|within|in) |(?:this role|this position) is open to (?:candidates (?:in|from) )?|open (?:only )?to (?:candidates|applicants|people|those)(?: who are)? (?:based |located |residing |living )?(?:in|from|within) |(?:must|need to|required to) (?:currently )?(?:reside|live|be based|be located)(?: anywhere)? (?:in|within) )(?:the )?(?:(?:continental|contiguous|mainland) )?(?:united states|usa|u\.?s\.?)(?=[\s,;:.!?)]|$)/i.test(body)) return "";
   if (/\b(?:remote|reside|live|based|located|open to candidates)\b[^.!?;\n]{0,40}\b(?:lower|contiguous) 48\b/i.test(body)) return "";
+  // "Remote, East Coast" names part of the US, unless the pay is in another country's currency.
+  if (namesOnlyUsArea(loc) && !foreignPayCurrency(job, "us")) return "";
   return US_UNVERIFIED;
 }
 // A Canada search screens out jobs based outside Canada, US jobs included. A job that doesn't say
@@ -12881,6 +12898,12 @@ function locationMatches(job, settings) {
   // Remote roles are location-independent: gate by country only, never by metro.
   if (job.remote === "remote") {
     return wantRemote && countryOk;
+  }
+
+  // A US area with no work arrangement stated ("US East Coast") may be remote, so it is kept for
+  // the Review Queue (analyzeJob holds an unclear arrangement out of Main).
+  if (job.remote === "unclear" && countryOk && nationOf(settings.locationCountry) === "us" && namesOnlyUsArea(locationText)) {
+    return wantRemote || inMetro;
   }
 
   // Hybrid and onsite roles each need their own arrangement checked (Hybrid alone keeps onsite
