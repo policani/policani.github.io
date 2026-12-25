@@ -1,5 +1,7 @@
 /* Shared public portfolio presentation. No styles are injected into the scanner or standalone apps. */
 :root{--mp-ink:#111827;--mp-blue:#213f6c;--mp-rule:#d8e1ec;--mp-paper:#f2f6fc;--mp-gold:#ac7527}
+/* Preserve the light page and navy banners when mobile browsers auto-darken sites. */
+@media (forced-colors:none){:root{color-scheme:only light}}
 body{margin:0}
 nav.mp-nav,footer.mp-foot{font:500 15px/1.45 Inter,'Segoe UI',sans-serif;position:relative;inset:auto;background:#fff;color:var(--mp-ink);padding:0;border:0;border-bottom:1px solid var(--mp-rule);box-shadow:none;display:block;width:auto;z-index:3}
 nav.mp-nav>div,.mp-foot>div{max-width:1160px;margin:auto;display:flex;gap:20px;align-items:center;justify-content:space-between;padding:21px 42px;box-sizing:border-box}
