@@ -170,7 +170,7 @@
 "title": "Job Boards Scanner",
 "activityLabel": "Collect and rank public job postings",
 "repositoryUrl": "https://github.com/policani/job-boards-scanner",
-"siteSection": "https://policani.net/resources/#resources",
+"siteSection": "https://policani.net/job-boards-scanner.html",
 "audience": "Local-first job-search workflow users",
 "resourceValue": "Posting collection, filtering, ranking, and source-health checks"
 },

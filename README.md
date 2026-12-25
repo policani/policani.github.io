@@ -25,6 +25,20 @@ governance without implying CEO, VP, GM, formal Chief of Staff, software
 engineering, ML/data-science, model ownership, product-owner, or production SaaS
 ownership.
 
+## Hosted Job Boards Scanner
+
+Keep the standalone scanner release separate from its portfolio navigation.
+When refreshing `job-boards-scanner.html`, preserve the canonical URL, social
+preview, WebApplication metadata, localized portfolio bar, pay filter links,
+phone layout and `portfolioLinks` script. Compare both original app scripts
+with the public release. Test the menu and scan controls at 320px and on
+desktop in English, French and Spanish. Links open in a new tab.
+
+The public page sends a page view and fixed navigation clicks to GoatCounter.
+Only recognized source categories are passed along. Never forward search data,
+raw URLs, referral paths or identifiers. Keep counting off for local copies
+and respect browser privacy signals. Link directly to the hosted scanner.
+
 ## Content Model
 
 - Lead with role fit and operating problems, not a flat repository list.

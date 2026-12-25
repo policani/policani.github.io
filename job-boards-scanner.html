@@ -5,18 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Job Boards Scanner | Search employer job boards without an account</title>
 <meta name="description" content="Find jobs directly on employer career sites. Filter by title, location, remote work and pay, review uncertain matches and export a shortlist in your browser.">
-<meta name="robots" content="index, follow">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="Marco Policani">
+<meta property="og:site_name" content="Marco Policani">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="1000">
+<meta property="og:image:type" content="image/webp">
 <link rel="canonical" href="https://policani.net/job-boards-scanner.html">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Job Boards Scanner | Search employer job boards without an account">
+<meta property="og:title" content="Job Boards Scanner by Marco Policani | No account required">
 <meta property="og:description" content="Find jobs directly on employer career sites. Filter by title, location, remote work and pay, review uncertain matches and export a shortlist in your browser.">
 <meta property="og:url" content="https://policani.net/job-boards-scanner.html">
 <meta property="og:image" content="https://policani.net/assets/job-boards-scanner-screenshot.webp">
 <meta property="og:image:alt" content="Job Boards Scanner showing scan progress and ranked employer postings">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Job Boards Scanner | Search employer job boards without an account">
+<meta name="twitter:title" content="Job Boards Scanner by Marco Policani | No account required">
 <meta name="twitter:description" content="Find jobs directly on employer career sites. Filter by title, location, remote work and pay, review uncertain matches and export a shortlist in your browser.">
 <meta name="twitter:image" content="https://policani.net/assets/job-boards-scanner-screenshot.webp">
+<meta name="twitter:image:alt" content="Job Boards Scanner showing scan progress and ranked employer postings">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Job Boards Scanner",
+  "url": "https://policani.net/job-boards-scanner.html",
+  "description": "Search public employer job boards, compare matches by title, location and pay, and export a shortlist in your browser.",
+  "image": "https://policani.net/assets/job-boards-scanner-screenshot.webp",
+  "inLanguage": ["en", "fr", "es"],
+  "author": {"@type": "Person", "name": "Marco Policani", "url": "https://policani.net/"}
+}
+</script>
 <style>
   /* Theme palettes share component rules. Override a component token where a classic color differs. */
   :root {
@@ -1588,7 +1606,8 @@
   .export-status:empty { display:none; }
   .scanner-head { display:flex; flex-wrap:wrap; gap:4px 12px; align-items:baseline; justify-content:space-between; }
   .scanner-story { font-size:.8125rem; line-height:1.5; margin:0; }
-  .scanner-story span { display:none; }
+  .scanner-story span, .mp-scan-guide span { display:none; }
+  html:lang(en) .mp-scan-guide [lang="en"], html:lang(fr) .mp-scan-guide [lang="fr"], html:lang(es) .mp-scan-guide [lang="es"],
   html:lang(en) .scanner-story [lang="en"], html:lang(fr) .scanner-story [lang="fr"], html:lang(es) .scanner-story [lang="es"] { display:inline; }
   .build-stamp { margin:20px 0 12px; padding:0 16px; color:var(--muted); font-size:12px; }
   .focus-tip { position:fixed; z-index:20; max-width:280px; padding:5px 8px; border-radius:5px; background:var(--ink); color:var(--paper); font-size:12px; line-height:1.35; pointer-events:none; box-shadow:0 4px 12px rgba(0, 0, 0, .25); }
@@ -1875,9 +1894,102 @@
   .job-row-actions { display:inline-flex; align-items:center; gap:10px; white-space:nowrap; }
   @media (max-width:620px) { .job-brief { width:100%; border:0; } }
 </style>
+<style id="portfolioStyles">
+  .mp-shelf {
+    position:relative; z-index:6; display:flex; align-items:center; gap:22px;
+    padding:5px 22px; margin:-22px -22px 0; background:linear-gradient(105deg,#10263a,#091827);
+    color:#f9fbff; border-bottom:1px solid #38516a; font-size:14px; line-height:1.35;
+  }
+  .mp-shelf + .topbar { margin-top:0; }
+  .mp-shelf a, .mp-shelf summary {
+    display:flex; align-items:center; gap:8px; min-height:38px; color:#dce8f6;
+    font-weight:550; text-decoration:none; border-radius:7px;
+  }
+  .mp-shelf a:hover, .mp-shelf a:focus-visible { color:#ffe1a0; }
+  .mp-shelf :focus-visible { outline:2px solid #ffd47b; outline-offset:2px; }
+  .mp-shelf .mp-home { margin-right:auto; color:white; font-weight:700; font-size:15px; }
+  .mp-shelf .mp-home em { color:#f5cd82; font-style:normal; font-weight:550; padding-left:10px; border-left:1px solid #52667c; }
+  .mp-shelf details { padding:0; border:0; margin:0; }
+  .mp-shelf summary { background:#1d364d; border:1px solid #46647e; padding:0 12px; font-size:14px; font-weight:650; }
+  .mp-shelf summary:hover, .mp-shelf details[open] summary { background:#294a63; border-color:#e3bb75; }
+  .mp-shelf svg { flex:none; }
+  .mp-shelf summary svg, .mp-panel svg { color:#f5cd82; }
+  .mp-shelf summary::after { content:""; width:6px; height:6px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:translateY(-2px) rotate(45deg); margin-left:2px; }
+  .mp-shelf details[open] summary::after { transform:translateY(2px) rotate(225deg); }
+  .mp-panel {
+    position:absolute; top:calc(100% + 4px); right:16px; width:min(358px,calc(100% - 32px));
+    max-height:calc(100dvh - 68px); overflow:auto; overscroll-behavior:contain;
+    background:#10263a; border:1px solid #46647e; border-radius:14px; padding:7px;
+    box-shadow:0 16px 42px #0006;
+  }
+  .mp-panel > a { padding:11px; gap:13px; color:#fff; font-weight:650; }
+  .mp-panel a:is(:hover,:focus-visible) { background:#203f59; }
+  .mp-panel > a::after { content:"↗"; margin-left:auto; color:#afc8dc; }
+  .mp-panel small { display:block; font-weight:400; font-size:13px; color:#c0d1e0; margin-top:2px; }
+  .mp-panel > a:last-child { border-top:1px solid #365068; color:#f5cd82; }
+  .mp-shortcuts, .mp-shelf [lang] { display:none; }
+  html:lang(en) .mp-shelf [lang=en], html:lang(fr) .mp-shelf [lang=fr], html:lang(es) .mp-shelf [lang=es] { display:inline; }
+  @media (max-width:900px) {
+    .mp-shelf { margin:-16px -16px 0; padding-inline:16px; gap:16px; }
+  }
+  @media (max-width:719px) {
+    .mp-shelf { padding-inline:10px; gap:6px; }
+    .mp-shelf > a:not(.mp-home) { display:none; }
+    .mp-shelf .mp-home { gap:6px; font-size:14px; }
+    .mp-shelf .mp-home em { padding-left:6px; }
+    .mp-shortcuts { display:flex; justify-content:space-around; border-bottom:1px solid #365068; }
+    .mp-shortcuts a { padding-inline:5px; font-size:13px; }
+    .mp-shelf summary { padding-inline:9px; gap:6px; }
+    .mp-panel { right:8px; width:min(358px,calc(100% - 16px)); }
+  }
+  @media (max-width:380px) {
+    .mp-shelf .mp-home { font-size:13px; }
+    .mp-shelf summary svg { display:none; }
+    .mp-shelf .mp-home svg { width:22px; }
+  }
+  @media (max-width:350px) {
+    html:lang(es) .mp-home svg { display:none; }
+    .mp-shelf summary { padding-inline:6px; font-size:13px; }
+  }
+  .scanner-head .mp-app-title { display:none; }
+  .mp-scan-guide { flex-basis:100%; margin:0; color:var(--muted); font-size:13px; }
+  @media (max-width:460px) {
+    .dash-stream .ds-hud { max-width:49%; gap:4px; }
+    .dash-stream .ds-hud .k { white-space:normal; letter-spacing:normal; }
+    .dash-stream .ds-r { text-align:right; }
+  }
+  .fit-brand ~ #resultsView .mp-app-title { display:inline; }
+  .fit-brand ~ #resultsView .mp-search-title { display:none; }
+  @media (max-width:719px) {
+    .scanner-head .mp-app-title { display:inline; }
+    .scanner-head .mp-search-title { display:none; }
+  }
+</style>
 <script id="themeEarly">try { const t = localStorage.getItem("jobBoardsScannerTheme"); if (t) document.documentElement.dataset.theme = t; } catch (e) { /* the default theme */ }</script>
 </head>
 <body>
+<nav class="mp-shelf" translate="no" aria-label="Marco Policani · Portfolio" data-pagefind-ignore>
+  <a class="mp-home" data-destination="portfolio" href="https://policani.net/?utm_source=job-boards-scanner" target="_blank" rel="noopener noreferrer"><svg width="29" height="29" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="12" fill="#0c1826"/>
+  <rect x="6" y="6" width="52" height="52" rx="8" fill="#213b51" stroke="#b78936" stroke-width="3"/>
+  <path d="M17 46V18h8l7 14 7-14h8v28h-7V29l-6 12h-4l-6-12v17h-7z" fill="#f8fafc"/>
+</svg>Marco Policani<em>Portfolio&nbsp;↗</em></a>
+  <a data-destination="profile" href="https://policani.net/pmo-portfolio-governance-leader.html?utm_source=job-boards-scanner" target="_blank" rel="noopener noreferrer"><span lang="en">Profile</span><span lang="fr">Profil</span><span lang="es">Perfil</span></a>
+  <a data-destination="cases" href="https://policani.net/operating-history.html?utm_source=job-boards-scanner" target="_blank" rel="noopener noreferrer"><span lang="en">Case studies</span><span lang="fr">Études de cas</span><span lang="es">Casos de estudio</span></a>
+  <a data-destination="contact" href="https://policani.net/contact.html?utm_source=job-boards-scanner" target="_blank" rel="noopener noreferrer"><span lang="en">Contact</span><span lang="fr">Contact</span><span lang="es">Contacto</span></a>
+  <details>
+    <summary><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z"/></svg><span lang="en">Tools</span><span lang="fr">Outils</span><span lang="es">Herramientas</span></summary>
+    <div class="mp-panel">
+      <div class="mp-shortcuts"><a data-destination="profile" href="https://policani.net/pmo-portfolio-governance-leader.html?utm_source=job-boards-scanner" target="_blank" rel="noopener noreferrer"><span lang="en">Profile</span><span lang="fr">Profil</span><span lang="es">Perfil</span></a>
+  <a data-destination="cases" href="https://policani.net/operating-history.html?utm_source=job-boards-scanner" target="_blank" rel="noopener noreferrer"><span lang="en">Case studies</span><span lang="fr">Études de cas</span><span lang="es">Casos de estudio</span></a>
+  <a data-destination="contact" href="https://policani.net/contact.html?utm_source=job-boards-scanner" target="_blank" rel="noopener noreferrer"><span lang="en">Contact</span><span lang="fr">Contact</span><span lang="es">Contacto</span></a></div>
+      <a data-destination="resume" href="https://policani.net/resources/?utm_source=job-boards-scanner#resume-evidence" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5z M14 3v6h5 M9 12h6 M9 16h4"/></svg><div>Resume Evidence Engine<small><span lang="en">Match your experience to a role.</span><span lang="fr">Reliez votre expérience au poste.</span><span lang="es">Adapta tu experiencia al puesto.</span></small></div></a>
+      <a data-destination="interview" href="https://policani.net/resources/?utm_source=job-boards-scanner#interview-helper" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v13H9l-5 4z M8 9h8 M8 13h5"/></svg><div>Interview Helper<small><span lang="en">Practice with examples from your work.</span><span lang="fr">Préparez des exemples pour l’entretien.</span><span lang="es">Practica con ejemplos de tu trabajo.</span></small></div></a>
+      <a data-destination="planning" href="https://policani.net/modules.html?utm_source=job-boards-scanner" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h11v4H4z M8 12h12v4H8z M4 20h10"/></svg><div><span lang="en">Portfolio planning</span><span lang="fr">Planification de portefeuille</span><span lang="es">Planificación de cartera</span><small><span lang="en">Compare priorities and team capacity.</span><span lang="fr">Comparez priorités et capacités.</span><span lang="es">Compara prioridades y capacidad.</span></small></div></a>
+      <a data-destination="pilot" href="https://policani.net/resources/dispatch-review.html?utm_source=job-boards-scanner" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8 M10 3v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3 M8 14h8"/></svg><div><span lang="en">AI pilot simulator</span><span lang="fr">Simulation de projet IA</span><span lang="es">Simulador de piloto de IA</span><small><span lang="en">Decide when to test AI scheduling.</span><span lang="fr">Quand tester la planification par IA ?</span><span lang="es">Decide cuándo probar horarios con IA.</span></small></div></a>
+      <a data-destination="projects" href="https://policani.net/resources/?utm_source=job-boards-scanner" target="_blank" rel="noopener noreferrer"><span lang="en">All projects</span><span lang="fr">Tous les projets</span><span lang="es">Todos los proyectos</span></a>
+    </div>
+  </details>
+</nav>
 <header class="topbar">
   <div class="brand">
     <h1>Job Boards Scanner</h1>
@@ -1944,7 +2056,7 @@
       <h2 class="cfg-page-title view-title">Configuration</h2>
       <p class="cfg-intro view-intro">Settings save automatically in this browser. Continuous Scan uses them and switches to the Search view.</p>
       <p class="cfg-start" id="cfgStart" hidden><b>Start here.</b> Add at least one Primary or Related title below, adjust your filters, then click the magnifying glass to start Continuous Scan.</p>
-      <a class="scanner-story" translate="no" href="https://policani.net/pmo-portfolio-governance-leader.html?utm_source=job-boards-scanner#scanner" target="_blank" rel="noopener noreferrer"><span lang="en">How pay filters work · Marco Policani&nbsp;↗</span><span lang="fr">Le filtre de salaire · Marco Policani&nbsp;↗</span><span lang="es">El filtro salarial · Marco Policani&nbsp;↗</span></a>
+      <a class="scanner-story" translate="no" href="https://policani.net/pmo-portfolio-governance-leader.html?utm_source=job-boards-scanner#scanner" target="_blank" rel="noopener noreferrer"><span lang="en">How pay filters work&nbsp;↗</span><span lang="fr">Le filtre de salaire&nbsp;↗</span><span lang="es">El filtro salarial&nbsp;↗</span></a>
     </div>
   </div>
   <div class="cfg-profile-grid" id="profilePanel">
@@ -2454,7 +2566,9 @@
 <div class="sr-only" id="cfgAnnounce" aria-live="polite" aria-atomic="true"></div>
 
 <main class="results-view" id="resultsView" role="tabpanel" aria-labelledby="tabSearch">
-  <div class="view-head scanner-head"><h2 class="view-title">Search</h2><a class="scanner-story" translate="no" href="https://policani.net/pmo-portfolio-governance-leader.html?utm_source=job-boards-scanner#scanner" target="_blank" rel="noopener noreferrer"><span lang="en">How pay filters work · Marco Policani&nbsp;↗</span><span lang="fr">Le filtre de salaire · Marco Policani&nbsp;↗</span><span lang="es">El filtro salarial · Marco Policani&nbsp;↗</span></a></div>
+  <div class="view-head scanner-head"><h2 class="view-title"><span class="mp-search-title">Search</span><span class="mp-app-title" translate="no">Job Boards Scanner</span></h2><a class="scanner-story" translate="no" href="https://policani.net/pmo-portfolio-governance-leader.html?utm_source=job-boards-scanner#scanner" target="_blank" rel="noopener noreferrer"><span lang="en">How pay filters work&nbsp;↗</span><span lang="fr">Le filtre de salaire&nbsp;↗</span><span lang="es">El filtro salarial&nbsp;↗</span></a>
+    <p class="mp-scan-guide" translate="no"><span lang="en">Continuous Scan checks employer job boards using the job titles and filters you choose in Configuration.</span><span lang="fr">L’analyse continue recherche des offres sur les sites des employeurs selon les postes et les filtres choisis dans Configuration.</span><span lang="es">El escaneo continuo busca ofertas en los portales de empleo de las empresas según los puestos y filtros que elijas en Configuración.</span></p>
+  </div>
     <section class="dash" id="scanDash" aria-label="Scan dashboard">
       <div class="dash-beat" id="dashBeat">
         <div class="dash-tile" title="Main Candidates and listed Review Queue roles you haven't marked Applied or Hidden, or cleared. The line shows how many were waiting at the end of each day."><svg class="dash-spark" id="uWaitSpark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path class="fill"/><path class="line"/></svg><span>Waiting for you<em class="dash-spark-key">per day</em></span><b id="uWait">&ndash;</b><small id="uWaitSub"></small></div>
@@ -19390,6 +19504,61 @@ function init() {
 }
 uiStart();
 init();
+</script>
+<script id="portfolioLinks">
+(() => {
+  const tools = document.querySelector(".mp-shelf details");
+  const trigger = tools.querySelector("summary");
+  tools.addEventListener("keydown", event => {
+    if (event.key === "Escape" && tools.open) {
+      tools.open = false;
+      trigger.focus();
+    }
+  });
+  for (const type of ["pointerdown", "focusin"]) {
+    document.addEventListener(type, event => {
+      if (tools.open && !tools.contains(event.target)) tools.open = false;
+    });
+  }
+  tools.addEventListener("click", event => {
+    if (event.target.closest("a")) {
+      tools.open = false;
+      trigger.focus();
+    }
+  });
+
+  // Only the public page counts visits and fixed outbound destinations.
+  if (location.origin !== "https://policani.net" || location.pathname !== "/job-boards-scanner.html" ||
+      navigator.doNotTrack === "1" || navigator.globalPrivacyControl || navigator.webdriver) return;
+  try { if (localStorage.getItem("skipgc")) return; } catch { return; }
+  function source() {
+    const tag = new URLSearchParams(location.search).get("utm_source")?.toLowerCase();
+    if (tag === "linkedin" || tag === "facebook") return "https://" + tag + ".com/";
+    if (!document.referrer) return "";
+    const host = new URL(document.referrer).hostname;
+    if (/(^|\.)(linkedin\.com|lnkd\.in)$/.test(host)) return "https://linkedin.com/";
+    if (/(^|\.)(facebook\.com|fb\.com)$/.test(host)) return "https://facebook.com/";
+    if (host === "policani.net") return "https://policani.net/";
+    if (/(^|\.)google\.com$/.test(host)) return "https://google.com/";
+    return "";
+  }
+  const referrer = source();
+  function count(path, event = false) {
+    const params = new URLSearchParams({p:path, t:event ? path : "Job Boards Scanner", r:referrer});
+    if (event) params.set("e","1");
+    fetch("https://policani.goatcounter.com/count?" + params, {
+      mode:"no-cors", credentials:"omit", referrerPolicy:"no-referrer", cache:"no-store", keepalive:true
+    }).catch(() => {});
+  }
+  count("/job-boards-scanner.html");
+  const destinations = new Set(["portfolio","profile","cases","contact","resume","interview","planning","pilot","projects"]);
+  for (const link of document.querySelectorAll(".mp-shelf a, a.scanner-story")) {
+    const action = link.classList.contains("scanner-story") ? "pay-filter" : link.dataset.destination;
+    if (action === "pay-filter" || destinations.has(action)) {
+      link.addEventListener("click", () => count("scanner-nav-" + action, true));
+    }
+  }
+})();
 </script>
 </body>
 </html>
