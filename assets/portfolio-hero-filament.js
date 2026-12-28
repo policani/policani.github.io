@@ -72,21 +72,32 @@
     window.addEventListener("scroll", requestShift, {passive: true});
     window.addEventListener("resize", requestShift);
   }
-  const control = document.createElement("button");
-  control.type = "button";
-  control.className = "mp-motion";
-  banner.appendChild(control);
+  let control;
   const sync = () => {
     requestShift();
-    const label = paused ? "Play banner animation" : "Pause banner animation";
-    control.setAttribute("aria-label", label);
-    control.title = label;
-    const path = paused ? "M5 3v18l15-9Z" : "M5 4h5v16H5zM14 4h5v16h-5z";
-    control.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>';
+    if (control) {
+      const label = paused ? "Play banner animation" : "Pause banner animation";
+      control.setAttribute("aria-label", label);
+      control.title = label;
+      const path = paused ? "M5 3v18l15-9Z" : "M5 4h5v16H5zM14 4h5v16h-5z";
+      control.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>';
+    }
     if (paused || !inView || motion.matches || document.hidden) field.pause();
     else field.resume();
   };
-  control.addEventListener("click", () => { paused = !paused; sync(); });
+  // The homepage has one playback control for the cases and the background.
+  if (banner.hasAttribute("data-case-playback")) {
+    banner.addEventListener("case-playback", (event) => {
+      paused = event.detail.paused;
+      sync();
+    });
+  } else {
+    control = document.createElement("button");
+    control.type = "button";
+    control.className = "mp-motion";
+    control.addEventListener("click", () => { paused = !paused; sync(); });
+    banner.appendChild(control);
+  }
   document.addEventListener("visibilitychange", sync);
   motion.addEventListener("change", () => { field.reduceMotion = motion.matches; sync(); });
   if ("IntersectionObserver" in window) {

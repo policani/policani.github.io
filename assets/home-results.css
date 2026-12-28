@@ -1,0 +1,120 @@
+.results {
+  padding: clamp(24px, 2.6vw, 36px);
+  min-width: 0;
+  width: 100%;
+}
+.results-tools:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #819fbe66;
+}
+.results-tools > span {
+  margin-right: auto;
+  color: #c9ddf2;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+.results-tools button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid #95b1ce;
+  border-radius: 50%;
+  background: transparent;
+  color: white;
+}
+.results-tools button:hover, .results-tools button:focus-visible {
+  background: #f6e4b6;
+  color: #10223d;
+}
+.results-tools svg { width: 20px; fill: currentColor }
+.results :focus-visible { outline-color: white; outline-offset: 3px }
+
+/* Keep the tallest case in the layout so changing cases never moves the page. */
+.results-list { display: grid }
+.result-case {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  min-width: 0;
+}
+.result-case.is-current { visibility: visible }
+.case-source {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 9px;
+  font-size: 18px;
+  font-weight: 600;
+}
+.case-source span { color: #c9ddf2; font-size: 14px; font-weight: 400 }
+.result-case h2 { font-size: clamp(27px, 2.55vw, 36px); line-height: 1.14; margin: 0 }
+.result-case em { color: #f4d493; font-style: normal; white-space: nowrap }
+.result-case p { margin: 0 0 14px; text-wrap: pretty }
+.result-case a { margin-top: auto; color: #f6dfae; text-decoration: underline }
+.comparison, .case-steps { margin: auto 0; padding: 20px 0; width: 100% }
+.comparison div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: 5px;
+  font-variant-numeric: tabular-nums;
+  color: #d9e4f3;
+}
+.comparison div + div { margin-top: 12px; color: #f4d493 }
+.comparison div::after {
+  content: "";
+  grid-column: 1 / -1;
+  background: currentColor;
+  width: var(--share, 100%);
+  height: 10px;
+  border-radius: 3px;
+  transform-origin: left;
+}
+.case-steps { list-style: none; counter-reset: steps }
+.case-steps li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  color: white;
+  margin: 0;
+  counter-increment: steps;
+}
+.case-steps li + li { margin-top: 8px }
+.case-steps li::before { content: counter(steps, decimal-leading-zero); color: #f4d493; font-weight: 600 }
+@media (prefers-reduced-motion: no-preference) {
+  .results.in-view .is-current { animation: show-case .32s ease-out }
+  .results.in-view .is-current .comparison div::after {
+    animation: grow-bar .85s cubic-bezier(.22,.75,.25,1) both;
+  }
+  .results.in-view .is-current .comparison div + div::after { animation-delay: .14s }
+}
+@keyframes show-case { from { opacity: .2 } }
+@keyframes grow-bar { from { transform: scaleX(0) } }
+@media (max-width: 980px) {
+  body.mp-fresh > header.mp-highlight .results { max-width: none }
+  #top.mp-highlight .hero-inner { padding-block: 32px 40px !important }
+}
+@media (max-width: 540px) {
+  .results-tools:not([hidden]) { gap: 5px; padding-bottom: 12px; margin-bottom: 14px }
+  .results-tools > span { letter-spacing: .05em }
+  .result-case h2 { font-size: clamp(23px, 6.6vw, 30px) }
+  .comparison, .case-steps { padding-block: 16px }
+  body.mp-fresh > header.mp-highlight .figure.results { padding: 18px }
+}
+@media (max-width: 360px) {
+  #top .eyebrow::before { display: none }
+  #top .cta { padding-inline: 10px; margin-right: 0 }
+}
+@media (prefers-reduced-motion: reduce) {
+  #case-playback { display: none }
+}
