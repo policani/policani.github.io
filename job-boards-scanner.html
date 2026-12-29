@@ -1712,13 +1712,13 @@
   .hiring-zoom { margin-left:auto; display:flex; gap:6px; }
   .hiring-zoom button { min-width:38px; font-size:1.1rem; }
   .hiring-map-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(230px,24%); gap:16px; }
-  .hiring-map-surface { position:relative; min-width:0; border-radius:10px; overflow:hidden; background:#0c202d; }
+  .hiring-map-surface { position:relative; min-width:0; border-radius:10px; overflow:hidden; background:var(--bg); }
   #hiringCanvas { display:block; width:100%; height:clamp(410px,60vh,680px); touch-action:none; cursor:grab; }
   #hiringCanvas:active { cursor:grabbing; }
   #hiringCanvas:focus-visible { outline:3px solid var(--accent); outline-offset:-4px; }
-  #hiringTip { position:absolute; pointer-events:none; max-width:80%; background:#132b3a; color:#fff; font-size:13px; padding:7px 10px; border:1px solid #70e4cf; border-radius:5px; }
-  .hiring-legend { position:absolute; left:12px; bottom:10px; display:flex; align-items:center; gap:7px; color:#e4eef3; background:#0c202de8; padding:6px 9px; border-radius:5px; font-size:12px; pointer-events:none; }
-  .hiring-legend i { width:78px; height:9px; border-radius:2px; background:linear-gradient(to right,#244656,#20798b,#30b6a8,#f6d379); }
+  #hiringTip { position:absolute; pointer-events:none; max-width:80%; background:var(--paper); color:var(--ink); font-size:13px; padding:7px 10px; border:1px solid var(--accent); border-radius:5px; }
+  .hiring-legend { position:absolute; left:12px; bottom:10px; display:flex; align-items:center; gap:7px; color:var(--ink); background:var(--paper); border:1px solid var(--line); padding:6px 9px; border-radius:5px; font-size:12px; pointer-events:none; }
+  .hiring-legend i { width:78px; height:9px; border-radius:2px; background:linear-gradient(to right,var(--accent-soft),var(--accent),var(--accent-strong)); }
   .hiring-ranking { min-width:0; display:flex; flex-direction:column; }
   .hiring-ranking h3 { margin:0 0 8px; font-size:1rem; text-transform:none; letter-spacing:0; }
   .hiring-ranking p { margin:0 0 10px; font-size:.8125rem; line-height:1.5; }
@@ -18814,10 +18814,6 @@ function drawMiniMap(now) {
   m.ranking = [...m.counts].filter(([key]) => matches(hiringCities.get(key).region)).sort((a,b) => b[1]-a[1]);
   m.peak = m.ranking[0]?.[1] || 1;
   m.regionPeak = Math.max(1,...m.regions.values());
-  const style = getComputedStyle(canvas);
-  const color = name => style.getPropertyValue("--" + name).trim();
-  m.palette = { paper:color("paper"), ink:color("ink"), line:color("line"),
-    accent:color("accent"), strong:color("accent-strong") };
   const count = m.ranking.length;
   $("miniStatus").textContent = hiringCache.loading ? uiText("Loading saved openings…")
     : hiring.jobs.size ? uiText("Cities with openings") + " · " + count.toLocaleString(uiLocale())
@@ -18909,14 +18905,6 @@ function requestHiringMap() {
 function hiringPoint(x, y, m = hiringMap) {
   return [(x - m.x) * m.scale + m.width / 2, (y - m.y) * m.scale + m.height / 2];
 }
-function hiringHeat(count, peak) {
-  if (!count) return "#244656";
-  const value = Math.sqrt(count / peak);
-  const colors = [[32,121,139], [48,182,168], [246,211,121]];
-  const index = value < .5 ? 0 : 1;
-  const ratio = value * 2 - index;
-  return "rgb(" + colors[index].map((v,i) => Math.round(v + ratio * (colors[index+1][i] - v))).join(",") + ")";
-}
 function drawHiringMap(now) {
   paintHiringMap(hiringMap, $("hiringCanvas"), now);
 }
@@ -18934,6 +18922,10 @@ function paintHiringMap(m, canvas, now) {
   }
   if (m.fit) fitHiringMap(m);
   if (!m.mini) renderVisiblePlaces(m);
+  const style = getComputedStyle(canvas);
+  const color = name => style.getPropertyValue("--" + name).trim();
+  m.palette = { paper:color("paper"), ink:color("ink"), line:color("line"),
+    accent:color("accent"), strong:color("accent-strong") };
   const ctx = m.ctx;
   ctx.resetTransform();
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -18944,20 +18936,15 @@ function paintHiringMap(m, canvas, now) {
     const [x,y] = hiringPoint(shape.left, shape.top,m);
     if (!hiringWorld[shape.key] && (x > m.width || y > m.height || x + (shape.right-shape.left)*m.scale < 0 ||
         y + (shape.bottom-shape.top)*m.scale < 0)) continue;
-    if (m.mini) {
-      const weight = Math.sqrt((m.regions.get(shape.key) || 0) / m.regionPeak);
-      ctx.fillStyle = m.palette.paper;
-      ctx.fill(shape.path, "evenodd");
-      ctx.fillStyle = m.palette.accent;
-      ctx.globalAlpha = .04 + .13 * weight;
-      ctx.fill(shape.path, "evenodd");
-      ctx.globalAlpha = 1;
-      ctx.strokeStyle = m.palette.line;
-    } else {
-      ctx.fillStyle = hiringHeat(byCity ? 0 : m.counts.get(shape.key), m.peak);
-      ctx.fill(shape.path, "evenodd");
-      ctx.strokeStyle = hiring.region === shape.key ? "#fff" : "#6a93a4";
-    }
+    const count = m.mini ? m.regions.get(shape.key) : m.regionCounts.get(shape.key);
+    const weight = Math.sqrt((count || 0) / m.regionPeak);
+    ctx.fillStyle = m.palette.paper;
+    ctx.fill(shape.path, "evenodd");
+    ctx.fillStyle = m.palette.accent;
+    ctx.globalAlpha = byCity ? .04 + .13 * weight : .04 + .82 * weight;
+    ctx.fill(shape.path, "evenodd");
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = !m.mini && hiring.region === shape.key ? m.palette.ink : m.palette.line;
     ctx.lineWidth = (!m.mini && hiring.region === shape.key ? 2 : .65) / m.scale;
     ctx.stroke(shape.path);
   }
@@ -18974,18 +18961,18 @@ function paintHiringMap(m, canvas, now) {
     const radius = m.mini ? 2 + 6 * Math.sqrt(count / m.peak) : 3 + 12 * Math.sqrt(count / m.peak);
     if (byCity) {
       m.hits.push({key,x,y,radius});
-      ctx.fillStyle = m.mini ? m.palette.accent : hiringHeat(count, m.peak);
-      ctx.globalAlpha = m.mini ? .14 : .28;
+      ctx.fillStyle = m.palette.accent;
+      ctx.globalAlpha = .14;
       ctx.beginPath();
       ctx.arc(x,y,radius*1.8,0,Math.PI*2);
       ctx.fill();
       ctx.globalAlpha = 1;
       ctx.beginPath();
-      if (m.mini && count === m.peak) ctx.fillStyle = m.palette.strong;
+      if (count === m.peak) ctx.fillStyle = m.palette.strong;
       ctx.arc(x,y,radius,0,Math.PI*2);
       ctx.fill();
       if (!m.mini && key === hiring.city) {
-        ctx.strokeStyle = "#fff";
+        ctx.strokeStyle = m.palette.ink;
         ctx.lineWidth = 2;
         ctx.stroke();
       }
@@ -19002,10 +18989,10 @@ function paintHiringMap(m, canvas, now) {
     }
   }
   for (const {label,x,y} of labels) {
-    ctx.strokeStyle = m.mini ? m.palette.paper : "#0c202d";
+    ctx.strokeStyle = m.palette.paper;
     ctx.lineWidth = 3;
     ctx.strokeText(label,x,y);
-    ctx.fillStyle = m.mini ? m.palette.ink : "#fff";
+    ctx.fillStyle = m.palette.ink;
     ctx.fillText(label,x,y);
   }
   for (const [key,started] of m.pulses) {
@@ -19014,7 +19001,7 @@ function paintHiringMap(m, canvas, now) {
     const place = hiringCities.get(key) || hiringShape(key);
     const [x,y] = hiringPoint(place.x, place.y,m);
     ctx.globalAlpha = 1 - Math.max(0,progress);
-    ctx.strokeStyle = "#fff6bb";
+    ctx.strokeStyle = m.palette.strong;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(x,y,5 + 26 * Math.max(0,progress),0,Math.PI*2);
@@ -19099,6 +19086,7 @@ function renderHiringMap(report, fmt, waiting) {
   m.visible = Object.keys(world ? hiringWorld : hiringGeography.regions).filter(key => world || hiringInArea(key, area)).map(hiringShape);
   m.counts = byCity ? report.cityCounts : report.counts;
   m.regionCounts = report.counts;
+  m.regionPeak = Math.max(1, ...report.counts.values());
   m.allPlaces = [...m.counts].sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   m.viewport = "";
   m.format = fmt;
@@ -19546,6 +19534,7 @@ function initThemePicker() {
     picker.title = `${uiText("Theme")}: ${picker.selectedOptions[0]?.textContent.trim() || ""}`;
     scanDash.retheme();
     requestMiniMap();
+    requestHiringMap();
   };
   const defaultTheme = picker.value;
   try { picker.value = localStorage.getItem(THEME_KEY) || defaultTheme; } catch { /* use the default */ }
