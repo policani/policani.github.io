@@ -19098,6 +19098,7 @@ function renderHiringMap(report, fmt, waiting) {
   const world = area === "world";
   m.visible = Object.keys(world ? hiringWorld : hiringGeography.regions).filter(key => world || hiringInArea(key, area)).map(hiringShape);
   m.counts = byCity ? report.cityCounts : report.counts;
+  m.regionCounts = report.counts;
   m.allPlaces = [...m.counts].sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   m.viewport = "";
   m.format = fmt;
@@ -19214,7 +19215,8 @@ function initHiringMap(redraw) {
       const key = hit(next.x,next.y);
       tip.hidden = !key;
       if (key) {
-        tip.textContent = hiringPlaceLabel(key) + " · " + (m.counts.get(key) || 0).toLocaleString(uiLocale());
+        const counts = hiringCities.has(key) ? m.counts : m.regionCounts;
+        tip.textContent = hiringPlaceLabel(key) + " · " + (counts.get(key) || 0).toLocaleString(uiLocale());
         tip.style.left = Math.max(0,Math.min(next.x + 12, m.width-tip.offsetWidth)) + "px";
         tip.style.top = Math.max(0,next.y-tip.offsetHeight-12) + "px";
       }
