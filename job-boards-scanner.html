@@ -1675,10 +1675,20 @@
   #industryGroups label { display:flex; margin:0; align-items:center; gap:9px; min-height:40px; cursor:pointer; overflow-wrap:anywhere; font-size:.875rem; }
   #industryGroups input { width:17px; height:17px; flex:none; accent-color:var(--accent-strong); }
   #industryGroups section:has(details) { display:grid; grid-template-columns:26px minmax(0,1fr); align-items:start; }
-  #industryGroups section > input { margin:12px 0 0; cursor:pointer; }
-  #industryGroups details { min-width:0; }
+  #industryGroups section > input { grid-column:1; grid-row:1; margin:12px 0 0; cursor:pointer; }
+  #industryGroups section > details { grid-column:2; grid-row:1; }
+  #industryGroups details > summary { margin:0; border:0; line-height:21px; }
+  #industryGroups summary span { float:right; color:var(--muted); font-variant-numeric:tabular-nums; }
+  #configIndustry { margin:8px 0 14px; }
+  #industryGroups details { min-width:0; margin:0; padding:0; border:0; }
+  #industryGroups summary::before { content:"▸"; display:inline-block; width:16px; color:var(--accent); }
+  #industryGroups details[open] summary::before { content:"▾"; }
+  #industryGroups section > input { margin-left:4px; }
+  #industryGroups details > label { padding-left:16px; }
+  #hiringLocal { margin:14px 0; font-size:.875rem; line-height:1.6; }
+  #hiringLocal strong { color:var(--accent-strong); }
+  #hiringLocal span { margin-left:12px; color:var(--muted); }
   #industryGroups summary { cursor:pointer; color:var(--ink); padding:10px 0; font-size:.875rem; font-weight:600; }
-  #industryGroups summary::marker { color:var(--accent); }
   #industryGroups summary:hover { color:var(--accent-strong); }
   #industryGroups details label { font-weight:400; }
   .hiring-stats { display:flex; flex-wrap:wrap; gap:8px 24px; align-items:baseline; font-size:.875rem; margin:0 0 14px; }
@@ -1727,8 +1737,20 @@
   #hiringTiles button::before { content:""; position:absolute; inset:0 auto 0 0; width:var(--share); background:var(--accent-soft); z-index:-1; }
   #hiringTiles button:hover, #hiringTiles button[aria-pressed="true"] { outline:2px solid var(--accent); outline-offset:-2px; }
   #hiringTiles b { font-variant-numeric:tabular-nums; }
+  #hiringTiles .city-heading { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px; }
+  #hiringTiles .city-heading button { min-height:40px; align-items:center; overflow-wrap:anywhere; }
+  #hiringTiles [data-city-jobs] { min-width:58px; color:var(--accent-strong); }
+  #hiringTiles [data-city-jobs][aria-expanded="true"] { background:var(--accent-soft); }
+  #hiringTiles .city-item { min-width:0; }
+  #hiringTiles .city-jobs { list-style:none; padding:0 10px; margin:0; }
+  #hiringTiles .city-jobs li { min-width:0; }
+  #hiringTiles .city-jobs button { display:block; width:100%; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; padding:7px 0; background:transparent; color:var(--muted); font-size:.8125rem; }
+  #hiringTiles .city-jobs strong { color:var(--accent-strong); }
+  #hiringTiles .city-jobs button:hover strong { text-decoration:underline; }
+  #hiringTiles .city-jobs li + li { border-top:1px solid var(--line); }
+  #hiringTiles [data-more-city] { width:100%; color:var(--accent-strong); }
   .hiring-map-note { margin:10px 0 0; font-size:.8125rem; line-height:1.5; color:var(--muted); }
-  @media (max-width:850px) {
+  @media (max-width:740px) {
     .hiring-map-grid { grid-template-columns:minmax(0,1fr); gap:12px; }
     #hiringCanvas { height:clamp(320px,54vh,520px); }
     #hiringTiles { max-height:210px; }
@@ -1827,10 +1849,13 @@
   #scanDash { grid-template-columns:minmax(0,1fr) minmax(245px,28%); margin-bottom:14px; }
   #miniMap { display:flex; flex-direction:column; gap:9px; text-align:left; cursor:pointer; color:var(--ink); font-weight:400; }
   #miniMap:hover { border-color:var(--accent); }
+  #miniMap .mini-head { padding:0; text-decoration:none; }
+  #miniMap .mini-head:hover { text-decoration:underline; }
+  #miniCanvas:focus-visible { outline:2px solid var(--accent); outline-offset:-3px; }
   .mini-head { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:.875rem; color:var(--accent-strong); }
   .mini-head strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .mini-surface { position:relative; flex:1; min-height:188px; border-radius:6px; background:var(--bg); overflow:hidden; }
-  #miniCanvas { position:absolute; inset:0; width:100%; height:100%; }
+  #miniCanvas { touch-action:none; cursor:grab; position:absolute; inset:0; width:100%; height:100%; }
   #miniStatus { font-size:.8125rem; line-height:1.3; color:var(--muted); }
   @media (max-width:1180px) {
     .search-filters { order:1; flex:1 0 100%; }
@@ -2265,6 +2290,7 @@
         <h3 class="cfg-section-title" id="secRole">Role match</h3>
       </div>
       <p class="cfg-section-line">Enter one job title to start. The other fields are optional. Scoring turns the points below into a Match %.</p>
+      <button type="button" class="secondary" id="configIndustry" aria-haspopup="dialog">Industry</button>
       <div class="cfg-alert cfg-alert-error" id="titlesRequired" hidden></div>
       <div class="cfg-cols cfg-cols-3">
         <div class="cfg-field">
@@ -2729,6 +2755,7 @@
   <div class="view-head scanner-head search-head"><h2 class="view-title"><span class="mp-search-title">Search</span><span class="mp-app-title" translate="no">Job Boards Scanner</span></h2>
     <a class="scanner-story" translate="no" href="https://policani.net/pmo-portfolio-governance-leader.html?utm_source=job-boards-scanner#scanner" target="_blank" rel="noopener noreferrer"><span lang="en">How pay filters work&nbsp;↗</span><span lang="fr">Le filtre de salaire&nbsp;↗</span><span lang="es">El filtro salarial&nbsp;↗</span></a>
   <div class="search-filters" id="searchFilters" role="group" aria-label="Search filters">
+      <button type="button" class="secondary" id="searchIndustry" aria-haspopup="dialog">Industry</button>
       <button type="button" data-filter="Role" aria-haspopup="dialog" aria-controls="filterDialog">Job titles &amp; keywords<span id="quickRole"></span></button>
       <button type="button" data-filter="Where" aria-haspopup="dialog" aria-controls="filterDialog">Location &amp; work<span id="quickWhere"></span></button>
       <button type="button" data-filter="Salary" aria-haspopup="dialog" aria-controls="filterDialog">Salary<span id="quickSalary"></span></button>
@@ -2773,11 +2800,11 @@
           </div>
         </div>
       </div>
-      <button type="button" id="miniMap" class="dash-card" aria-controls="hiringView">
-        <span class="mini-head"><strong id="miniTitle">Hiring heat map</strong><span aria-hidden="true">↗</span></span>
-        <span class="mini-surface"><canvas id="miniCanvas" aria-hidden="true"></canvas></span>
+      <div id="miniMap" class="dash-card">
+        <button type="button" class="mini-head link-btn" id="openMiniMap" aria-controls="hiringView"><strong id="miniTitle">Hiring heat map</strong><span aria-hidden="true">↗</span></button>
+        <span class="mini-surface"><canvas id="miniCanvas" tabindex="0" aria-label="Hiring heat map"></canvas></span>
         <span id="miniStatus"></span>
-      </button>
+      </div>
     </section>
     <div id="mainResults" class="card result-card"></div>
     <div id="reviewResults" class="card result-card"></div>
@@ -2863,6 +2890,7 @@
     </div>
     <button type="button" id="hiringRegion" class="secondary" hidden></button>
     <p id="hiringEmpty">Start a scan to see which companies are hiring.</p>
+    <p id="hiringLocal" hidden></p>
     <div class="hiring-table" id="hiringTable" hidden>
       <h3>Top hiring companies</h3>
       <table class="an-table" aria-label="Openings by company">
@@ -2996,7 +3024,7 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-28" translate="no">2026-12-28</time><span translate="no">.8</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-28" translate="no">2026-12-28</time><span translate="no">.9</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 <p class="mark-toast" id="markToast" hidden></p>
 
@@ -3053,6 +3081,11 @@ const UI_STRINGS = [
   ["Openings", "Offres", "Vacantes"],
   ["Companies", "Entreprises", "Empresas"],
   ["Openings by company", "Offres par entreprise", "Vacantes por empresa"],
+  ["Loading job description…", "Chargement de la description…", "Cargando la descripción…"],
+  ["In view", "Dans la zone visible", "En la zona visible"],
+  ["Posted in the last 7 days", "Publiées ces 7 derniers jours", "Publicadas en los últimos 7 días"],
+  ["Share of the top 5 companies", "Part des 5 premières entreprises", "Proporción de las 5 principales empresas"],
+  ["Show more jobs", "Afficher plus d’offres", "Mostrar más vacantes"],
   ["Show more companies", "Afficher plus d’entreprises", "Mostrar más empresas"],
   ["Show", "Afficher", "Mostrar"],
   ["Map", "Carte", "Mapa"],
@@ -5003,8 +5036,9 @@ const boardChecks = (() => {
       open.onupgradeneeded = () => open.result.createObjectStore("kv");
       db = await request(open);
       const store = db.transaction("kv").objectStore("kv");
-      const [record, roll, found, passes] = await Promise.all(["checks", "roll", "found", "passes"].map(key => request(store.get(key))));
+      const [record, roll, found, passes, industry] = await Promise.all(["checks", "roll", "found", "passes", "industry"].map(key => request(store.get(key))));
       stored.found = found;
+      stored.industry = industry;
       stored.passes = passes;
       if (roll?.from instanceof Map) for (const [platform, key] of roll.from) if (!rollFrom.has(platform)) rollFrom.set(platform, key);
       if (record?.checks instanceof Map) {
@@ -12118,7 +12152,7 @@ let settingsStorageProblem = "";
 let criteriaSaveFailed = false;
 
 function readCriteriaFields() {
-  const data = {};
+  const data = { industries: [...hiringSelection] };
   for (const key of CRITERIA_FIELDS) {
     const el = $(key);
     if (!el) continue;
@@ -12338,6 +12372,11 @@ function compactProfile(profile) {
   return { ...profile, settings: { ...settings, sourceChanges: changes } };
 }
 function applyCriteria(stored) {
+  hiringSelection.clear();
+  if (Array.isArray(stored.industries)) for (const name of stored.industries) {
+    if (typeof name === "string") hiringSelection.add(name.startsWith("sector:") ? name : hiringIndustryName(name));
+  }
+  updateIndustryPicker();
   if (Number(stored.scoreMain) === OLD_SCORE_DEFAULTS.scoreMain && Number(stored.scoreReview) === OLD_SCORE_DEFAULTS.scoreReview) {
     stored = { ...stored, scoreMain: String(SCORE_DEFAULTS.scoreMain), scoreReview: String(SCORE_DEFAULTS.scoreReview) };
   }
@@ -14979,7 +15018,7 @@ void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
         if (el && el.classList.contains("on") !== on) el.classList.toggle("on", on);
       });
       put("dsRead", fmt(counts.read || 0));
-      put("dsMain", fmt(Math.max(0, (counts.main || 0) - inflight)));
+      put("dsMain", fmt(state.tables?.mainResults?.count || 0));
       const last = run && !run.endedAt && run.lastPlatform;
       const now = $("dsNow");
       if (now && now.hidden !== !last) now.hidden = !last;
@@ -15525,7 +15564,15 @@ async function processSource(src, settings, criteria, findEmployer, postedWithin
   const result = { main: [], review: [], suppressed: [], expiredFeedListings: [], sourceRun: null, error: null, sourceIssue: false };
   try {
     const jobs = await fetchSource(src, criteria, settings);
-    if (!runController?.signal.aborted) hiringBoard(src, jobs);
+    if (!runController?.signal.aborted) {
+      hiringBoard(src, jobs);
+      const retained = state.retainedBoards?.get(boardKey(src));
+      if (retained && !jobs.partial) {
+        for (const job of jobs) retained.delete(postingIdentity(job));
+        for (const id of retained) if (!hiring.jobs.has(id)) state.closedPostings.add(id);
+        state.retainedBoards.delete(boardKey(src));
+      }
+    }
     const sourceRun = {
       source: label,
       status: "ok",
@@ -15541,12 +15588,17 @@ async function processSource(src, settings, criteria, findEmployer, postedWithin
       suppressed: 0
     };
     for (const job of jobs) {
+      if (job.closed || job.active === false || job.isListed === false ||
+          /^(closed|expired|filled|inactive|unpublished)$/i.test(job.status || "")) {
+        state.closedPostings?.add(postingIdentity(job));
+        continue;
+      }
       if (!resultIsFresh(job, postedWithin)) {
         sourceRun.stale++;
         continue;
       }
       // Some posting links omit the employer board identifier.
-      if (src.platform === "paylocity" || src.platform === "workable") job.boardSlug = src.slug;
+      job.boardSlug = src.slug;
       const intermediate = findEmployer && isIntermediary(job);
       let q = analyzeJob(job, settings, criteria, intermediate ? {} : localStats);
       if (intermediate) {
@@ -15884,6 +15936,14 @@ async function runScout(criteria, interactive) {
   state.heldCandidates = screened.held;
   const keptCount = kept.main.length + kept.review.length;
   state.previousCandidates = keptCount ? kept : null;
+  state.retainedBoards = new Map();
+  state.closedPostings = new Set();
+  for (const job of [...kept.main, ...kept.review, ...state.heldCandidates]) {
+    if (!job.boardSlug || isIntermediary(job)) continue;
+    const key = boardKey({platform:job.source,slug:job.boardSlug});
+    if (!state.retainedBoards.has(key)) state.retainedBoards.set(key,new Set());
+    state.retainedBoards.get(key).add(postingIdentity(job));
+  }
   state.searchScope = searchScope;
   updateSearchSummary();
   const keepEarlier = Boolean(state.previousCandidates);
@@ -16091,7 +16151,7 @@ function saveFoundJobs(force = false) {
   if (!force && now - foundJobsSavedAt < 60000) return;
   foundJobsSavedAt = now;
   const { main, review } = visibleCandidates(undefined, HELD_MAX_DAYS);
-  const pack = jobs => JSON.stringify({ scope: state.searchScope || "", savedAt: now, main: jobs(main), review: jobs(review), held: jobs(state.heldCandidates || []) });
+  const pack = jobs => JSON.stringify({ scope: state.searchScope || "", savedAt: now, main: jobs(main), review: jobs(review), held: jobs((state.heldCandidates || []).filter(job => !state.closedPostings?.has(postingIdentity(job)))) });
   // Too large even without descriptions: results stay on the page until it closes.
   boardChecks.put("found", pack(list => list), () => boardChecks.put("found", pack(list => list.map(job => ({ ...job, body: "" })))));
 }
@@ -16184,7 +16244,8 @@ function uniqueCandidates(main, review) {
 }
 function visibleCandidates(current, ageDays = Number($("ageDays").value) || HELD_MAX_DAYS) {
   const { main, review, previousCandidates } = state;
-  const eligible = job => resultIsFresh(job, ageDays) && !state.expiredFeedListings.has(postingIdentity(job));
+  const eligible = job => resultIsFresh(job, ageDays) && !state.expiredFeedListings.has(postingIdentity(job)) &&
+    !state.closedPostings?.has(postingIdentity(job));
   if (!previousCandidates && current) return { main: current.main.filter(eligible), review: current.review.filter(eligible) };
   if (!previousCandidates) return uniqueCandidates(main.filter(eligible), review.filter(eligible));
   // A job this search found again, or now screens out, replaces its earlier record.
@@ -16395,6 +16456,11 @@ function groupCandidates({ main, review }) {
   return { main: grouped.main.map(noted), review: grouped.review.map(noted) };
 }
 function displayCandidates(found = visibleCandidates()) {
+  if (hiringSelection.size) {
+    const selected = [...hiringSelection];
+    const matches = job => hiringIndustryMatch(job, selected);
+    found = { main: found.main.filter(matches), review: found.review.filter(matches) };
+  }
   return groupCandidates(withinTravelLimit(found));
 }
 // One Review Queue. Under the default Match sort, close matches (the title matched a Primary or
@@ -16683,7 +16749,7 @@ function briefFacts(job) {
   return [
     ["Location", norm(location).startsWith(norm(arrangement)) ? location : [uiText(arrangement), location].filter(Boolean).join(" · ")],
     ["Salary", job.comp?.display || uiText("Unknown")],
-    ["Travel", String(t.quote || uiText(travelLabel(t))).replace(/([.!?])\.$/, "$1")],
+    ["Travel", job.body || job.travel ? String(t.quote || uiText(travelLabel(t))).replace(/([.!?])\.$/, "$1") : ""],
     ["Board date", posted ? String(posted).slice(0, 10) : uiText("Unknown")],
     ["First seen on board", job.arrivedAt ? String(job.arrivedAt).slice(0, 10) : ""],
     ["Board edit date", String(job.updatedAt || (job.postedDateBasis === "updated" ? job.posted : "") || "").slice(0, 10)],
@@ -16813,7 +16879,8 @@ function openJobBrief(job, button, target) {
     return [term, detail];
   }));
   renderBriefDescription();
-  $("jobBriefMatch").textContent = matchDetail(job).split("\n").map(uiText).join("\n");
+  $("jobBriefMatch").textContent = Number.isFinite(job.score) ? matchDetail(job).split("\n").map(uiText).join("\n") : "";
+  $("jobBriefMatch").closest("details").hidden = !Number.isFinite(job.score);
   dialog.querySelector("details").open = false;
   const observedAt = Math.max(...jobPostings(job).map(row => Number(row.boardListedAt) || 0));
   $("jobBriefListing").hidden = !observedAt;
@@ -16847,7 +16914,7 @@ function initJobBrief() {
     const { job, button, target } = current;
     const opener = button.isConnected ? button : [...$(target).querySelectorAll("[data-read-job]")]
       .find(el => el.dataset.readJob === postingIdentity(job));
-    (opener || $("tabSearch")).focus({ preventScroll: true });
+    (opener || $(target === "hiringTiles" ? "tabHiring" : "tabSearch")).focus({ preventScroll: true });
   });
   // Marking from the reader closes it and marks the job's row, as its own button would.
   $("jobBriefMarks").addEventListener("click", e => {
@@ -16856,10 +16923,11 @@ function initJobBrief() {
     const { markKey, mark, label } = button.dataset, { target } = briefSelection;
     const next = button.getAttribute("aria-pressed") === "true" ? "" : mark;
     const rowButton = [...$(target).querySelectorAll(`[data-mark="${mark}"]`)].find(el => el.dataset.markKey === markKey);
-    if (!rowButton) return;
+    const job = briefSelection.job;
+    if (!rowButton && target !== "hiringTiles") return;
     briefSelection = null;
     $("jobBrief").close();
-    setMark(markKey, next, label, rowButton);
+    setMark(markKey, next, label, rowButton || button, job);
   });
   $("copyJobBrief").addEventListener("click", async () => {
     const selection = briefSelection;
@@ -16885,7 +16953,13 @@ function initJobBrief() {
     status.textContent = uiText("Checking the employer board…");
     const result = await greenhouseListing(selection.job);
     if (result.status === "missing") {
-      for (const row of jobPostings(selection.job)) removeHiringPosting(postingIdentity(row));
+      for (const row of jobPostings(selection.job)) {
+        const id = postingIdentity(row);
+        removeHiringPosting(id);
+        (state.closedPostings ||= new Set()).add(id);
+      }
+      render(false);
+      saveFoundJobs(true);
       scheduleHiringRefresh();
     }
     if (briefSelection !== selection) return;
@@ -17206,14 +17280,14 @@ function undoMark() {
   row?.scrollIntoView({ block: "nearest" });
   announce(`${label} restored.`);
 }
-function setMark(key, mark, label, button) {
+function setMark(key, mark, label, button, fromBrief) {
   const table = button?.closest("#mainResults, #reviewResults");
   const appliedBefore = new Map(appliedJobs), hiddenBefore = new Map(hiddenJobs);
   const kind = button?.dataset.mark || mark;
   const buttons = () => table ? [...table.querySelectorAll(`[data-mark-key][data-mark="${kind}"]`)] : [];
   const at = buttons().indexOf(button);
   const pageY = window.scrollY;
-  const job = table ? ((state.tables || {})[table.id]?.list || []).find(r => resultKey(r) === key) : null;
+  const job = fromBrief || (table ? ((state.tables || {})[table.id]?.list || []).find(r => resultKey(r) === key) : null);
   userWork.changed();
   unmark(key);
   for (const other of job?.alternatePostings || []) unmark(resultKey(other));
@@ -17481,6 +17555,8 @@ function renderTable(found, title, target, emptyText) {
   const clearName = CLEAR_LISTS[target];
   const list = clearName ? notCleared(clearName, found) : found;
   const clearedCount = found.length - list.length;
+  state.tables[target].count = list.length;
+  if (target === "mainResults") $("dsMain").textContent = list.length.toLocaleString();
   fillAppliedDetails(list);
   const isDone = isMarkedJob;
   const appliedCount = list.filter(r => markOf(r) === "applied").length;
@@ -17525,7 +17601,10 @@ function renderTable(found, title, target, emptyText) {
   const sideways = $(target).querySelector(".table-scroll")?.scrollLeft || 0;
   const note = RESULT_NOTES[target] || "";
   const extra = [TOUCH_ONLY.matches ? note.replace("(hover the Match % for points)", "(tap the Match % for points)") : note];
-  if (target === "mainResults" && state.newMain.size) extra.push(`${state.newMain.size} new this scan`);
+  if (target === "mainResults" && state.newMain.size) {
+    const fresh = list.filter(job => jobPostings(job).some(row => state.newMain.has(postingIdentity(row)))).length;
+    if (fresh) extra.push(`${fresh} new this scan`);
+  }
   if (appliedCount) extra.push(`${appliedCount} applied`);
   if (hiddenCount) extra.push(`${hiddenCount} hidden`);
   if (clearedCount) extra.push(`${clearedCount} cleared`);
@@ -17979,33 +18058,39 @@ const hiring = { jobs: new Map(), industries: new Set(), boards: 0, total: 0, li
 
 // Group the board's own labels. Selecting a sector also includes labels arriving later in the scan.
 const hiringSectors = [
-  ["Technology & telecom", /technolog|software|computer|internet|cyber|cloud|data (?:processing|infrastructure)|telecom|semiconductor|artificial intelligence|\b(?:it|ai|saas)\b/],
+  ["Technology & telecom", /information services|information security|network security|nanotech|data analytics|digital services|technolog|software|computer|internet|cyber|cloud|data (?:processing|infrastructure)|telecom|semiconductor|artificial intelligence|\b(?:it|ai|saas)\b/],
   ["Healthcare & life sciences", /health|medical|hospital|pharma|biotech|life sciences|clinical|dental|veterinar|mental care|nursing|therapeutic/],
   ["Finance & insurance", /financ|bank|insurance|investment|venture capital|private equity|fintech|credit|accounting|capital markets|lending|payments/],
-  ["Education & research", /educat|school|university|college|research|academic|training|e learning/],
-  ["Government & nonprofits", /government|public administration|non profit|nonprofit|charit|civic|social services|public policy|philanthrop|religious|international affairs/],
-  ["Retail & consumer goods", /retail|wholesale|consumer|e commerce|ecommerce|apparel|fashion|cosmetic|beauty|supermarket|furniture|shopping|luxury/],
+  ["Education & research", /libraries|e learning|educat|school|university|college|research|academic|training|e learning/],
+  ["Government & nonprofits", /law enforcement|public safety|political organization|legislative|government|public administration|non profit|nonprofit|charit|civic|social services|public policy|philanthrop|religious|international affairs/],
+  ["Retail & consumer goods", /sporting goods|jewelry|luxury|apparel|retail|wholesale|consumer|e commerce|ecommerce|apparel|fashion|cosmetic|beauty|supermarket|furniture|shopping|luxury/],
   ["Food, travel & hospitality", /food|beverage|restaurant|hospitality|hotel|tourism|travel|leisure|catering|wine|brewery/],
-  ["Manufacturing & engineering", /manufactur|engineer|industrial|automotive|aerospace|aviation|defense|machinery|electronics|chemical|plastics|metal|packaging|automation|robotics|textile|paper|mining equipment/],
-  ["Construction & real estate", /construction|real estate|architecture|property|building|civil engineering|facilities|housing/],
-  ["Energy & environment", /energy|oil|gas|utilit|renewable|environment|mining|solar|water|waste|power|sustainab|agricultur|farming|forestry/],
-  ["Transportation & logistics", /transport|logistic|supply chain|shipping|trucking|airline|rail|maritime|warehous|freight|delivery|postal/],
-  ["Media, arts & entertainment", /media|entertainment|broadcast|publishing|music|gaming|games|film|arts|sports|news|photography|animation|theater|theatre/],
-  ["Business & professional services", /consult|professional services|business|staffing|human resources|recruit|legal|law|marketing|advertis|public relations|outsourc|security|design|management|translation|customer service/],
+  ["Manufacturing & engineering", /chemicals|shipbuilding|railroad equipment|industrial automation|manufactur|engineer|industrial|automotive|aerospace|aviation|defense|machinery|electronics|chemical|plastics|metal|packaging|automation|robotics|textile|paper|mining equipment/],
+  ["Construction & real estate", /building materials|construction|real estate|architecture|property|building|civil engineering|facilities|housing/],
+  ["Energy & environment", /fisheries|ranching|renewable|energy|oil|gas|utilit|renewable|environment|mining|solar|water|waste|power|sustainab|agricultur|farming|forestry/],
+  ["Transportation & logistics", /package delivery|postal|transport|logistic|supply chain|shipping|trucking|airline|rail|maritime|warehous|freight|delivery|postal/],
+  ["Media, arts & entertainment", /performing arts|writing|newspapers|media|entertainment|broadcast|publishing|music|gaming|games|film|arts|sports|news|photography|animation|theater|theatre/],
+  ["Business & professional services", /market research|outsourcing|staffing|human resources|legal services|public relations|consult|professional services|business|staffing|human resources|recruit|legal|law|marketing|advertis|public relations|outsourc|security|design|management|translation|customer service/],
   ["Other industries", /./]
 ];
 function hiringIndustryName(value) {
   const name = typeof value === "string" ? value.trim().slice(0, 100) : "";
-  return !name || /^(unknown|unspecified|n\/a|not specified|other)$/i.test(name) ? "unknown" : name;
+  if (!name || /^(unknown|unspecified|n\/a|not specified|other)$/i.test(name)) return "unknown";
+  return name.replace(/\s*(?:&|\band\b)\s*/gi, " & ").replace(/\s+/g," ").trim()
+    .replace(/\p{L}+/gu, word => /^(IT|AI|HR|PR|SaaS)$/i.test(word) ? word.toUpperCase()
+      : word[0].toUpperCase() + word.slice(1).toLowerCase());
 }
 function hiringSector(name) {
   if (name === "unknown") return "Unknown";
   const label = termNorm(name);
+  if (/biotech|biopharma|diagnostic|clinical|medical|healthcare/.test(label)) return "Healthcare & life sciences";
+  if (/computer games|video games|gaming|entertainment|film|music|animation/.test(label)) return "Media, arts & entertainment";
   return hiringSectors.find(([, pattern]) => pattern.test(label))?.[0] || "Other industries";
 }
 function hiringIndustryMatch(job, selected) {
   if (!selected?.length) return true;
-  return selected.includes(job.industry) || selected.includes("sector:" + job.sector);
+  const name = job.sector ? job.industry : hiringIndustryName(job.industry);
+  return selected.includes(name) || selected.includes("sector:" + (job.sector || hiringSector(name)));
 }
 function hiringType(value) {
   const key = norm(value).replace(/ /g, "");
@@ -18161,7 +18246,13 @@ function restoreHiringCache() {
       request.onsuccess = () => {
         for (const {key, jobs, at} of request.result) {
           if (cache.fresh.has(key) || !hiring.enabled.has(key) || !(jobs instanceof Map)) continue;
-          for (const [id, job] of jobs) if (!webPostingUrl(job)) jobs.delete(id);
+          for (const [id, job] of jobs) {
+            if (!webPostingUrl(job)) jobs.delete(id);
+            else {
+              job.industry = hiringIndustryName(job.industry);
+              job.sector = hiringSector(job.industry);
+            }
+          }
           if (jobs.size) cache.warm = true;
           replaceHiringBoard(key, jobs);
           cache.latest = Math.max(cache.latest, at);
@@ -18174,8 +18265,15 @@ function restoreHiringCache() {
       };
     } catch { hiringCacheError(); }
   }
-  window.addEventListener("pagehide", flushHiringCache);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) flushHiringCache(); });
+  window.addEventListener("pagehide", () => {
+    flushHiringCache();
+    if (runController) saveFoundJobs(true);
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) return;
+    flushHiringCache();
+    if (runController) saveFoundJobs(true);
+  });
 }
 function scheduleHiringRefresh() {
   if (hiringCache.refresh) return;
@@ -18197,9 +18295,11 @@ function hiringBoard(src, jobs) {
   if (hiringCache.loading) hiringCache.fresh.add(key);
   const before = hiringSnapshots.get(key);
   const next = jobs.partial ? new Map(before) : new Map();
+  const refreshed = new Set();
   for (const job of jobs) {
     if (isIntermediary(job) || !webPostingUrl(job)) continue;
     const id = postingIdentity(job);
+    refreshed.add(id);
     if (job.isListed === false || job.closed || job.active === false ||
         /^(closed|expired|filled|inactive|unpublished)$/i.test(job.status || "")) {
       next.delete(id);
@@ -18213,6 +18313,8 @@ function hiringBoard(src, jobs) {
     const posted = Date.parse(/^\d{4}-\d\d-\d\d$/.test(date) ? date + "T00:00:00" : date);
     const row = {
       company, employer, title: job.title, location: postingLocations(job), url: applicationUrl(job),
+      ...(job.company !== company ? {rawCompany:job.company} : {}),
+      ...(job.secondaryLocations?.length ? {primaryLocation:job.location} : {}),
       posted, industry, sector: hiringSector(industry),
       type: hiringType(job.employmentType), work: ({ remote: "Remote", hybrid: "Hybrid", onsite: "Onsite" })[job.remote] || "Unknown"
     };
@@ -18220,6 +18322,13 @@ function hiringBoard(src, jobs) {
     next.set(id, old && Object.keys(row).every(k => Object.is(row[k],old[k])) ? old : row);
   }
   replaceHiringBoard(key, next);
+  if (state.closedPostings) {
+    for (const id of refreshed) {
+      if (hiring.jobs.has(id)) state.closedPostings.delete(id);
+      else state.closedPostings.add(id);
+    }
+    for (const id of before?.keys() || []) if (!hiring.jobs.has(id)) state.closedPostings.add(id);
+  }
   saveHiringBoard(key, next);
 }
 function hiringSince(period, now) {
@@ -18236,6 +18345,7 @@ function hiringReport(jobs, filters, now = Date.now(), previous, delta = 1) {
   const query = prepareTerm(title);
   const area = termNorm(place);
   const groups = previous?.groups || new Map();
+  const cityJobs = previous?.cityJobs || new Map();
   const counts = previous?.counts || new Map(), cityCounts = previous?.cityCounts || new Map();
   let withoutCity = previous?.withoutCity || 0;
   const add = (map, key) => {
@@ -18265,6 +18375,14 @@ function hiringReport(jobs, filters, now = Date.now(), previous, delta = 1) {
     for (const key of cities) {
       if (!hiringInArea(hiringCities.get(key).region, filters.nation)) continue;
       add(cityCounts, key);
+      if (delta > 0) {
+        if (!cityJobs.has(key)) cityJobs.set(key,new Set());
+        cityJobs.get(key).add(job);
+      } else {
+        const entries = cityJobs.get(key);
+        entries?.delete(job);
+        if (!entries?.size) cityJobs.delete(key);
+      }
       mappedCity = true;
     }
     if (!mappedCity) withoutCity += delta;
@@ -18281,7 +18399,7 @@ function hiringReport(jobs, filters, now = Date.now(), previous, delta = 1) {
     total += delta;
   }
   const rows = [...groups.values()].sort((a, b) => b.jobs.length - a.jobs.length || a.company.localeCompare(b.company));
-  return { rows, groups, total, undated, unmapped, counts, cityCounts, withoutCity };
+  return { rows, groups, total, undated, unmapped, counts, cityCounts, cityJobs, withoutCity };
 }
 
 // Apply only changes since the last render. Equal totals can hide a move
@@ -18746,7 +18864,7 @@ function hiringWaiting({ main, review }) {
     const industry = hiringIndustryName(job.industry);
     const date = jobDate(job);
     waiting.set(id, {
-      id, company, employer: employerNameKey(company) || company.toLowerCase(),
+      id: postingIdentity(job), company, employer: employerNameKey(company) || company.toLowerCase(),
       title: job.title, location, url: applicationUrl(job),
       posted: Date.parse(/^\d{4}-\d\d-\d\d$/.test(date) ? date + "T00:00:00" : date),
       industry, sector: hiringSector(industry), type: hiringType(job.employmentType),
@@ -18773,12 +18891,12 @@ const hiringMap = {
   x: 0, y: 0, frame: 0, layer: "region", fit: true
 };
 const miniMap = {
-  mini: true, useFocus: true, layer: "city", regions: new Map(), counts: new Map(),
+  mini: true, useFocus: true, layer: "city", regions: new Map(), counts: new Map(), countries: new Map(), pointers: new Map(),
   pulses: new Map(), frame: 0, fit: true
 };
 function countHiringPlace(job, delta) {
-  const {regions, cities} = hiringLocation(job.location);
-  for (const [keys,counts] of [[regions,miniMap.regions], [cities,miniMap.counts]]) {
+  const {regions, cities, countries} = hiringLocation(job.location);
+  for (const [keys,counts] of [[regions,miniMap.regions], [cities,miniMap.counts], [countries,miniMap.countries]]) {
     for (const key of keys) {
       const value = (counts.get(key) || 0) + delta;
       if (value) counts.set(key,value);
@@ -18794,31 +18912,37 @@ function drawMiniMap(now) {
   const m = miniMap, canvas = $("miniCanvas");
   m.frame = 0;
   if (!canvas.clientWidth || !canvas.clientHeight) return;
-  const settings = currentLocationSettings();
-  const nation = nationOf(settings.locationCountry);
-  const focusKey = JSON.stringify([nation,settings.regions,settings.metroPreset,settings.metroCities]);
-  if (m.focusKey !== focusKey) {
-    m.focusKey = focusKey;
-    m.ctx = canvas.getContext("2d");
-    m.visible = Object.keys(hiringGeography.regions).map(hiringShape);
-    m.focus = hiringCityFocus(settings, "all");
-    const regions = (settings.regions || []).map(code => nation + "/" + code);
-    m.focusRegions = m.focus.length ? [...new Set(m.focus.map(city => city.region))]
-      : regions.length ? regions : m.visible.filter(b => b.key.startsWith(nation + "/")).map(b => b.key);
-    const label = m.focus[0]?.name || (regions.length ? regions.map(hiringRegionName).join(", ")
-      : NATIONS[nation] ? settings.locationCountry : uiText("North America"));
-    $("miniTitle").textContent = uiText("Hiring heat map") + " · " + label;
-    m.fit = true;
-  }
-  const matches = key => !m.focusRegions.length || m.focusRegions.includes(key);
-  m.ranking = [...m.counts].filter(([key]) => matches(hiringCities.get(key).region)).sort((a,b) => b[1]-a[1]);
+  updateHiringFocus();
+  const camera = hiringMap;
+  const area = $("hiringNation").value;
+  const world = area === "world";
+  m.ctx = canvas.getContext("2d");
+  m.layer = camera.layer;
+  m.focus = camera.focus;
+  m.focusRegions = camera.focusRegions;
+  m.useFocus = camera.useFocus;
+  m.visible = Object.keys(world ? hiringWorld : hiringGeography.regions)
+    .filter(key => world || hiringInArea(key,area)).map(hiringShape);
+  const label = hiring.city || hiring.region;
+  const name = label ? hiringPlaceLabel(label) : camera.useFocus && camera.focus[0]?.name
+    || (camera.useFocus && camera.focusRegions.length === 1 ? hiringRegionName(camera.focusRegions[0]) : $("hiringNation").selectedOptions[0]?.textContent);
+  $("miniTitle").textContent = uiText("Hiring heat map") + " · " + name;
+  const filters = hiringFilters();
+  const filtered = filters.title || filters.place || filters.type || filters.work || filters.industry.length ||
+    filters.period !== "all" || $("hiringScope").value === "waiting";
+  const report = filtered ? ($("hiringScope").value === "waiting"
+    ? hiringReport(hiringWaiting(shownCandidates()).values(), filters) : hiringEmployerReport(filters)) : null;
+  m.regionCounts = report?.counts || (world ? m.countries : m.regions);
+  m.regionPeak = Math.max(1,...m.regionCounts.values());
+  const counts = m.layer === "city" ? report?.cityCounts || m.counts : m.regionCounts;
+  m.ranking = [...counts].filter(([key]) => hiringInArea(hiringCities.get(key)?.region || key,area))
+    .sort((a,b) => b[1]-a[1]);
   m.peak = m.ranking[0]?.[1] || 1;
-  m.regionPeak = Math.max(1,...m.regions.values());
-  const count = m.ranking.length;
-  $("miniStatus").textContent = hiringCache.loading ? uiText("Loading saved openings…")
-    : hiring.jobs.size ? uiText("Cities with openings") + " · " + count.toLocaleString(uiLocale())
-    : uiText(hiring.total ? "Waiting for employer boards…" : "Start a scan to see openings.");
   paintHiringMap(m,canvas,now);
+  const count = m.layer === "city" ? m.hits.length : m.ranking.length;
+  $("miniStatus").textContent = hiringCache.loading ? uiText("Loading saved openings…")
+    : hiring.jobs.size ? uiText(m.layer === "city" ? "Cities with openings" : world ? "Openings by country" : "Openings by region") + " · " + count.toLocaleString(uiLocale())
+    : uiText(hiring.total ? "Waiting for employer boards…" : "Start a scan to see openings.");
 }
 function hiringProgress(fmt) {
   if (hiringCache.failed) return uiText("Browser storage unavailable. This map lasts for this visit.");
@@ -18884,18 +19008,18 @@ function hiringCityFocus(settings, area) {
   return [...points];
 }
 function fitHiringMap(map) {
-  const city = !map.mini && hiringCities.get(hiring.city);
-  const points = city ? [city] : (map.mini || !hiring.region) && map.useFocus
+  const city = hiringCities.get(hiring.city);
+  const points = city ? [city] : !hiring.region && map.useFocus
     ? map.focus.filter(point => map.mini || hiringInArea(point.region, $("hiringNation").value)) : [];
   const targets = map.useFocus ? map.visible.filter(b => map.focusRegions.includes(b.key)) : [];
-  const boxes = !map.mini && hiring.region ? [hiringShape(hiring.region)] : targets.length ? targets : map.visible;
+  const boxes = hiring.region ? [hiringShape(hiring.region)] : targets.length ? targets : map.visible;
   const left = Math.min(...(points.length ? points.map(p => p.x) : boxes.map(b => b.left)));
   const right = Math.max(...(points.length ? points.map(p => p.x) : boxes.map(b => b.right)));
   const top = Math.min(...(points.length ? points.map(p => p.y) : boxes.map(b => b.top)));
   const bottom = Math.max(...(points.length ? points.map(p => p.y) : boxes.map(b => b.bottom)));
   map.x = (left + right) / 2;
   map.y = (top + bottom) / 2;
-  const padding = points.length ? (map.mini ? 17 : 22) : 0;
+  const padding = points.length ? 22 : 0;
   map.scale = Math.min(map.width / (right - left + padding), map.height / (bottom - top + padding)) * .9;
   map.fit = false;
 }
@@ -18910,7 +19034,7 @@ function drawHiringMap(now) {
 }
 function paintHiringMap(m, canvas, now) {
   m.frame = 0;
-  if (!m.visible || !canvas.clientWidth || !canvas.clientHeight) return;
+  if (!m.visible || !canvas.clientWidth || !canvas.clientHeight || (!m.mini && !m.report)) return;
   if (m.pulses.size && matchMedia("(prefers-reduced-motion: reduce)").matches) m.pulses.clear();
   const dpr = Math.min(devicePixelRatio || 1, 2);
   m.width = canvas.clientWidth;
@@ -18918,9 +19042,19 @@ function paintHiringMap(m, canvas, now) {
   if (canvas.width !== Math.round(m.width * dpr) || canvas.height !== Math.round(m.height * dpr)) {
     canvas.width = Math.round(m.width * dpr);
     canvas.height = Math.round(m.height * dpr);
-    m.fit = true;
   }
-  if (m.fit) fitHiringMap(m);
+  const camera = hiringMap;
+  const size = Math.min(m.width,m.height);
+  if (camera.fit || !camera.zoom) {
+    fitHiringMap(m);
+    camera.x = m.x;
+    camera.y = m.y;
+    camera.zoom = m.scale / size;
+    camera.fit = false;
+  }
+  m.x = camera.x;
+  m.y = camera.y;
+  m.scale = camera.zoom * size;
   if (!m.mini) renderVisiblePlaces(m);
   const style = getComputedStyle(canvas);
   const color = name => style.getPropertyValue("--" + name).trim();
@@ -18936,7 +19070,7 @@ function paintHiringMap(m, canvas, now) {
     const [x,y] = hiringPoint(shape.left, shape.top,m);
     if (!hiringWorld[shape.key] && (x > m.width || y > m.height || x + (shape.right-shape.left)*m.scale < 0 ||
         y + (shape.bottom-shape.top)*m.scale < 0)) continue;
-    const count = m.mini ? m.regions.get(shape.key) : m.regionCounts.get(shape.key);
+    const count = m.regionCounts.get(shape.key);
     const weight = Math.sqrt((count || 0) / m.regionPeak);
     ctx.fillStyle = m.palette.paper;
     ctx.fill(shape.path, "evenodd");
@@ -18971,7 +19105,7 @@ function paintHiringMap(m, canvas, now) {
       if (count === m.peak) ctx.fillStyle = m.palette.strong;
       ctx.arc(x,y,radius,0,Math.PI*2);
       ctx.fill();
-      if (!m.mini && key === hiring.city) {
+      if (key === hiring.city) {
         ctx.strokeStyle = m.palette.ink;
         ctx.lineWidth = 2;
         ctx.stroke();
@@ -19043,6 +19177,7 @@ function updateHiringFocus() {
   m.useFocus = true;
   m.fit = true;
   hiring.city = hiring.region = "";
+  m.openCity = "";
   updateHiringLayer("city");
 }
 function updateHiringLayer(layer) {
@@ -19064,19 +19199,121 @@ function renderVisiblePlaces(m) {
     return x >= 0 && x <= m.width && y >= 0 && y <= m.height;
   }) : m.allPlaces;
   m.peak = m.ranking[0]?.[1] || 0;
-  const selected = hiring.city || hiring.region, fmt = m.format;
-  $("hiringPeak").textContent = fmt(m.peak);
-  const tiles = $("hiringTiles");
-  const list = m.ranking.map(([key,count]) => {
-    const name = esc(hiringPlaceLabel(key));
-    return '<button type="button" data-hiring-place="' + esc(key) + '" aria-pressed="' + (selected === key)
-      + '" style="--share:' + Math.round(100 * count / m.peak) + '%"><span>' + name + '</span><b>' + fmt(count) + '</b></button>';
+  $("hiringPeak").textContent = m.format(m.peak);
+  renderPlaceList(m);
+  if (m.layer !== "city") return;
+  // Count each posting once even if it lists several cities in this window.
+  const visible = new Set();
+  for (const [key] of m.ranking) for (const job of m.cityJobs.get(key)) visible.add(job);
+  const rows = [];
+  for (const row of m.report.rows) {
+    const jobs = row.jobs.filter(job => visible.has(job));
+    if (jobs.length) rows.push({ ...row, jobs });
+  }
+  rows.sort((a,b) => b.jobs.length - a.jobs.length || a.company.localeCompare(b.company));
+  renderHiringCompanies(rows);
+}
+function readCityJob(row, button) {
+  const id = row.id || postingIdentity(row);
+  const candidates = RESULT_TARGETS.flatMap(key => state.tables?.[key]?.list || []);
+  const match = candidates.find(job => jobPostings(job).some(part => postingIdentity(part) === id));
+  const saved = match || [...state.main,...state.review,...(state.heldCandidates || []),
+    ...(state.previousCandidates?.main || []),...(state.previousCandidates?.review || [])]
+    .find(job => postingIdentity(job) === id);
+  const owner = hiringOwners.get(id);
+  const board = typeof owner === "string" ? owner : owner?.keys().next().value;
+  const [source, boardSlug] = (board || "").split("|");
+  const job = saved || {
+    ...row, source, boardSlug, company:row.rawCompany || row.company, companyName:row.company,
+    location:row.primaryLocation ?? row.location, posted:Number.isFinite(row.posted) ? new Date(row.posted).toISOString() : "",
+    remote:row.work === "Unknown" ? "unclear" : row.work.toLowerCase()
+  };
+  openJobBrief(job,button,"hiringTiles");
+  if (!job.body && boardSlug) loadCityDescription(briefSelection,source,boardSlug,id);
+}
+async function loadCityDescription(selection, source, slug, id) {
+  const job = selection.job;
+  const key = encodeURIComponent(slug);
+  const url = webPostingUrl(job);
+  const path = url.pathname.split("/").filter(Boolean);
+  const ref = path.at(-1);
+  const panel = $("jobBriefDescription");
+  panel.textContent = uiText("Loading job description…");
+  let body = "";
+  try {
+    if (source === "greenhouse" && /^greenhouse:\d+$/.test(id)) {
+      const data = await fetchJson("https://boards-api.greenhouse.io/v1/boards/" + key + "/jobs/" + id.slice(11));
+      body = words(data.content || "");
+    } else if (source === "smartrecruiters" && ref) {
+      const data = await fetchJson("https://api.smartrecruiters.com/v1/companies/" + key + "/postings/" + encodeURIComponent(ref));
+      const sections = data.jobAd?.sections || data;
+      body = words([sections.companyDescription,sections.jobDescription,sections.qualifications,sections.additionalInformation]
+        .map(section => section?.text || "").join(" "));
+    } else if (source === "lever" && /^[a-f0-9-]{36}$/i.test(ref)) {
+      const data = await fetchJson("https://api.lever.co/v0/postings/" + key + "/" + ref + "?mode=json");
+      body = words([data.descriptionPlain,data.descriptionBodyPlain,data.additionalPlain,
+        ...(data.lists || []).map(leverListText)].filter(Boolean).join(" "));
+    } else if (source === "ashby") {
+      const data = await fetchJson("https://api.ashbyhq.com/posting-api/job-board/" + key);
+      const item = data.jobs?.find(j => postingIdentity({url:j.applyUrl || j.jobUrl,title:j.title}) === id);
+      body = words(item?.descriptionPlain || item?.descriptionHtml || "");
+    }
+  } catch { /* Keep the posting link available if the board cannot supply a description. */ }
+  if (briefSelection !== selection) return;
+  if (body) selection.job = { ...job, body };
+  renderBriefDescription();
+}
+function cityOpenings(m,key) {
+  const jobs = m.cityJobs.get(key);
+  if (!jobs?.size) return "";
+  const ordered = [...jobs].sort((a,b) => (b.posted || 0) - (a.posted || 0)
+    || a.company.localeCompare(b.company) || a.title.localeCompare(b.title));
+  const rows = ordered.slice(0,m.jobLimit).map(job => {
+    const detail = [job.company];
+    if (job.work !== "Unknown") detail.push(uiText(job.work));
+    if (Number.isFinite(job.posted)) detail.push(m.date.format(job.posted));
+    const text = job.title + " · " + detail.join(" · ");
+    const index = m.readRows.push(job) - 1;
+    return `<li translate="no"><button type="button" data-city-read="${index}" title="${esc(text)}">
+      <strong>${esc(job.title)}</strong> · ${esc(detail.join(" · "))}</button></li>`;
   }).join("");
-  if (m.list !== list) {
-    const focused = document.activeElement?.dataset.hiringPlace;
-    tiles.innerHTML = list;
-    if (focused) [...tiles.querySelectorAll("button")].find(el => el.dataset.hiringPlace === focused)?.focus({preventScroll:true});
-    m.list = list;
+  const more = ordered.length > m.jobLimit
+    ? `<button type="button" data-more-city="${esc(key)}">${esc(uiText("Show more jobs"))}</button>` : "";
+  return `<ul class="city-jobs">${rows}</ul>${more}`;
+}
+function renderPlaceList(m) {
+  const tiles = $("hiringTiles");
+  m.readRows = [];
+  const selected = hiring.city || hiring.region;
+  const list = m.ranking.map(([key,count]) => {
+    const name = esc(hiringPlaceLabel(key)), id = esc(key);
+    const share = Math.round(100 * count / m.peak);
+    const city = m.layer === "city";
+    const open = m.openCity === key;
+    const number = `<b>${m.format(count)}</b>`;
+    const place = `<button type="button" data-hiring-place="${id}" aria-pressed="${selected === key}"
+      style="--share:${share}%"><span>${name}</span>${city ? "" : number}</button>`;
+    if (!city) return place;
+    return `<section class="city-item"><div class="city-heading">${place}
+      <button type="button" data-city-jobs="${id}" aria-expanded="${open}"
+        aria-label="${name} · ${m.format(count)} ${esc(uiText("Openings"))}">${number}<span aria-hidden="true">${open ? "▴" : "▾"}</span></button>
+      </div>${open ? cityOpenings(m,key) : ""}</section>`;
+  }).join("");
+  if (m.list === list && !m.scrollToCity) return;
+  const active = document.activeElement;
+  const attr = ["data-hiring-place","data-city-jobs","data-more-city","data-city-read"].find(name => active?.hasAttribute(name));
+  const top = tiles.scrollTop;
+  tiles.innerHTML = list;
+  tiles.scrollTop = top;
+  if (attr) {
+    const target = [...tiles.querySelectorAll("[" + attr + "]")].find(el => el.getAttribute(attr) === active.getAttribute(attr));
+    target?.focus({preventScroll:true});
+  }
+  m.list = list;
+  if (m.scrollToCity) {
+    const heading = tiles.querySelector('[data-city-jobs][aria-expanded="true"]');
+    if (heading) tiles.scrollTop += heading.getBoundingClientRect().top - tiles.getBoundingClientRect().top;
+    m.scrollToCity = false;
   }
 }
 function renderHiringMap(report, fmt, waiting) {
@@ -19086,6 +19323,8 @@ function renderHiringMap(report, fmt, waiting) {
   m.visible = Object.keys(world ? hiringWorld : hiringGeography.regions).filter(key => world || hiringInArea(key, area)).map(hiringShape);
   m.counts = byCity ? report.cityCounts : report.counts;
   m.regionCounts = report.counts;
+  m.cityJobs = report.cityJobs;
+  m.date = new Intl.DateTimeFormat(uiLocale(), {month:"short", day:"numeric", year:"numeric"});
   m.regionPeak = Math.max(1, ...report.counts.values());
   m.allPlaces = [...m.counts].sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   m.viewport = "";
@@ -19117,10 +19356,14 @@ function initHiringMap(redraw) {
   const select = key => {
     const city = hiringCities.get(key);
     hiring.city = city ? key : "";
+    m.openCity = hiring.city;
+    m.scrollToCity = Boolean(hiring.city);
+    m.jobLimit = 20;
     hiring.region = city?.region || key;
     m.fit = true;
     tip.hidden = true;
     redraw();
+    requestMiniMap();
   };
   const reset = () => { m.useFocus = false; select(""); };
   $("hiringFilters").addEventListener("reset", () => setTimeout(reset, 0));
@@ -19142,19 +19385,60 @@ function initHiringMap(redraw) {
     });
   }
   $("hiringTiles").addEventListener("click", event => {
+    const read = event.target.closest("[data-city-read]");
+    if (read) {
+      const row = m.readRows[Number(read.dataset.cityRead)];
+      if (row) readCityJob(row,read);
+      return;
+    }
+    const toggle = event.target.closest("[data-city-jobs]");
+    const more = event.target.closest("[data-more-city]");
+    if (toggle || more) {
+      if (toggle) {
+        const city = toggle.dataset.cityJobs;
+        m.openCity = m.openCity === city ? "" : city;
+        m.jobLimit = 20;
+      } else {
+        m.jobLimit += 20;
+      }
+      renderPlaceList(m);
+      if (toggle && m.openCity) {
+        const heading = $("hiringTiles").querySelector('[data-city-jobs][aria-expanded="true"]');
+        if (heading) $("hiringTiles").scrollTop += heading.getBoundingClientRect().top - $("hiringTiles").getBoundingClientRect().top;
+      }
+      return;
+    }
     const key = event.target.closest("[data-hiring-place]")?.dataset.hiringPlace;
     if (key) select(key === (hiring.city || hiring.region) ? "" : key);
   });
+  bindMapGestures(m,canvas,select,reset);
+  bindMapGestures(miniMap,$("miniCanvas"), key => {
+    setView("hiring");
+    select(key);
+    $("tabHiring").focus();
+  },reset);
+}
+function bindMapGestures(m,canvas,select,reset) {
+  const tip = $("hiringTip");
+  const refresh = () => {
+    hiringMap.x = m.x;
+    hiringMap.y = m.y;
+    hiringMap.zoom = m.scale / Math.min(m.width,m.height);
+    hiringMap.fit = false;
+    if (m.mini) requestMiniMap();
+    else requestHiringMap();
+  };
   const zoom = (factor, x = m.width/2, y = m.height/2) => {
+    if (!m.width || !m.height) return;
     const scale = Math.max(Math.min(m.width/1850,m.height/1500), Math.min(120, m.scale * factor));
     m.x += (x - m.width/2) * (1/m.scale - 1/scale);
     m.y += (y - m.height/2) * (1/m.scale - 1/scale);
     m.scale = scale;
     tip.hidden = true;
-    requestHiringMap();
+    refresh();
   };
-  $("hiringIn").addEventListener("click", () => zoom(1.6));
-  $("hiringOut").addEventListener("click", () => zoom(1/1.6));
+  if (!m.mini) $("hiringIn").addEventListener("click", () => zoom(1.6));
+  if (!m.mini) $("hiringOut").addEventListener("click", () => zoom(1/1.6));
   canvas.addEventListener("wheel", event => {
     event.preventDefault();
     zoom(event.deltaY < 0 ? 1.25 : .8, event.offsetX, event.offsetY);
@@ -19163,14 +19447,15 @@ function initHiringMap(redraw) {
     m.x -= dx / m.scale;
     m.y -= dy / m.scale;
     tip.hidden = true;
-    requestHiringMap();
+    refresh();
   };
   canvas.addEventListener("keydown", event => {
     const direction = { ArrowLeft:[60,0], ArrowRight:[-60,0], ArrowUp:[0,60], ArrowDown:[0,-60] }[event.key];
     if (direction) pan(...direction);
     else if (event.key === "+" || event.key === "=") zoom(1.6);
     else if (event.key === "-") zoom(1/1.6);
-    else if (event.key === "Escape") reset();
+    else if (event.key === "Escape") { reset(); requestMiniMap(); }
+    else if (event.key === "Enter" && m.mini) setView("hiring");
     else return;
     event.preventDefault();
   });
@@ -19199,7 +19484,7 @@ function initHiringMap(redraw) {
   canvas.addEventListener("pointermove", event => {
     const next = point(event), prev = m.pointers.get(event.pointerId);
     if (!prev) {
-      if (event.pointerType !== "mouse" || !m.visible) return;
+      if (m.mini || event.pointerType !== "mouse" || !m.visible) return;
       const key = hit(next.x,next.y);
       tip.hidden = !key;
       if (key) {
@@ -19224,20 +19509,29 @@ function initHiringMap(redraw) {
     if (!m.pointers.delete(event.pointerId) || m.drag) return;
     const key = hit(event.offsetX,event.offsetY);
     if (key) select(key);
+    else if (m.mini) setView("hiring");
   });
   canvas.addEventListener("lostpointercapture", event => m.pointers.delete(event.pointerId));
   canvas.addEventListener("pointerleave", () => { tip.hidden = true; });
 }
 
 const hiringSelection = new Set();
+let hiringSelectionChanged = false;
 function updateIndustryPicker() {
   const button = $("hiringIndustry");
   const label = hiringSelection.size ? uiText("Selected industries") + " · " + hiringSelection.size : uiText("All industries");
   button.title = [...hiringSelection].map(name => name.startsWith("sector:") ? uiText(name.slice(7)) : uiText(name)).join(", ");
   if (button.textContent !== label) button.textContent = label;
+  for (const id of ["searchIndustry", "configIndustry"]) {
+    const control = $(id);
+    control.title = button.title;
+    const text = uiText("Industry") + (hiringSelection.size ? " · " + hiringSelection.size : "");
+    if (control.textContent !== text) control.textContent = text;
+  }
   if (!$("industryDialog").open) return;
   const groups = $("industryGroups");
   const names = new Set([...hiring.industries, ...hiringSelection]);
+  for (const job of [...state.main,...state.review]) names.add(hiringIndustryName(job.industry));
   const sectors = new Map();
   for (const name of names) {
     if (name.startsWith("sector:") || name === "unknown") continue;
@@ -19256,7 +19550,7 @@ function updateIndustryPicker() {
       if (!children.length) return `<section>${checkbox("sector:" + sector, uiText(sector))}</section>`;
       return `<section><input type="checkbox" data-industry="sector:${esc(sector)}" aria-label="${esc(uiText(sector))}">
         <details data-sector="${esc(sector)}" ${open.has(sector) ? "open" : ""}>
-          <summary>${esc(uiText(sector))} · ${children.length}</summary>
+          <summary>${esc(uiText(sector))} <span></span></summary>
           ${children.map(name => checkbox(name, name, true)).join("")}
         </details></section>`;
     }).join("") + `<section>${checkbox("unknown", uiText("Unknown"))}</section>`;
@@ -19267,18 +19561,33 @@ function updateIndustryPicker() {
     const [parent, ...children] = section.querySelectorAll("input");
     parent.checked = hiringSelection.has(parent.dataset.industry);
     for (const child of children) child.checked = parent.checked || hiringSelection.has(child.dataset.industry);
-    parent.indeterminate = !parent.checked && children.some(child => child.checked);
+    const checked = children.filter(child => child.checked).length;
+    parent.indeterminate = !parent.checked && checked > 0;
+    const count = section.querySelector("summary span");
+    if (count) count.textContent = checked ? checked + "/" + children.length : String(children.length);
   }
 }
 function initIndustryPicker(redraw) {
   const dialog = $("industryDialog");
-  $("hiringIndustry").addEventListener("click", () => {
+  for (const id of ["hiringIndustry","searchIndustry","configIndustry"]) $(id).addEventListener("click", () => {
     dialog.showModal();
     updateIndustryPicker();
   });
   $("industryDone").addEventListener("click", () => dialog.close());
-  $("industryClear").addEventListener("click", () => { hiringSelection.clear(); redraw(); });
-  $("hiringFilters").addEventListener("reset", () => hiringSelection.clear());
+  const changed = () => {
+    hiringSelectionChanged = true;
+    saveCriteria({quiet:true});
+    const profile = profileById(activeProfileId);
+    if (profile?.id === profileLibrary.defaultId && profile?.name === STARTER_PROFILE.name) {
+      boardChecks.put("industry", {profile:profile.name, names:[...hiringSelection]});
+    }
+    updateIndustryPicker();
+    render(false);
+    redraw();
+  };
+  const clear = () => { hiringSelection.clear(); changed(); };
+  $("industryClear").addEventListener("click", clear);
+  $("hiringFilters").addEventListener("reset", clear);
   $("industryGroups").addEventListener("change", event => {
     const input = event.target;
     const [parent, ...children] = input.closest("section").querySelectorAll("input");
@@ -19297,7 +19606,7 @@ function initIndustryPicker(redraw) {
         else hiringSelection.delete(child.dataset.industry);
       }
     }
-    redraw();
+    changed();
   });
 }
 
@@ -19319,21 +19628,42 @@ function renderHiring(candidates) {
   $("hiringEmpty").hidden = Boolean(report.total);
   $("hiringEmpty").textContent = uiText(hiring.jobs.size ? "No openings match these filters."
     : hiring.total ? "No employer listings received yet." : "Start a scan to see which companies are hiring.");
-  $("hiringTable").hidden = !report.total;
-  $("hiringMore").hidden = report.rows.length <= hiring.limit;
 
+
+  renderHiringMap(report, fmt, waiting);
+  hiringMap.report = report;
+  hiringMap.reportDate = date;
+  if (hiringMap.layer !== "city") renderHiringCompanies(report.rows);
+}
+function renderHiringCompanies(rows) {
+  const m = hiringMap;
+  const fmt = m.format, date = m.reportDate;
   const active = document.activeElement;
   const companyFocus = active?.dataset.hiringCompany;
-  renderHiringMap(report, fmt, waiting);
+  $("hiringTable").hidden = !rows.length;
+  $("hiringMore").hidden = rows.length <= hiring.limit;
+  const summary = $("hiringLocal");
+  summary.hidden = !rows.length || m.layer !== "city";
+  if (!summary.hidden) {
+    const total = rows.reduce((sum,row) => sum + row.jobs.length,0);
+    const leading = rows.slice(0,5).reduce((sum,row) => sum + row.jobs.length,0);
+    const rate = new Intl.NumberFormat(uiLocale(), {style:"percent"}).format(leading / total);
+    const now = Date.now(), cutoff = hiringSince("today",now) - 6 * DAY_MS;
+    let recent = 0;
+    for (const row of rows) for (const job of row.jobs) if (job.posted >= cutoff && job.posted <= now) recent++;
+    summary.innerHTML = `<strong>${esc(uiText("In view"))} · ${fmt(total)} ${esc(uiText("Openings"))} · ${fmt(rows.length)} ${esc(uiText("Companies"))}</strong>
+      <span>${esc(uiText("Posted in the last 7 days"))} · ${fmt(recent)}</span>
+      <span>${esc(uiText("Share of the top 5 companies"))} · ${rate}</span>`;
+  }
   const pivot = $("hiringPivot").value;
   const columns = pivot === "work" ? hiringWork : pivot === "type" ? hiringTypes : [];
   const present = new Set();
-  for (const row of report.rows) for (const job of row.jobs) present.add(job[pivot]);
+  for (const row of rows) for (const job of row.jobs) present.add(job[pivot]);
   const shown = columns.filter(value => present.has(value));
   const header = ["Company", "Openings", ...shown];
   $("hiringHead").innerHTML = `<tr>${header.map((label, i) => `<th scope="col"${i > 1 ? ' class="n"' : ""}>${esc(uiText(label))}</th>`).join("")}</tr>`;
-  const peak = report.rows[0]?.jobs.length || 1;
-  $("hiringRows").innerHTML = report.rows.slice(0, hiring.limit).map(row => {
+  const peak = rows[0]?.jobs.length || 1;
+  $("hiringRows").innerHTML = rows.slice(0, hiring.limit).map(row => {
     const expanded = row.key === hiring.expanded;
     const slices = new Map();
     for (const job of row.jobs) slices.set(job[pivot], (slices.get(job[pivot]) || 0) + 1);
@@ -19361,12 +19691,7 @@ function initHiring() {
   initIndustryPicker(redraw);
   initHiringMap(redraw);
   new ResizeObserver(requestMiniMap).observe($("miniCanvas"));
-  $("miniMap").addEventListener("click", () => {
-    $("hiringPlace").value = "";
-    hiringMap.focusKey = "";
-    setView("hiring");
-    $("tabHiring").focus();
-  });
+  $("openMiniMap").addEventListener("click", () => setView("hiring"));
   $("hiringRows").addEventListener("click", event => {
     const key = event.target.closest("[data-hiring-company]")?.dataset.hiringCompany;
     if (key) { hiring.expanded = hiring.expanded === key ? "" : key; renderHiring(); }
@@ -19673,7 +19998,12 @@ function setView(view) {
   if (view === "config") updateConfigNavigation();
   if (view === "applied") renderAppliedLog();
   if (view === "hiring") renderHiring();
-  else hiring.report = null;
+  else {
+    hiring.report = null;
+    hiringMap.cityJobs = null;
+    hiringMap.report = null;
+    hiringMap.readRows = [];
+  }
   if (view === "search") requestMiniMap();
   if (view === "analytics") {
     renderDiagnostics();
@@ -21465,7 +21795,9 @@ function init() {
   populateCompFloorOptions();
   populateScanHourOptions();
   populateMetroOptions();
-  applyCriteria(loadSearchSettings());
+  const settings = loadSearchSettings();
+  const newProfile = !activeProfileId && !legacyNeedsProfile && !settingsStorageProblem;
+  applyCriteria(settings);
   Object.keys(DEFAULTS).forEach(id => $(id).addEventListener("change", () => saveCriteria()));
   Object.keys(RUN_DEFAULTS).forEach(id => $(id).addEventListener("change", () => {
     if (id === "connections") {
@@ -21617,6 +21949,14 @@ function init() {
   render();
   // Jobs found before the page closed come back once the saved records load; a search waits for them.
   foundJobsRestored = boardChecks.restorable.then(() => {
+    // Some file-based browser sessions retain IndexedDB but recreate localStorage.
+    const saved = boardChecks.get("industry");
+    if (newProfile && !hiringSelection.size && saved?.profile === STARTER_PROFILE.name &&
+        Array.isArray(saved.names) && !hiringSelectionChanged) {
+      for (const name of saved.names) if (typeof name === "string") hiringSelection.add(name);
+      updateIndustryPicker();
+      if (hiringSelection.size) saveCriteria({quiet:true});
+    }
     if (runController || state.main.length || state.review.length) return;
     const restored = restoreFoundJobs();
     render();
