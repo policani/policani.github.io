@@ -1715,7 +1715,7 @@
   .hiring-zoom { margin-left:auto; display:flex; gap:6px; }
   .hiring-zoom button { min-width:38px; font-size:1.1rem; }
   .hiring-zoom #hiringReset { font-size:.875rem; }
-  .hiring-map-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(230px,24%); gap:16px; }
+  .hiring-map-grid { display:grid; grid-template-columns:minmax(0,2fr) minmax(280px,1fr); gap:16px; }
   .hiring-map-surface { position:relative; min-width:0; border-radius:10px; overflow:hidden; background:var(--bg); }
   #hiringCanvas { display:block; width:100%; height:clamp(410px,60vh,680px); touch-action:none; cursor:grab; }
   #hiringCanvas:active { cursor:grabbing; }
@@ -1739,8 +1739,10 @@
   #hiringTiles .city-remote { flex:none; margin:0; font-size:.75rem; color:var(--muted); }
   #hiringTiles .city-jobs { list-style:none; padding:0 10px; margin:0; }
   #hiringTiles .city-jobs li { min-width:0; }
-  #hiringTiles .city-jobs button { display:block; width:100%; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; padding:7px 0; background:transparent; color:var(--muted); font-size:.8125rem; }
-  #hiringTiles .city-jobs strong { color:var(--accent-strong); }
+  #hiringTiles .city-jobs button { display:block; width:100%; padding:8px 0; background:transparent; color:var(--muted); font-size:.8125rem; line-height:1.45; overflow-wrap:anywhere; }
+  #hiringTiles .city-jobs strong { display:block; color:var(--accent-strong); font-size:.875rem; }
+  #hiringTiles .city-jobs span { display:block; }
+  #hiringTiles .city-jobs b { color:var(--ink); font-weight:600; }
   #hiringTiles .city-jobs button:hover strong { text-decoration:underline; }
   #hiringTiles .city-jobs li + li { border-top:1px solid var(--line); }
   #hiringTiles [data-more-city] { width:100%; color:var(--accent-strong); }
@@ -3005,7 +3007,7 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-29" translate="no">2026-12-29</time><span translate="no">.3</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-29" translate="no">2026-12-29</time><span translate="no">.4</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 <p class="mark-toast" id="markToast" hidden></p>
 
@@ -18412,9 +18414,30 @@ function restoreHiringCache() {
       tx.onabort = hiringCacheError;
       tx.oncomplete = () => {
         if (cache.failed) return;
-        // With no list saved yet, the map waits for every board rather than count up from 0.
-        cache.ready = cache.first.size > 0;
-        if (cache.ready) scheduleHiringRefresh();
+        if (cache.first.size) { cache.ready = true; scheduleHiringRefresh(); readBatch(); }
+        else foundJobsRestored.then(readFoundBoards);
+      };
+    } catch { hiringCacheError(); }
+  }
+  // No list saved yet: the boards behind Main Candidates and the Review Queue stand in for it.
+  function readFoundBoards() {
+    if (cache.failed) return;
+    const { main, review } = visibleCandidates(undefined, HELD_MAX_DAYS);
+    try {
+      const tx = cache.db.transaction("boards"), store = tx.objectStore("boards");
+      for (const job of [...main, ...review]) {
+        const key = job.boardSlug && boardKey({ platform: job.source, slug: job.boardSlug });
+        if (!key || cache.first.has(key) || !hiring.enabled.has(key)) continue;
+        cache.first.add(key);
+        store.get(key).onsuccess = found => take(found.target.result);
+      }
+      // With none, the map waits for every board rather than count up from 0.
+      if (!cache.first.size) { readBatch(); return; }
+      tx.onabort = hiringCacheError;
+      tx.oncomplete = () => {
+        if (cache.failed) return;
+        cache.ready = true;
+        scheduleHiringRefresh();
         readBatch();
       };
     } catch { hiringCacheError(); }
@@ -18724,6 +18747,8 @@ function buildHiringReport(cache, filters, now, jobs, previous, delta) {
     if (!step.done) { setTimeout(advance, 0); return; }
     cache.result = step.value;
     cache.earlier = null;
+    // The lists for a place just chosen show at once, even under the pointer.
+    if (!previous) hiringHold.actedAt = Date.now();
     renderHiring();
     requestMiniMap();
   };
@@ -19570,7 +19595,7 @@ function renderVisiblePlaces(m) {
     return x >= 0 && x <= m.width && y >= 0 && y <= m.height;
   }) : m.allPlaces;
   m.peak = m.ranking[0]?.[1] || 0;
-  $("hiringPeak").textContent = m.format(m.peak);
+  drawText("hiringPeak", m.format(m.peak));
   renderPlaceList(m);
   if (m.layer !== "city") return;
   // Count each posting once even if it lists several cities in this window.
@@ -19681,7 +19706,7 @@ function cityOpenings(m,key) {
     const text = job.title + " · " + detail.join(" · ");
     const index = m.readRows.push(job) - 1;
     return `<li translate="no"><button type="button" data-city-read="${index}" title="${esc(text)}">
-      <strong>${esc(job.title)}</strong> · ${esc(detail.join(" · "))}</button></li>`;
+      <strong>${esc(job.title)}</strong><span><b>${esc(job.company)}</b>${detail.slice(1).map(d => " · " + esc(d)).join("")}</span></button></li>`;
   }).join("");
   const more = ordered.length > m.jobLimit
     ? `<button type="button" data-more-city="${esc(key)}">${esc(uiText("Show more jobs"))}</button>` : "";
@@ -19689,6 +19714,7 @@ function cityOpenings(m,key) {
 }
 function renderPlaceList(m) {
   const tiles = $("hiringTiles");
+  if (hiringListHeld("hiringTiles")) return;
   m.readRows = [];
   const selected = hiring.city || hiring.region;
   const list = m.ranking.map(([key,count]) => {
@@ -19742,11 +19768,12 @@ function renderHiringMap(report, fmt, waiting, settings) {
   const selected = hiring.city || hiring.region;
   const clear = $("hiringRegion");
   clear.hidden = !selected;
-  if (selected) clear.textContent = uiText("Clear location") + " · " + hiringPlaceLabel(selected);
-  $("hiringRankingTitle").textContent = uiText(world ? "Openings by country" : byCity ? "Openings by city" : "Openings by region");
-  $("hiringMapInfo").textContent = uiText(world ? "Openings without a mapped country" : byCity ? "Openings without a mapped city" : "Openings without a mapped region")
-    + " · " + fmt(byCity ? report.withoutCity : report.unmapped);
-  if (m.waiting && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (selected) drawText("hiringRegion", uiText("Clear location") + " · " + hiringPlaceLabel(selected));
+  drawText("hiringRankingTitle", uiText(world ? "Openings by country" : byCity ? "Openings by city" : "Openings by region"));
+  drawText("hiringMapInfo", uiText(world ? "Openings without a mapped country" : byCity ? "Openings without a mapped city" : "Openings without a mapped region")
+    + " · " + fmt(byCity ? report.withoutCity : report.unmapped));
+  // Saved jobs on their way back are not new, so nothing pulses until they are all in.
+  if (m.waiting && !hiringCache.loading && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     for (const [id,job] of waiting) {
       if (m.waiting.has(id)) continue;
       const { cities, regions, countries } = hiringLocation(job.location);
@@ -19932,7 +19959,7 @@ function updateIndustryPicker() {
   const names = [...hiringSelection].map(name => name.startsWith("sector:") ? uiText(name.slice(7)) : uiText(name)).join(", ");
   for (const id of ["searchIndustry", "configIndustry", "hiringIndustry"]) {
     const control = $(id);
-    control.title = names;
+    if (control.title !== names) control.title = names;
     const text = uiText("Industry") + (hiringSelection.size ? " · " + hiringSelection.size : "");
     if (control.textContent !== text) control.textContent = text;
   }
@@ -20017,6 +20044,29 @@ function initIndustryPicker(redraw) {
   });
 }
 
+// A scan or a page load redraws this view every second. Writing the same content again would flicker
+// and swallow a click in progress, so only what changed is written.
+const drawnHtml = new WeakMap();
+function drawText(id, text) { if ($(id).textContent !== text) $(id).textContent = text; }
+function drawHtml(id, html) {
+  const el = $(id);
+  if (drawnHtml.get(el) === html && el.firstChild) return;
+  drawnHtml.set(el, html);
+  el.innerHTML = html;
+}
+// A list under the pointer waits for its update, so a row never moves out from under a click. It
+// catches up when the pointer leaves, after LIST_HOLD_MS, or at once after your own click or key.
+const LIST_HOLD_MS = 10000;
+const hiringHold = { actedAt: 0, since: new Map(), stale: false };
+function hiringListHeld(id) {
+  const el = $(id), now = Date.now(), since = hiringHold.since;
+  const held = el.childElementCount > 0 && !el.hidden && now - hiringHold.actedAt > 1500 && (el.matches(":active") ||
+    (el.matches(":hover") && now - (since.get(id) ?? now) < LIST_HOLD_MS));
+  if (!held) { since.delete(id); return false; }
+  if (!since.has(id)) since.set(id, now);
+  hiringHold.stale = true;
+  return true;
+}
 function renderHiring(candidates) {
   if ($("hiringView").hidden) return;
   updateIndustryPicker();
@@ -20031,14 +20081,20 @@ function renderHiring(candidates) {
   const pending = !showWaiting && !employerReport;
   const info = hiringSettingsText();
   if ($("hiringSettings").textContent !== info && $("hiringSettings").textContent !== uiText(info)) $("hiringSettings").textContent = info;
-  view.setAttribute("aria-busy", String(pending));
-  $("hiringMapGrid").inert = pending;
+  if (view.getAttribute("aria-busy") !== String(pending)) view.setAttribute("aria-busy", String(pending));
+  // Once a map is up it stays up, and stays usable, while new counts are worked out.
+  if (pending && hiringMap.report) {
+    drawText("hiringCoverage", uiText(loading ? "Loading saved openings…" : "Updating openings…"));
+    return;
+  }
+  if ($("hiringMapGrid").inert !== pending) $("hiringMapGrid").inert = pending;
   if (pending) {
-    $("hiringTotal").textContent = $("hiringCompanies").textContent = "–";
-    $("hiringCoverage").textContent = uiText(loading ? "Loading saved openings…" : "Updating openings…");
+    drawText("hiringTotal", "–");
+    drawText("hiringCompanies", "–");
+    drawText("hiringCoverage", uiText(loading ? "Loading saved openings…" : "Updating openings…"));
     $("hiringEmpty").hidden = $("hiringLocal").hidden = $("hiringTable").hidden = true;
     $("hiringTiles").replaceChildren();
-    $("hiringMapInfo").textContent = "";
+    drawText("hiringMapInfo", "");
     $("hiringTip").hidden = true;
     hiringMap.report = null;
     hiringMap.list = "";
@@ -20047,16 +20103,16 @@ function renderHiring(candidates) {
   const waiting = hiringWaiting(candidates || shownCandidates());
   const report = showWaiting ? hiringReport(waiting.values(), filters) : employerReport;
   const fmt = new Intl.NumberFormat(uiLocale()).format;
-  $("hiringTotal").textContent = fmt(report.total);
-  $("hiringCompanies").textContent = fmt(report.rows.length);
+  drawText("hiringTotal", fmt(report.total));
+  drawText("hiringCompanies", fmt(report.rows.length));
   const coverage = hiringProgress(fmt);
   const undated = report.undated ? `${uiText("No posting date")} · ${fmt(report.undated)}` : "";
   const awaiting = report.awaiting ? `${uiText("Waiting for a scan with these settings")} · ${fmt(report.awaiting)}` : "";
   const updating = !showWaiting && filters.profile && hiringFit.rest ? uiText("Updating openings…") : "";
-  $("hiringCoverage").textContent = [updating, awaiting, undated, coverage].filter(Boolean).join("  |  ");
+  drawText("hiringCoverage", [updating, awaiting, undated, coverage].filter(Boolean).join("  |  "));
   $("hiringEmpty").hidden = Boolean(report.total);
-  $("hiringEmpty").textContent = uiText(hiring.jobs.size ? "No openings fit your settings yet."
-    : hiring.total ? "No employer listings received yet." : "Start a scan to see which companies are hiring.");
+  drawText("hiringEmpty", uiText(hiring.jobs.size ? "No openings fit your settings yet."
+    : hiring.total ? "No employer listings received yet." : "Start a scan to see which companies are hiring."));
   renderHiringMap(report, fmt, waiting, filters.profile?.settings);
   hiringMap.report = report;
   if (hiringMap.layer !== "city") renderHiringCompanies(report.rows);
@@ -20064,6 +20120,7 @@ function renderHiring(candidates) {
 function renderHiringCompanies(rows) {
   const m = hiringMap;
   const fmt = m.format;
+  if (hiringListHeld("hiringTable")) return;
   $("hiringTable").hidden = !rows.length;
   $("hiringMore").hidden = rows.length <= hiring.limit;
   const summary = $("hiringLocal");
@@ -20075,9 +20132,9 @@ function renderHiringCompanies(rows) {
     const now = Date.now(), cutoff = new Date(now).setHours(0, 0, 0, 0) - 6 * DAY_MS;
     let recent = 0;
     for (const row of rows) for (const job of row.jobs) if (job.posted >= cutoff && job.posted <= now) recent++;
-    summary.innerHTML = `<strong>${esc(uiText("In view"))} · ${fmt(total)} ${esc(uiText("Openings"))} · ${fmt(rows.length)} ${esc(uiText("Companies"))}</strong>
+    drawHtml("hiringLocal", `<strong>${esc(uiText("In view"))} · ${fmt(total)} ${esc(uiText("Openings"))} · ${fmt(rows.length)} ${esc(uiText("Companies"))}</strong>
       <span>${esc(uiText("Posted in the last 7 days"))} · ${fmt(recent)}</span>
-      <span>${esc(uiText("Share of the top 5 companies"))} · ${rate}</span>`;
+      <span>${esc(uiText("Share of the top 5 companies"))} · ${rate}</span>`);
   }
   const pivot = $("hiringPivot").value;
   const columns = pivot === "work" ? hiringWork : pivot === "type" ? hiringTypes : [];
@@ -20085,7 +20142,7 @@ function renderHiringCompanies(rows) {
   for (const row of rows) for (const job of row.jobs) present.add(job[pivot]);
   const shown = columns.filter(value => present.has(value));
   const header = ["Company", "Openings", ...shown];
-  $("hiringHead").innerHTML = `<tr>${header.map((label, i) => `<th scope="col"${i > 1 ? ' class="n"' : ""}>${esc(uiText(label))}</th>`).join("")}</tr>`;
+  drawHtml("hiringHead", `<tr>${header.map((label, i) => `<th scope="col"${i > 1 ? ' class="n"' : ""}>${esc(uiText(label))}</th>`).join("")}</tr>`);
   const peak = rows[0]?.jobs.length || 1;
   const html = rows.slice(0, hiring.limit).map(row => {
     const expanded = row.key === hiring.expanded;
@@ -20133,6 +20190,12 @@ function initHiring() {
     requestMiniMap();
   };
   $("hiringPivot").addEventListener("change", redraw);
+  for (const type of ["click", "change", "keydown"]) $("hiringView").addEventListener(type, () => { hiringHold.actedAt = Date.now(); }, true);
+  for (const id of ["hiringTiles", "hiringTable"]) $(id).addEventListener("pointerleave", () => {
+    if (!hiringHold.stale) return;
+    hiringHold.stale = false;
+    renderHiring();
+  });
   initIndustryPicker(redraw);
   initHiringMap(redraw);
   new ResizeObserver(requestMiniMap).observe($("miniCanvas"));
@@ -21522,6 +21585,8 @@ async function startSearch(mode) {
     return;
   }
   if (mode === "start-continuous") continuousSearch = true;
+  const shownView = () => VIEWS.find(([, , id]) => !$(id).hidden)?.[0];
+  const startedFrom = shownView();
   runStarting = true;
   setRunButtons(true, "starting");
   await nextPaint();
@@ -21539,8 +21604,11 @@ async function startSearch(mode) {
   }
   if (!scheduled) {
     rememberScanOn(true);
-    setView("search");
-    announce("Search view. Search started.");
+    // Getting ready takes a few seconds on opening. A view opened meanwhile stays open.
+    if (shownView() === startedFrom) {
+      setView("search");
+      announce("Search view. Search started.");
+    }
   }
   lastSearchStartedAt = Date.now();
   try {
