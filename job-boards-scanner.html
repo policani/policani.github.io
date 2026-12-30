@@ -3139,7 +3139,7 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-30" translate="no">2026-12-30</time><span translate="no">.10</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-30" translate="no">2026-12-30</time><span translate="no">.11</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 <p class="mark-toast" id="markToast" hidden></p>
 
@@ -12469,7 +12469,7 @@ function saveCriteria({ quiet = false } = {}) {
       const settings = profileSnapshot(data);
       const entries = profileLibrary.entries.map(profile =>
         profile.id === activeProfileId ? { ...profile, settings } : profile);
-      writeProfileLibrary({ ...profileLibrary, entries });
+      writeProfileLibrary({ ...profileLibrary, defaultId: activeProfileId, entries });
     } else {
       writeLegacyCriteria(data);
     }
@@ -22841,6 +22841,16 @@ async function canLoadProfile(importing = false) {
   return true;
 }
 function loadProfile(profile, message = `${profile.name} loaded. The next scan refreshes results.`) {
+  // Save the selection before applying settings or displaying the new profile.
+  if (profileLibrary.defaultId !== profile.id) {
+    try {
+      writeProfileLibrary({ ...profileLibrary, defaultId: profile.id });
+    } catch (e) {
+      $("profileSelect").value = activeProfileId;
+      profileStatus("Profile could not be loaded. " + (e?.message || e));
+      return;
+    }
+  }
   activeProfileId = profile.id;
   profileNameMode = null;
   cancelPendingSave();
@@ -22855,13 +22865,6 @@ function loadProfile(profile, message = `${profile.name} loaded. The next scan r
   renderProfileControls();
   setStatus("");
   profileStatus(message);
-  // The active profile is the one that opens next time (Marco, 2026-12-30).
-  if (profileLibrary.defaultId === profile.id) return;
-  try {
-    writeProfileLibrary({ ...profileLibrary, defaultId: profile.id });
-  } catch (e) {
-    setStatus("Settings could not be saved in this browser: " + (e?.message || e), { sticky: true });
-  }
 }
 function hasProfileName(name, exceptId) {
   return profileLibrary.entries.some(profile => profile.id !== exceptId && profile.name.toLowerCase() === name.toLowerCase());
@@ -22916,12 +22919,13 @@ function backupFileName() {
 function backupData() {
   const current = { id: "current", name: PERSONAL_PROFILE_NAME || "My search", settings: profileSnapshot() };
   const entries = activeProfileId ? profileLibrary.entries : [current];
-  const defaultId = activeProfileId ? profileLibrary.defaultId : current.id;
+  const selectedId = activeProfileId || current.id;
   return {
     kind: BACKUP_KIND,
     version: 1,
     savedAt: new Date().toISOString(),
-    defaultId,
+    activeProfileId: selectedId,
+    defaultId: selectedId,
     entries,
     done: { applied: Object.fromEntries(appliedJobs), hidden: Object.fromEntries(hiddenJobs), hide: { ...hideDone } }
   };
@@ -22989,7 +22993,20 @@ function readBackup(text) {
     : Object.fromEntries(Object.entries(obj(done.marks)).map(([key, at]) => [key, { at: Number(at) || 0 }]));
   const hidden = obj(done.hidden);
   if (!entries.length && !Object.keys(applied).length && !Object.keys(hidden).length) throw new Error("empty backup");
-  return { entries, defaultId: data.defaultId, applied, hidden, hide: done.hide === true ? true : obj(done.hide) };
+  return { entries, activeProfileId: data.activeProfileId, defaultId: data.defaultId,
+    applied, hidden, hide: done.hide === true ? true : obj(done.hide) };
+}
+function backupProfileToOpen(backup) {
+  const { entries } = backup;
+  const byId = id => id == null || id === "" ? undefined : entries.find(entry => entry.id === id);
+  const active = byId(backup.activeProfileId);
+  if (active) return active;
+  // Older backups could name the empty starter as the default while another search was active.
+  const fallback = byId(backup.defaultId);
+  const hasTitles = ({ settings }) => [settings.titleStrong, settings.titleModerate]
+    .some(value => String(value ?? "").trim());
+  if (fallback && (fallback.name !== STARTER_PROFILE.name || hasTitles(fallback))) return fallback;
+  return entries.find(hasTitles) || fallback || entries[0];
 }
 async function openBackupFile() {
   if (window.showOpenFilePicker) {
@@ -23037,9 +23054,8 @@ function importBackup(backup) {
     return name;
   };
   const added = [];
-  // The profile to switch to: the one active when the backup was saved, or else the file's first.
+  const selected = backupProfileToOpen(backup);
   let openId = null;
-  const opens = (entry, id) => { if (!openId || entry.id === backup.defaultId) openId = id; };
   for (const entry of backup.entries) {
     const base = entry.name.trim();
     const original = base.slice(0, 80).toLowerCase();
@@ -23053,14 +23069,14 @@ function importBackup(backup) {
       return sameName && JSON.stringify(p.settings) === serialized;
     });
     if (twin) {
-      opens(entry, twin.id);
+      if (entry === selected) openId = twin.id;
       continue;
     }
     const profile = { id: newProfileId(), name: uniqueName(entry.name), settings };
     // An example copy stays linked to its example unless this browser already has one.
     if (typeof entry.template === "string" && !existing.concat(added).some(p => p.template === entry.template)) profile.template = entry.template;
     added.push(profile);
-    opens(entry, profile.id);
+    if (entry === selected) openId = profile.id;
   }
   const keepsEarlier = !activeProfileId && added.length > 0;
   try {
