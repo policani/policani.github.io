@@ -2763,7 +2763,7 @@
     <section class="dash" id="scanDash" aria-label="Scan dashboard">
       <div class="dash-card dash-flow-card">
         <div class="dash-head">
-          <h3>This scan: every posting it reads, and where it stops</h3>
+          <h3>Every posting read, and where it stops</h3>
           <span class="dash-count" id="dNowPace"></span>
           <details class="flow-help">
             <summary aria-label="About the scan animation">?</summary>
@@ -2779,7 +2779,7 @@
         <div class="dash-stream" id="dStream">
           <canvas class="dash-flow" id="dFlow" aria-hidden="true"></canvas>
           <div class="ds-hud ds-l"><span class="k">Postings read</span><b id="dsRead" translate="no">0</b><span class="wide" id="dsNow" hidden><span class="sep">&middot;</span> <span class="k">Checking now</span> <b id="dsNowName" translate="no"></b></span></div>
-          <div class="ds-hud ds-r"><span class="k">Main candidates</span><b id="dsMain" translate="no">0</b></div>
+          <div class="ds-hud ds-r"><span class="k">Main candidates</span><b id="dsMain" translate="no">–</b></div>
           <div id="dStreamSrc"></div>
           <div id="dStreamLabs"></div>
         </div>
@@ -2825,8 +2825,8 @@
   <p id="hiringSettings"></p>
   <section class="dash-card">
     <div class="hiring-stats" role="status">
-      <span><strong id="hiringTotal">0</strong> Openings</span>
-      <span><strong id="hiringCompanies">0</strong> Companies</span>
+      <span><strong id="hiringTotal">–</strong> Openings</span>
+      <span><strong id="hiringCompanies">–</strong> Companies</span>
       <span id="hiringCoverage"></span>
     </div>
     <div id="hiringMap">
@@ -2865,7 +2865,7 @@
       <p class="hiring-map-note" translate="no">Natural Earth · <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p>
     </div>
     <button type="button" id="hiringRegion" class="secondary" hidden></button>
-    <p id="hiringEmpty">Start a scan to see which companies are hiring.</p>
+    <p id="hiringEmpty" hidden>Start a scan to see which companies are hiring.</p>
     <p id="hiringLocal" hidden></p>
     <div class="hiring-table" id="hiringTable" hidden>
       <div class="hiring-table-head">
@@ -3005,7 +3005,7 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-29" translate="no">2026-12-29</time><span translate="no">.2</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-29" translate="no">2026-12-29</time><span translate="no">.3</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 <p class="mark-toast" id="markToast" hidden></p>
 
@@ -3015,6 +3015,9 @@ const UI_STRINGS = [
   ["Search", "Recherche", "Búsqueda"],
   ["Analytics", "Analyses", "Análisis"],
   ["Top hiring companies", "Entreprises qui recrutent le plus", "Empresas que más contratan"],
+  ["Saved openings", "Offres enregistrées", "Vacantes guardadas"],
+  ["Employer boards with openings", "Sites employeurs avec des offres", "Portales de empresas con vacantes"],
+  ["Loading saved jobs…", "Chargement des offres enregistrées…", "Cargando empleos guardados…"],
   ["Loading saved openings…", "Chargement des offres enregistrées…", "Cargando vacantes guardadas…"],
   ["Cities with openings", "Villes avec des offres", "Ciudades con vacantes"],
   ["Waiting for employer boards…", "En attente des sites employeurs…", "Esperando a los portales de empleo…"],
@@ -3553,7 +3556,7 @@ UI_STRINGS.push(
   // Search view: dashboard
   ["Scan dashboard", "Tableau de bord de l'analyse", "Panel del escaneo"],
   ["Run progress", "Progression", "Progreso"],
-  ["This scan: every posting it reads, and where it stops", "Cette analyse : chaque offre lue, et où elle s'arrête", "Este escaneo: cada oferta que lee y dónde se detiene"],
+  ["Every posting read, and where it stops", "Chaque offre lue, et où elle s'arrête", "Cada oferta leída y dónde se detiene"],
   ["Blue", "Les points bleus", "Los puntos azules"],
   ["Teal", "Les points turquoise", "Los puntos turquesa"],
   ["Cream", "Les points crème", "Los puntos crema"],
@@ -3671,7 +3674,7 @@ UI_STRINGS.push(
   ["about {0} left", "environ {0} restant", "faltan unos {0}"],
   ["steady pace, below the rate the site refused", "rythme régulier, sous le débit refusé par le site", "ritmo estable, por debajo del que rechazó el sitio"],
   ["the site allows {0} at a time", "le site en accepte {0} à la fois", "el sitio permite {0} a la vez"],
-  ["{#0} postings read. {#1} were posted before your date range, {#2} scored below Review, {#3} hit a hard stop, {#4} were below your salary minimum, {#5} were outside your location, {#6} were over your Travel limit. {#7} Main candidates and {#8} for Review this scan.", "{0} offres lues. {1} publiées avant votre période, {2} sous le score À revoir, {3} écartées par un critère éliminatoire, {4} sous votre salaire minimum, {5} hors de votre lieu, {6} au-delà de votre limite de déplacements. {7} candidats principaux et {8} à revoir dans cette analyse.", "{0} ofertas leídas. {1} publicadas antes de tu periodo, {2} por debajo de la puntuación de Revisión, {3} descartadas por un criterio eliminatorio, {4} por debajo de tu salario mínimo, {5} fuera de tu ubicación, {6} por encima de tu límite de viajes. {7} candidatos principales y {8} para revisar en este escaneo."],
+  ["{#0} postings read. {#1} were posted before your date range, {#2} scored below Review, {#3} hit a hard stop, {#4} were below your salary minimum, {#5} were outside your location, {#6} were over your Travel limit. {#7} Main candidates and {#8} for Review.", "{0} offres lues. {1} publiées avant votre période, {2} sous le score À revoir, {3} écartées par un critère éliminatoire, {4} sous votre salaire minimum, {5} hors de votre lieu, {6} au-delà de votre limite de déplacements. {7} candidats principaux et {8} à revoir.", "{0} ofertas leídas. {1} publicadas antes de tu periodo, {2} por debajo de la puntuación de Revisión, {3} descartadas por un criterio eliminatorio, {4} por debajo de tu salario mínimo, {5} fuera de tu ubicación, {6} por encima de tu límite de viajes. {7} candidatos principales y {8} para revisar."],
   ["{#0} boards not checked {1}", "{0} sites non vérifiés {1}", "{0} portales sin revisar {1}"],
   ["{#0} boards left", "{0} sites restants", "faltan {0} portales"],
   ["Starting up", "Démarrage", "Iniciando"],
@@ -5020,10 +5023,11 @@ const boardChecks = (() => {
       open.onupgradeneeded = () => open.result.createObjectStore("kv");
       db = await request(open);
       const store = db.transaction("kv").objectStore("kv");
-      const [record, roll, found, passes, industry] = await Promise.all(["checks", "roll", "found", "passes", "industry"].map(key => request(store.get(key))));
+      const [record, roll, found, passes, industry, tallies] = await Promise.all(["checks", "roll", "found", "passes", "industry", "tallies"].map(key => request(store.get(key))));
       stored.found = found;
       stored.industry = industry;
       stored.passes = passes;
+      stored.tallies = tallies;
       if (roll?.from instanceof Map) for (const [platform, key] of roll.from) if (!rollFrom.has(platform)) rollFrom.set(platform, key);
       if (record?.checks instanceof Map) {
         const keep = Date.now() - BOARD_CHECKS_KEEP_MS;
@@ -14577,6 +14581,46 @@ function employerLookup(sources, criteria) {
   return find;
 }
 // The check that screened a job out (its stop), and the scan counter it adds to.
+// What each board's latest check found. Search adds these up, so its counts stay in place from one
+// scan to the next and move only by what changed (Marco, 2026-12-29). They are saved with the found jobs.
+const TALLY_FIELDS = ["fetched", "stale", "analyzed", "dropHard", "dropPlace", "dropPay", "dropTravel", "dropScore", "main", "review"];
+const boardTally = { boards: new Map(), sum: Object.fromEntries(TALLY_FIELDS.map(f => [f, 0])), platforms: new Map() };
+function setBoardTally(key, next) {
+  const before = boardTally.boards.get(key);
+  TALLY_FIELDS.forEach((f, i) => { boardTally.sum[f] += (next?.[i] || 0) - (before?.[i] || 0); });
+  const platform = key.slice(0, key.indexOf("|"));
+  const read = (boardTally.platforms.get(platform) || 0) + (next?.[0] || 0) - (before?.[0] || 0);
+  if (read) boardTally.platforms.set(platform, read);
+  else boardTally.platforms.delete(platform);
+  if (next) boardTally.boards.set(key, next);
+  else boardTally.boards.delete(key);
+}
+// A board that could not be read keeps its last result.
+function tallyBoard(src, result) {
+  const run = result.sourceRun;
+  if (run?.status !== "ok") return;
+  const drops = {};
+  for (const q of result.suppressed) { const f = DROP_STATS[q.stop] || "dropHard"; drops[f] = (drops[f] || 0) + 1; }
+  setBoardTally(boardKey(src), TALLY_FIELDS.map(f => (f in run ? run[f] : drops[f]) || 0));
+}
+function keepTallies(sources) {
+  const enabled = new Set(sources.map(boardKey));
+  for (const key of [...boardTally.boards.keys()]) if (!enabled.has(key)) setBoardTally(key, null);
+}
+function saveTallies() {
+  if (!boardTally.boards.size) return;
+  const width = TALLY_FIELDS.length, counts = new Uint32Array(boardTally.boards.size * width);
+  let i = 0;
+  for (const row of boardTally.boards.values()) { counts.set(row, i); i += width; }
+  boardChecks.put("tallies", { fields: TALLY_FIELDS.join(), keys: [...boardTally.boards.keys()], counts });
+}
+function restoreTallies() {
+  const saved = boardChecks.get("tallies"), width = TALLY_FIELDS.length;
+  if (saved?.fields !== TALLY_FIELDS.join() || !Array.isArray(saved.keys) || saved.counts?.length !== saved.keys.length * width) return;
+  saved.keys.forEach((key, i) => {
+    if (typeof key === "string" && !boardTally.boards.has(key)) setBoardTally(key, Array.from(saved.counts.subarray(i * width, (i + 1) * width)));
+  });
+}
 const DROP_STATS = { hard: "dropHard", place: "dropPlace", pay: "dropPay", travel: "dropTravel", score: "dropScore" };
 // The scan flow's one-word labels (when the full ones don't fit) and its short counts: 7.4k, 77k, 1.2M.
 function shortCount(n) {
@@ -14617,7 +14661,7 @@ const scanDash = (() => {
   // point per posting: a board's burst has one point per posting it returned, and each
   // point joins a pool as it reaches the stream, drawn from that pool's new count, so over a scan
   // every pool gets its own number of points; green points are the Main candidates found.
-  // Platforms (Marco, 2026-12-19): named tags down the left with postings read this scan; each
+  // Platforms (Marco, 2026-12-19): named tags down the left with postings read; each
   // board that answers sends its postings down its platform's lane as one burst, sized by what it
   // returned, and lights the lane.
   // Drawing stops at 600 points on screen (about 270 postings a second); past that, extra postings
@@ -14634,11 +14678,11 @@ const scanDash = (() => {
     const PILES = ["old", "score", "hard", "pay", "place", "travel"];
     const FULL = ["Posted before your date range", "Score below Review", "Your hard stops", "Below your salary minimum", "Outside your location", "Over your Travel limit", "Review"];
     const SHORT = ["Age", "Score", "Exclusions", "Pay", "Location", "Travel", "Review"];
-    const postsBy = new Map(); // postings read this scan, by platform
+    const postsBy = boardTally.platforms; // postings on each platform's boards, as last read
     const queue = [0, 0, 0, 0, 0, 0, 0]; // new postings per pool not yet drawn (below 0: drawn ahead of the count)
     const gates = FULL.map(() => ({ x:0, px:0, tp:0, bot:0, th:0, mid:0, pulse:0, gp:0, v:0 }));
     const bez = (a, b, c, d, t) => { const u = 1 - t; return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d; };
-    const values = () => [...PILES.map(k => counts[k] || 0), counts.review || 0];
+    const values = (c = counts) => [...PILES.map(k => c[k] || 0), c.review || 0];
     // GPU engine. WebGL draws every posting: each one's
     // path from its platform lane, along the stream and down its filter's ribbon is worked out on the
     // graphics card from its start time, so bursts are never capped. (Mounds of landed postings under
@@ -14910,9 +14954,9 @@ void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
       if (L.narrow) return L.h * 0.22 + L.h * 0.6 * (n > 1 ? slot / (n - 1) : 0.5);
       return SOURCE_FIRST_Y + slot * SOURCE_ROW;
     }
-    // Postings each platform's boards returned this scan, so the tags add up to Postings read.
+    // Postings each platform's boards returned when last read, so the tags add up to Postings read.
     const postsOf = node => postsBy.get(node.p) || 0;
-    // Tags by postings read this scan, largest at the top. A tag passes the one above it only once clearly ahead (3% and 20 postings). Tags and
+    // Tags by postings read, largest at the top. A tag passes the one above it only once clearly ahead (3% and 20 postings). Tags and
     // their lanes glide to the new row.
     function sortNodes(snap) {
       const list = [...nodes].sort((a, b) => a.slot - b.slot);
@@ -15004,7 +15048,7 @@ void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
         if (el && el.classList.contains("on") !== on) el.classList.toggle("on", on);
       });
       put("dsRead", fmt(counts.read || 0));
-      put("dsMain", fmt(state.tables?.mainResults?.count || 0));
+      put("dsMain", foundJobsReady ? fmt(state.tables?.mainResults?.count || 0) : "–");
       const last = run && !run.endedAt && run.lastPlatform;
       const now = $("dsNow");
       if (now && now.hidden !== !last) now.hidden = !last;
@@ -15020,7 +15064,7 @@ void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
       if (main) inflight++;
     }
     // The pool a posting joins: from the pools' new counts, in proportion; when the counts haven't
-    // caught up with the boards yet, by this scan's shares, and that pool's count is drawn down later.
+    // caught up with the boards yet, by the pools' shares, and that pool's count is drawn down later.
     function take() {
       const pos = queue.map(n => Math.max(0, n)), sum = pos.reduce((a, b) => a + b, 0);
       const w = sum > 0 ? pos : values(), tot = w.reduce((a, b) => a + b, 0);
@@ -15031,7 +15075,6 @@ void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
     }
     // A board answered: its postings leave its platform's tag together along the lane.
     function board(platform, fetched, main) {
-      postsBy.set(platform, (postsBy.get(platform) || 0) + (fetched || 0));
       if (!cx || reduced.matches || document.hidden) return;
       if (!L) layout();
       if (!L) return;
@@ -15116,7 +15159,7 @@ void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
       x.clearRect(0, 0, w, h);
       x.drawImage(bgc, 0, 0, w, h);
       x.globalCompositeOperation = dark ? "lighter" : "source-over";
-      // Pools, sized by what each check set aside this scan.
+      // Pools, sized by what each check set aside.
       const big = Math.max(1, ...gates.map(g => g.v));
       gates.forEach((b, k) => {
         if (!b.v) return;
@@ -15195,12 +15238,13 @@ void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
       if (!raf && ((run && !run.endedAt) || parts.length || gliding || pend.some((q, k) => pendN(k) > 0))) raf = requestAnimationFrame(frame);
     }
     function kick() { if (cx && !raf && !reduced.matches && !document.hidden) { lastFrame = 0; raf = requestAnimationFrame(frame); } }
-    function update(next) {
+    // next: the counts to show. scan: what this scan alone has read, which the moving points follow.
+    function update(next, scan = {}) {
       counts = next;
       if (L) { sortPools(); if (nodes.length) sortNodes(false); }
       // New postings per pool since the last refresh. The first refresh after the page opens
       // mid-scan, or while the tab is hidden, only takes the counts in (no flood of old postings).
-      const v = values();
+      const v = values(scan);
       if (prev && !document.hidden && !reduced.matches) v.forEach((n, k) => { if (n > prev[k]) queue[k] += n - prev[k]; });
       prev = v;
       // Postings a board returned past what the screen can draw are counted, not drawn.
@@ -15209,7 +15253,7 @@ void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
       kick();
     }
     function reset() { gpu.clear(); for (let k = 0; k < 8; k++) { pend[k].length = 0; pendHead[k] = 0; }
-      parts.length = 0; inflight = 0; queue.fill(0); postsBy.clear(); prev = [0, 0, 0, 0, 0, 0, 0]; nodes.length = 0; nodes.run = null; shape = ""; }
+      parts.length = 0; inflight = 0; queue.fill(0); prev = [0, 0, 0, 0, 0, 0, 0]; nodes.length = 0; nodes.run = null; shape = ""; }
     function retheme() { if (cx) { palette(); draw(); } }
     return { init, update, reset, board, kick, retheme };
   })();
@@ -15402,6 +15446,7 @@ void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
     const now = Date.now();
     if (!run) {
       set(els.dNowPace, "");
+      showFlow();
       totals(now, null, NaN);
       return;
     }
@@ -15419,10 +15464,15 @@ void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
     hiring.eta = eta;
     totals(now, r, eta);
     set(els.dNowPace, live ? (r >= 1 ? `${fmt(Math.round(r))} boards a minute` : "Starting up") : run.stopped ? "Scan stopped" : "Scan finished");
-    // Filter flow
-    const drops = { hard:s.dropHard || 0, place:s.dropPlace || 0, pay:s.dropPay || 0, travel:s.dropTravel || 0, score:s.dropScore || 0 };
-    flow.update({ read:s.fetched || 0, old:s.stale || 0, inRange:s.analyzed || 0, ...drops, main:run.main, review:run.review });
-    set(els.dFlowText, `${fmt(s.fetched || 0)} postings read. ${fmt(s.stale || 0)} were posted before your date range, ${fmt(drops.score)} scored below Review, ${fmt(drops.hard)} hit a hard stop, ${fmt(drops.pay)} were below your salary minimum, ${fmt(drops.place)} were outside your location, ${fmt(drops.travel)} were over your Travel limit. ${fmt(run.main)} Main candidates and ${fmt(run.review)} for Review this scan.`);
+    showFlow({ read:s.fetched || 0, old:s.stale || 0, hard:s.dropHard || 0, place:s.dropPlace || 0, pay:s.dropPay || 0,
+      travel:s.dropTravel || 0, score:s.dropScore || 0, main:run.main, review:run.review });
+  }
+  // Filter flow: every board's latest result.
+  function showFlow(scan) {
+    const n = boardTally.sum;
+    flow.update({ read:n.fetched, old:n.stale, inRange:n.analyzed, hard:n.dropHard, place:n.dropPlace, pay:n.dropPay,
+      travel:n.dropTravel, score:n.dropScore, main:n.main, review:n.review }, scan);
+    set(els.dFlowText, `${fmt(n.fetched)} postings read. ${fmt(n.stale)} were posted before your date range, ${fmt(n.dropScore)} scored below Review, ${fmt(n.dropHard)} hit a hard stop, ${fmt(n.dropPay)} were below your salary minimum, ${fmt(n.dropPlace)} were outside your location, ${fmt(n.dropTravel)} were over your Travel limit. ${fmt(n.main)} Main candidates and ${fmt(n.review)} for Review.`);
   }
   // Analytics: the line under Scanner health (postings read and board checks all time in this browser,
   // postings read today, boards an hour and the next scan) and Posting age when found; then the Search
@@ -15951,7 +16001,8 @@ async function runScout(criteria, interactive) {
   const rotated = rotateRolled(waiting.length ? readable.filter(src => !feedWaitUntil(src)) : readable);
   const first = boardsToReadFirst(rotated);
   const sources = readFirst(rotated, first);
-  hiringStart(sources);
+  hiringStart(sources, criteria.sources);
+  keepTallies(criteria.sources);
   const continuingPlatforms = new Set(sources.filter(src => rollFrom.get(src.platform) === boardKey(src)).map(src => src.platform));
   const continuing = continuingPlatforms.size;
   notePassStarts(sources, continuingPlatforms);
@@ -16055,6 +16106,7 @@ async function runScout(criteria, interactive) {
         boardChecks.changed();
       }
       mergeSourceResult(result);
+      tallyBoard(src, result);
       scanDash.board(src, result.sourceRun);
       let foundNew = false;
       if (result.main.length) {
@@ -16128,6 +16180,7 @@ async function runScout(criteria, interactive) {
 const FOUND_JOBS_KEY = `${STORAGE_KEY}:foundThisSession`;
 let foundJobsSavedAt = 0;
 let foundJobsRestored = Promise.resolve();
+let foundJobsReady = false; // false until the saved jobs are back, so the lists don't read as empty meanwhile
 function textFingerprint(text) {
   let h1 = 0x811c9dc5, h2 = 0x9e3779b9;
   for (let i = 0; i < text.length; i++) {
@@ -16141,6 +16194,7 @@ function saveFoundJobs(force = false) {
   const now = Date.now();
   if (!force && now - foundJobsSavedAt < 60000) return;
   foundJobsSavedAt = now;
+  saveTallies();
   const { main, review } = visibleCandidates(undefined, HELD_MAX_DAYS);
   const pack = jobs => JSON.stringify({ scope: state.searchScope || "", savedAt: now, main: jobs(main), review: jobs(review), held: jobs((state.heldCandidates || []).filter(job => !state.closedPostings?.has(postingIdentity(job)))) });
   // Too large even without descriptions: results stay on the page until it closes.
@@ -17576,7 +17630,7 @@ function renderTable(found, title, target, emptyText) {
   const list = clearName ? notCleared(clearName, found) : found;
   const clearedCount = found.length - list.length;
   state.tables[target].count = list.length;
-  if (target === "mainResults") $("dsMain").textContent = list.length.toLocaleString();
+  if (target === "mainResults") $("dsMain").textContent = foundJobsReady ? list.length.toLocaleString() : "–";
   fillAppliedDetails(list);
   const isDone = isMarkedJob;
   const appliedCount = list.filter(r => markOf(r) === "applied").length;
@@ -18106,8 +18160,104 @@ function hiringType(value) {
 const hiringSnapshots = new Map();
 const hiringOwners = new Map();
 const hiringCache = {
-  pending: new Map(), deferred: [], failed: false, loading: false, latest: 0
+  pending: new Map(), deferred: [], failed: false, loading: false, ready: true, first: new Set(), latest: 0
 };
+// The openings that pass the current settings, in any region, city or industry. Screening every saved
+// opening takes seconds, so it runs once per settings change and then follows each board's changes.
+// Choosing a region, a city or an industry counts only these. While a new screening runs, the last
+// one stays on the map.
+const hiringFit = {
+  scope: "", profile: null, jobs: null, // the finished screening
+  next: null, nextProfile: null, rest: null, // the one being built
+  queue: [], at: 0, // changes to the finished one: opening, +1 or -1
+  now: 0, timer: 0, saveTimer: 0, saved: ""
+};
+function noteHiringFit(job, delta) {
+  const fit = hiringFit;
+  // A screening being built walks the live list, so it reaches openings added meanwhile by itself.
+  if (fit.rest) { if (delta < 0) fit.next.delete(job); return; }
+  if (!fit.jobs) return;
+  fit.queue.push(job, delta);
+  runHiringFit();
+}
+function screenHiring(profile) {
+  const fit = hiringFit;
+  if ((fit.nextProfile || fit.profile)?.scope !== profile.scope) {
+    Object.assign(fit, { next: new Set(), nextProfile: prepareHiringProfile(profile), rest: hiring.jobs.values(), queue: [], at: 0, now: Date.now() });
+  } else if (fit.jobs && !fit.rest && Date.now() - fit.now > HIRING_CLOCK_MS) {
+    // Posted within is a rolling limit, so openings age out without any board changing.
+    fit.now = Date.now();
+    for (const job of fit.jobs) if (!hiringFresh(job, fit.profile.settings.ageDays, fit.now)) fit.queue.push(job, -1);
+  }
+}
+// Works for up to ms, then says whether the screened set is up to date.
+function stepHiringFit(ms) {
+  const fit = hiringFit, until = performance.now() + ms;
+  let seen = 0;
+  const late = () => ++seen % 64 === 0 && performance.now() >= until;
+  while (fit.rest) {
+    const { value: job, done } = fit.rest.next();
+    if (done) {
+      Object.assign(fit, { jobs: fit.next, scope: fit.nextProfile.scope, profile: { ...fit.nextProfile, screened: true },
+        next: null, nextProfile: null, rest: null });
+      saveHiringFirst();
+    } else {
+      if (hiringPasses(job, fit.nextProfile, fit.now)) fit.next.add(job);
+      if (late()) return false;
+    }
+  }
+  const report = hiring.report?.jobs === fit.jobs ? hiring.report : null;
+  while (fit.at < fit.queue.length) {
+    const job = fit.queue[fit.at], delta = fit.queue[fit.at + 1];
+    fit.at += 2;
+    if (delta < 0) {
+      if (fit.jobs.delete(job)) { report?.removed.push(job); saveHiringFirst(); }
+    } else if (!fit.jobs.has(job) && hiringPasses(job, fit.profile, fit.now)) {
+      fit.jobs.add(job);
+      report?.added.push(job);
+      saveHiringFirst();
+    }
+    if (late()) return fit.at === fit.queue.length;
+  }
+  fit.queue = [];
+  fit.at = 0;
+  return true;
+}
+function runHiringFit() {
+  const fit = hiringFit;
+  if (fit.timer) return;
+  fit.timer = setTimeout(() => {
+    fit.timer = 0;
+    const building = Boolean(fit.rest);
+    if (!stepHiringFit(12)) runHiringFit();
+    else if (building) scheduleHiringRefresh();
+  }, 0);
+}
+// The boards behind the map are read first the next time the page opens, so the saved map is back at
+// once instead of filling in while every other board loads. The empty key sorts before every board.
+const HIRING_FIRST_KEY = "";
+function saveHiringFirst() {
+  const fit = hiringFit;
+  if (!fit.saveTimer) fit.saveTimer = setTimeout(writeHiringFirst, 5000);
+}
+function writeHiringFirst() {
+  const fit = hiringFit, cache = hiringCache;
+  clearTimeout(fit.saveTimer);
+  fit.saveTimer = 0;
+  if (!fit.jobs || fit.rest || fit.at < fit.queue.length || cache.loading || cache.failed || !cache.db) return;
+  const boards = new Set();
+  for (const job of fit.jobs) {
+    const owners = hiringOwners.get(postingIdentity(job));
+    if (typeof owners === "string") boards.add(owners);
+    else for (const key of owners?.keys() || []) boards.add(key);
+  }
+  const text = textFingerprint([...boards].sort().join("\n"));
+  if (text === fit.saved) return;
+  try {
+    cache.db.transaction("boards", "readwrite").objectStore("boards").put({ key: HIRING_FIRST_KEY, boards: [...boards] });
+    fit.saved = text;
+  } catch { /* the next page load reads the boards in order */ }
+}
 function hiringSource(src) {
   return !FEED_RULES[src.platform] && !(src.platform === "lever" && norm(src.slug) === "jobgether");
 }
@@ -18118,9 +18268,10 @@ function hiringSources(sources) {
     if (!enabled.has(key)) replaceHiringBoard(key, new Map());
   }
 }
-function hiringStart(sources) {
-  hiringSources(sources);
-  hiring.total = hiring.enabled.size;
+// selected: every board switched on. One this scan can't read right now keeps its saved openings.
+function hiringStart(sources, selected = sources) {
+  hiringSources(selected);
+  hiring.total = sources.filter(hiringSource).length;
   hiring.boards = 0;
   hiring.eta = NaN;
   hiringCache.warm = Boolean(hiring.jobs.size);
@@ -18130,15 +18281,19 @@ function hiringStart(sources) {
 function changeHiringJob(id, job) {
   const old = hiring.jobs.get(id);
   if (old === job) return;
+  // The view of every opening follows the whole list; every other view follows the screened set.
+  const all = hiring.report?.jobs === hiring.jobs ? hiring.report : null;
   if (old) {
-    if (hiring.report) hiring.report.removed.push(old);
+    all?.removed.push(old);
+    noteHiringFit(old, -1);
     countHiringPlace(old, -1);
     hiring.jobs.delete(id);
   }
   if (job) {
     hiring.jobs.set(id, job);
     postingKeys.set(job, id);
-    if (hiring.report) hiring.report.added.push(job);
+    all?.added.push(job);
+    noteHiringFit(job, 1);
     countHiringPlace(job, 1);
     if (job.industry !== "unknown") hiring.industries.add(job.industry);
   }
@@ -18193,6 +18348,8 @@ function saveHiringBoard(key, jobs) {
 function finishHiringRestore() {
   const cache = hiringCache;
   cache.loading = false;
+  cache.ready = true;
+  cache.first.clear();
   for (const {src, jobs, screen} of cache.deferred.splice(0)) {
     const key = boardKey(src);
     if (hiring.enabled.has(key) && !cache.fresh.has(key)) hiringBoard(src, jobs, screen);
@@ -18222,9 +18379,10 @@ function flushHiringCache() {
   } catch { hiringCacheError(); }
 }
 function restoreHiringCache() {
-  const cache = hiringCache;
+  const cache = hiringCache, labels = new Map();
   hiringSources(currentCriteria().sources);
   cache.loading = true;
+  cache.ready = false;
   cache.fresh = new Set();
   try {
     const open = indexedDB.open(STORAGE_KEY + ":hiring", 1);
@@ -18235,9 +18393,48 @@ function restoreHiringCache() {
       cache.db = open.result;
       cache.db.onversionchange = () => cache.db.close();
       flushHiringCache();
-      readBatch();
+      readFirst();
     };
   } catch { hiringCacheError(); }
+  // The boards that were on the map when it was last saved, then every other board.
+  function readFirst() {
+    try {
+      const tx = cache.db.transaction("boards"), store = tx.objectStore("boards");
+      store.get(HIRING_FIRST_KEY).onsuccess = event => {
+        const boards = event.target.result?.boards;
+        if (!Array.isArray(boards)) return;
+        for (const key of boards) {
+          if (typeof key !== "string" || !hiring.enabled.has(key)) continue;
+          cache.first.add(key);
+          store.get(key).onsuccess = found => take(found.target.result);
+        }
+      };
+      tx.onabort = hiringCacheError;
+      tx.oncomplete = () => {
+        if (cache.failed) return;
+        // With no list saved yet, the map waits for every board rather than count up from 0.
+        cache.ready = cache.first.size > 0;
+        if (cache.ready) scheduleHiringRefresh();
+        readBatch();
+      };
+    } catch { hiringCacheError(); }
+  }
+  function take(record) {
+    const { key, jobs, at } = record || {};
+    if (!(jobs instanceof Map) || cache.fresh.has(key) || !hiring.enabled.has(key)) return;
+    for (const [id, job] of jobs) {
+      if (!/^https?:\/\/[^/?#@]+(?:[/?#]|$)/i.test(job.url || "")) { jobs.delete(id); continue; }
+      // Few labels repeat across many openings, so each is worked out once.
+      if (!labels.has(job.industry)) {
+        const industry = hiringIndustryName(job.industry);
+        labels.set(job.industry, { industry, sector: hiringSector(industry) });
+      }
+      Object.assign(job, labels.get(job.industry));
+    }
+    if (jobs.size) cache.warm = true;
+    replaceHiringBoard(key, jobs);
+    cache.latest = Math.max(cache.latest, at);
+  }
   function readBatch(after) {
     if (cache.failed) return;
     try {
@@ -18245,34 +18442,25 @@ function restoreHiringCache() {
       const request = cache.db.transaction("boards").objectStore("boards").getAll(range, 200);
       request.onerror = hiringCacheError;
       request.onsuccess = () => {
-        for (const {key, jobs, at} of request.result) {
-          if (cache.fresh.has(key) || !hiring.enabled.has(key) || !(jobs instanceof Map)) continue;
-          for (const [id, job] of jobs) {
-            if (!webPostingUrl(job)) jobs.delete(id);
-            else {
-              job.industry = hiringIndustryName(job.industry);
-              job.sector = hiringSector(job.industry);
-            }
-          }
-          if (jobs.size) cache.warm = true;
-          replaceHiringBoard(key, jobs);
-          cache.latest = Math.max(cache.latest, at);
-        }
+        for (const record of request.result) if (!cache.first.has(record.key)) take(record);
         if (request.result.length === 200) readBatch(request.result.at(-1).key);
         else {
           finishHiringRestore();
+          saveHiringFirst();
+          scheduleHiringRefresh();
         }
-        scheduleHiringRefresh();
       };
     } catch { hiringCacheError(); }
   }
   window.addEventListener("pagehide", () => {
     flushHiringCache();
+    if (hiringFit.saveTimer) writeHiringFirst();
     if (runController) saveFoundJobs(true);
   });
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) return;
     flushHiringCache();
+    if (hiringFit.saveTimer) writeHiringFirst();
     if (runController) saveFoundJobs(true);
   });
 }
@@ -18448,12 +18636,19 @@ function hiringFitPlaces(job, profile, verdict) {
   if (!place.fits || locationScreenReason({ title: job.title, body: "", location: "" }, settings)) return null;
   return hasAny(job.title + " " + first, profile.criteria.bodyExclude).length ? null : place.location;
 }
+function hiringPasses(job, profile, now) {
+  const verdict = hiringVerdict(job, profile);
+  if (verdict === false || (!job.id && !hiringFresh(job, profile.settings.ageDays, now))) return false;
+  if (!verdict && !hiringFactsMatch(job, profile)) return false;
+  return hiringFitPlaces(job, profile, verdict) !== null;
+}
 function hiringReport(jobs, filters, now = Date.now(), previous, delta = 1) {
   return hiringReportSteps(jobs, filters, now, previous, delta, false).next().value;
 }
 function* hiringReportSteps(jobs, filters, now, previous, delta, sliced) {
   const { industry, region } = filters;
-  const profile = prepareHiringProfile(filters.profile);
+  // The screened set carries its own prepared profile: every opening in it already passed.
+  const profile = filters.profile?.screened ? filters.profile : prepareHiringProfile(filters.profile);
   let deadline = sliced ? performance.now() + 8 : 0;
   let visited = 0;
   const groups = previous?.groups || new Map();
@@ -18475,11 +18670,9 @@ function* hiringReportSteps(jobs, filters, now, previous, delta, sliced) {
     if (!hiringIndustryMatch(job, industry)) continue;
     let location = job.location, verdict = true;
     if (profile) {
+      if (!profile.screened && !hiringPasses(job, profile, now)) continue;
       verdict = hiringVerdict(job, profile);
-      if (verdict === false || (!job.id && !hiringFresh(job, profile.settings.ageDays, now))) continue;
-      if (!verdict && !hiringFactsMatch(job, profile)) continue;
-      location = hiringFitPlaces(job, profile, verdict);
-      if (location === null) continue;
+      location = hiringFitPlaces(job, profile, true);
     }
     const { regions, cities, countries } = hiringLocation(location);
     const world = filters.nation === "world";
@@ -18540,19 +18733,25 @@ const HIRING_CLOCK_MS = 5 * 60 * 1000;
 // Apply only changes since the last render. Equal totals can hide a move
 // from one city or company to another.
 function hiringEmployerReport(filters, interactive = false) {
-  const { profile, ...view } = filters;
-  const key = JSON.stringify([view, profile?.scope]);
-  // Posted within is a rolling limit, so openings can age out without any board changing.
-  const clock = profile ? Math.floor(Date.now() / HIRING_CLOCK_MS) : 0;
-  if (hiring.report?.key !== key || hiring.report.clock !== clock) {
+  const { profile, ...view } = filters, fit = hiringFit;
+  let jobs = hiring.jobs;
+  if (profile) {
+    screenHiring(profile);
+    if (!stepHiringFit(interactive ? 12 : Infinity)) runHiringFit();
+    if (!fit.jobs) return null;
+    jobs = fit.jobs;
+    filters = { ...view, profile: fit.profile };
+  }
+  const place = JSON.stringify(view), key = place + (profile ? fit.scope : "");
+  if (hiring.report?.key !== key || hiring.report.jobs !== jobs) {
     // Keep the last counts on screen while the same view is only being brought up to date.
-    const earlier = hiring.report?.key === key ? hiring.report.result || hiring.report.earlier : null;
-    const cache = hiring.report = { key, clock, now: Date.now(), added: [], removed: [], result: null, earlier };
-    if (interactive && hiring.jobs.size > 5000) {
-      buildHiringReport(cache, filters, cache.now, [...hiring.jobs.values()], null, 1);
+    const earlier = hiring.report?.place === place ? hiring.report.result || hiring.report.earlier : null;
+    const cache = hiring.report = { key, place, jobs, now: Date.now(), added: [], removed: [], result: null, earlier };
+    if (interactive && jobs.size > 5000) {
+      buildHiringReport(cache, filters, cache.now, [...jobs.values()], null, 1);
       return earlier;
     }
-    cache.result = hiringReport(hiring.jobs.values(), filters, cache.now);
+    cache.result = hiringReport(jobs.values(), filters, cache.now);
     cache.earlier = null;
   }
   const cache = hiring.report;
@@ -18561,10 +18760,10 @@ function hiringEmployerReport(filters, interactive = false) {
     if (!changes.length) continue;
     const jobs = changes.splice(0);
     if (interactive && jobs.length > 5000) {
-      const previous = cache.result;
+      const previous = cache.earlier = cache.result;
       cache.result = null;
       buildHiringReport(cache, filters, cache.now, jobs, previous, delta);
-      return null;
+      return previous;
     }
     cache.result = hiringReport(jobs, filters, cache.now, cache.result, delta);
   }
@@ -19092,6 +19291,10 @@ function drawMiniMap(now) {
   $("miniTitle").textContent = uiText("Hiring heat map") + " · " + name;
   const filters = hiringFilters();
   const filtered = filters.profile;
+  if (hiringLoading(filters) && $("hiringScope").value !== "waiting") {
+    $("miniStatus").textContent = uiText("Loading saved openings…");
+    return;
+  }
   const report = filtered ? ($("hiringScope").value === "waiting"
     ? hiringReport(hiringWaiting(shownCandidates()).values(), filters) : hiringEmployerReport(filters, true)) : null;
   if (filtered && !report) {
@@ -19110,13 +19313,20 @@ function drawMiniMap(now) {
     : hiring.jobs.size ? uiText(m.layer === "city" ? "Cities with openings" : world ? "Openings by country" : "Openings by region") + " · " + count.toLocaleString(uiLocale())
     : uiText(hiring.total ? "Waiting for employer boards…" : "Start a scan to see openings.");
 }
+// The view of every opening waits for every saved board; the others need only the boards on the map.
+function hiringLoading(filters) {
+  return hiringCache.loading && (!hiringCache.ready || !filters.profile);
+}
 function hiringProgress(fmt) {
   if (hiringCache.failed) return uiText("Browser storage unavailable. This map lasts for this visit.");
   if (hiringCache.loading) return uiText("Loading saved openings…");
   const parts = [];
   if (hiringCache.latest) parts.push(uiText("Last update") + " " + new Date(hiringCache.latest).toLocaleString(uiLocale(), {dateStyle:"short", timeStyle:"short"}));
-  if (hiring.total) parts.push(uiText("Employer boards read") + " " + fmt(hiring.boards) + " / " + fmt(hiring.total));
+  // What is saved, which moves only by what a scan changes. Counting each scan's boards from 0 made
+  // the map look as if it started over (Marco, 2026-12-29).
+  if (hiring.jobs.size) parts.push(uiText("Saved openings") + " " + fmt(hiring.jobs.size), uiText("Employer boards with openings") + " " + fmt(hiringSnapshots.size));
   if (runController && !hiringCache.warm && hiring.boards < hiring.total) {
+    parts.push(uiText("Employer boards read") + " " + fmt(hiring.boards) + " / " + fmt(hiring.total));
     const remaining = hiring.eta;
     parts.push(uiText("Building your first map") + (Number.isFinite(remaining) && remaining > 0
       ? " · " + uiText("Estimated minutes left") + " " + fmt(Math.ceil(remaining / 60000)) : ""));
@@ -19814,7 +20024,9 @@ function renderHiring(candidates) {
   const filters = hiringFilters();
   const showWaiting = $("hiringScope").value === "waiting";
   if (showWaiting && !hiring.report?.result) hiring.report = null;
-  const employerReport = showWaiting ? null : hiringEmployerReport(filters, true);
+  // Saved openings on their way back are never shown as 0.
+  const loading = !showWaiting && hiringLoading(filters);
+  const employerReport = showWaiting || loading ? null : hiringEmployerReport(filters, true);
   const view = $("hiringView");
   const pending = !showWaiting && !employerReport;
   const info = hiringSettingsText();
@@ -19823,7 +20035,7 @@ function renderHiring(candidates) {
   $("hiringMapGrid").inert = pending;
   if (pending) {
     $("hiringTotal").textContent = $("hiringCompanies").textContent = "–";
-    $("hiringCoverage").textContent = uiText("Updating openings…");
+    $("hiringCoverage").textContent = uiText(loading ? "Loading saved openings…" : "Updating openings…");
     $("hiringEmpty").hidden = $("hiringLocal").hidden = $("hiringTable").hidden = true;
     $("hiringTiles").replaceChildren();
     $("hiringMapInfo").textContent = "";
@@ -19840,7 +20052,8 @@ function renderHiring(candidates) {
   const coverage = hiringProgress(fmt);
   const undated = report.undated ? `${uiText("No posting date")} · ${fmt(report.undated)}` : "";
   const awaiting = report.awaiting ? `${uiText("Waiting for a scan with these settings")} · ${fmt(report.awaiting)}` : "";
-  $("hiringCoverage").textContent = [awaiting, undated, coverage].filter(Boolean).join("  |  ");
+  const updating = !showWaiting && filters.profile && hiringFit.rest ? uiText("Updating openings…") : "";
+  $("hiringCoverage").textContent = [updating, awaiting, undated, coverage].filter(Boolean).join("  |  ");
   $("hiringEmpty").hidden = Boolean(report.total);
   $("hiringEmpty").textContent = uiText(hiring.jobs.size ? "No openings fit your settings yet."
     : hiring.total ? "No employer listings received yet." : "Start a scan to see which companies are hiring.");
@@ -19950,9 +20163,9 @@ function render(full = true) {
   requestMiniMap();
   // Export stays focusable with nothing to export, so its tooltip still says what it does.
   updateExportButton(found);
-  renderTable(main, "Main Candidates", "mainResults", "No main candidates under the current filters.");
+  renderTable(main, "Main Candidates", "mainResults", foundJobsReady ? "No main candidates under the current filters." : "Loading saved jobs…");
   renderCoachPanel(splitReview(review).other);
-  renderTable(review, "Review Queue", "reviewResults", "No review candidates under the current filters.");
+  renderTable(review, "Review Queue", "reviewResults", foundJobsReady ? "No review candidates under the current filters." : "Loading saved jobs…");
   if (full || Date.now() - diagnosticsAt > 5000) {
     diagnosticsAt = Date.now();
     renderDiagnostics();
@@ -22203,6 +22416,8 @@ function init() {
   render();
   // Jobs found before the page closed come back once the saved records load; a search waits for them.
   foundJobsRestored = boardChecks.restorable.then(() => {
+    foundJobsReady = true;
+    restoreTallies();
     // Some file-based browser sessions retain IndexedDB but recreate localStorage.
     const saved = boardChecks.get("industry");
     if (newProfile && !hiringSelection.size && saved?.profile === STARTER_PROFILE.name &&
@@ -22211,7 +22426,7 @@ function init() {
       updateIndustryPicker();
       if (hiringSelection.size) saveCriteria({quiet:true});
     }
-    if (runController || state.main.length || state.review.length) return;
+    if (runController || state.main.length || state.review.length) return render();
     const restored = restoreFoundJobs();
     render();
     if (restored) log(restored === 1 ? "Restored 1 job found earlier. The next search with the same settings keeps and updates it." : `Restored ${restored} jobs found earlier. The next search with the same settings keeps and updates them.`);
