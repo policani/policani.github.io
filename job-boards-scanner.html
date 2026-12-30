@@ -1206,16 +1206,16 @@
   .an-foot { margin:auto 0 0; padding-top:12px; font-size:12px; color:var(--muted); }
   .an-scroll { overflow-x:auto; }
   .an-table { width:100%; border:0; border-radius:0; border-collapse:collapse; background:none; font-size:13px; font-variant-numeric:tabular-nums; }
-  .an-table th { padding:0 0 6px 12px; border-bottom:1px solid var(--line); background:none; text-align:left; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); white-space:nowrap; }
-  .an-table td { padding:7px 0 7px 12px; border-top:1px solid var(--divider); border-bottom:0; text-align:left; vertical-align:top; }
-  .an-table th:first-child, .an-table td:first-child { padding-left:0; }
+  .an-table > :where(thead, tbody, tfoot) > :where(tr) > th { padding:0 0 6px 12px; border-bottom:1px solid var(--line); background:none; text-align:left; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); white-space:nowrap; }
+  .an-table > :where(thead, tbody, tfoot) > :where(tr) > td { padding:7px 0 7px 12px; border-top:1px solid var(--divider); border-bottom:0; text-align:left; vertical-align:top; }
+  .an-table > :where(thead, tbody, tfoot) > :where(tr) > th:first-child, .an-table > :where(thead, tbody, tfoot) > :where(tr) > td:first-child { padding-left:0; }
   .an-table .n { text-align:right; }
-  .an-table td small { display:block; color:var(--muted); font-size:12px; }
-  .an-table td.is-main { color:var(--green); font-weight:700; }
-  .an-table td.is-warn { color:var(--amber); font-weight:700; }
-  .an-table td.is-review { color:var(--amber); }
-  .an-table tfoot td { border-top:1px solid var(--line); color:var(--muted); }
-  @media (max-width:600px) { .an-table { font-size:12px; } .an-table th, .an-table td { padding-left:8px; } }
+  .an-table > :where(thead, tbody, tfoot) > :where(tr) > td small { display:block; color:var(--muted); font-size:12px; }
+  .an-table > :where(thead, tbody, tfoot) > :where(tr) > td.is-main { color:var(--green); font-weight:700; }
+  .an-table > :where(thead, tbody, tfoot) > :where(tr) > td.is-warn { color:var(--amber); font-weight:700; }
+  .an-table > :where(thead, tbody, tfoot) > :where(tr) > td.is-review { color:var(--amber); }
+  .an-table > tfoot > :where(tr) > td { border-top:1px solid var(--line); color:var(--muted); }
+  @media (max-width:600px) { .an-table { font-size:12px; } .an-table > :where(thead, tbody, tfoot) > :where(tr) > th, .an-table > :where(thead, tbody, tfoot) > :where(tr) > td { padding-left:8px; } }
   /* Your pace: new matches each day as bars, jobs marked Applied or Hidden as a line. */
   .an-pace { display:flex; flex-wrap:wrap; gap:14px 28px; }
   .an-pace-main { flex:999 1 520px; min-width:0; display:flex; flex-direction:column; gap:10px; }
@@ -1280,7 +1280,7 @@
   th.sortable { cursor:pointer; user-select:none; white-space:nowrap; }
   th.sortable:hover { background:var(--sort-hover); }
   th.sortable[data-sort="asc"], th.sortable[data-sort="desc"] { background:var(--sort-active); color:var(--accent-strong); }
-  tr:last-child td { border-bottom:0; }
+  tr:last-child > td { border-bottom:0; }
   .score { color:var(--green); font-weight:900; }
   .confidence { font-size:12px; color:var(--muted); }
   .match-gap { display:block; margin-top:3px; font-size:11.5px; line-height:1.3; color:var(--muted); white-space:normal; }
@@ -1687,22 +1687,19 @@
   .hiring-stats span, #hiringCoverage { color:var(--muted); }
   #hiringCoverage { font-size:.8125rem; }
   .hiring-table { overflow-x:auto; }
-  .hiring-table table { font-size:.875rem; }
-  .hiring-table td { vertical-align:middle; padding-block:10px; }
-  .hiring-table td:first-child { width:32%; min-width:146px; overflow-wrap:anywhere; }
-  .hiring-table td:nth-child(2) { width:30%; min-width:95px; }
-  .hiring-table button { border:0; padding:0; background:none; color:var(--accent-strong); font-weight:600; text-align:left; font-size:inherit; }
-  .hiring-table button:hover { text-decoration:underline; }
+  .hiring-table > table { font-size:.875rem; }
+  .hiring-table > :where(table) > :where(tbody) > :where(tr) > td { vertical-align:middle; padding-block:10px; }
+  .hiring-table > :where(table) > :where(tbody) > :where(tr) > td:first-child { width:32%; min-width:146px; overflow-wrap:anywhere; }
+  .hiring-table > :where(table) > :where(tbody) > :where(tr) > td:nth-child(2) { width:30%; min-width:95px; }
+  .hiring-table [data-hiring-company] { border:0; padding:0; background:none; color:var(--accent-strong); font-weight:600; text-align:left; font-size:inherit; }
+  .hiring-table [data-hiring-company]:hover { text-decoration:underline; }
   .hiring-bar { display:flex; align-items:center; gap:10px; font-weight:600; }
   .hiring-bar span { flex:1; background:var(--accent-soft); height:9px; border-radius:4px; }
   .hiring-bar i { display:block; height:100%; background:var(--accent-strong); border-radius:4px; }
   .hiring-bar b { min-width:3ch; }
-  .hiring-table .hiring-jobs { padding:0 12px; background:var(--accent-soft); }
-  .hiring-jobs ul { list-style:none; padding:0; margin:0; }
-  .hiring-jobs li { padding:9px 0; overflow-wrap:anywhere; }
-  .hiring-jobs li + li { border-top:1px solid var(--line); }
-  .hiring-jobs a { color:var(--accent-strong); font-weight:600; }
-  .hiring-jobs small { margin-top:3px; }
+  .hiring-table .hiring-jobs { padding:0 0 14px; border-top:0; }
+  .hiring-jobs .result-card { margin:0; }
+  .hiring-jobs [data-more-jobs] { margin-top:10px; }
   #hiringMore { margin-top:14px; }
   #hiringMap { margin:14px 0 16px; }
   .hiring-map-tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; font-size:.875rem; margin:0 0 12px; }
@@ -1757,7 +1754,7 @@
   #hiringRegion { margin-bottom:12px; }
   @media (max-width:719px) {
     .tabs button.tab-icon { min-width:0; padding-inline:6px; }
-    .hiring-table td:first-child { min-width:124px; }
+    .hiring-table > :where(table) > :where(tbody) > :where(tr) > td:first-child { min-width:124px; }
   }
   .results-view .card + .card, .results-view > .card { margin-top:0; margin-bottom:14px; }
   .count { font-weight:600; color:var(--muted); }
@@ -3008,7 +3005,7 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-29" translate="no">2026-12-29</time><span translate="no">.1</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-29" translate="no">2026-12-29</time><span translate="no">.2</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 <p class="mark-toast" id="markToast" hidden></p>
 
@@ -3776,6 +3773,9 @@ UI_STRINGS.push(
   ["No pay found on the board or in the description. It doesn't count for or against the score.", "Aucun salaire trouvé sur le site ni dans le descriptif. Cela ne compte ni pour ni contre le score.", "No se encontró sueldo en el portal ni en la descripción. No cuenta a favor ni en contra de la puntuación."],
   ["Pay posted in {0}", "Salaire affiché en {0}", "Sueldo publicado en {0}"],
   ["Not posted", "Non affiché", "No publicado"],
+  ["No score. This opening isn't in Main Candidates or the Review Queue.", "Aucun score. Cette offre ne figure ni dans les candidats principaux ni dans la file à revoir.", "Sin puntuación. Esta vacante no está en Candidatos principales ni en la Cola de revisión."],
+  ["Read from the description.", "Lu dans le descriptif.", "Leído en la descripción."],
+  ["Up to ${0}", "Jusqu’à ${0}", "Hasta ${0}"],
   ["From the board's pay field: {0}", "Du champ salaire du site : {0}", "Del campo de sueldo del portal: {0}"],
   ["Read from the description: {0}", "Lu dans le descriptif : {0}", "Leído en la descripción: {0}"],
   ["Posted pay: {0}", "Salaire affiché : {0}", "Sueldo publicado: {0}"],
@@ -12533,6 +12533,7 @@ function sortTable(target, key) {
     ? (cur.dir === "asc" ? "desc" : "asc")
     : (SORT_DEFAULT_DIR[key] || "asc");
   state.tableSort[target] = { key, dir };
+  if (target === "hiringRows") return renderHiring();
   const t = (state.tables || {})[target];
   if (t) renderTable(t.list, t.title, target, t.emptyText);
 }
@@ -16904,7 +16905,7 @@ function initJobBrief() {
     const { job, button, target } = current;
     const opener = button.isConnected ? button : [...$(target).querySelectorAll("[data-read-job]")]
       .find(el => el.dataset.readJob === postingIdentity(job));
-    (opener || $(target === "hiringTiles" ? "tabHiring" : "tabSearch")).focus({ preventScroll: true });
+    (opener || $(target.startsWith("hiring") ? "tabHiring" : "tabSearch")).focus({ preventScroll: true });
   });
   // Marking from the reader closes it and marks the job's row, as its own button would.
   $("jobBriefMarks").addEventListener("click", e => {
@@ -16914,7 +16915,7 @@ function initJobBrief() {
     const next = button.getAttribute("aria-pressed") === "true" ? "" : mark;
     const rowButton = [...$(target).querySelectorAll(`[data-mark="${mark}"]`)].find(el => el.dataset.markKey === markKey);
     const job = briefSelection.job;
-    if (!rowButton && target !== "hiringTiles") return;
+    if (!rowButton && !target.startsWith("hiring")) return;
     briefSelection = null;
     $("jobBrief").close();
     setMark(markKey, next, label, rowButton || button, job);
@@ -17016,11 +17017,12 @@ function travelCell(r) {
   const unknown = t.kind === "unknown";
   const tip = unknown
     ? (t.read === false ? "No description was read for this job." : "The description doesn't mention travel.")
-    : `“${t.quote}”`;
+    : t.quote ? `“${t.quote}”` : "Read from the description.";
   return `<td class="nowrap c-travel${unknown ? " is-unknown" : ""}"><span class="travel-label">Travel</span><span class="${unknown ? "hint " : ""}tip-target" title="${esc(tip)}">${esc(travelLabel(t))}</span></td>`;
 }
 // Match: the score, and for Review rows one short line on how far it is from Main.
 function matchCell(r, target) {
+  if (r.score == null) return `<span class="hint tip-target" title="No score. This opening isn't in Main Candidates or the Review Queue.">–</span>`;
   const score = Number(r.score) || 0;
   let note = "";
   if (target !== "mainResults") {
@@ -17266,12 +17268,12 @@ function undoMark() {
   rerenderResultTables();
   renderAppliedLog();
   const row = target ? [...$(target).querySelectorAll("tr[data-job]")].find(tr => tr.dataset.job === key) : null;
-  (row?.querySelector("[data-read-job]") || $("tabSearch"))?.focus({ preventScroll: true });
+  (row?.querySelector("[data-read-job]") || $(target.startsWith("hiring") ? "tabHiring" : "tabSearch"))?.focus({ preventScroll: true });
   row?.scrollIntoView({ block: "nearest" });
   announce(`${label} restored.`);
 }
 function setMark(key, mark, label, button, fromBrief) {
-  const table = button?.closest("#mainResults, #reviewResults");
+  const table = button?.closest("#mainResults, #reviewResults, #hiringRows");
   const appliedBefore = new Map(appliedJobs), hiddenBefore = new Map(hiddenJobs);
   const kind = button?.dataset.mark || mark;
   const buttons = () => table ? [...table.querySelectorAll(`[data-mark-key][data-mark="${kind}"]`)] : [];
@@ -17534,6 +17536,34 @@ const SEPARATE_OPENING_NOTES = {
   location: "Separate opening: different location",
   description: "Separate opening: different description",
 };
+// One job's row and the column headers, shared by Main Candidates, the Review Queue and the jobs
+// listed under an employer on the hiring heat map, so all three read the same way.
+function jobRow(r, target, cls) {
+  return `<tr data-job="${esc(resultKey(r))}"${cls ? ` class="${cls}"` : ""}>
+    <td class="nowrap c-match">${matchCell(r, target)}</td>
+    ${jobAgeCell(r)}
+    <td class="c-company"><b translate="no"${companyLabel(r) !== r.company ? ` title="${esc(r.source)} board: ${esc(r.company)}"` : ""}>${esc(companyLabel(r))}</b><br><span class="hint">${FEED_RULES[r.source] ? `via <a href="${esc(r.sourceUrl || (/^https?:/i.test(r.url || "") && r.source !== "himalayas" ? r.url : FEED_RULES[r.source].site))}" target="_blank" rel="noreferrer">${esc(FEED_RULES[r.source].name)}</a>` : esc(r.source)}</span></td>
+    <td class="c-role"><span translate="no">${esc(r.title)}</span>${groupDetails(r)}${r.separateOpening ? `<br><span class="hint">${esc(SEPARATE_OPENING_NOTES[r.separateOpening])}</span>` : ""}</td>
+    <td class="nowrap c-pay">${salaryCell(r)}</td>
+    <td class="c-loc">${esc(remoteLabel(r.remote))}<br><span class="hint" translate="no">${esc(postingLocations(r))}</span>${riskTags(r)}</td>
+    ${travelCell(r)}
+    <td class="c-link"><span class="job-row-actions"><button type="button" class="link-btn" data-read-job="${esc(postingIdentity(r))}" aria-label="${esc(`${uiText("Read job")} ${r.title}`)}" aria-haspopup="dialog">Read</button><a class="apply-btn" data-apply-link href="${esc(applicationUrl(r))}" target="_blank" rel="noreferrer" aria-label="${esc(`${uiText("Apply")}: ${r.title} at ${companyLabel(r)}`)}"><span>Apply</span>${APPLY_ARROW}</a></span></td>
+    <td class="done-cell c-done">${markButtons(r)}</td>
+  </tr>`;
+}
+function jobTableHead(target) {
+  return [
+    sortHeader("Match", "match", target),
+    sortHeader("Age", "age", target),
+    sortHeader("Company", "company", target),
+    sortHeader("Role", "role", target),
+    sortHeader("Salary", "salary", target),
+    sortHeader("Location", "location", target),
+    sortHeader("Travel", "travel", target),
+    sortHeader("Open", "link", target),
+    '<th scope="col">Mark</th>',
+  ].join("");
+}
 const tableHtml = new Map();
 const tableSeen = new Map();
 function renderTable(found, title, target, emptyText) {
@@ -17566,28 +17596,8 @@ function renderTable(found, title, target, emptyText) {
   const seenBefore = tableSeen.get(target), keysNow = new Set(found.map(resultKey));
   tableSeen.set(target, keysNow);
   const rowClass = r => [isDone(r) && `is-done is-${markOf(r)}`, seenBefore && !seenBefore.has(resultKey(r)) && "is-arriving", lastOpened[target] === resultKey(r) && "is-current"].filter(Boolean).join(" ");
-  const rows = sorted.map(r => `<tr data-job="${esc(resultKey(r))}"${rowClass(r) ? ` class="${rowClass(r)}"` : ""}>
-    <td class="nowrap c-match">${matchCell(r, target)}</td>
-    ${jobAgeCell(r)}
-    <td class="c-company"><b translate="no"${companyLabel(r) !== r.company ? ` title="${esc(r.source)} board: ${esc(r.company)}"` : ""}>${esc(companyLabel(r))}</b><br><span class="hint">${FEED_RULES[r.source] ? `via <a href="${esc(r.sourceUrl || (/^https?:/i.test(r.url || "") && r.source !== "himalayas" ? r.url : FEED_RULES[r.source].site))}" target="_blank" rel="noreferrer">${esc(FEED_RULES[r.source].name)}</a>` : esc(r.source)}</span></td>
-    <td class="c-role"><span translate="no">${esc(r.title)}</span>${groupDetails(r)}${r.separateOpening ? `<br><span class="hint">${esc(SEPARATE_OPENING_NOTES[r.separateOpening])}</span>` : ""}</td>
-    <td class="nowrap c-pay">${salaryCell(r)}</td>
-    <td class="c-loc">${esc(remoteLabel(r.remote))}<br><span class="hint" translate="no">${esc(postingLocations(r))}</span>${riskTags(r)}</td>
-    ${travelCell(r)}
-    <td class="c-link"><span class="job-row-actions"><button type="button" class="link-btn" data-read-job="${esc(postingIdentity(r))}" aria-label="${esc(`${uiText("Read job")} ${r.title}`)}" aria-haspopup="dialog">Read</button><a class="apply-btn" data-apply-link href="${esc(applicationUrl(r))}" target="_blank" rel="noreferrer" aria-label="${esc(`${uiText("Apply")}: ${r.title} at ${companyLabel(r)}`)}"><span>Apply</span>${APPLY_ARROW}</a></span></td>
-    <td class="done-cell c-done">${markButtons(r)}</td>
-  </tr>`).join("");
-  const head = [
-    sortHeader("Match", "match", target),
-    sortHeader("Age", "age", target),
-    sortHeader("Company", "company", target),
-    sortHeader("Role", "role", target),
-    sortHeader("Salary", "salary", target),
-    sortHeader("Location", "location", target),
-    sortHeader("Travel", "travel", target),
-    sortHeader("Open", "link", target),
-    '<th scope="col">Mark</th>',
-  ].join("");
+  const rows = sorted.map(r => jobRow(r, target, rowClass(r))).join("");
+  const head = jobTableHead(target);
   const sideways = $(target).querySelector(".table-scroll")?.scrollLeft || 0;
   const note = RESULT_NOTES[target] || "";
   const extra = [TOUCH_ONLY.matches ? note.replace("(hover the Match % for points)", "(tap the Match % for points)") : note];
@@ -18044,7 +18054,7 @@ let diagnosticsAt = 0;
 // Keep only the fields needed for the report. A new scan replaces the snapshot, including after Stop.
 const hiringTypes = ["Full-time", "Part-time", "Contract", "Temporary", "Internship", "Unknown"];
 const hiringWork = ["Remote", "Hybrid", "Onsite", "Unknown"];
-const hiring = { jobs: new Map(), industries: new Set(), boards: 0, total: 0, limit: 30, expanded: "", region: "", city: "" };
+const hiring = { jobs: new Map(), industries: new Set(), boards: 0, total: 0, limit: 30, jobLimit: 50, expanded: "", rowsHtml: "", region: "", city: "" };
 
 // Group the board's own labels. Selecting a sector also includes labels arriving later in the scan.
 const hiringSectors = [
@@ -18296,11 +18306,19 @@ function hiringSummary(job, location) {
   };
   if (job.comp?.low && job.comp?.high) {
     row.payHigh = job.comp.high;
+    row.payLow = job.comp.low;
+    if (job.comp.asPosted) row.payText = job.comp.asPosted;
+    if (job.comp.from) row.payFrom = job.comp.from;
     row.payCurrency = job.comp.currency || "";
     for (const kind of extraPayKinds(job.body, {})) row[kind] = true;
   }
   if (newlyPublished(job)) row.arrived = Date.parse(job.arrivedAt);
-  if (job.travel || job.body) row.travelHigh = travelPercent(job.travel || travelOf(job.body));
+  if (job.travel || job.body) {
+    const travel = job.travel || travelOf(job.body);
+    row.travelHigh = travelPercent(travel);
+    row.travelKind = travel.kind;
+    if (travel.low) row.travelLow = travel.low;
+  }
   return row;
 }
 function hiringBoard(src, jobs, screen) {
@@ -19356,23 +19374,58 @@ function renderVisiblePlaces(m) {
   rows.sort((a,b) => b.jobs.length - a.jobs.length || a.company.localeCompare(b.company));
   renderHiringCompanies(rows);
 }
-function readCityJob(row, button) {
-  const id = row.id || postingIdentity(row);
-  const candidates = RESULT_TARGETS.flatMap(key => state.tables?.[key]?.list || []);
-  const match = candidates.find(job => jobPostings(job).some(part => postingIdentity(part) === id));
-  const saved = match || [...state.main,...state.review,...(state.heldCandidates || []),
-    ...(state.previousCandidates?.main || []),...(state.previousCandidates?.review || [])]
-    .find(job => postingIdentity(job) === id);
+// Search's own row for each of these openings, where it has one: grouped, scored and with its description.
+function hiringMatches(ids) {
+  const found = new Map();
+  const lists = [...RESULT_TARGETS.map(key => state.tables?.[key]?.list), state.main, state.review, state.heldCandidates,
+    state.previousCandidates?.main, state.previousCandidates?.review];
+  for (const list of lists) for (const job of list || []) for (const part of jobPostings(job)) {
+    const id = postingIdentity(part);
+    if (ids.has(id) && !found.has(id)) found.set(id, job);
+  }
+  return found;
+}
+function hiringId(row) { return row.id || postingIdentity(row); }
+function hiringBoardOf(id) {
   const owner = hiringOwners.get(id);
-  const board = typeof owner === "string" ? owner : owner?.keys().next().value;
-  const [source, boardSlug] = (board || "").split("|");
-  const job = saved || {
-    ...row, source, boardSlug, company:row.rawCompany || row.company, companyName:row.company,
-    location:row.primaryLocation ?? row.location, posted:Number.isFinite(row.posted) ? new Date(row.posted).toISOString() : "",
-    remote:row.work === "Unknown" ? "unclear" : row.work.toLowerCase()
+  return ((typeof owner === "string" ? owner : owner?.keys().next().value) || "").split("|");
+}
+// An opening Search doesn't list, in the shape its rows use, from the facts saved for the map.
+const hiringJobRows = new WeakMap();
+function hiringJob(row) {
+  if (hiringJobRows.has(row)) return hiringJobRows.get(row);
+  const id = hiringId(row);
+  const [source, boardSlug] = hiringBoardOf(id);
+  const dated = Number.isFinite(row.posted), first = row.primaryLocation ?? row.location;
+  const job = {
+    ...row, source, boardSlug, company: row.rawCompany || row.company, companyName: row.company, location: first,
+    ...(row.primaryLocation ? { secondaryLocations: row.location.split("; ").filter(place => place !== first) } : {}),
+    posted: !dated ? "" : row.dateOnly ? isoDay(row.posted) : new Date(row.posted).toISOString(),
+    remote: row.work === "Unknown" ? "unclear" : row.work.toLowerCase()
   };
-  openJobBrief(job,button,"hiringTiles");
-  if (!job.body && boardSlug) loadCityDescription(briefSelection,source,boardSlug,id);
+  if (row.arrived) job.arrivedAt = new Date(row.arrived).toISOString();
+  // Openings saved before the full pay range and travel wording were kept have only the top figure.
+  if (row.payHigh) {
+    const currency = String(row.payCurrency || "USD").toUpperCase();
+    const asPosted = row.payText || (row.payLow ? "" : currency === "USD" ? `Up to ${money(row.payHigh)}` : "");
+    job.comp = { low: row.payLow || row.payHigh, high: row.payHigh, currency, from: row.payFrom, asPosted };
+  }
+  if (row.travelKind) {
+    const stated = /^(?:none|range|upto|about|percent)$/.test(row.travelKind);
+    job.travel = { kind: row.travelKind, low: row.travelLow ?? null, high: stated ? row.travelHigh : null, quote: "", read: true };
+  } else if (row.travelHigh) job.travel = { kind: "upto", low: 0, high: row.travelHigh, quote: "", read: true };
+  postingKeys.set(job, id);
+  hiringJobRows.set(row, job);
+  return job;
+}
+function openHiringJob(job, button, target) {
+  const id = postingIdentity(job), [source, slug] = hiringBoardOf(id);
+  openJobBrief(job, button, target);
+  if (!job.body && slug) loadCityDescription(briefSelection, source, slug, id);
+}
+function readCityJob(row, button) {
+  const id = hiringId(row);
+  openHiringJob(hiringMatches(new Set([id])).get(id) || hiringJob(row), button, "hiringTiles");
 }
 async function loadCityDescription(selection, source, slug, id) {
   const job = selection.job;
@@ -19782,7 +19835,6 @@ function renderHiring(candidates) {
   const waiting = hiringWaiting(candidates || shownCandidates());
   const report = showWaiting ? hiringReport(waiting.values(), filters) : employerReport;
   const fmt = new Intl.NumberFormat(uiLocale()).format;
-  const date = new Intl.DateTimeFormat(uiLocale(), { dateStyle: "medium" });
   $("hiringTotal").textContent = fmt(report.total);
   $("hiringCompanies").textContent = fmt(report.rows.length);
   const coverage = hiringProgress(fmt);
@@ -19794,14 +19846,11 @@ function renderHiring(candidates) {
     : hiring.total ? "No employer listings received yet." : "Start a scan to see which companies are hiring.");
   renderHiringMap(report, fmt, waiting, filters.profile?.settings);
   hiringMap.report = report;
-  hiringMap.reportDate = date;
   if (hiringMap.layer !== "city") renderHiringCompanies(report.rows);
 }
 function renderHiringCompanies(rows) {
   const m = hiringMap;
-  const fmt = m.format, date = m.reportDate;
-  const active = document.activeElement;
-  const companyFocus = active?.dataset.hiringCompany;
+  const fmt = m.format;
   $("hiringTable").hidden = !rows.length;
   $("hiringMore").hidden = rows.length <= hiring.limit;
   const summary = $("hiringLocal");
@@ -19825,22 +19874,42 @@ function renderHiringCompanies(rows) {
   const header = ["Company", "Openings", ...shown];
   $("hiringHead").innerHTML = `<tr>${header.map((label, i) => `<th scope="col"${i > 1 ? ' class="n"' : ""}>${esc(uiText(label))}</th>`).join("")}</tr>`;
   const peak = rows[0]?.jobs.length || 1;
-  $("hiringRows").innerHTML = rows.slice(0, hiring.limit).map(row => {
+  const html = rows.slice(0, hiring.limit).map(row => {
     const expanded = row.key === hiring.expanded;
     const slices = new Map();
     for (const job of row.jobs) slices.set(job[pivot], (slices.get(job[pivot]) || 0) + 1);
-    const jobs = expanded ? [...row.jobs].sort((a, b) => (b.posted || 0) - (a.posted || 0)) : [];
     return `<tr>
       <td><button type="button" translate="no" data-hiring-company="${esc(row.key)}" aria-expanded="${expanded}">${esc(row.company)}</button></td>
       <td><div class="hiring-bar"><span aria-hidden="true"><i style="width:${100 * row.jobs.length / peak}%"></i></span><b>${fmt(row.jobs.length)}</b></div></td>
       ${shown.map(key => `<td class="n">${fmt(slices.get(key) || 0)}</td>`).join("")}
-    </tr>${expanded ? `<tr><td colspan="${header.length}" class="hiring-jobs"><ul>${jobs.map(job => `<li>
-      <a href="${esc(job.url)}" target="_blank" rel="noopener noreferrer" translate="no">${esc(job.title)}</a>
-      <small translate="no">${esc([job.location, Number.isFinite(job.posted) ? date.format(job.posted) : "", uiText(job.type)].filter(Boolean).join(" · "))}</small>
-    </li>`).join("")}</ul></td></tr>` : ""}`;
+    </tr>${expanded ? `<tr><td colspan="${header.length}" class="hiring-jobs">${hiringJobsTable(row)}</td></tr>` : ""}`;
   }).join("");
-  if (companyFocus) [...$("hiringRows").querySelectorAll("button")]
-    .find(el => el.dataset.hiringCompany === companyFocus)?.focus({ preventScroll: true });
+  const body = $("hiringRows");
+  // A scan redraws this every second: leave an unchanged list alone, and keep the keyboard's place in a changed one.
+  if (hiring.rowsHtml === html && body.firstChild) return;
+  hiring.rowsHtml = html;
+  const place = el => [el.tagName, el.closest("tr[data-job]")?.dataset.job, el.dataset.hiringCompany, el.dataset.mark, el.dataset.readJob].join("\n");
+  const held = body.contains(document.activeElement) ? place(document.activeElement) : "";
+  body.innerHTML = html;
+  if (held) [...body.querySelectorAll("button, a")].find(el => place(el) === held)?.focus({ preventScroll: true });
+}
+const HIRING_JOBS_STEP = 50;
+// An employer's openings, in Main Candidates' columns. Jobs you marked list last, as they do there.
+function hiringJobsTable(row) {
+  const target = "hiringRows";
+  const matches = hiringMatches(new Set(row.jobs.map(hiringId)));
+  const list = [...new Set(row.jobs.map(job => matches.get(hiringId(job)) || hiringJob(job)))];
+  state.tables = state.tables || {};
+  state.tables[target] = { list };
+  state.tableSort = state.tableSort || {};
+  const sort = state.tableSort[target] ||= { ...DEFAULT_TABLE_SORT };
+  const marks = new Map(list.map(job => [job, markOf(job)]));
+  const sorted = sortRows(list, sort.key, sort.dir);
+  const shown = [...sorted.filter(job => !marks.get(job)), ...sorted.filter(job => marks.get(job))].slice(0, hiring.jobLimit);
+  const rowClass = job => [marks.get(job) && `is-done is-${marks.get(job)}`, lastOpened[target] === resultKey(job) && "is-current"].filter(Boolean).join(" ");
+  return `<div class="result-card"><div class="table-scroll"><table aria-label="${esc(row.company)}"><thead><tr>${jobTableHead(target)}</tr></thead>
+    <tbody>${shown.map(job => jobRow(job, target, rowClass(job))).join("")}</tbody></table></div>
+    ${list.length > shown.length ? `<button type="button" class="secondary" data-more-jobs>Show more jobs</button>` : ""}</div>`;
 }
 function initHiring() {
   const redraw = () => {
@@ -19857,7 +19926,11 @@ function initHiring() {
   $("openMiniMap").addEventListener("click", () => setView("hiring"));
   $("hiringRows").addEventListener("click", event => {
     const key = event.target.closest("[data-hiring-company]")?.dataset.hiringCompany;
-    if (key) { hiring.expanded = hiring.expanded === key ? "" : key; renderHiring(); }
+    if (key) {
+      hiring.expanded = hiring.expanded === key ? "" : key;
+      hiring.jobLimit = HIRING_JOBS_STEP;
+      renderHiring();
+    } else if (event.target.closest("[data-more-jobs]")) { hiring.jobLimit += HIRING_JOBS_STEP; renderHiring(); }
   });
   $("hiringMore").addEventListener("click", () => { hiring.limit += 30; renderHiring(); });
 }
@@ -22029,7 +22102,7 @@ function init() {
     const button = e.target.closest("[data-coach-add], [data-coach-exclude]");
     if (button) coachAct(button);
   });
-  for (const target of RESULT_TARGETS) {
+  for (const target of [...RESULT_TARGETS, "hiringRows"]) {
     $(target).addEventListener("change", e => {
       const hide = e.target.closest("[data-hide-done]");
       if (hide) { setListHide(target, hide.checked); return; }
@@ -22038,7 +22111,10 @@ function init() {
       const reader = e.target.closest("[data-read-job]");
       if (reader) {
         const job = state.tables?.[target]?.list.find(row => postingIdentity(row) === reader.dataset.readJob);
-        if (job) { noteOpened(target, resultKey(job)); openJobBrief(job, reader, target); }
+        if (job) {
+          noteOpened(target, resultKey(job));
+          (target === "hiringRows" ? openHiringJob : openJobBrief)(job, reader, target);
+        }
         return;
       }
       const applyLink = e.target.closest("[data-apply-link]");
