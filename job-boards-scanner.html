@@ -1311,8 +1311,11 @@
   .coach-btn { padding:4px 9px; font-size:12px; }
   .coach-done { opacity:.7; }
   .dash-head .clear-btn { margin-left:auto; align-self:center; padding:3px 12px; font-size:12px; }
-  .dash-head .hide-done { margin-left:auto; align-self:center; display:inline-flex; gap:6px; align-items:center; font-size:13px; font-weight:400; color:var(--ink); }
-  .dash-head .hide-done input { width:auto; margin:0; }
+  .dash-head .hide-done, .hiring-tally .hide-done { margin-left:auto; align-self:center; display:inline-flex; gap:6px; align-items:center; font-size:13px; font-weight:400; color:var(--ink); }
+  .hiring-tally { display:flex; flex-wrap:wrap; gap:4px 12px; align-items:center; margin-bottom:8px; }
+  .hiring-ranking .hiring-tally #hiringCount { margin:0; font-size:.875rem; line-height:1.5; color:var(--muted); }
+  .hiring-tally .hide-done { margin-top:0; margin-bottom:0; line-height:1.5; }
+  .dash-head .hide-done input, .hiring-tally .hide-done input { width:auto; margin:0; }
   .dash-head .hide-done + .clear-btn { margin-left:12px; }
   button.link-btn { background:none; border:0; padding:0; min-height:0; font:inherit; color:var(--accent-strong); text-decoration:underline; cursor:pointer; }
   .tag {
@@ -2908,7 +2911,10 @@
         </div>
         <div class="hiring-ranking">
           <h3 id="hiringRankingTitle">Openings by region</h3>
-          <p id="hiringCount" role="status">–</p>
+          <div class="hiring-tally">
+            <p id="hiringCount" role="status">–</p>
+            <label class="hide-done"><input type="checkbox" id="hiringHideDone" data-hide-done="hiringRows" checked> Hide applied and hidden</label>
+          </div>
           <div id="hiringTiles"></div>
           <p id="hiringMapInfo"></p>
         </div>
@@ -3056,7 +3062,7 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-30" translate="no">2026-12-30</time><span translate="no">.3</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-30" translate="no">2026-12-30</time><span translate="no">.4</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 <p class="mark-toast" id="markToast" hidden></p>
 
@@ -17264,11 +17270,12 @@ function fillAppliedDetails(jobs) {
 // stored the box's state without saying whether it was chosen, so only a choice made since
 // (hideChosen) counts. Each list has its own box (2026-12-11): Main Candidates and the Review Queue
 // hide marked jobs separately. A single saved choice from before then applies to both lists.
-const hideDone = { mainResults: true, reviewResults: true };
+const HIDE_TARGETS = ["mainResults", "reviewResults", "hiringRows"]; // the hiring heat map has its own box too (2026-12-30)
+const hideDone = { mainResults: true, reviewResults: true, hiringRows: true };
 let hideChosen = false;
-function setHideAll(on) { for (const t of RESULT_TARGETS) hideDone[t] = Boolean(on); }
+function setHideAll(on) { for (const t of HIDE_TARGETS) hideDone[t] = Boolean(on); }
 function readHide(saved) {
-  if (saved && typeof saved === "object") { for (const t of RESULT_TARGETS) if (t in saved) hideDone[t] = Boolean(saved[t]); }
+  if (saved && typeof saved === "object") { for (const t of HIDE_TARGETS) if (t in saved) hideDone[t] = Boolean(saved[t]); }
   else setHideAll(saved);
 }
 function readMarkRecords(saved) {
@@ -17432,7 +17439,7 @@ function setMark(key, mark, label, button, fromBrief) {
   renderAppliedLog();
   showMarkToast(mark === "applied" ? "Saved to your Applied log:" : mark === "hidden" ? "Hidden for 90 days:" : applied.length ? "Removed from your Applied log:" : "Shown again:", label);
   const now = buttons();
-  (now[Math.min(Math.max(at, 0), now.length - 1)] || table?.querySelector("[data-hide-done]"))?.focus({ preventScroll: true });
+  (now[Math.min(Math.max(at, 0), now.length - 1)] || table?.querySelector("[data-hide-done]") || (table?.id === "hiringRows" ? $("hiringHideDone") : null))?.focus({ preventScroll: true });
   window.scrollTo(window.scrollX, pageY);
   announce(`${label} ${mark === "applied" ? "marked Applied" : mark === "hidden" ? "marked Hidden" : "no longer marked"}.`);
 }
@@ -18747,7 +18754,7 @@ function hiringPasses(job, profile, now) {
   if (!verdict && !hiringFactsMatch(job, profile)) return false;
   return hiringFitPlaces(job, profile, verdict) !== null;
 }
-// Applied and Hidden jobs leave the map as they leave Search, by the same box (Marco, 2026-12-30).
+// Applied and Hidden jobs leave the map as they leave Search, unless its own box is cleared (Marco, 2026-12-30).
 // A mark covers every posting Search groups into that job.
 const hiringMarks = { version: -1, titles: new Set(), ids: new Map() };
 function hiringMark(row) {
@@ -19357,7 +19364,7 @@ function hiringFilters() {
   const home = profile && hiringMap.layer === "region" && homeLimit();
   return { industry: profile ? [...hiringSelection] : [], region: hiring.region,
     nation: $("hiringNation").value, city: hiring.city, reach: home ? home.key : "",
-    hideMarked: hideDone.mainResults !== false, profile };
+    hideMarked: hideDone.hiringRows !== false, profile };
 }
 function hiringRegionName(key) {
   const [nation, code] = key.split("/");
@@ -19941,6 +19948,7 @@ function renderVisiblePlaces(m) {
   renderHiringCompanies(rows);
 }
 function drawHiringCount(openings, companies) {
+  $("hiringHideDone").checked = hideDone.hiringRows !== false;
   const fmt = hiringMap.format;
   drawText("hiringCount", uiText(fmt(openings) + (openings === 1 ? " opening" : " openings")) + " · " +
     uiText(fmt(companies) + (companies === 1 ? " company" : " companies")));
@@ -20030,16 +20038,21 @@ async function loadCityDescription(selection, source, slug, id) {
   if (body) selection.job = { ...job, body };
   renderBriefDescription();
 }
+// Newest first by Search's own Age: a posting that gives only a day counts from the end of that day.
+function hiringPostedAt(row, now = Date.now()) {
+  return Number.isFinite(row.posted) ? Math.min(now, row.posted + (row.dateOnly ? DAY_MS - 1 : 0)) : 0;
+}
 function cityOpenings(m,key) {
   const jobs = m.cityJobs.get(key);
   if (!jobs?.size) return "";
-  const marks = new Map([...jobs].map(job => [job, hiringMark(job)]));
-  const ordered = [...jobs].sort((a,b) => Boolean(marks.get(a)) - Boolean(marks.get(b)) || (b.posted || 0) - (a.posted || 0)
+  const marks = new Map([...jobs].map(job => [job, hiringMark(job)])), now = Date.now();
+  const ordered = [...jobs].sort((a,b) => Boolean(marks.get(a)) - Boolean(marks.get(b)) || hiringPostedAt(b, now) - hiringPostedAt(a, now)
     || a.company.localeCompare(b.company) || a.title.localeCompare(b.title));
   const rows = ordered.slice(0,m.jobLimit).map(job => {
     const detail = [job.company];
     if (job.work !== "Unknown") detail.push(uiText(job.work));
-    if (Number.isFinite(job.posted)) detail.push(m.date.format(job.posted));
+    const age = formatAge(hiringJob(job).posted);
+    if (age) detail.push(age);
     if (marks.get(job)) detail.push(uiText(marks.get(job) === "applied" ? "Applied" : "Hidden"));
     const text = job.title + " · " + detail.join(" · ");
     const index = m.readRows.push(job) - 1;
@@ -20096,9 +20109,6 @@ function renderHiringMap(report, fmt, waiting, settings) {
   m.regionCounts = report.counts;
   m.cityJobs = report.cityJobs;
   m.limited = Boolean(settings && (settings.regions?.length || settings.metroCities.length));
-  const thisYear = new Date().getFullYear();
-  const dates = [{}, {year:"numeric"}].map(year => new Intl.DateTimeFormat(uiLocale(), {month:"short", day:"numeric", ...year}));
-  m.date = { format: time => dates[Number(new Date(time).getFullYear() !== thisYear)].format(time) };
   m.regionPeak = Math.max(1, ...report.counts.values());
   m.allPlaces = [...m.counts].sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   m.viewport = "";
@@ -22469,9 +22479,9 @@ function importBackup(backup) {
   }
   const marksAdded = appliedAdded + hiddenAdded;
   // A backup's hide choice only turns hiding on, never off, list by list (or both, from older backups).
-  const backupHide = backup.hide && typeof backup.hide === "object" ? backup.hide : Object.fromEntries(RESULT_TARGETS.map(t => [t, Boolean(backup.hide)]));
-  for (const t of RESULT_TARGETS) if (backupHide[t]) hideDone[t] = true;
-  if (marksAdded || RESULT_TARGETS.some(t => backupHide[t])) {
+  const backupHide = backup.hide && typeof backup.hide === "object" ? backup.hide : Object.fromEntries(HIDE_TARGETS.map(t => [t, Boolean(backup.hide)]));
+  for (const t of HIDE_TARGETS) if (backupHide[t]) hideDone[t] = true;
+  if (marksAdded || HIDE_TARGETS.some(t => backupHide[t])) {
     saveMarks();
     userWork.changed();
     rerenderResultTables();
@@ -22801,9 +22811,10 @@ function init() {
     saveMarks();
     const pageY = window.scrollY;
     rerenderResultTables();
-    $(target).querySelector("[data-hide-done]")?.focus({ preventScroll: true });
+    document.querySelector(`[data-hide-done="${target}"]`)?.focus({ preventScroll: true });
     window.scrollTo(window.scrollX, pageY);
   };
+  $("hiringHideDone").addEventListener("change", e => setListHide("hiringRows", e.target.checked));
   window.addEventListener("scroll", updateConfigNavigation, { passive: true });
   window.addEventListener("resize", updateConfigNavigation);
   $("cfgJump").addEventListener("click", e => {
