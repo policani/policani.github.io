@@ -1687,17 +1687,18 @@
   .hiring-stats span, #hiringCoverage { color:var(--muted); }
   #hiringCoverage { font-size:.8125rem; }
   .hiring-table { overflow-x:auto; }
-  .hiring-table > table { font-size:.875rem; }
-  .hiring-table > :where(table) > :where(tbody) > :where(tr) > td { vertical-align:middle; padding-block:10px; }
-  .hiring-table > :where(table) > :where(tbody) > :where(tr) > td:first-child { width:32%; min-width:146px; overflow-wrap:anywhere; }
-  .hiring-table > :where(table) > :where(tbody) > :where(tr) > td:nth-child(2) { width:30%; min-width:95px; }
-  .hiring-table [data-hiring-company] { border:0; padding:0; background:none; color:var(--accent-strong); font-weight:600; text-align:left; font-size:inherit; }
-  .hiring-table [data-hiring-company]:hover { text-decoration:underline; }
+  .hiring-company { border-top:1px solid var(--line); }
+  .hiring-company h4 { margin:0; font-size:.875rem; }
+  .hiring-company [data-hiring-company] { display:grid; grid-template-columns:minmax(0,26%) minmax(0,34%) minmax(0,1fr) auto; gap:4px 20px; align-items:center; width:100%; padding:11px 8px; border:0; border-radius:0; background:none; color:var(--ink); font-size:inherit; font-weight:400; text-align:left; }
+  .hiring-company [data-hiring-company]:hover, .hiring-company [aria-expanded="true"] { background:var(--accent-soft); }
+  .co-name { color:var(--accent-strong); font-weight:600; overflow-wrap:anywhere; }
+  .co-mix { display:flex; flex-wrap:wrap; gap:2px 16px; color:var(--muted); }
+  .co-mix b { color:var(--ink); font-variant-numeric:tabular-nums; }
   .hiring-bar { display:flex; align-items:center; gap:10px; font-weight:600; }
   .hiring-bar span { flex:1; background:var(--accent-soft); height:9px; border-radius:4px; }
   .hiring-bar i { display:block; height:100%; background:var(--accent-strong); border-radius:4px; }
-  .hiring-bar b { min-width:3ch; }
-  .hiring-table .hiring-jobs { padding:0 0 14px; border-top:0; }
+  .hiring-bar b { min-width:12ch; font-variant-numeric:tabular-nums; }
+  .hiring-jobs { padding:0 0 14px; }
   .hiring-jobs .result-card { margin:0; }
   .hiring-jobs [data-more-jobs] { margin-top:10px; }
   #hiringMore { margin-top:14px; }
@@ -1756,7 +1757,9 @@
   #hiringRegion { margin-bottom:12px; }
   @media (max-width:719px) {
     .tabs button.tab-icon { min-width:0; padding-inline:6px; }
-    .hiring-table > :where(table) > :where(tbody) > :where(tr) > td:first-child { min-width:124px; }
+    .hiring-company [data-hiring-company] { grid-template-columns:minmax(0,1fr) auto; }
+    .hiring-company [data-hiring-company] > :last-child { grid-area:1 / 2; }
+    .hiring-company .hiring-bar, .co-mix { grid-column:1 / -1; }
   }
   .results-view .card + .card, .results-view > .card { margin-top:0; margin-bottom:14px; }
   .count { font-weight:600; color:var(--muted); }
@@ -2876,9 +2879,7 @@
           <option value="work">Work arrangement</option><option value="type">Job type</option><option value="">Total only</option>
         </select></label>
       </div>
-      <table class="an-table" aria-label="Openings by company">
-        <thead id="hiringHead"></thead><tbody id="hiringRows"></tbody>
-      </table>
+      <div id="hiringRows"></div>
     </div>
     <button type="button" class="secondary" id="hiringMore" hidden>Show more companies</button>
   </section>
@@ -3007,7 +3008,7 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-29" translate="no">2026-12-29</time><span translate="no">.4</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-29" translate="no">2026-12-29</time><span translate="no">.5</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 <p class="mark-toast" id="markToast" hidden></p>
 
@@ -3068,8 +3069,8 @@ const UI_STRINGS = [
   ["No openings fit your settings yet.", "Aucune offre ne correspond encore à vos réglages.", "Aún no hay vacantes que cumplan tus ajustes."],
   ["Updating openings…", "Mise à jour des offres…", "Actualizando vacantes…"],
   ["Openings", "Offres", "Vacantes"],
+  ["Opening", "Offre", "Vacante"],
   ["Companies", "Entreprises", "Empresas"],
-  ["Openings by company", "Offres par entreprise", "Vacantes por empresa"],
   ["Loading job description…", "Chargement de la description…", "Cargando la descripción…"],
   ["In view", "Dans la zone visible", "En la zona visible"],
   ["Posted in the last 7 days", "Publiées ces 7 derniers jours", "Publicadas en los últimos 7 días"],
@@ -14405,6 +14406,8 @@ function gobText(text) {
   try { return decodeURIComponent(escape(text)); } catch { return text; }
 }
 const GOB_MODALITY = { fully_remote: "remote", remote_local: "remote", hybrid: "hybrid", no_remote: "onsite" };
+// Half a second between searches, also from the last search before a Stop to the first after a restart.
+let gobNextAt = 0;
 async function fetchGetOnBoard(criteria) {
   const jobs = [], listed = new Set(), seen = new Set();
   const queries = himalayasQueries(criteria);
@@ -14412,15 +14415,16 @@ async function fetchGetOnBoard(criteria) {
   let failures = 0;
   for (const query of queries) {
     for (let page = 1, pages = 1; page <= Math.min(pages, 3); page++) {
-      if (jobs.length || failures || page > 1) await new Promise(resolve => setTimeout(resolve, 500));
+      const wait = gobNextAt - Date.now();
+      if (wait > 0) await pauseFor(wait); // Stop ends the pause and the feed
       let data;
       try {
         data = await fetchJson(`https://www.getonbrd.com/api/v0/search/jobs?query=${encodeURIComponent(query)}&per_page=100&page=${page}&expand=${encodeURIComponent('["company","location_cities"]')}`, 15000);
       } catch (error) {
-        if (/HTTP 429/.test(error.message)) throw error;
+        if (runController?.signal.aborted || /HTTP 429/.test(error.message)) throw error;
         failures++;
         break;
-      }
+      } finally { gobNextAt = Date.now() + 500; }
       pages = Number(data.meta?.total_pages) || 1;
       for (const j of data.data || []) {
         const a = j.attributes || {};
@@ -15561,7 +15565,7 @@ void main() { float r = length(gl_PointCoord - 0.5) * 2.0; if (r > 1.0) discard;
   return { init, start, answered, board, finish, rolled, coverageMode, retheme: flow.retheme };
 })();
 function resetState() {
-  Object.assign(ghPace, { gap: 0, next: 0, pausedUntil: 0, failStreak: 0 });
+  Object.assign(ghPace, { gap: 0, failStreak: 0 }); // next and pausedUntil are times, still owed after a restart
   state.main = [];
   state.newMain = new Set();
   state.review = [];
@@ -20141,18 +20145,18 @@ function renderHiringCompanies(rows) {
   const present = new Set();
   for (const row of rows) for (const job of row.jobs) present.add(job[pivot]);
   const shown = columns.filter(value => present.has(value));
-  const header = ["Company", "Openings", ...shown];
-  drawHtml("hiringHead", `<tr>${header.map((label, i) => `<th scope="col"${i > 1 ? ' class="n"' : ""}>${esc(uiText(label))}</th>`).join("")}</tr>`);
   const peak = rows[0]?.jobs.length || 1;
   const html = rows.slice(0, hiring.limit).map(row => {
     const expanded = row.key === hiring.expanded;
     const slices = new Map();
     for (const job of row.jobs) slices.set(job[pivot], (slices.get(job[pivot]) || 0) + 1);
-    return `<tr>
-      <td><button type="button" translate="no" data-hiring-company="${esc(row.key)}" aria-expanded="${expanded}">${esc(row.company)}</button></td>
-      <td><div class="hiring-bar"><span aria-hidden="true"><i style="width:${100 * row.jobs.length / peak}%"></i></span><b>${fmt(row.jobs.length)}</b></div></td>
-      ${shown.map(key => `<td class="n">${fmt(slices.get(key) || 0)}</td>`).join("")}
-    </tr>${expanded ? `<tr><td colspan="${header.length}" class="hiring-jobs">${hiringJobsTable(row)}</td></tr>` : ""}`;
+    const count = row.jobs.length;
+    const mix = shown.filter(key => slices.get(key)).map(key => `<span>${esc(uiText(key))} <b>${fmt(slices.get(key))}</b></span>`).join("");
+    return `<section class="hiring-company"><h4><button type="button" data-hiring-company="${esc(row.key)}" aria-expanded="${expanded}">
+      <span class="co-name" translate="no">${esc(row.company)}</span>
+      <span class="hiring-bar"><span aria-hidden="true"><i style="width:${100 * count / peak}%"></i></span><b>${fmt(count)} ${esc(uiText(count === 1 ? "Opening" : "Openings"))}</b></span>
+      <span class="co-mix">${mix}</span><span aria-hidden="true">${expanded ? "▴" : "▾"}</span></button></h4>
+      ${expanded ? `<div class="hiring-jobs">${hiringJobsTable(row)}</div>` : ""}</section>`;
   }).join("");
   const body = $("hiringRows");
   // A scan redraws this every second: leave an unchanged list alone, and keep the keyboard's place in a changed one.
@@ -20466,6 +20470,11 @@ const PACE_CARRY_MS = 5 * 60 * 1000;
 function paceSince(platform, now = Date.now()) {
   const last = paceCarry.get(platform);
   return last && !last.gaveUp && now - last.nextStart < PACE_CARRY_MS ? last.raisedAt : now;
+}
+// A pause a site asked for, and its gap between requests, still count after a quick Stop and restart.
+function paceOwed(platform) {
+  const last = paceCarry.get(platform);
+  return last && !last.gaveUp ? { pausedUntil: last.pausedUntil || 0, nextStart: last.nextStart || 0 } : { pausedUntil: 0, nextStart: 0 };
 }
 
 // Full speed while the window is covered or another tab is in front. Browsers fire a hidden page's
@@ -21034,8 +21043,9 @@ function platformQueue(sources, connections, signal, canRoll = () => false) {
       const floor = PLATFORM_MIN_GAP_MS[src.platform] || 0;
       // ceiling: the rate (boards a second) that drew a refusal; rate: the pace now.
       const ceiling = rememberedRate(src.platform), rate = ceiling * PACE_CRUISE;
-      tune.set(src.platform, { busy: 0, limit: Math.min(2, cap), slowStart: !Number.isFinite(ceiling), cutAt: -Infinity, best: Infinity, trouble: Infinity, pausedUntil: 0, streak: 0, answered: 0,
-        floor, ceiling, rate, gap: Math.max(floor, Number.isFinite(rate) ? 1000 / rate : 0), raisedAt: paceSince(src.platform), refusals: 0, nextStart: 0, starts: [], soft: [], good: [] });
+      const owed = paceOwed(src.platform);
+      tune.set(src.platform, { busy: 0, limit: Math.min(2, cap), slowStart: !Number.isFinite(ceiling), cutAt: -Infinity, best: Infinity, trouble: Infinity, pausedUntil: owed.pausedUntil, streak: 0, answered: 0,
+        floor, ceiling, rate, gap: Math.max(floor, Number.isFinite(rate) ? 1000 / rate : 0), raisedAt: paceSince(src.platform), refusals: 0, nextStart: owed.nextStart, starts: [], soft: [], good: [] });
     }
     lists.get(src.platform).items.push(index);
   });
@@ -21047,6 +21057,7 @@ function platformQueue(sources, connections, signal, canRoll = () => false) {
   let waiting = [], gapTimer = 0;
   const wake = () => { const w = waiting; waiting = []; w.forEach(resolve => resolve()); };
   signal?.addEventListener("abort", wake, { once: true });
+  for (const t of tune.values()) if (t.pausedUntil > queueStartedAt) setTimeout(wake, t.pausedUntil - queueStartedAt + 5);
   const left = () => [...lists.values()].some(l => l.next < l.items.length);
   // Continuous Scan only: once every platform with boards left has turned requests away this scan,
   // and at least ROLL_MIN_BOARDS are left, those boards move to the next scan. A platform that keeps
