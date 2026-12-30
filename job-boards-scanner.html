@@ -1676,51 +1676,57 @@
   #industryGroups details[open] summary::before { content:"▾"; }
   #industryGroups section > input { margin-left:4px; }
   #industryGroups details > label { padding-left:16px; }
-  #hiringLocal { margin:14px 0; font-size:.875rem; line-height:1.6; }
-  #hiringLocal strong { color:var(--accent-strong); }
-  #hiringLocal span { margin-left:12px; color:var(--muted); }
   #industryGroups summary { cursor:pointer; color:var(--ink); padding:10px 0; font-size:.875rem; font-weight:600; }
   #industryGroups summary:hover { color:var(--accent-strong); }
   #industryGroups details label { font-weight:400; }
-  .hiring-stats { display:flex; flex-wrap:wrap; gap:8px 24px; align-items:baseline; font-size:.875rem; margin:0 0 14px; }
-  .hiring-stats strong { font-size:1.35rem; color:var(--ink); font-variant-numeric:tabular-nums; }
-  .hiring-stats span, #hiringCoverage { color:var(--muted); }
-  #hiringCoverage { font-size:.8125rem; }
+  #hiringCoverage { margin:0 0 12px; font-size:.8125rem; color:var(--muted); }
+  #hiringCoverage:empty { display:none; }
   .hiring-table { overflow-x:auto; }
   .hiring-company { border-top:1px solid var(--line); }
   .hiring-company h4 { margin:0; font-size:.875rem; }
-  .hiring-company [data-hiring-company] { display:grid; grid-template-columns:minmax(0,26%) minmax(0,34%) minmax(0,1fr) auto; gap:4px 20px; align-items:center; width:100%; padding:11px 8px; border:0; border-radius:0; background:none; color:var(--ink); font-size:inherit; font-weight:400; text-align:left; }
+  .hiring-company [data-hiring-company] { display:grid; grid-template-columns:minmax(0,30%) 12ch minmax(0,1fr) auto; gap:4px 20px; align-items:center; width:100%; padding:11px 8px; border:0; border-radius:0; background:none; color:var(--ink); font-size:inherit; font-weight:400; text-align:left; }
   .hiring-company [data-hiring-company]:hover, .hiring-company [aria-expanded="true"] { background:var(--accent-soft); }
   .co-name { color:var(--accent-strong); font-weight:600; overflow-wrap:anywhere; }
   .co-mix { display:flex; flex-wrap:wrap; gap:2px 16px; color:var(--muted); }
   .co-mix b { color:var(--ink); font-variant-numeric:tabular-nums; }
-  .hiring-bar { display:flex; align-items:center; gap:10px; font-weight:600; }
-  .hiring-bar span { flex:1; background:var(--accent-soft); height:9px; border-radius:4px; }
-  .hiring-bar i { display:block; height:100%; background:var(--accent-strong); border-radius:4px; }
-  .hiring-bar b { min-width:12ch; font-variant-numeric:tabular-nums; }
+  .co-count { font-variant-numeric:tabular-nums; }
   .hiring-jobs { padding:0 0 14px; }
   .hiring-jobs .result-card { margin:0; }
   .hiring-jobs [data-more-jobs] { margin-top:10px; }
   #hiringMore { margin-top:14px; }
-  #hiringMap { margin:14px 0 16px; }
+  #hiringMap { margin:0 0 24px; }
   .hiring-map-tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; font-size:.875rem; margin:0 0 12px; }
   .hiring-map-tools label, .hiring-table-head label { display:flex; align-items:center; gap:8px; margin:0; }
   .hiring-map-tools label[hidden] { display:none; }
-  .hiring-table-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin-bottom:8px; font-size:.875rem; }
-  .hiring-table-head h3 { margin:0; }
-  .hiring-table-head select { width:auto; min-height:36px; }
-  #hiringSettings { margin:6px 0 12px; font-size:.875rem; font-weight:600; color:var(--ink); }
   .hiring-map-tools select { width:auto; max-width:100%; min-height:36px; }
   .hiring-map-tools button { min-height:36px; padding:6px 12px; }
-  .hiring-map-tools button[aria-pressed="true"] { background:var(--accent-soft); border-color:var(--accent); color:var(--accent-strong); }
-  .hiring-zoom { margin-left:auto; display:flex; gap:6px; }
-  .hiring-zoom button { min-width:38px; font-size:1.1rem; }
-  .hiring-zoom #hiringReset { font-size:.875rem; }
-  .hiring-pin[hidden] { display:none; }
-  .hiring-pin input[type="text"] { width:min(230px,60vw); min-height:36px; }
-  .hiring-pin input[type="range"] { width:min(220px,50vw); accent-color:var(--accent); }
-  .hiring-pin output { min-width:9ch; font-weight:700; color:var(--accent-strong); }
-  #hiringPinNote { color:var(--muted); font-size:.8125rem; }
+  .hiring-layers { display:flex; }
+  .hiring-layers button { background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:0 6px 6px 0; font-weight:500; }
+  .hiring-layers button:first-child { border-right:0; border-radius:6px 0 0 6px; }
+  .hiring-layers button[aria-pressed="true"], #hiringPinDrop[aria-pressed="true"] { background:var(--accent-soft); color:var(--accent-strong); }
+  .hiring-layers button:disabled { opacity:.5; }
+  .hiring-table-head { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-bottom:8px; }
+  .hiring-table-head[hidden] { display:none; }
+  .hiring-table-head h3 { margin:0; font-size:1rem; text-transform:none; letter-spacing:0; }
+  #hiringRegion { min-height:32px; padding:4px 12px; border-radius:999px; font-size:.8125rem; }
+  .pin-tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; font-size:.875rem; }
+  .hiring-map-tools .pin-tools { margin-left:auto; }
+  .pin-tools[hidden], .pin-tools [hidden] { display:none; }
+  .pin-city { position:relative; display:flex; align-items:center; gap:8px; }
+  .pin-city input[type="text"] { width:min(250px,60vw); min-height:36px; padding-right:38px; }
+  .pin-city button { position:absolute; right:1px; top:1px; bottom:1px; width:34px; min-height:0; padding:0; border:0; background:none; color:var(--muted); font-size:1.1rem; }
+  .pin-city button:hover { color:var(--ink); background:none; }
+  .pin-miles { display:flex; align-items:center; gap:10px; }
+  .pin-miles input[type="range"] { width:min(240px,50vw); accent-color:var(--accent); }
+  .pin-miles output { min-width:9ch; font-weight:600; color:var(--accent-strong); font-variant-numeric:tabular-nums; }
+  .pin-note { flex:1 0 100%; color:var(--muted); font-size:.8125rem; }
+  .pin-note:empty { display:none; }
+  .hiring-zoom { position:absolute; right:12px; top:12px; display:grid; }
+  .hiring-map-surface button { min-width:36px; min-height:36px; padding:4px 10px; border:1px solid var(--line); border-radius:6px; background:var(--paper); color:var(--ink); font-size:.8125rem; font-weight:500; }
+  .hiring-map-surface button:hover { background:var(--soft); }
+  .hiring-zoom button { font-size:1.1rem; border-radius:6px 6px 0 0; }
+  .hiring-zoom button + button { border-top:0; border-radius:0 0 6px 6px; }
+  .hiring-map-surface #hiringReset { position:absolute; right:12px; bottom:12px; }
   #hiringCanvas.is-placing { cursor:crosshair; }
   .hiring-map-grid { display:grid; grid-template-columns:minmax(0,2fr) minmax(280px,1fr); gap:16px; }
   .hiring-map-surface { position:relative; min-width:0; border-radius:10px; overflow:hidden; background:var(--bg); }
@@ -1731,17 +1737,18 @@
   .hiring-legend { position:absolute; left:12px; bottom:10px; display:flex; align-items:center; gap:7px; color:var(--ink); background:var(--paper); border:1px solid var(--line); padding:6px 9px; border-radius:5px; font-size:12px; pointer-events:none; }
   .hiring-legend i { width:78px; height:9px; border-radius:2px; background:linear-gradient(to right,var(--accent-soft),var(--accent),var(--accent-strong)); }
   .hiring-ranking { min-width:0; display:flex; flex-direction:column; }
-  .hiring-ranking h3 { margin:0 0 8px; font-size:1rem; text-transform:none; letter-spacing:0; }
-  .hiring-ranking p { margin:0 0 10px; font-size:.8125rem; line-height:1.5; }
+  .hiring-legend[hidden] { display:none; }
+  .hiring-ranking h3 { margin:0 0 2px; font-size:1rem; text-transform:none; letter-spacing:0; }
+  .hiring-ranking > p { margin:0 0 10px; font-size:.875rem; line-height:1.5; color:var(--muted); }
+  .hiring-ranking > #hiringMapInfo { margin:10px 0 0; font-size:.8125rem; }
+  #hiringMapInfo:empty { display:none; }
   #hiringTiles { display:grid; gap:3px; max-height:clamp(305px,49vh,575px); overflow:auto; }
-  #hiringTiles button { position:relative; isolation:isolate; display:flex; justify-content:space-between; gap:10px; min-width:0; font-size:.875rem; font-weight:500; text-align:left; background:var(--soft); color:var(--ink); border:0; padding:9px 10px; }
+  #hiringTiles button { position:relative; isolation:isolate; display:flex; justify-content:space-between; gap:10px; min-width:0; font-size:.875rem; font-weight:500; text-align:left; background:transparent; color:var(--ink); border:0; padding:9px 10px; }
   #hiringTiles button::before { content:""; position:absolute; inset:0 auto 0 0; width:var(--share); background:var(--accent-soft); z-index:-1; }
-  #hiringTiles button:hover, #hiringTiles button[aria-pressed="true"] { outline:2px solid var(--accent); outline-offset:-2px; }
+  #hiringTiles button:hover, #hiringTiles button[aria-pressed="true"], #hiringTiles button[aria-expanded="true"] { outline:2px solid var(--accent); outline-offset:-2px; }
   #hiringTiles b { font-variant-numeric:tabular-nums; }
-  #hiringTiles .city-heading { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px; }
-  #hiringTiles .city-heading button { min-height:40px; align-items:center; overflow-wrap:anywhere; }
-  #hiringTiles [data-city-jobs] { min-width:58px; color:var(--accent-strong); }
-  #hiringTiles [data-city-jobs][aria-expanded="true"] { background:var(--accent-soft); }
+  #hiringTiles .city-heading { width:100%; min-height:40px; align-items:center; }
+  #hiringTiles .city-heading > span:first-child { flex:1; overflow-wrap:anywhere; }
   #hiringTiles .city-item { min-width:0; }
   #hiringTiles .city-remote { flex:none; margin:0; font-size:.75rem; color:var(--muted); }
   #hiringTiles .city-jobs { list-style:none; padding:0 10px; margin:0; }
@@ -1753,19 +1760,35 @@
   #hiringTiles .city-jobs button:hover strong { text-decoration:underline; }
   #hiringTiles .city-jobs li + li { border-top:1px solid var(--line); }
   #hiringTiles [data-more-city] { width:100%; color:var(--accent-strong); }
-  .hiring-map-note { margin:10px 0 0; font-size:.8125rem; line-height:1.5; color:var(--muted); }
+  .hiring-about { margin-top:16px; font-size:.8125rem; line-height:1.5; color:var(--muted); }
+  .hiring-about summary { cursor:pointer; }
+  .hiring-about p { margin:6px 0 0; }
+  .hiring-about p:empty { display:none; }
   @media (max-width:740px) {
     .hiring-map-grid { grid-template-columns:minmax(0,1fr); gap:12px; }
     #hiringCanvas { height:clamp(320px,54vh,520px); }
-    #hiringTiles { max-height:210px; }
-    .hiring-zoom { margin-left:0; }
+    #hiringTiles { max-height:60vh; }
+    .hiring-map-tools .pin-tools { margin-left:0; width:100%; }
+    .hiring-map-tools > label { flex:1 1 150px; min-width:0; }
+    .hiring-map-tools select { width:100%; }
+    .pin-tools .pin-city { flex:1; min-width:0; }
+    .pin-city > span { display:none; }
+    .pin-city input[type="text"] { width:100%; min-width:0; }
+    .pin-tools .pin-miles { order:1; flex:1 0 100%; }
+    .pin-miles input[type="range"] { flex:1; width:auto; }
   }
-  #hiringRegion { margin-bottom:12px; }
+  @media (pointer:coarse) {
+    .hiring-map-surface button, .hiring-map-tools button { min-width:44px; min-height:44px; }
+    .pin-city input[type="text"] { min-height:44px; }
+    .pin-city button { min-height:0; }
+    #hiringTiles .city-heading { min-height:44px; }
+  }
   @media (max-width:719px) {
     .tabs button.tab-icon { min-width:0; padding-inline:6px; }
     .hiring-company [data-hiring-company] { grid-template-columns:minmax(0,1fr) auto; }
-    .hiring-company [data-hiring-company] > :last-child { grid-area:1 / 2; }
-    .hiring-company .hiring-bar, .co-mix { grid-column:1 / -1; }
+    .hiring-company [data-hiring-company] > :last-child { grid-area:2 / 2; justify-self:end; }
+    .hiring-company .co-count { grid-area:1 / 2; }
+    .co-mix { grid-column:1 / 2; }
   }
   .results-view .card + .card, .results-view > .card { margin-top:0; margin-bottom:14px; }
   .count { font-weight:600; color:var(--muted); }
@@ -1834,6 +1857,9 @@
   #filterBody .cfg-stack { gap:0; }
   #filterBody .cfg-stack > :not(.is-filter) { display:none; }
   #filterDialog[data-filter="Where"] #timingFields,
+  #filterDialog[data-filter="Where"] #homeField,
+  #filterDialog[data-filter="Near"] #secWhere,
+  #filterDialog[data-filter="Near"] section[aria-labelledby="secWhere"] > :not(#homeField),
   #filterDialog[data-filter="When"] #secWhere,
   #filterDialog[data-filter="When"] section[aria-labelledby="secWhere"] > :not(#timingFields),
   #filterDialog[data-filter="When"] #timingFields > h4 { display:none; }
@@ -2542,6 +2568,20 @@
         </div>
         <div class="cfg-alert cfg-alert-note" id="metroEmptyNote" hidden></div>
       </div>
+      <div class="cfg-field" id="homeField" role="group" aria-labelledby="homeTitle">
+        <span class="cfg-label" id="homeTitle">Distance from home</span>
+        <p class="cfg-lead" id="home-help">Hybrid and onsite roles must be this close to your home city. Roles that name no city are left out. Remote roles ignore it.</p>
+        <div class="pin-tools">
+          <span class="pin-city"><input type="text" id="homeCity" list="homeCities" autocomplete="off" placeholder="City, state" aria-label="Home city" aria-describedby="home-help homeNote"><button type="button" id="homeClear" aria-label="Clear home city" hidden>×</button></span>
+          <datalist id="homeCities"></datalist>
+          <span class="pin-miles" id="homeMilesField" hidden><input type="range" id="homeMiles" min="1" max="100" step="1" value="25" aria-label="Distance"><output id="homeMilesOut" for="homeMiles"></output></span>
+          <button type="button" class="secondary cfg-small-btn" id="homeOnMap">Choose on the map</button>
+          <span class="pin-note" id="homeNote" role="status"></span>
+        </div>
+        <p class="cfg-alert cfg-alert-note" id="homeOffNote" hidden>Distance only limits hybrid and onsite roles. Check Hybrid or Onsite under Location &amp; work to use it on Search.</p>
+        <input type="hidden" id="homePlace">
+        <input type="hidden" id="homeDistance" value="25">
+      </div>
       <div id="timingFields">
       <h4 class="cfg-subhead">When</h4>
       <div class="cfg-cols cfg-cols-2 cfg-cols-plain">
@@ -2763,6 +2803,7 @@
       <button type="button" class="secondary" id="searchIndustry" aria-haspopup="dialog">Industry</button>
       <button type="button" data-filter="Role" aria-haspopup="dialog" aria-controls="filterDialog">Job titles &amp; keywords<span data-quick="Role"></span></button>
       <button type="button" data-filter="Where" aria-haspopup="dialog" aria-controls="filterDialog">Location &amp; work<span data-quick="Where"></span></button>
+      <button type="button" data-filter="Near" aria-haspopup="dialog" aria-controls="filterDialog">Distance<span data-quick="Near"></span></button>
       <button type="button" data-filter="Salary" aria-haspopup="dialog" aria-controls="filterDialog">Salary<span data-quick="Salary"></span></button>
       <button type="button" data-filter="When" aria-haspopup="dialog" aria-controls="filterDialog">Hours &amp; travel<span data-quick="When"></span></button>
       <button type="button" data-filter="Stops" aria-haspopup="dialog" aria-controls="filterDialog">Hard stops<span data-quick="Stops"></span></button>
@@ -2832,70 +2873,62 @@
     </div>
     <button type="button" class="secondary" id="hiringAdvanced" aria-controls="configView">Advanced settings</button>
   </div>
-  <p class="view-intro" id="hiringIntro">This map uses your Configuration settings. Hybrid and onsite openings stay in the states and cities you chose. Remote openings can be anywhere in your country.</p>
-  <p id="hiringSettings"></p>
   <section class="dash-card">
-    <div class="hiring-stats" role="status">
-      <span><strong id="hiringTotal">–</strong> Openings</span>
-      <span><strong id="hiringCompanies">–</strong> Companies</span>
-      <span id="hiringCoverage"></span>
-    </div>
     <div id="hiringMap">
       <div class="hiring-map-tools">
-        <label>Show<select id="hiringScope">
-          <option value="fit" selected>Openings that fit your settings</option><option value="waiting">Waiting for you</option><option value="all">All openings</option>
+        <label><span class="sr-only">Show</span><select id="hiringScope">
+          <option value="fit" selected>Fits your settings</option><option value="waiting">Main Candidates and Review Queue</option><option value="all">All openings (ignores settings)</option>
         </select></label>
-        <label id="hiringAreaField" hidden>Map<select id="hiringNation">
+        <label id="hiringAreaField" hidden><span class="sr-only">Map</span><select id="hiringNation">
           <option value="world">World</option><option value="all">North America</option><option value="us">United States</option>
           <option value="ca">Canada</option><option value="mx">Mexico</option>
           <option value="west">US West Coast</option>
         </select></label>
-        <button type="button" class="secondary" id="hiringStates" aria-pressed="true">States &amp; provinces</button>
-        <button type="button" class="secondary" id="hiringCityLayer" aria-pressed="false">Cities</button>
-        <div class="hiring-zoom">
-          <button type="button" class="secondary" id="hiringOut" aria-label="Zoom out">−</button>
-          <button type="button" class="secondary" id="hiringIn" aria-label="Zoom in">+</button>
-          <button type="button" class="secondary" id="hiringReset">Reset view</button>
+        <div class="hiring-layers"><button type="button" id="hiringStates" aria-pressed="true">Regions</button><button type="button" id="hiringCityLayer" aria-pressed="false">Cities</button></div>
+        <div class="pin-tools" id="hiringPin" role="group" aria-label="Distance from home">
+          <span class="pin-city"><span aria-hidden="true">Near</span><input type="text" id="hiringPinCity" list="hiringPinCities" autocomplete="off" placeholder="City, state" aria-label="Home city" aria-describedby="hiringPinNote"><button type="button" id="hiringPinClear" aria-label="Remove pin" hidden>×</button></span>
+          <datalist id="hiringPinCities"></datalist>
+          <span class="pin-miles" id="hiringPinMilesField" hidden><input type="range" id="hiringPinMiles" min="1" max="100" step="1" value="25" aria-label="Distance"><output id="hiringPinMilesOut" for="hiringPinMiles"></output></span>
+          <button type="button" class="secondary" id="hiringPinDrop" aria-pressed="false">Drop a pin</button>
+          <span class="pin-note" id="hiringPinNote" role="status"></span>
         </div>
       </div>
-      <div class="hiring-map-tools hiring-pin" id="hiringPin" role="group" aria-label="Distance from a pin">
-        <button type="button" class="secondary" id="hiringPinDrop" aria-pressed="false">Drop a pin</button>
-        <label><span>Pin</span><input type="text" id="hiringPinCity" list="hiringPinCities" autocomplete="off" placeholder="City or state" translate="no"></label>
-        <datalist id="hiringPinCities"></datalist>
-        <label id="hiringMilesField" hidden><span>Distance</span><input type="range" id="hiringMiles" min="0" max="12" step="1" value="4" aria-describedby="hiringPinNote"><output id="hiringMilesOut" for="hiringMiles"></output></label>
-        <button type="button" class="secondary" id="hiringPinClear" hidden>Remove pin</button>
-        <span id="hiringPinNote" role="status"></span>
-      </div>
+      <p id="hiringCoverage" role="status"></p>
       <div class="hiring-map-grid" id="hiringMapGrid">
         <div class="hiring-map-surface">
           <canvas id="hiringCanvas" tabindex="0" aria-label="Hiring heat map" aria-describedby="hiringMapHint"></canvas>
+          <p class="sr-only" id="hiringMapHint">Arrow keys pan. Plus and minus zoom. Escape resets the view. The list after the map has the same places.</p>
           <div id="hiringTip" hidden></div>
-          <div class="hiring-legend"><span>0</span><i></i><span id="hiringPeak">0</span></div>
+          <div class="hiring-legend" id="hiringLegend"><span>0</span><i></i><span id="hiringPeak">0</span></div>
+          <div class="hiring-zoom">
+            <button type="button" id="hiringIn" aria-label="Zoom in">+</button>
+            <button type="button" id="hiringOut" aria-label="Zoom out">−</button>
+          </div>
+          <button type="button" id="hiringReset">Reset view</button>
         </div>
         <div class="hiring-ranking">
           <h3 id="hiringRankingTitle">Openings by region</h3>
-          <p id="hiringMapInfo"></p>
+          <p id="hiringCount" role="status">–</p>
           <div id="hiringTiles"></div>
+          <p id="hiringMapInfo"></p>
         </div>
       </div>
-      <p class="hiring-map-note" id="hiringMapHint">Select a place to zoom and filter companies. Drag to pan. Use the wheel, pinch or + and − to zoom. A pulse marks a new job waiting for you.</p>
-      <p class="hiring-map-note">A new scan applies description checks and scoring to openings still waiting for one. Until then they are matched on title, place, date, pay and exclusions.</p>
-      <p class="hiring-map-note">One opening can count in several places. Locations without a clear match stay in the totals.</p>
-      <p class="hiring-map-note" translate="no">Natural Earth · <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p>
     </div>
-    <button type="button" id="hiringRegion" class="secondary" hidden></button>
     <p id="hiringEmpty" hidden>Start a scan to see which companies are hiring.</p>
-    <p id="hiringLocal" hidden></p>
-    <div class="hiring-table" id="hiringTable" hidden>
-      <div class="hiring-table-head">
-        <h3>Top hiring companies</h3>
-        <label>Break down by<select id="hiringPivot">
-          <option value="work">Work arrangement</option><option value="type">Job type</option><option value="">Total only</option>
-        </select></label>
-      </div>
-      <div id="hiringRows"></div>
+    <div class="hiring-table-head" id="hiringCompaniesHead" hidden>
+      <h3>Companies</h3>
+      <button type="button" id="hiringRegion" class="secondary" hidden></button>
     </div>
+    <div class="hiring-table" id="hiringTable" hidden><div id="hiringRows"></div></div>
     <button type="button" class="secondary" id="hiringMore" hidden>Show more companies</button>
+    <details class="hiring-about">
+      <summary>About this map</summary>
+      <p id="hiringAboutNow"></p>
+      <p>Distance is a straight line. The drive is usually longer.</p>
+      <p>An opening listed in several cities counts in each. The total counts it once.</p>
+      <p>A pulse marks a new job.</p>
+      <p translate="no">Natural Earth · <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p>
+    </details>
   </section>
 </section>
 <section class="analytics-view" id="analyticsView" role="tabpanel" aria-labelledby="tabAnalytics" hidden>
@@ -2980,6 +3013,7 @@
     <nav id="filterNav" aria-label="Search filters">
       <button type="button" data-filter="Role">Job titles &amp; keywords</button>
       <button type="button" data-filter="Where">Location &amp; work</button>
+      <button type="button" data-filter="Near">Distance</button>
       <button type="button" data-filter="Salary">Salary</button>
       <button type="button" data-filter="When">Hours &amp; travel</button>
       <button type="button" data-filter="Stops">Hard stops</button>
@@ -2989,7 +3023,7 @@
   </div>
   <footer class="filter-foot">
     <div>
-      <p>Changes save to your profile. The hiring heat map updates now. Search results update on the next scan.</p>
+      <p id="filterWhen">Changes save to your profile. The hiring heat map updates now. Search results update on the next scan.</p>
       <div id="filterStatus"></div>
     </div>
     <button type="button" class="link-btn" id="filterAdvanced">Advanced settings</button>
@@ -3022,7 +3056,7 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-30" translate="no">2026-12-30</time><span translate="no">.2</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-30" translate="no">2026-12-30</time><span translate="no">.3</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 <p class="mark-toast" id="markToast" hidden></p>
 
@@ -3031,9 +3065,6 @@ const UI_STRINGS = [
   // Header and toolbar
   ["Search", "Recherche", "Búsqueda"],
   ["Analytics", "Analyses", "Análisis"],
-  ["Top hiring companies", "Entreprises qui recrutent le plus", "Empresas que más contratan"],
-  ["Saved openings", "Offres enregistrées", "Vacantes guardadas"],
-  ["Employer boards with openings", "Sites employeurs avec des offres", "Portales de empresas con vacantes"],
   ["Loading saved jobs…", "Chargement des offres enregistrées…", "Cargando empleos guardados…"],
   ["Loading saved openings…", "Chargement des offres enregistrées…", "Cargando vacantes guardadas…"],
   ["Cities with openings", "Villes avec des offres", "Ciudades con vacantes"],
@@ -3072,23 +3103,15 @@ const UI_STRINGS = [
   ["Contract", "Contrat", "Por contrato"],
   ["Temporary", "Temporaire", "Temporal"],
   ["Internship", "Stage", "Prácticas"],
-  ["Break down by", "Ventiler par", "Desglosar por"],
-  ["Total only", "Total uniquement", "Solo el total"],
-  ["This map uses your Configuration settings. Hybrid and onsite openings stay in the states and cities you chose. Remote openings can be anywhere in your country.", "Cette carte utilise vos réglages de Configuration. Les offres hybrides et sur site restent dans les États et les villes choisis. Les offres à distance peuvent se trouver partout dans votre pays.", "Este mapa usa tus ajustes de Configuración. Las vacantes híbridas y presenciales se limitan a los estados y ciudades que elegiste. Las remotas pueden estar en cualquier lugar de tu país."],
-  ["Openings that fit your settings", "Offres conformes à vos réglages", "Vacantes que cumplen tus ajustes"],
-  ["All openings", "Toutes les offres", "Todas las vacantes"],
-  ["Every opening on every board. Your settings are off in this view.", "Toutes les offres de tous les sites. Vos réglages ne s'appliquent pas dans cette vue.", "Todas las vacantes de todos los portales. Tus ajustes no se aplican en esta vista."],
+  ["Fits your settings", "Conformes à vos réglages", "Cumplen tus ajustes"],
+  ["Main Candidates and Review Queue", "Candidats principaux et file à revoir", "Candidatos principales y Cola de revisión"],
+  ["All openings (ignores settings)", "Toutes les offres (sans vos réglages)", "Todas las vacantes (sin tus ajustes)"],
   ["Waiting for a scan with these settings", "En attente d'une analyse avec ces réglages", "Pendientes de un escaneo con estos ajustes"],
-  ["A new scan applies description checks and scoring to openings still waiting for one. Until then they are matched on title, place, date, pay and exclusions.", "Une nouvelle analyse vérifie la description et le score des offres en attente. D'ici là, elles sont filtrées par titre, lieu, date, salaire et exclusions.", "Un nuevo escaneo revisa la descripción y la puntuación de las vacantes pendientes. Hasta entonces se filtran por título, lugar, fecha, sueldo y exclusiones."],
   ["No openings fit your settings yet.", "Aucune offre ne correspond encore à vos réglages.", "Aún no hay vacantes que cumplan tus ajustes."],
   ["Updating openings…", "Mise à jour des offres…", "Actualizando vacantes…"],
-  ["Openings", "Offres", "Vacantes"],
-  ["Opening", "Offre", "Vacante"],
   ["Companies", "Entreprises", "Empresas"],
   ["Loading job description…", "Chargement de la description…", "Cargando la descripción…"],
-  ["In view", "Dans la zone visible", "En la zona visible"],
-  ["Posted in the last 7 days", "Publiées ces 7 derniers jours", "Publicadas en los últimos 7 días"],
-  ["Share of the top 5 companies", "Part des 5 premières entreprises", "Proporción de las 5 principales empresas"],
+  ["Openings in view", "Offres dans la zone visible", "Vacantes en la zona visible"],
   ["Show more jobs", "Afficher plus d’offres", "Mostrar más vacantes"],
   ["Show more companies", "Afficher plus d’entreprises", "Mostrar más empresas"],
   ["Show", "Afficher", "Mostrar"],
@@ -3097,36 +3120,49 @@ const UI_STRINGS = [
   ["World", "Monde", "Mundo"],
   ["Countries", "Pays", "Países"],
   ["Openings by country", "Offres par pays", "Vacantes por país"],
-  ["Openings without a mapped country", "Offres sans pays cartographié", "Vacantes sin país en el mapa"],
+  ["Not on this map, no country named", "Hors carte, aucun pays indiqué", "Fuera del mapa, sin país indicado"],
   ["US West Coast", "Côte ouest des États-Unis", "Costa oeste de EE. UU."],
-  ["States & provinces", "États et provinces", "Estados y provincias"],
+  ["Regions", "Régions", "Regiones"],
   ["Cities", "Villes", "Ciudades"],
   ["Reset view", "Réinitialiser la vue", "Restablecer vista"],
   ["Zoom in", "Agrandir", "Acercar"],
   ["Zoom out", "Réduire", "Alejar"],
   ["Openings by region", "Offres par région", "Vacantes por región"],
-  ["Openings by city", "Offres par ville", "Vacantes por ciudad"],
   ["Waiting by region", "En attente par région", "Pendientes por región"],
   ["Waiting by city", "En attente par ville", "Pendientes por ciudad"],
   ["No mapped locations yet.", "Aucun lieu cartographié pour le moment.", "Aún no hay ubicaciones en el mapa."],
-  ["Openings without a mapped city", "Offres sans ville cartographiée", "Vacantes sin ciudad identificada"],
-  ["Select a place to zoom and filter companies. Drag to pan. Use the wheel, pinch or + and − to zoom. A pulse marks a new job waiting for you.", "Sélectionnez un lieu pour zoomer et filtrer les entreprises. Faites glisser la carte pour la déplacer. Zoomez avec la molette, deux doigts ou + et −. Une pulsation signale une nouvelle offre en attente.", "Selecciona un lugar para acercarte y filtrar empresas. Arrastra para mover el mapa. Usa la rueda, dos dedos o + y − para acercar. Un pulso señala un nuevo puesto pendiente."],
-  ["One opening can count in several places. Locations without a clear match stay in the totals.", "Une offre peut compter dans plusieurs lieux. Les lieux incertains restent dans les totaux.", "Una vacante puede contar en varios lugares. Las ubicaciones ambiguas permanecen en los totales."],
-  ["Jobs in Main Candidates and the listed Review Queue that you have yet to handle.", "Offres des candidats principaux et de la file à revoir que vous devez encore traiter.", "Puestos pendientes en Candidatos principales y en la Cola de revisión."],
+  ["Not on this map, no city named", "Hors carte, aucune ville indiquée", "Fuera del mapa, sin ciudad indicada"],
+  ["Arrow keys pan. Plus and minus zoom. Escape resets the view. The list after the map has the same places.", "Les flèches déplacent la carte. Plus et moins changent le zoom. Échap réinitialise la vue. La liste après la carte contient les mêmes lieux.", "Las flechas mueven el mapa. Más y menos cambian el zoom. Escape restablece la vista. La lista después del mapa tiene los mismos lugares."],
+  ["About this map", "À propos de cette carte", "Acerca de este mapa"],
+  ["A pulse marks a new job.", "Une pulsation signale une nouvelle offre.", "Un pulso marca una vacante nueva."],
+  ["An opening listed in several cities counts in each. The total counts it once.", "Une offre publiée dans plusieurs villes compte dans chacune. Le total la compte une fois.", "Una vacante publicada en varias ciudades cuenta en cada una. El total la cuenta una vez."],
   ["Clear location", "Effacer le lieu", "Borrar ubicación"],
-  ["Distance from a pin", "Distance depuis un repère", "Distancia desde un marcador"],
+  ["Changes save to your profile and apply right away.", "Les modifications sont enregistrées dans votre profil et s’appliquent aussitôt.", "Los cambios se guardan en tu perfil y se aplican de inmediato."],
+  ["Distance from home", "Distance du domicile", "Distancia desde casa"],
+  ["Home city", "Ville de domicile", "Ciudad de origen"],
+  ["Clear home city", "Effacer la ville de domicile", "Borrar la ciudad de origen"],
+  ["City, state", "Ville, État", "Ciudad, estado"],
+  ["Choose on the map", "Choisir sur la carte", "Elegir en el mapa"],
+  ["Hybrid and onsite roles must be this close to your home city. Roles that name no city are left out. Remote roles ignore it.", "Les postes hybrides et sur place doivent se trouver à cette distance de votre ville. Ceux qui n’indiquent aucune ville sont exclus. Les postes en télétravail l’ignorent.", "Los puestos híbridos y presenciales deben estar a esta distancia de tu ciudad. Se excluyen los que no indican ciudad. Los puestos remotos la ignoran."],
+  ["Distance only limits hybrid and onsite roles. Check Hybrid or Onsite under Location & work to use it on Search.", "La distance ne limite que les postes hybrides et sur place. Cochez Hybride ou Sur place sous Lieu et mode de travail pour l’utiliser dans la recherche.", "La distancia solo limita los puestos híbridos y presenciales. Marca Híbrido o Presencial en Lugar y modalidad para usarla en la búsqueda."],
+  ["Choose a place in the country you search.", "Choisissez un lieu dans le pays de votre recherche.", "Elige un lugar en el país de tu búsqueda."],
+  ["Cities with openings within {0}", "Villes avec des offres à {0} ou moins", "Ciudades con vacantes a {0} o menos"],
+  ["Near", "Près de", "Cerca de"],
+  ["{#0} opening", "{0} offre", "{0} vacante"],
+  ["{#0} openings", "{0} offres", "{0} vacantes"],
+  ["{#0} company", "{0} entreprise", "{0} empresa"],
+  ["{#0} companies", "{0} entreprises", "{0} empresas"],
   ["Drop a pin", "Placer un repère", "Colocar un marcador"],
   ["Move pin", "Déplacer le repère", "Mover marcador"],
   ["Remove pin", "Retirer le repère", "Quitar marcador"],
   ["Select a spot on the map", "Sélectionnez un point sur la carte", "Selecciona un punto en el mapa"],
-  ["Pin", "Repère", "Marcador"],
   ["Distance", "Distance", "Distancia"],
-  ["City or state", "Ville ou État", "Ciudad o estado"],
+  ["{#0} mile", "{0} mile", "{0} milla"],
   ["{#0} miles", "{0} miles", "{0} millas"],
   ["Near {0}", "Près de {0}", "Cerca de {0}"],
   ["Within {0} of {1}", "À {0} ou moins de {1}", "A {0} o menos de {1}"],
-  ["Straight-line distance. The drive is usually longer.", "Distance à vol d’oiseau. Le trajet en voiture est souvent plus long.", "Distancia en línea recta. El viaje en auto suele ser más largo."],
-  ["Several cities fit. Add the state, or choose one from the list.", "Plusieurs villes correspondent. Ajoutez l’État ou choisissez dans la liste.", "Coinciden varias ciudades. Agrega el estado o elige una de la lista."],
+  ["Distance is a straight line. The drive is usually longer.", "La distance est à vol d’oiseau. Le trajet en voiture est souvent plus long.", "La distancia es en línea recta. El viaje en auto suele ser más largo."],
+  ["Add the state, or pick a city from the list.", "Ajoutez l’État ou choisissez une ville dans la liste.", "Agrega el estado o elige una ciudad de la lista."],
   ["No city by that name on this map.", "Aucune ville de ce nom sur cette carte.", "No hay ninguna ciudad con ese nombre en este mapa."],
   ["No openings inside this circle. Try a longer distance.", "Aucune offre dans ce cercle. Essayez une distance plus grande.", "No hay vacantes dentro de este círculo. Prueba una distancia mayor."],
   ["New match", "Nouvelle correspondance", "Nueva coincidencia"],
@@ -3134,7 +3170,7 @@ const UI_STRINGS = [
   ["Hiring heat map", "Carte de chaleur du recrutement", "Mapa de calor de contratación"],
   ["Select a region to filter companies. A job can appear in more than one region.", "Sélectionnez une région pour filtrer les entreprises. Une offre peut apparaître dans plusieurs régions.", "Selecciona una región para filtrar las empresas. Una vacante puede aparecer en varias regiones."],
   ["Clear region", "Effacer la région", "Quitar región"],
-  ["Openings without a mapped region", "Offres sans région cartographiée", "Vacantes sin región en el mapa"],
+  ["Not on this map, no state or province named", "Hors carte, aucun État ni province indiqué", "Fuera del mapa, sin estado ni provincia"],
   ["Employer boards read", "Sites employeurs consultés", "Portales de empresas consultados"],
   ["No posting date", "Sans date de publication", "Sin fecha de publicación"],
   ["No employer listings received yet.", "Aucune offre reçue pour le moment.", "Aún no se han recibido vacantes."],
@@ -10852,6 +10888,9 @@ const RUN_DEFAULTS = {
   usStates: "",
   caProvinces: "",
   mxStates: "",
+  // Distance from home: the pin, as JSON, and how far around it (miles, or km for Canada and Mexico).
+  homePlace: "",
+  homeDistance: "25",
   postingLanguages: "",
   compFloor: String(DEFAULT_COMP_FLOOR),
   requireSalaryRange: false,
@@ -11921,6 +11960,8 @@ function currentLocationSettings() {
   return {
     ...(regions.length ? { regions } : {}),
     ...(languages ? { postingLanguages: languages } : {}),
+    // Only that a distance is set, never which: moving it must not call for another scan.
+    ...(homeLimit() ? { nearHome: true } : {}),
     locationTypes: {
       remote: $("locRemote").checked,
       hybrid: $("locHybrid").checked,
@@ -11987,6 +12028,10 @@ function syncLocationUi(changedId = "") {
   $("placeOffNote").hidden = placesApply || nation === "other";
   ["regionEditBtn", "regionClearBtn", "metroPreset", "metroEditBtn", "metroCities"].forEach(id => { if ($(id)) $(id).disabled = !placesApply; });
   $("regionGrid").querySelectorAll("input").forEach(box => { box.disabled = !placesApply; });
+  if (nationChanged) $("homePlace").value = "";
+  $("homeField").hidden = nation === "other";
+  $("homeOffNote").hidden = placesApply;
+  syncHome();
 }
 // Labels that name the country: time zones, the overseas-hours option, the salary currency.
 function syncNationLabels(nation) {
@@ -13389,7 +13434,7 @@ function locationMatches(job, settings) {
   // checked. All are restricted to the selected metro city area(s) and states when any are set.
   const officeRole = (job.remote === "hybrid" && selected.includes("hybrid"))
     || (job.remote === "onsite" && selected.includes("onsite"))
-    || (job.remote === "unclear" && wantOffice && (hasMetro || hasRegions));
+    || (job.remote === "unclear" && wantOffice && (hasMetro || hasRegions || settings.nearHome));
   if (officeRole) {
     return inMetro && countryOk;
   }
@@ -16541,7 +16586,7 @@ function displayCandidates(found = visibleCandidates()) {
     const matches = job => hiringIndustryMatch(job, selected);
     found = { main: found.main.filter(matches), review: found.review.filter(matches) };
   }
-  return groupCandidates(withinTravelLimit(found));
+  return groupCandidates(withinTravelLimit(withinReach(found)));
 }
 // One Review Queue. Under the default Match sort, close matches (the title matched a Primary or
 // Related title) list first, then other roles (title on neither list, here on description phrases).
@@ -17172,6 +17217,7 @@ function looseDoneKey(key) {
   return `${company}|${title}|${[...new Set(place.split(" ").filter(Boolean))].sort().join(" ")}`;
 }
 let markLoose = null; // loose key -> "applied" or "hidden", rebuilt after marks change
+let marksVersion = 0; // the heat map counts again when this changes
 let marksSaveWarned = false; // the can't-save message shows once until a save works again
 // "applied", "hidden" or "" for a job or a job key.
 function postingMark(job) {
@@ -17237,6 +17283,7 @@ function loadMarks() {
   appliedJobs.clear();
   hiddenJobs.clear();
   markLoose = null;
+  marksVersion++;
   try {
     const saved = JSON.parse(localStorage.getItem(MARKS_KEY) || "null");
     // A scanner tab still open on an older build can write Done marks after they moved: they join too.
@@ -17272,6 +17319,7 @@ try {
 function saveMarks() {
   pruneHidden();
   markLoose = null;
+  marksVersion++;
   if (hiddenJobs.size > HIDDEN_MAX) {
     [...hiddenJobs].sort((a, b) => a[1].at - b[1].at).slice(0, hiddenJobs.size - HIDDEN_MAX).forEach(([key]) => hiddenJobs.delete(key));
   }
@@ -17304,7 +17352,9 @@ function rerenderResultTables() {
     if (table && $(target).childElementCount) renderTable(table.list, table.title, target, table.emptyText);
   }
   updateExportButton({ main: state.tables?.mainResults?.list || [], review: state.tables?.reviewResults?.list || [] });
+  hiringHold.actedAt = Date.now(); // the map's lists show your mark at once, even under the pointer
   if (!$("hiringView").hidden) renderHiring();
+  requestMiniMap();
 }
 // Removes a job's mark, including one saved under the same places in another order.
 function unmark(key) {
@@ -18141,7 +18191,6 @@ let renderTimer = 0;
 let diagnosticsAt = 0;
 // Hiring uses the current scan's employer listings, before age, location, scoring and Done marks.
 // Keep only the fields needed for the report. A new scan replaces the snapshot, including after Stop.
-const hiringTypes = ["Full-time", "Part-time", "Contract", "Temporary", "Internship", "Unknown"];
 const hiringWork = ["Remote", "Hybrid", "Onsite", "Unknown"];
 const hiring = { jobs: new Map(), industries: new Set(), boards: 0, total: 0, limit: 30, jobLimit: 50, expanded: "", rowsHtml: "", region: "", city: "" };
 
@@ -18698,11 +18747,29 @@ function hiringPasses(job, profile, now) {
   if (!verdict && !hiringFactsMatch(job, profile)) return false;
   return hiringFitPlaces(job, profile, verdict) !== null;
 }
+// Applied and Hidden jobs leave the map as they leave Search, by the same box (Marco, 2026-12-30).
+// A mark covers every posting Search groups into that job.
+const hiringMarks = { version: -1, titles: new Set(), ids: new Map() };
+function hiringMark(row) {
+  const known = hiringMarks;
+  if (known.version !== marksVersion) {
+    known.version = marksVersion;
+    known.titles = new Set([...appliedJobs.keys(), ...hiddenJobs.keys()].map(key => key.split("|")[1]));
+    known.ids = new Map();
+    for (const target of RESULT_TARGETS) for (const job of state.tables?.[target]?.list || []) {
+      const mark = job.alternatePostings?.length ? markOf(job) : "";
+      if (mark) for (const part of jobPostings(job)) known.ids.set(postingIdentity(part), mark);
+    }
+  }
+  if (!known.titles.size) return "";
+  return known.ids.get(hiringId(row)) || (known.titles.has(norm(row.title)) ? postingMark(hiringJob(row)) : "");
+}
 function hiringReport(jobs, filters, now = Date.now(), previous, delta = 1) {
   return hiringReportSteps(jobs, filters, now, previous, delta, false).next().value;
 }
 function* hiringReportSteps(jobs, filters, now, previous, delta, sliced) {
   const { industry, region } = filters;
+  const home = filters.reach ? homeLimit() : null;
   // The screened set carries its own prepared profile: every opening in it already passed.
   const profile = filters.profile?.screened ? filters.profile : prepareHiringProfile(filters.profile);
   let deadline = sliced ? performance.now() + 8 : 0;
@@ -18730,6 +18797,8 @@ function* hiringReportSteps(jobs, filters, now, previous, delta, sliced) {
       verdict = hiringVerdict(job, profile);
       location = hiringFitPlaces(job, profile, true);
     }
+    if (home && !jobInReach(job.work === "Unknown" ? "unclear" : job.work.toLowerCase(), location, home)) continue;
+    if (filters.hideMarked && hiringMark(job)) continue;
     const { regions, cities, countries } = hiringLocation(location);
     const world = filters.nation === "world";
     const local = world ? [...countries] : [...regions].filter(key => hiringInArea(key, filters.nation));
@@ -18800,7 +18869,7 @@ function hiringEmployerReport(filters, interactive = false) {
     jobs = fit.jobs;
     filters = { ...view, profile: fit.profile };
   }
-  const place = JSON.stringify(view), key = place + (profile ? fit.scope : "");
+  const place = JSON.stringify(view), key = place + (view.hideMarked ? marksVersion : "") + (profile ? fit.scope : "");
   if (hiring.report?.key !== key || hiring.report.jobs !== jobs) {
     // Keep the last counts on screen while the same view is only being brought up to date.
     const earlier = hiring.report?.place === place ? hiring.report.result || hiring.report.earlier : null;
@@ -19284,22 +19353,11 @@ function hiringFilters() {
     const settings = searchSettings(), criteria = currentCriteria([]);
     profile = { settings, criteria, scope: hiringScreenKey(settings, criteria) };
   }
+  // Cities show the circle and keep what is outside it in view. Regions count only what is inside.
+  const home = profile && hiringMap.layer === "region" && homeLimit();
   return { industry: profile ? [...hiringSelection] : [], region: hiring.region,
-    nation: $("hiringNation").value, city: hiring.city, profile };
-}
-// The Where & when choices the map is using, in words. The page translates each part.
-function hiringSettingsText() {
-  const show = $("hiringScope").value;
-  if (show === "all") return "Every opening on every board. Your settings are off in this view.";
-  if (show === "waiting") return "Jobs in Main Candidates and the listed Review Queue that you have yet to handle.";
-  const parts = [$("summarysecWhere").textContent];
-  const { regions, metroCities, metroPreset, locationTypes } = currentLocationSettings();
-  if (locationTypes.hybrid || locationTypes.onsite) {
-    if (regions) parts.push($("regionSummary").textContent);
-    if (metroPreset) parts.push(metroPreset === "custom" ? "Custom city list" : $("metroPreset").selectedOptions[0]?.textContent);
-    if (metroCities.length) parts.push(metroCountText(metroCities.length));
-  }
-  return parts.filter(Boolean).map(uiText).join(" · ");
+    nation: $("hiringNation").value, city: hiring.city, reach: home ? home.key : "",
+    hideMarked: hideDone.mainResults !== false, profile };
 }
 function hiringRegionName(key) {
   const [nation, code] = key.split("/");
@@ -19308,7 +19366,7 @@ function hiringRegionName(key) {
 // Keep zoom and pan independent of the once-per-second scan refresh.
 const hiringMap = {
   shapes: new Map(), pointers: new Map(), pulses: new Map(), scale: 1,
-  x: 0, y: 0, frame: 0, layer: "region", fit: true, pin: null, miles: 25
+  x: 0, y: 0, frame: 0, layer: "region", fit: true, pin: null, distance: 25
 };
 const miniMap = {
   mini: true, useFocus: true, layer: "city", regions: new Map(), counts: new Map(), countries: new Map(), pointers: new Map(),
@@ -19344,7 +19402,7 @@ function drawMiniMap(now) {
   m.visible = Object.keys(world ? hiringWorld : hiringGeography.regions)
     .filter(key => world || hiringInArea(key,area)).map(hiringShape);
   const label = hiring.city || hiring.region;
-  const name = label ? hiringPlaceLabel(label) : camera.useFocus && camera.focus[0]?.name
+  const name = label ? hiringPlaceLabel(label) : hiringPin() ? pinName(hiringPin()) : camera.useFocus && camera.focus[0]?.name
     || (camera.useFocus && camera.focusRegions.length === 1 ? hiringRegionName(camera.focusRegions[0]) : $("hiringNation").selectedOptions[0]?.textContent);
   $("miniTitle").textContent = uiText("Hiring heat map") + " · " + name;
   const filters = hiringFilters();
@@ -19364,11 +19422,15 @@ function drawMiniMap(now) {
   const counts = m.layer === "city" ? report?.cityCounts || m.counts : m.regionCounts;
   m.ranking = [...counts].filter(([key]) => hiringInArea(hiringCities.get(key)?.region || key,area))
     .sort((a,b) => b[1]-a[1]);
-  m.peak = m.ranking[0]?.[1] || 1;
+  const pin = hiringPin(), { km, text } = pinDistance();
+  const inside = ([key]) => mapKm(pin, hiringCities.get(key)) <= km;
+  m.outside = pin ? m.ranking.filter(place => !inside(place)) : [];
+  if (pin) m.ranking = m.ranking.filter(inside);
+  m.peak = m.ranking[0]?.[1] || (pin ? 0 : 1);
   paintHiringMap(m,canvas,now);
-  const count = m.layer === "city" ? m.hits.length : m.ranking.length;
+  const count = m.layer === "city" && !pin ? m.hits.length : m.ranking.length;
   $("miniStatus").textContent = hiringCache.loading ? uiText("Loading saved openings…")
-    : hiring.jobs.size ? uiText(m.layer === "city" ? "Cities with openings" : world ? "Openings by country" : "Openings by region") + " · " + count.toLocaleString(uiLocale())
+    : hiring.jobs.size ? uiText(pin ? "Cities with openings within " + text : m.layer === "city" ? "Cities with openings" : world ? "Openings by country" : "Openings by region") + " · " + count.toLocaleString(uiLocale())
     : uiText(hiring.total ? "Waiting for employer boards…" : "Start a scan to see openings.");
 }
 // The view of every opening waits for every saved board; the others need only the boards on the map.
@@ -19378,21 +19440,14 @@ function hiringLoading(filters) {
 function hiringProgress(fmt) {
   if (hiringCache.failed) return uiText("Browser storage unavailable. This map lasts for this visit.");
   if (hiringCache.loading) return uiText("Loading saved openings…");
-  const parts = [];
-  if (hiringCache.latest) parts.push(uiText("Last update") + " " + new Date(hiringCache.latest).toLocaleString(uiLocale(), {dateStyle:"short", timeStyle:"short"}));
-  // What is saved, which moves only by what a scan changes. Counting each scan's boards from 0 made
-  // the map look as if it started over (Marco, 2026-12-29).
-  if (hiring.jobs.size) parts.push(uiText("Saved openings") + " " + fmt(hiring.jobs.size), uiText("Employer boards with openings") + " " + fmt(hiringSnapshots.size));
-  if (runController && !hiringCache.warm && hiring.boards < hiring.total) {
-    parts.push(uiText("Employer boards read") + " " + fmt(hiring.boards) + " / " + fmt(hiring.total));
-    const remaining = hiring.eta;
-    parts.push(uiText("Building your first map") + (Number.isFinite(remaining) && remaining > 0
-      ? " · " + uiText("Estimated minutes left") + " " + fmt(Math.ceil(remaining / 60000)) : ""));
-  }
-  return parts.join("  |  ");
+  if (!runController || hiringCache.warm || hiring.boards >= hiring.total) return "";
+  const remaining = hiring.eta;
+  return [uiText("Building your first map"), uiText("Employer boards read") + " " + fmt(hiring.boards) + " / " + fmt(hiring.total),
+    Number.isFinite(remaining) && remaining > 0 ? uiText("Estimated minutes left") + " " + fmt(Math.ceil(remaining / 60000)) : ""]
+    .filter(Boolean).join(" · ");
 }
-// A pin with a distance around it (Marco, 2026-12-30). The circle, at any zoom, sets which cities and
-// companies the lists count. It never changes Search or the scan.
+// Distance from home (Marco, 2026-12-30): one place and one distance, set in Configuration, from
+// Search's Distance button or on the map. The map's lists count what is inside the circle.
 // These constants undo the map's projection, a cone centered on 100° west, so distances are real.
 const MAP_CONE = { n: 0.6811109, c: 1848.412, lon: -100 * Math.PI / 180 };
 const EARTH_KM = 6371;
@@ -19419,19 +19474,20 @@ function mapCircle(center, km) {
     return earthToMap(to, lon + Math.atan2(Math.sin(turn) * Math.sin(d) * Math.cos(lat), Math.cos(d) - Math.sin(lat) * Math.sin(to)));
   });
 }
-const PIN_MILES = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 75, 100];
-const PIN_KEY = `${STORAGE_KEY}:mapPin`;
+const PIN_REACH = 100;
+const DEFAULT_REACH = 25;
 // The pin in use: only on a city map that includes its state or province.
 function hiringPin() {
   const { pin, layer } = hiringMap, area = $("hiringNation").value;
   return pin && layer === "city" && area !== "world" && hiringInArea(pin.region, area) ? pin : null;
 }
-// Canada and Mexico read distances in kilometers.
+// The distance is in miles, or in kilometers for Canada and Mexico, one at a time.
 function pinDistance() {
-  const { miles, metric } = hiringMap, km = miles * 1.609344;
-  const round = Math.round(km / 5) * 5;
-  return metric ? { km: round, text: round + " km" } : { km, text: miles + " miles" };
+  const { distance, metric } = hiringMap;
+  return metric ? { km: distance, text: distance + " km" }
+    : { km: distance * 1.609344, text: distance + (distance === 1 ? " mile" : " miles") };
 }
+function validReach(value) { return Number.isInteger(value) && value >= 1 && value <= PIN_REACH; }
 function pinName(pin) {
   const name = pin.city + ", " + hiringRegionName(pin.region);
   return pin.exact ? name : uiText("Near " + name);
@@ -19448,25 +19504,67 @@ function pinAt(x, y, key) {
   return { x, y, region: city.region, city: city.name, exact: false };
 }
 function savePin() {
-  const { pin, miles } = hiringMap;
-  try { localStorage.setItem(PIN_KEY, JSON.stringify({ pin, miles })); } catch { /* this visit only */ }
+  const { pin, distance } = hiringMap;
+  $("homeDistance").value = String(distance);
+  $("homePlace").value = pin ? JSON.stringify(pin) : "";
+  $("homePlace").dispatchEvent(new Event("change", { bubbles: true }));
 }
-function restorePin() {
+function readPin() {
   try {
-    const { pin, miles } = JSON.parse(localStorage.getItem(PIN_KEY)) || {};
-    if (PIN_MILES.includes(miles)) hiringMap.miles = miles;
+    const pin = JSON.parse($("homePlace").value || "null");
     if (pin && Number.isFinite(pin.x) && Number.isFinite(pin.y) && typeof pin.city === "string" && hiringGeography.regions[pin.region]) {
-      hiringMap.pin = { x: pin.x, y: pin.y, region: pin.region, city: pin.city, exact: pin.exact === true };
+      return { x: pin.x, y: pin.y, region: pin.region, city: pin.city, exact: pin.exact === true };
     }
-  } catch { /* start without a pin */ }
+  } catch { /* no home city */ }
+  return null;
 }
-// Cities on this map whose name starts with the text, those with the most openings first.
+// Bring the map's pin and both sets of controls in line with the saved settings.
+function syncHome() {
+  const m = hiringMap, nation = nationOf(selectedCountry()), distance = Number($("homeDistance").value);
+  const pin = readPin();
+  if (JSON.stringify(pin) !== JSON.stringify(m.pin)) { m.pin = pin; m.fit = true; }
+  m.distance = validReach(distance) ? distance : DEFAULT_REACH;
+  m.metric = nation === "ca" || nation === "mx";
+  renderPinControls();
+}
+// Distance limits hybrid and onsite roles, as states and metro areas do. It applies when the lists are
+// shown, not during a scan, so each mile takes effect at once.
+const reach = { key: "", places: new Map() };
+function homeLimit() {
+  const { pin } = hiringMap;
+  if (!pin || nationOf(selectedCountry()) === "other" || !($("locHybrid").checked || $("locOnsite").checked)) return null;
+  const { km } = pinDistance(), key = [pin.x, pin.y, km].join("|");
+  if (reach.key !== key) { reach.key = key; reach.places.clear(); }
+  return { pin, km, key };
+}
+function placeInReach(location, { pin, km }) {
+  if (reach.places.has(location)) return reach.places.get(location);
+  const { cities, regions } = hiringLocation(location);
+  // A name several cities share, with no state given, counts when one of them is close enough.
+  const named = cities.size || regions.size ? [...cities]
+    : location.split(/[;|\/,]+/).flatMap(part => [...hiringCityNames.get(placeKey(part)) || []]);
+  const near = named.some(key => mapKm(pin, hiringCities.get(key)) <= km);
+  reach.places.set(location, near);
+  return near;
+}
+function jobInReach(work, location, home) {
+  if (work === "remote" || placeInReach(location, home)) return true;
+  // "US East Coast" with no arrangement stated may be remote, so it stays, as it does without a distance.
+  return work === "unclear" && $("locRemote").checked && namesOnlyUsArea(location);
+}
+function withinReach(found) {
+  const home = homeLimit();
+  if (!home) return found;
+  const ok = job => jobInReach(job.remote, postingLocations(job), home);
+  return { ...found, main: found.main.filter(ok), review: found.review.filter(ok) };
+}
+// Cities in the country you search whose name starts with the text, those with the most openings first.
 function pinCityChoices(text) {
   if (!hiringCities.size) indexHiringCities();
-  const [name, region = ""] = text.split(",").map(placeKey), area = $("hiringNation").value;
+  const [name, region = ""] = text.split(",").map(placeKey), nation = nationOf(selectedCountry()) + "/";
   if (!name) return [];
   const count = key => hiringMap.report?.cityCounts.get(key) || 0;
-  return [...hiringCities].filter(([key, city]) => placeKey(city.name).startsWith(name) && hiringInArea(key, area) &&
+  return [...hiringCities].filter(([key, city]) => placeKey(city.name).startsWith(name) && key.startsWith(nation) &&
       (!region || placeKey(hiringRegionName(city.region)).startsWith(region) || city.region.endsWith("/" + region)))
     .sort((a, b) => (placeKey(b[1].name) === name) - (placeKey(a[1].name) === name) || count(b[0]) - count(a[0]))
     .slice(0, 8).map(([key]) => key);
@@ -19481,24 +19579,31 @@ function pinCityNamed(text) {
   const local = named.filter(key => hiringMap.focusRegions?.includes(hiringCities.get(key).region));
   return local.length === 1 ? local[0] : "";
 }
-function renderPinControls(note = "") {
-  const { pin, placing, miles } = hiringMap, city = $("hiringPinCity");
-  $("hiringPin").hidden = $("hiringNation").value === "world";
+// The same place and distance controls, on the map and in Configuration.
+const PIN_CONTROLS = ["hiringPin", "home"].map(id => ({ city: id + "City", list: id + "Cities", clear: id + "Clear",
+  note: id + "Note", field: id + "MilesField", miles: id + "Miles", out: id + "MilesOut" }));
+function renderPinControls(note = "", noteId = "") {
+  const { pin, placing, layer } = hiringMap;
+  $("hiringPin").hidden = layer !== "city" || nationOf(selectedCountry()) === "other";
   drawText("hiringPinDrop", uiText(placing ? "Select a spot on the map" : pin ? "Move pin" : "Drop a pin"));
   $("hiringPinDrop").setAttribute("aria-pressed", String(Boolean(placing)));
   $("hiringCanvas").classList.toggle("is-placing", Boolean(placing));
-  $("hiringMilesField").hidden = $("hiringPinClear").hidden = !pin;
-  $("hiringMiles").value = String(PIN_MILES.indexOf(miles));
   const distance = uiText(pinDistance().text);
-  $("hiringMiles").setAttribute("aria-valuetext", distance);
-  drawText("hiringMilesOut", distance);
-  if (document.activeElement !== city) city.value = pin ? pinName(pin) : "";
-  drawText("hiringPinNote", uiText(note || (pin ? "Straight-line distance. The drive is usually longer." : "")));
+  for (const ids of PIN_CONTROLS) {
+    const city = $(ids.city);
+    $(ids.field).hidden = $(ids.clear).hidden = !pin;
+    $(ids.miles).value = String(hiringMap.distance);
+    $(ids.miles).setAttribute("aria-valuetext", distance);
+    drawText(ids.out, distance);
+    if (document.activeElement !== city) city.value = pin ? pinName(pin) : "";
+    drawText(ids.note, noteId === ids.note ? uiText(note) : "");
+  }
 }
 // Keep the zoom while the circle is comfortably in view. Otherwise bring it into view.
 function showCircle() {
   const m = hiringMap, pin = hiringPin();
-  if (!pin || !m.width || !m.zoom) return;
+  if (!pin) return;
+  if (!m.width || !m.zoom) { m.fit = true; return; }
   const size = Math.min(m.width, m.height), scale = m.zoom * size;
   const points = mapCircle(pin, pinDistance().km);
   const wide = (Math.max(...points.map(p => p.x)) - Math.min(...points.map(p => p.x))) * scale;
@@ -19672,7 +19777,7 @@ function paintHiringMap(m, canvas, now) {
   if (pin && !m.mini) labels.push({label:"",x:pinX,y:pinY-19,width:10});
   m.hits = [];
   // Cities outside the circle stay on the map, faint, so you can see what a longer distance would add.
-  const outside = !m.mini && m.outside || [];
+  const outside = m.outside || [];
   const peak = m.peak || outside[0]?.[1] || 1;
   let left = m.ranking.length;
   for (const [key,count] of outside.length ? [...m.ranking,...outside] : m.ranking) {
@@ -19772,7 +19877,6 @@ function updateHiringFocus() {
   if (key === m.focusKey) return;
   m.focusKey = key;
   const nation = nationOf(settings.locationCountry);
-  m.metric = nation === "ca" || nation === "mx";
   const cities = hiringCityFocus(settings, "all");
   const regions = (settings.regions || []).map(code => nation + "/" + code);
   const worldKey = hiringCountryKey(countryTables().names.get(placeKey(settings.locationCountry)));
@@ -19795,7 +19899,7 @@ function updateHiringFocus() {
 function updateHiringLayer(layer) {
   const world = $("hiringNation").value === "world";
   hiringMap.layer = world ? "region" : layer;
-  $("hiringStates").textContent = uiText(world ? "Countries" : "States & provinces");
+  $("hiringStates").textContent = uiText(world ? "Countries" : "Regions");
   $("hiringStates").setAttribute("aria-pressed", hiringMap.layer === "region");
   $("hiringCityLayer").setAttribute("aria-pressed", hiringMap.layer === "city");
   if (hiringMap.layer !== "city") hiringMap.placing = false;
@@ -19822,10 +19926,12 @@ function renderVisiblePlaces(m) {
   m.peak = m.ranking[0]?.[1] || 0;
   drawText("hiringPeak", m.format(m.peak));
   renderPlaceList(m);
-  if (m.layer !== "city") return;
+  if (m.layer !== "city") { drawHiringCount(m.report.total, m.report.rows.length); return; }
+  drawText("hiringRankingTitle", uiText(pin ? "Within " + pinDistance().text + " of " + pin.city + ", " + hiringRegionName(pin.region) : "Openings in view"));
   // Count each posting once even if it lists several cities in this window.
   const visible = new Set();
   for (const [key] of m.ranking) for (const job of m.cityJobs.get(key)) visible.add(job);
+  drawHiringCount(visible.size, new Set([...visible].map(job => job.employer)).size);
   const rows = [];
   for (const row of m.report.rows) {
     const jobs = row.jobs.filter(job => visible.has(job));
@@ -19833,6 +19939,11 @@ function renderVisiblePlaces(m) {
   }
   rows.sort((a,b) => b.jobs.length - a.jobs.length || a.company.localeCompare(b.company));
   renderHiringCompanies(rows);
+}
+function drawHiringCount(openings, companies) {
+  const fmt = hiringMap.format;
+  drawText("hiringCount", uiText(fmt(openings) + (openings === 1 ? " opening" : " openings")) + " · " +
+    uiText(fmt(companies) + (companies === 1 ? " company" : " companies")));
 }
 // Search's own row for each of these openings, where it has one: grouped, scored and with its description.
 function hiringMatches(ids) {
@@ -19922,12 +20033,14 @@ async function loadCityDescription(selection, source, slug, id) {
 function cityOpenings(m,key) {
   const jobs = m.cityJobs.get(key);
   if (!jobs?.size) return "";
-  const ordered = [...jobs].sort((a,b) => (b.posted || 0) - (a.posted || 0)
+  const marks = new Map([...jobs].map(job => [job, hiringMark(job)]));
+  const ordered = [...jobs].sort((a,b) => Boolean(marks.get(a)) - Boolean(marks.get(b)) || (b.posted || 0) - (a.posted || 0)
     || a.company.localeCompare(b.company) || a.title.localeCompare(b.title));
   const rows = ordered.slice(0,m.jobLimit).map(job => {
     const detail = [job.company];
     if (job.work !== "Unknown") detail.push(uiText(job.work));
     if (Number.isFinite(job.posted)) detail.push(m.date.format(job.posted));
+    if (marks.get(job)) detail.push(uiText(marks.get(job) === "applied" ? "Applied" : "Hidden"));
     const text = job.title + " · " + detail.join(" · ");
     const index = m.readRows.push(job) - 1;
     return `<li translate="no"><button type="button" data-city-read="${index}" title="${esc(text)}">
@@ -19951,17 +20064,15 @@ function renderPlaceList(m) {
     // Says why a city outside your list is on the map: only remote openings ignore that list.
     const remote = city && m.limited && [...m.cityJobs.get(key)].every(job => job.work === "Remote")
       ? `<small class="city-remote">${esc(uiText("Remote"))}</small>` : "";
-    const place = `<button type="button" data-hiring-place="${id}" aria-pressed="${selected === key}"
-      style="--share:${share}%"><span>${name}</span>${city ? remote : number}</button>`;
-    if (!city) return place;
-    return `<section class="city-item"><div class="city-heading">${place}
-      <button type="button" data-city-jobs="${id}" aria-expanded="${open}"
-        aria-label="${name} · ${m.format(count)} ${esc(uiText("Openings"))}">${number}<span aria-hidden="true">${open ? "▴" : "▾"}</span></button>
-      </div>${open ? cityOpenings(m,key) : ""}</section>`;
+    if (!city) return `<button type="button" data-hiring-place="${id}" aria-pressed="${selected === key}"
+      style="--share:${share}%"><span>${name}</span>${number}</button>`;
+    return `<section class="city-item"><button type="button" class="city-heading" data-hiring-place="${id}" aria-expanded="${open}"
+      style="--share:${share}%"><span>${name}</span>${remote}${number}<span aria-hidden="true">${open ? "▴" : "▾"}</span></button>
+      ${open ? cityOpenings(m,key) : ""}</section>`;
   }).join("") || (hiringPin() ? `<p>${esc(uiText("No openings inside this circle. Try a longer distance."))}</p>` : "");
   if (m.list === list && !m.scrollToCity) return;
   const active = document.activeElement;
-  const attr = ["data-hiring-place","data-city-jobs","data-more-city","data-city-read"].find(name => active?.hasAttribute(name));
+  const attr = ["data-hiring-place","data-more-city","data-city-read"].find(name => active?.hasAttribute(name));
   const top = tiles.scrollTop;
   tiles.innerHTML = list;
   tiles.scrollTop = top;
@@ -19971,7 +20082,7 @@ function renderPlaceList(m) {
   }
   m.list = list;
   if (m.scrollToCity) {
-    const heading = tiles.querySelector('[data-city-jobs][aria-expanded="true"]');
+    const heading = tiles.querySelector('[aria-expanded="true"]');
     if (heading) tiles.scrollTop += heading.getBoundingClientRect().top - tiles.getBoundingClientRect().top;
     m.scrollToCity = false;
   }
@@ -19985,7 +20096,9 @@ function renderHiringMap(report, fmt, waiting, settings) {
   m.regionCounts = report.counts;
   m.cityJobs = report.cityJobs;
   m.limited = Boolean(settings && (settings.regions?.length || settings.metroCities.length));
-  m.date = new Intl.DateTimeFormat(uiLocale(), {month:"short", day:"numeric", year:"numeric"});
+  const thisYear = new Date().getFullYear();
+  const dates = [{}, {year:"numeric"}].map(year => new Intl.DateTimeFormat(uiLocale(), {month:"short", day:"numeric", ...year}));
+  m.date = { format: time => dates[Number(new Date(time).getFullYear() !== thisYear)].format(time) };
   m.regionPeak = Math.max(1, ...report.counts.values());
   m.allPlaces = [...m.counts].sort((a,b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   m.viewport = "";
@@ -19993,10 +20106,16 @@ function renderHiringMap(report, fmt, waiting, settings) {
   const selected = hiring.city || hiring.region;
   const clear = $("hiringRegion");
   clear.hidden = !selected;
-  if (selected) drawText("hiringRegion", uiText("Clear location") + " · " + hiringPlaceLabel(selected));
-  drawText("hiringRankingTitle", uiText(world ? "Openings by country" : byCity ? "Openings by city" : "Openings by region"));
-  drawText("hiringMapInfo", uiText(world ? "Openings without a mapped country" : byCity ? "Openings without a mapped city" : "Openings without a mapped region")
-    + " · " + fmt(byCity ? report.withoutCity : report.unmapped));
+  if (selected) {
+    const place = hiringPlaceLabel(selected);
+    drawText("hiringRegion", place + " ×");
+    clear.setAttribute("aria-label", uiText("Clear location") + ": " + place);
+  }
+  $("hiringLegend").hidden = byCity;
+  if (!byCity) drawText("hiringRankingTitle", uiText(world ? "Openings by country" : "Openings by region"));
+  const missing = byCity ? report.withoutCity : report.unmapped;
+  drawText("hiringMapInfo", missing ? uiText(world ? "Not on this map, no country named" : byCity ? "Not on this map, no city named"
+    : "Not on this map, no state or province named") + " · " + fmt(missing) : "");
   // Saved jobs on their way back are not new, so nothing pulses until they are all in.
   if (m.waiting && !hiringCache.loading && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     for (const [id,job] of waiting) {
@@ -20024,6 +20143,8 @@ function initHiringMap(redraw) {
     hiring.region = city?.region || key;
     m.reveal = Boolean(key);
     tip.hidden = true;
+    // The city's openings are already in hand, so they show before the companies are worked out.
+    if (m.cityJobs && m.ranking) renderPlaceList(m);
     redraw();
     requestMiniMap();
   };
@@ -20031,57 +20152,80 @@ function initHiringMap(redraw) {
   // With a pin, back to its circle.
   const reset = () => { m.useFocus = !m.areaPicked; m.fit = true; select(""); };
   const pinChanged = moved => {
-    savePin();
-    renderPinControls();
     showCircle();
+    savePin();
     if (moved && (hiring.city || hiring.region)) select("");
     requestHiringMap();
     requestMiniMap();
   };
   m.dropPin = (x, y, key) => {
-    m.pin = pinAt(x, y, key);
+    const pin = pinAt(x, y, key);
     m.placing = false;
-    if (m.layer !== "city") { updateHiringLayer("city"); redraw(); }
-    pinChanged(true);
-  };
-  restorePin();
-  renderPinControls();
-  $("hiringPinDrop").addEventListener("click", () => {
-    m.placing = !m.placing;
-    if (m.placing && m.layer !== "city") {
+    if (!pin.region.startsWith(nationOf(selectedCountry()) + "/")) {
+      m.pin = readPin();
+      renderPinControls("Choose a place in the country you search.", "hiringPinNote");
+      requestHiringMap();
+      return;
+    }
+    m.pin = pin;
+    if (m.layer !== "city" || !hiringInArea(pin.region, $("hiringNation").value)) {
+      $("hiringNation").value = "all";
       updateHiringLayer("city");
-      m.placing = true;
       redraw();
     }
+    pinChanged(true);
+  };
+  $("hiringPinDrop").addEventListener("click", () => {
+    m.placing = !m.placing;
     renderPinControls();
   });
-  $("hiringPinClear").addEventListener("click", () => {
-    m.pin = null;
-    m.placing = false;
-    pinChanged(false);
-    $("hiringPinDrop").focus({ preventScroll: true });
+  $("homeOnMap").addEventListener("click", () => {
+    setView("hiring");
+    if (m.layer !== "city") {
+      $("hiringNation").value = "all";
+      updateHiringLayer("city");
+      redraw();
+    }
+    m.placing = true;
+    renderPinControls();
+    $("hiringPinDrop").focus();
   });
-  $("hiringMiles").addEventListener("input", event => {
-    m.miles = PIN_MILES[Number(event.target.value)] ?? 25;
-    pinChanged(false);
-  });
-  const pinCity = $("hiringPinCity");
-  const usePinCity = key => { m.dropPin(0, 0, key); pinCity.value = pinName(m.pin); };
-  pinCity.addEventListener("input", () => {
-    const choices = pinCityChoices(pinCity.value);
-    $("hiringPinCities").replaceChildren(...choices.map(key => new Option("", hiringPlaceLabel(key))));
-    const chosen = choices.find(key => hiringPlaceLabel(key) === pinCity.value);
-    if (chosen) usePinCity(chosen);
-  });
-  pinCity.addEventListener("change", () => {
-    if (!pinCity.value.trim() || (m.pin && pinCity.value === pinName(m.pin))) return renderPinControls();
-    const key = pinCityNamed(pinCity.value), typed = pinCity.value;
-    if (key) return usePinCity(key);
-    const choices = pinCityChoices(typed);
-    renderPinControls(choices.length ? "Several cities fit. Add the state, or choose one from the list." : "No city by that name on this map.");
-    pinCity.value = typed;
-  });
-  pinCity.addEventListener("focus", () => pinCity.select());
+  for (const ids of PIN_CONTROLS) {
+    const city = $(ids.city);
+    $(ids.clear).addEventListener("click", () => {
+      m.pin = null;
+      m.placing = false;
+      city.value = "";
+      pinChanged(false);
+      city.focus({ preventScroll: true });
+    });
+    // The circle follows the slider. Letting go saves the distance and updates the lists on Search.
+    $(ids.miles).addEventListener("input", event => {
+      m.distance = Number(event.target.value);
+      renderPinControls();
+      showCircle();
+      requestHiringMap();
+      requestMiniMap();
+    });
+    $(ids.miles).addEventListener("change", savePin);
+    const usePinCity = key => { m.dropPin(0, 0, key); city.value = m.pin ? pinName(m.pin) : ""; };
+    city.addEventListener("input", () => {
+      const choices = pinCityChoices(city.value);
+      $(ids.list).replaceChildren(...choices.map(key => new Option("", hiringPlaceLabel(key))));
+      const chosen = choices.find(key => hiringPlaceLabel(key) === city.value);
+      if (chosen) usePinCity(chosen);
+    });
+    city.addEventListener("change", () => {
+      if (m.pin && city.value === pinName(m.pin)) return renderPinControls();
+      if (!city.value.trim()) return m.pin ? $(ids.clear).click() : renderPinControls();
+      const key = pinCityNamed(city.value), typed = city.value;
+      if (key) return usePinCity(key);
+      const choices = pinCityChoices(typed);
+      renderPinControls(choices.length ? "Add the state, or pick a city from the list." : "No city by that name on this map.", ids.note);
+      city.value = typed;
+    });
+    city.addEventListener("focus", () => city.select());
+  }
   $("hiringNation").addEventListener("change", () => {
     updateHiringLayer(m.layer);
     m.pulses.clear();
@@ -20108,21 +20252,9 @@ function initHiringMap(redraw) {
       if (row) readCityJob(row,read);
       return;
     }
-    const toggle = event.target.closest("[data-city-jobs]");
-    const more = event.target.closest("[data-more-city]");
-    if (toggle || more) {
-      if (toggle) {
-        const city = toggle.dataset.cityJobs;
-        m.openCity = m.openCity === city ? "" : city;
-        m.jobLimit = 20;
-      } else {
-        m.jobLimit += 20;
-      }
+    if (event.target.closest("[data-more-city]")) {
+      m.jobLimit += 20;
       renderPlaceList(m);
-      if (toggle && m.openCity) {
-        const heading = $("hiringTiles").querySelector('[data-city-jobs][aria-expanded="true"]');
-        if (heading) $("hiringTiles").scrollTop += heading.getBoundingClientRect().top - $("hiringTiles").getBoundingClientRect().top;
-      }
       return;
     }
     const key = event.target.closest("[data-hiring-place]")?.dataset.hiringPlace;
@@ -20245,8 +20377,8 @@ function bindMapGestures(m,canvas,select,reset) {
     if (m.placing) return drop(event.offsetX,event.offsetY);
     const key = hit(event.offsetX,event.offsetY);
     // With a pin, only the cities in its circle are on the list to choose from.
-    if (!m.mini && hiringPin() && !m.ranking.some(([place]) => place === key)) return;
-    if (key) select(key);
+    const listed = !hiringPin() || m.ranking.some(([place]) => place === key);
+    if (key && listed) select(key);
     else if (m.mini) setView("hiring");
   });
   canvas.addEventListener("lostpointercapture", event => {
@@ -20386,8 +20518,6 @@ function renderHiring(candidates) {
   const employerReport = showWaiting || loading ? null : hiringEmployerReport(filters, true);
   const view = $("hiringView");
   const pending = !showWaiting && !employerReport;
-  const info = hiringSettingsText();
-  if ($("hiringSettings").textContent !== info && $("hiringSettings").textContent !== uiText(info)) $("hiringSettings").textContent = info;
   if (view.getAttribute("aria-busy") !== String(pending)) view.setAttribute("aria-busy", String(pending));
   // Once a map is up it stays up, and stays usable, while new counts are worked out.
   if (pending && hiringMap.report) {
@@ -20396,10 +20526,9 @@ function renderHiring(candidates) {
   }
   if ($("hiringMapGrid").inert !== pending) $("hiringMapGrid").inert = pending;
   if (pending) {
-    drawText("hiringTotal", "–");
-    drawText("hiringCompanies", "–");
+    drawText("hiringCount", "–");
     drawText("hiringCoverage", uiText(loading ? "Loading saved openings…" : "Updating openings…"));
-    $("hiringEmpty").hidden = $("hiringLocal").hidden = $("hiringTable").hidden = true;
+    $("hiringEmpty").hidden = $("hiringCompaniesHead").hidden = $("hiringTable").hidden = $("hiringMore").hidden = true;
     $("hiringTiles").replaceChildren();
     drawText("hiringMapInfo", "");
     $("hiringTip").hidden = true;
@@ -20409,14 +20538,19 @@ function renderHiring(candidates) {
   }
   const waiting = hiringWaiting(candidates || shownCandidates());
   const report = showWaiting ? hiringReport(waiting.values(), filters) : employerReport;
+  // Its last opening was marked or closed: go back to every city instead of an empty one.
+  if (hiring.city && !report.cityCounts.get(hiring.city)) {
+    hiring.city = hiring.region = hiringMap.openCity = "";
+    renderHiring(candidates);
+    return;
+  }
   const fmt = new Intl.NumberFormat(uiLocale()).format;
-  drawText("hiringTotal", fmt(report.total));
-  drawText("hiringCompanies", fmt(report.rows.length));
-  const coverage = hiringProgress(fmt);
-  const undated = report.undated ? `${uiText("No posting date")} · ${fmt(report.undated)}` : "";
-  const awaiting = report.awaiting ? `${uiText("Waiting for a scan with these settings")} · ${fmt(report.awaiting)}` : "";
-  const updating = !showWaiting && filters.profile && hiringFit.rest ? uiText("Updating openings…") : "";
-  drawText("hiringCoverage", [updating, awaiting, undated, coverage].filter(Boolean).join("  |  "));
+  drawText("hiringCoverage", !showWaiting && filters.profile && hiringFit.rest ? uiText("Updating openings…") : hiringProgress(fmt));
+  drawText("hiringAboutNow", [
+    report.awaiting ? uiText("Waiting for a scan with these settings") + " · " + fmt(report.awaiting) : "",
+    report.undated ? uiText("No posting date") + " · " + fmt(report.undated) : "",
+    hiringCache.latest ? uiText("Last update") + " " + new Date(hiringCache.latest).toLocaleString(uiLocale(), {dateStyle:"short", timeStyle:"short"}) : ""
+  ].filter(Boolean).join("  |  "));
   $("hiringEmpty").hidden = Boolean(report.total);
   drawText("hiringEmpty", uiText(hiring.jobs.size ? "No openings fit your settings yet."
     : hiring.total ? "No employer listings received yet." : "Start a scan to see which companies are hiring."));
@@ -20430,36 +20564,19 @@ function renderHiringCompanies(rows) {
   if (hiringListHeld("hiringTable")) return;
   $("hiringTable").hidden = !rows.length;
   $("hiringMore").hidden = rows.length <= hiring.limit;
-  const summary = $("hiringLocal");
-  summary.hidden = !rows.length || m.layer !== "city";
-  if (!summary.hidden) {
-    const total = rows.reduce((sum,row) => sum + row.jobs.length,0);
-    const leading = rows.slice(0,5).reduce((sum,row) => sum + row.jobs.length,0);
-    const rate = new Intl.NumberFormat(uiLocale(), {style:"percent"}).format(leading / total);
-    const now = Date.now(), cutoff = new Date(now).setHours(0, 0, 0, 0) - 6 * DAY_MS;
-    let recent = 0;
-    for (const row of rows) for (const job of row.jobs) if (job.posted >= cutoff && job.posted <= now) recent++;
-    const pin = hiringPin();
-    const area = pin ? uiText("Within " + pinDistance().text + " of " + pin.city + ", " + hiringRegionName(pin.region)) : uiText("In view");
-    drawHtml("hiringLocal", `<strong>${esc(area)} · ${fmt(total)} ${esc(uiText("Openings"))} · ${fmt(rows.length)} ${esc(uiText("Companies"))}</strong>
-      <span>${esc(uiText("Posted in the last 7 days"))} · ${fmt(recent)}</span>
-      <span>${esc(uiText("Share of the top 5 companies"))} · ${rate}</span>`);
-  }
-  const pivot = $("hiringPivot").value;
-  const columns = pivot === "work" ? hiringWork : pivot === "type" ? hiringTypes : [];
+  $("hiringCompaniesHead").hidden = !rows.length && $("hiringRegion").hidden;
   const present = new Set();
-  for (const row of rows) for (const job of row.jobs) present.add(job[pivot]);
-  const shown = columns.filter(value => present.has(value));
-  const peak = rows[0]?.jobs.length || 1;
+  for (const row of rows) for (const job of row.jobs) present.add(job.work);
+  const shown = hiringWork.filter(value => present.has(value));
   const html = rows.slice(0, hiring.limit).map(row => {
     const expanded = row.key === hiring.expanded;
     const slices = new Map();
-    for (const job of row.jobs) slices.set(job[pivot], (slices.get(job[pivot]) || 0) + 1);
+    for (const job of row.jobs) slices.set(job.work, (slices.get(job.work) || 0) + 1);
     const count = row.jobs.length;
     const mix = shown.filter(key => slices.get(key)).map(key => `<span>${esc(uiText(key))} <b>${fmt(slices.get(key))}</b></span>`).join("");
     return `<section class="hiring-company"><h4><button type="button" data-hiring-company="${esc(row.key)}" aria-expanded="${expanded}">
       <span class="co-name" translate="no">${esc(row.company)}</span>
-      <span class="hiring-bar"><span aria-hidden="true"><i style="width:${100 * count / peak}%"></i></span><b>${fmt(count)} ${esc(uiText(count === 1 ? "Opening" : "Openings"))}</b></span>
+      <b class="co-count">${esc(uiText(fmt(count) + (count === 1 ? " opening" : " openings")))}</b>
       <span class="co-mix">${mix}</span><span aria-hidden="true">${expanded ? "▴" : "▾"}</span></button></h4>
       ${expanded ? `<div class="hiring-jobs">${hiringJobsTable(row)}</div>` : ""}</section>`;
   }).join("");
@@ -20498,7 +20615,6 @@ function initHiring() {
     renderHiring();
     requestMiniMap();
   };
-  $("hiringPivot").addEventListener("change", redraw);
   for (const type of ["click", "change", "keydown"]) $("hiringView").addEventListener(type, () => { hiringHold.actedAt = Date.now(); }, true);
   for (const id of ["hiringTiles", "hiringTable"]) $(id).addEventListener("pointerleave", () => {
     if (!hiringHold.stale) return;
@@ -20887,9 +21003,10 @@ function updateConfigNavigation() {
 }
 // The same controls serve both views. Moving the stack preserves the user's profile,
 // chip editors, validation, and change listeners without a second set of inputs.
+function filterSection(key) { return "sec" + (key === "When" || key === "Near" ? "Where" : key); }
 function selectFilter(key) {
   const dialog = $("filterDialog");
-  const section = $("sec" + (key === "When" ? "Where" : key)).closest("section");
+  const section = $(filterSection(key)).closest("section");
   dialog.dataset.filter = key;
   for (const panel of $("cfgStack").children) panel.classList.toggle("is-filter", panel === section);
   for (const button of $("filterNav").querySelectorAll("button")) {
@@ -20897,7 +21014,9 @@ function selectFilter(key) {
     else button.removeAttribute("aria-current");
   }
   $("filterBody").scrollTop = 0;
-  const heading = key === "When" ? $("timingFields").querySelector("h4") : $("sec" + key);
+  drawText("filterWhen", uiText(key === "Near" ? "Changes save to your profile and apply right away."
+    : "Changes save to your profile. The hiring heat map updates now. Search results update on the next scan."));
+  const heading = key === "When" ? $("timingFields").querySelector("h4") : key === "Near" ? $("homeTitle") : $("sec" + key);
   heading.tabIndex = -1;
   heading.focus({ preventScroll: true });
   const selected = $("filterNav").querySelector("[aria-current]");
@@ -20922,7 +21041,8 @@ function closeFilters() {
 }
 function initSearchFilters() {
   // The heat map opens the same panel with the same buttons, so both pages edit one set of settings.
-  for (const button of $("searchFilters").querySelectorAll("[data-filter]")) $("hiringQuick").append(button.cloneNode(true));
+  // Distance is on the map itself, so its button stays on Search.
+  for (const button of $("searchFilters").querySelectorAll('[data-filter]:not([data-filter="Near"])')) $("hiringQuick").append(button.cloneNode(true));
   for (const id of ["searchFilters", "hiringQuick"]) {
     $(id).addEventListener("click", event => {
       const button = event.target.closest("[data-filter]");
@@ -20942,7 +21062,7 @@ function initSearchFilters() {
   $("filterAdvanced").addEventListener("click", () => {
     const key = $("filterDialog").dataset.filter;
     setView("config");
-    showConfigSection("sec" + (key === "When" ? "Where" : key));
+    showConfigSection(filterSection(key));
   });
 }
 function updateSearchSummary() {
@@ -20990,6 +21110,7 @@ function updateConfigSummary() {
   const quick = {
     Role: titleCount === 1 ? titles[0] : titleCount ? String(titleCount) : "",
     Where: work.length === 1 ? work[0] : "",
+    Near: homeLimit() ? pinDistance().text : "",
     Salary: minPay ? floor.selectedOptions[0]?.textContent : "",
     When: travelLimit() < 100 ? travelLimitLabel(travelLimit()) : "",
     Stops: exclusions ? String(exclusions) : "",
