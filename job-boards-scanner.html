@@ -1739,6 +1739,7 @@
   .road-credit { position:absolute; left:8px; bottom:8px; max-width:calc(100% - 130px); margin:0; padding:2px 6px; border-radius:4px; background:var(--paper); color:var(--muted); font-size:.6875rem; line-height:1.4; }
   .road-credit a { color:inherit; }
   @media (max-width:700px) { .road-credit { max-width:calc(100% - 175px); } }
+  .mini-surface .road-credit { left:4px; bottom:4px; max-width:calc(100% - 8px); padding:1px 4px; font-size:.625rem; }
   #hiringCanvas { position:relative; display:block; width:100%; height:clamp(410px,60vh,680px); touch-action:none; cursor:grab; }
   #hiringCanvas:active { cursor:grabbing; }
   #hiringCanvas:focus-visible { outline:3px solid var(--accent); outline-offset:-4px; }
@@ -3075,7 +3076,7 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-30" translate="no">2026-12-30</time><span translate="no">.6</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-30" translate="no">2026-12-30</time><span translate="no">.7</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 <p class="mark-toast" id="markToast" hidden></p>
 
@@ -3181,6 +3182,7 @@ const UI_STRINGS = [
   ["{#0} mile", "{0} mile", "{0} milla"],
   ["{#0} miles", "{0} miles", "{0} millas"],
   ["Near {0}", "Près de {0}", "Cerca de {0}"],
+  ["Openings within {0}, plus applied and hidden", "Offres à {0} ou moins, plus postulées et masquées", "Vacantes a {0} o menos, más postuladas y ocultas"],
   ["Within {0} of {1}", "À {0} ou moins de {1}", "A {0} o menos de {1}"],
   ["Distance is a straight line. The drive is usually longer.", "La distance est à vol d’oiseau. Le trajet en voiture est souvent plus long.", "La distancia es en línea recta. El viaje en auto suele ser más largo."],
   ["Add the state, or pick a city from the list.", "Ajoutez l’État ou choisissez une ville dans la liste.", "Agrega el estado o elige una ciudad de la lista."],
@@ -3622,6 +3624,7 @@ UI_STRINGS.push(
   ["Hide", "Masquer", "Ocultar"],
   ["marked Hidden", "marquée Masquée", "marcada como Oculta"],
   ["{#0} applied", "{0} postulées", "{0} postuladas"],
+  ["No city on this map", "Aucune ville sur cette carte", "Sin ciudad en este mapa"],
   ["{#0} hidden", "{0} masquées", "{0} ocultas"],
   ["1 applied", "1 postulée", "1 postulada"],
   ["1 hidden", "1 masquée", "1 oculta"],
@@ -18846,20 +18849,184 @@ function hiringPasses(job, profile, now) {
 }
 // Applied and Hidden jobs leave the map as they leave Search, unless its own box is cleared (Marco, 2026-12-30).
 // A mark covers every posting Search groups into that job.
-const hiringMarks = { version: -1, titles: new Set(), ids: new Map() };
+const hiringMarks = { version: -1, titles: new Set(), ids: new Map(), groups: new Map() };
 function hiringMark(row) {
   const known = hiringMarks;
   if (known.version !== marksVersion) {
     known.version = marksVersion;
     known.titles = new Set([...appliedJobs.keys(), ...hiddenJobs.keys()].map(key => key.split("|")[1]));
     known.ids = new Map();
+    known.groups = new Map();
     for (const target of RESULT_TARGETS) for (const job of state.tables?.[target]?.list || []) {
       const mark = job.alternatePostings?.length ? markOf(job) : "";
-      if (mark) for (const part of jobPostings(job)) known.ids.set(postingIdentity(part), mark);
+      if (!mark) continue;
+      const keys = jobPostings(job).map(part => looseDoneKey(resultKey(part)));
+      for (const part of jobPostings(job)) {
+        known.ids.set(postingIdentity(part), mark);
+        known.groups.set(postingIdentity(part), keys);
+      }
     }
   }
   if (!known.titles.size) return "";
   return known.ids.get(hiringId(row)) || (known.titles.has(norm(row.title)) ? postingMark(hiringJob(row)) : "");
+}
+// With that box cleared, the map holds every job you marked (Marco, 2026-12-30): also those whose posting
+// closed or no longer fits your settings. Zoomed all the way out it counts all of them, and zoomed in,
+// the ones in view. These rows stand in for marked jobs that are not among the map's openings.
+const UNPLACED = "unplaced";
+const hiringMarked = { version: -1, rows: new Map(), keys: new Map() };
+function markedRows() {
+  const known = hiringMarked;
+  if (known.version === marksVersion) return known;
+  known.version = marksVersion;
+  known.rows = new Map();
+  known.keys = new Map();
+  for (const marks of [appliedJobs, hiddenJobs]) for (const [key, mark] of marks) {
+    const loose = looseDoneKey(key);
+    if (known.keys.has(loose)) { known.keys.get(loose).push(key); continue; }
+    known.keys.set(loose, [key]);
+    known.rows.set(loose, markedRow(key, mark, loose));
+  }
+  return known;
+}
+function markedRow(key, mark, loose) {
+  const [company, title, words = ""] = key.split("|");
+  // An older or hidden mark has only its key, so the names show with capitals, as in the Applied log.
+  const named = mark.title ? mark : { company: titleWords(company), title: titleWords(title), location: titleWords(words) };
+  const posted = typeof mark.posted === "string" ? mark.posted : mark.posted ? new Date(mark.posted).toISOString() : "";
+  const dateOnly = posted.length === 10;
+  const written = mark.title && mark.location ? hiringLocation(mark.location) : null;
+  const row = { id: "mark:" + key, marked: loose, company: named.company, employer: employerNameKey(named.company) || company,
+    title: named.title, location: named.location || "", url: mark.url || "", posted: Date.parse(dateOnly ? posted + "T00:00:00" : posted), dateOnly,
+    work: ({ remote: "Remote", hybrid: "Hybrid", onsite: "Onsite" })[mark.remote] || "Unknown",
+    places: written?.cities.size ? written : placesInWords(words) };
+  const job = { company: named.company, companyName: named.company, title: named.title, location: row.location, remote: mark.remote || "unclear",
+    url: row.url, source: mark.source || "", posted, ...(mark.pay ? { comp: { display: mark.pay } } : {}) };
+  resultKeys.set(job, key);
+  postingKeys.set(job, row.id);
+  hiringJobRows.set(row, job);
+  return row;
+}
+// A mark's key keeps its place as plain words, "seattle wa chicago il us". A city counts with its state
+// beside it, or when only one city by that name fits the states and countries named.
+const wordPlaces = new Map(), regionWords = new Map();
+function placesInWords(text) {
+  if (wordPlaces.has(text)) return wordPlaces.get(text);
+  if (!hiringCities.size) indexHiringCities();
+  const countryNames = countryTables().names;
+  if (!regionWords.size) for (const [nation, { regions, aliases }] of Object.entries(NATIONS)) for (const [code, name] of Object.entries(regions || {})) {
+    for (const label of [name, ...(aliases?.[code] || []), ...(nation === "us" && code === "dc" ? ["d c"] : [])]) {
+      const key = placeKey(label);
+      if (nation !== "us" && countryNames.has(key)) continue;
+      if (!regionWords.has(key)) regionWords.set(key, []);
+      regionWords.get(key).push(nation + "/" + code);
+    }
+  }
+  const words = text.split(" ").filter(Boolean), regions = new Set(), cities = new Set(), countries = new Set(), alone = [];
+  const longest = (at, names) => {
+    for (let n = Math.min(6, words.length - at); n > 0; n--) if (names.has(words.slice(at, at + n).join(" "))) return n;
+    return 0;
+  };
+  const phrase = (at, n) => words.slice(at, at + n).join(" ");
+  for (let at = 0; at < words.length;) {
+    const city = longest(at, hiringCityNames), region = longest(at, regionWords), country = longest(at, countryNames);
+    if (city) {
+      const next = at + city, named = longest(next, regionWords), code = words[next] || "";
+      const beside = named ? regionWords.get(phrase(next, named)) : [];
+      const pair = [...hiringCityNames.get(phrase(at, city))].filter(key => {
+        const home = hiringCities.get(key).region;
+        return beside.includes(home) || (!named && code.length === 2 && home.endsWith("/" + code));
+      });
+      if (pair.length) {
+        cities.add(pair[0]);
+        regions.add(hiringCities.get(pair[0]).region);
+        at = next + (named || 1);
+        continue;
+      }
+    }
+    if (region >= Math.max(city, 1)) for (const key of regionWords.get(phrase(at, region))) regions.add(key);
+    else if (country >= Math.max(city, 1)) countries.add(hiringCountryKey(countryNames.get(phrase(at, country))));
+    else if (words[at] === "us") countries.add("world/us");
+    if (city && country <= city) alone.push(phrase(at, city));
+    at += Math.max(city, region, country, 1);
+  }
+  countries.delete("");
+  const abroad = [...countries].some(key => !NATIONS[key.slice(6)]);
+  for (const name of alone) {
+    const all = [...hiringCityNames.get(name)], home = key => hiringCities.get(key).region;
+    const near = all.filter(key => regions.has(home(key)));
+    const fits = near.length || regions.size || abroad ? near : all.filter(key => !countries.size || countries.has("world/" + home(key).split("/")[0]));
+    const only = fits.length === 1 ? fits[0] : !fits.length && !abroad && all.length === 1 && !regionWords.has(name) ? all[0] : "";
+    if (only) { cities.add(only); regions.add(home(only)); }
+  }
+  for (const region of regions) countries.add("world/" + region.split("/")[0]);
+  const found = { regions, cities, countries };
+  wordPlaces.set(text, found);
+  return found;
+}
+const markedReport = { from: null, key: "", report: null };
+function withMarkedJobs(report, filters) {
+  if (!report || filters.hideMarked) return report;
+  const cached = markedReport, area = filters.nation, world = area === "world", key = marksVersion + "|" + area;
+  if (cached.from === report && cached.key === key) return cached.report;
+  const counts = new Map(report.counts), cityCounts = new Map(report.cityCounts), cityJobs = new Map(report.cityJobs);
+  const marks = new Set(), unplaced = new Set(), markedCities = new Map(), open = new Set();
+  const place = (city, job) => {
+    if (!markedCities.has(city)) markedCities.set(city, new Set());
+    markedCities.get(city).add(job);
+  };
+  for (const [job, cities] of report.marked) {
+    marks.add(job);
+    for (const loose of markKeys(job)) open.add(loose);
+    for (const city of cities) place(city, job);
+    if (!cities.length) unplaced.add(job);
+  }
+  let unmapped = report.unmapped;
+  const withoutCity = report.withoutCity - unplaced.size, added = new Set();
+  for (const [loose, row] of markedRows().rows) {
+    if (open.has(loose)) continue;
+    const { regions, cities, countries } = row.places;
+    const local = world ? [...countries] : [...regions].filter(region => hiringInArea(region, area));
+    if (!local.length && !world && area && area !== "all" && !countries.has("world/" + area)) continue;
+    marks.add(row);
+    for (const region of local) counts.set(region, (counts.get(region) || 0) + 1);
+    if (!local.length) unmapped++;
+    const inArea = [...cities].filter(city => hiringInArea(hiringCities.get(city).region, area));
+    for (const city of inArea) {
+      cityCounts.set(city, (cityCounts.get(city) || 0) + 1);
+      if (!added.has(city)) { added.add(city); cityJobs.set(city, new Set(cityJobs.get(city))); }
+      cityJobs.get(city).add(row);
+      place(city, row);
+    }
+    if (!inArea.length) unplaced.add(row);
+  }
+  cityJobs.set(UNPLACED, unplaced);
+  cached.from = report;
+  cached.key = key;
+  return cached.report = { ...report, counts, cityCounts, cityJobs, unmapped, withoutCity, marks, unplaced, markedCities };
+}
+// The marks behind a job on the map. A grouped job carries the marks of all its postings.
+function markKeys(row) {
+  return row.marked ? [row.marked] : hiringMarks.groups.get(hiringId(row)) || [looseDoneKey(resultKey(hiringJob(row)))];
+}
+// Counts marks, not postings, so the widest view matches the Applied log.
+function markTally(jobs) {
+  const { keys } = markedRows(), found = new Set();
+  for (const job of jobs) for (const loose of markKeys(job)) for (const key of keys.get(loose) || []) found.add(key);
+  const applied = [...found].filter(key => appliedJobs.has(key)).length;
+  return { applied, hidden: found.size - applied };
+}
+// Openings count inside the circle. The jobs you marked count wherever they are.
+function circlePlaces(places, report) {
+  const pin = hiringPin(), { km } = pinDistance(), inside = [], outside = [], markedOnly = new Set();
+  for (const place of places) {
+    const [key] = place, marked = pin && mapKm(pin, hiringCities.get(key)) > km ? report?.markedCities?.get(key)?.size || 0 : -1;
+    if (marked < 0) inside.push(place);
+    else if (!marked) outside.push(place);
+    else { inside.push([key, marked]); markedOnly.add(key); }
+  }
+  if (markedOnly.size) inside.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  return { inside, outside, markedOnly };
 }
 function hiringReport(jobs, filters, now = Date.now(), previous, delta = 1) {
   return hiringReportSteps(jobs, filters, now, previous, delta, false).next().value;
@@ -18874,6 +19041,7 @@ function* hiringReportSteps(jobs, filters, now, previous, delta, sliced) {
   const groups = previous?.groups || new Map();
   const cityJobs = previous?.cityJobs || new Map();
   const counts = previous?.counts || new Map(), cityCounts = previous?.cityCounts || new Map();
+  const marked = previous?.marked || new Map(); // with the box cleared: marked openings and their cities here
   let withoutCity = previous?.withoutCity || 0;
   const add = (map, key) => {
     const count = (map.get(key) || 0) + delta;
@@ -18895,7 +19063,8 @@ function* hiringReportSteps(jobs, filters, now, previous, delta, sliced) {
       location = hiringFitPlaces(job, profile, true);
     }
     if (home && !jobInReach(job.work === "Unknown" ? "unclear" : job.work.toLowerCase(), location, home)) continue;
-    if (filters.hideMarked && hiringMark(job)) continue;
+    const mark = hiringMark(job);
+    if (filters.hideMarked && mark) continue;
     const { regions, cities, countries } = hiringLocation(location);
     const world = filters.nation === "world";
     const local = world ? [...countries] : [...regions].filter(key => hiringInArea(key, filters.nation));
@@ -18906,6 +19075,8 @@ function* hiringReportSteps(jobs, filters, now, previous, delta, sliced) {
     if (!local.length) unmapped += delta;
     for (const code of local) add(counts, code);
     let mappedCity = false;
+    if (mark && delta > 0) marked.set(job, [...cities].filter(key => hiringInArea(hiringCities.get(key).region, filters.nation)));
+    else if (mark) marked.delete(job);
     for (const key of cities) {
       if (!hiringInArea(hiringCities.get(key).region, filters.nation)) continue;
       add(cityCounts, key);
@@ -18933,7 +19104,7 @@ function* hiringReportSteps(jobs, filters, now, previous, delta, sliced) {
     total += delta;
   }
   const rows = [...groups.values()].sort((a, b) => b.jobs.length - a.jobs.length || a.company.localeCompare(b.company));
-  return { rows, groups, total, undated, unmapped, counts, cityCounts, cityJobs, withoutCity, awaiting };
+  return { rows, groups, total, undated, unmapped, counts, cityCounts, cityJobs, withoutCity, awaiting, marked };
 }
 
 // Snapshot the references, then yield to input and paint between batches.
@@ -18966,7 +19137,7 @@ function hiringEmployerReport(filters, interactive = false) {
     jobs = fit.jobs;
     filters = { ...view, profile: fit.profile };
   }
-  const place = JSON.stringify(view), key = place + (view.hideMarked ? marksVersion : "") + (profile ? fit.scope : "");
+  const place = JSON.stringify(view), key = place + marksVersion + (profile ? fit.scope : "");
   if (hiring.report?.key !== key || hiring.report.jobs !== jobs) {
     // Keep the last counts on screen while the same view is only being brought up to date.
     const earlier = hiring.report?.place === place ? hiring.report.result || hiring.report.earlier : null;
@@ -19508,8 +19679,8 @@ function drawMiniMap(now) {
     $("miniStatus").textContent = uiText("Loading saved openings…");
     return;
   }
-  const report = filtered ? ($("hiringScope").value === "waiting"
-    ? hiringReport(hiringWaiting(shownCandidates()).values(), filters) : hiringEmployerReport(filters, true)) : null;
+  const report = filtered ? withMarkedJobs($("hiringScope").value === "waiting"
+    ? hiringReport(hiringWaiting(shownCandidates()).values(), filters) : hiringEmployerReport(filters, true), filters) : null;
   if (filtered && !report) {
     $("miniStatus").textContent = uiText("Updating openings…");
     return;
@@ -19519,13 +19690,13 @@ function drawMiniMap(now) {
   const counts = m.layer === "city" ? report?.cityCounts || m.counts : m.regionCounts;
   m.ranking = [...counts].filter(([key]) => hiringInArea(hiringCities.get(key)?.region || key,area))
     .sort((a,b) => b[1]-a[1]);
-  const pin = hiringPin(), { km, text } = pinDistance();
-  const inside = ([key]) => mapKm(pin, hiringCities.get(key)) <= km;
-  m.outside = pin ? m.ranking.filter(place => !inside(place)) : [];
-  if (pin) m.ranking = m.ranking.filter(inside);
+  const pin = hiringPin(), { text } = pinDistance();
+  const split = pin ? circlePlaces(m.ranking, report) : null;
+  m.outside = split?.outside || [];
+  if (split) m.ranking = split.inside;
   m.peak = m.ranking[0]?.[1] || (pin ? 0 : 1);
   paintHiringMap(m,canvas,now);
-  const count = m.layer === "city" && !pin ? m.hits.length : m.ranking.length;
+  const count = m.layer === "city" && !pin ? m.hits.length : m.ranking.length - (split?.markedOnly.size || 0);
   $("miniStatus").textContent = hiringCache.loading ? uiText("Loading saved openings…")
     : hiring.jobs.size ? uiText(pin ? "Cities with openings within " + text : m.layer === "city" ? "Cities with openings" : world ? "Openings by country" : "Openings by region") + " · " + count.toLocaleString(uiLocale())
     : uiText(hiring.total ? "Waiting for employer boards…" : "Start a scan to see openings.");
@@ -19809,12 +19980,13 @@ function fitHiringMap(map) {
 }
 // Roads under the Cities map (Marco, 2026-12-30): OpenStreetMap roads from OpenFreeMap, which needs no
 // account or key, drawn by MapLibre in the theme's own colors. It loads when Cities is first shown.
+// The map and Search's small map are never on screen together, so one road map moves between them.
 // The dots, pin, circle and every click stay on the canvas above. Without roads (offline, blocked, no
 // graphics support) the outline map is drawn in the same place, and roads are tried again later.
 const ROAD_LIBRARY = "https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js";
 const ROAD_LIBRARY_HASH = "sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF";
 const ROAD_ZOOM = 4000;
-const roads = { map: null, on: false, loading: false, retryAt: 0, errors: 0, look: "", named: "", timer: 0 };
+const roads = { map: null, on: false, loading: false, retryAt: 0, errors: 0, look: "", named: "", timer: 0, view: null, at: "" };
 function mixColor(a, b, share) {
   const read = color => {
     const ctx = mixColor.ctx ||= Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
@@ -19859,7 +20031,20 @@ function roadsFailed() {
   clearTimeout(roads.timer);
   roads.map?.remove();
   Object.assign(roads, { map: null, on: false, loading: false, retryAt: Date.now() + 60000 });
-  requestHiringMap();
+  requestRoadView();
+}
+function requestRoadView() {
+  if (!$("hiringView").hidden) requestHiringMap();
+  requestMiniMap();
+}
+function moveRoads(m) {
+  const surface = $(m.mini ? "miniCanvas" : "hiringCanvas").parentElement, box = $("hiringRoads");
+  roads.view = m;
+  if (box.parentElement === surface) return;
+  surface.prepend(box);
+  surface.append($("hiringRoadCredit"), $("hiringRoadsOff"));
+  roads.map?.resize();
+  roads.at = "";
 }
 function loadRoads() {
   if (roads.loading || roads.map || Date.now() < roads.retryAt) return;
@@ -19868,19 +20053,19 @@ function loadRoads() {
   const start = () => {
     if (!roads.loading) return;
     try {
-      const { x, y } = hiringMap.road || { x: -1.7, y: -.8 };
-      const map = roads.map = new maplibregl.Map({ container: "hiringRoads", style: roadStyle(hiringMap.palette), interactive: false,
+      const { road, palette } = roads.view, { x, y } = road || { x: -1.7, y: -.8 };
+      const map = roads.map = new maplibregl.Map({ container: "hiringRoads", style: roadStyle(palette), interactive: false,
         attributionControl: false, fadeDuration: 0, maxZoom: 17,
         center: [x * 180 / Math.PI, (2 * Math.atan(Math.exp(-y)) - Math.PI / 2) * 180 / Math.PI], zoom: 5 });
       map.getCanvas().tabIndex = -1;
-      roads.look = roadLook(hiringMap.palette);
-      roads.named = "";
+      roads.look = roadLook(palette);
+      roads.named = roads.at = "";
       roads.errors = 0;
       map.on("load", () => {
         if (roads.map !== map) return;
         clearTimeout(roads.timer);
         Object.assign(roads, { on: true, loading: false });
-        requestHiringMap();
+        requestRoadView();
       });
       map.on("data", event => { if (event.tile) roads.errors = 0; });
       // One missed tile is normal. Several in a row mean the service or the connection is gone.
@@ -19898,14 +20083,17 @@ function roadLook(palette) { return [palette.paper, palette.ink, palette.accent,
 // Puts the roads where the canvas is looking. Returns whether they are showing.
 function showRoads(m) {
   const cities = m.layer === "city";
-  if (cities) loadRoads();
+  if (cities) { moveRoads(m); loadRoads(); }
   const on = cities && roads.on;
   $("hiringRoads").classList.toggle("is-on", on);
   $("hiringRoadCredit").hidden = !on;
   $("hiringRoadsOff").hidden = !cities || roads.on || roads.loading || !roads.retryAt;
   if (!cities || !roads.map) return false;
   const { map } = roads, { x, y, scale } = m.road, look = roadLook(m.palette);
-  map.jumpTo({ center: [x * 180 / Math.PI, (2 * Math.atan(Math.exp(-y)) - Math.PI / 2) * 180 / Math.PI], zoom: Math.log2(scale * 2 * Math.PI / 512) });
+  // A redraw that moved nothing, once a second during a scan, leaves the roads as they are.
+  const at = [x, y, scale, m.width, m.height, look, on].join("|"), moved = at !== roads.at;
+  roads.at = at;
+  if (moved) map.jumpTo({ center: [x * 180 / Math.PI, (2 * Math.atan(Math.exp(-y)) - Math.PI / 2) * 180 / Math.PI], zoom: Math.log2(scale * 2 * Math.PI / 512) });
   if (!on) return false;
   if (look !== roads.look) {
     roads.look = look;
@@ -19913,7 +20101,7 @@ function showRoads(m) {
     map.setStyle(roadStyle(m.palette));
   }
   nameRoads(m);
-  map.redraw();
+  if (moved) map.redraw();
   return true;
 }
 // A city with openings has its own label on the canvas, so the road map leaves that name out.
@@ -19927,7 +20115,7 @@ function nameRoads(m) {
     roads.map.setFilter("places", ["all", kinds, ...["name", "name:en"].map(field => ["!", ["in", ["get", field], ["literal", names]]])]);
   }, 200);
 }
-window.addEventListener("online", () => { roads.retryAt = 0; if (!$("hiringView").hidden) requestHiringMap(); });
+window.addEventListener("online", () => { roads.retryAt = 0; requestRoadView(); });
 function requestHiringMap() {
   if (!hiringMap.frame) hiringMap.frame = requestAnimationFrame(drawHiringMap);
 }
@@ -19993,7 +20181,7 @@ function paintHiringMap(m, canvas, now) {
   const ctx = m.ctx;
   ctx.resetTransform();
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  const byCity = m.layer === "city", view = m.road || m, onRoads = !m.mini && showRoads(m);
+  const byCity = m.layer === "city", view = m.road || m, onRoads = showRoads(m);
   ctx.setTransform(dpr*view.scale, 0, 0, dpr*view.scale, (m.width/2 - view.x*view.scale)*dpr, (m.height/2 - view.y*view.scale)*dpr);
   for (const area of onRoads ? [] : m.visible) {
     const shape = m.road ? { ...area.road, key: area.key } : area;
@@ -20162,6 +20350,8 @@ function updateHiringLayer(layer) {
   if (hiringMap.layer !== "city") hiringMap.placing = false;
   renderPinControls();
 }
+// As far out as the map zooms: the list and counts leave nothing out, wherever the map is centered.
+function widestScale(m) { return Math.min(m.width/1850,m.height/1500); }
 // Only the pin's circle, or without a pin the visible map, narrows the city ranking. Keep the full coordinate
 // index so panning and zooming back out can reveal additional openings.
 function renderVisiblePlaces(m) {
@@ -20170,25 +20360,38 @@ function renderVisiblePlaces(m) {
   const viewport = [m.x,m.y,m.scale,m.width,m.height,pin?.x,pin?.y,pin && km].join("|");
   if (m.viewport === viewport) return;
   m.viewport = viewport;
-  m.outside = [];
-  m.ranking = m.layer === "city" ? m.allPlaces.filter(place => {
-    const city = hiringCities.get(place[0]);
-    const [x,y] = hiringPoint(city.x,city.y,m);
-    const visible = x >= 0 && x <= m.width && y >= 0 && y <= m.height;
-    if (!pin) return visible;
-    const inside = mapKm(pin,city) <= km;
-    if (visible && !inside) m.outside.push(place);
-    return inside;
+  const byCity = m.layer === "city";
+  const seen = byCity ? m.allPlaces.filter(([key]) => {
+    const city = hiringCities.get(key), [x,y] = hiringPoint(city.x,city.y,m);
+    return x >= 0 && x <= m.width && y >= 0 && y <= m.height;
   }) : m.allPlaces;
+  const widest = byCity && (seen.length === m.allPlaces.length || m.scale <= widestScale(m) * 1.25);
+  const { inside, outside, markedOnly } = byCity ? circlePlaces(widest || pin ? m.allPlaces : seen, m.report) : { inside: seen, outside: [] };
+  // The circle's cities list even off screen. Marked jobs outside it follow the visible map.
+  const onScreen = new Set(seen.map(([key]) => key));
+  m.markedOnly = markedOnly;
+  m.ranking = pin && !widest ? inside.filter(([key]) => !markedOnly.has(key) || onScreen.has(key)) : inside;
+  m.outside = outside.filter(([key]) => onScreen.has(key));
+  m.unplaced = widest && m.report.unplaced?.size || 0;
   m.peak = m.ranking[0]?.[1] || 0;
   drawText("hiringPeak", m.format(m.peak));
   renderPlaceList(m);
-  if (m.layer !== "city") { drawHiringCount(m.report.total, m.report.rows.length); return; }
-  drawText("hiringRankingTitle", uiText(pin ? "Within " + pinDistance().text + " of " + pin.city + ", " + hiringRegionName(pin.region) : "Openings in view"));
+  const { marks } = m.report;
+  if (!byCity) {
+    const at = $("hiringNation").value === "world" ? "countries" : "regions";
+    drawHiringCount(m.report.total, m.report.rows.length, marks && (hiring.region
+      ? [...marks].filter(job => (job.places || hiringLocation(job.location))[at].has(hiring.region)) : marks));
+    return;
+  }
+  drawText("hiringRankingTitle", uiText(!pin ? "Openings in view" : markedOnly.size || m.unplaced ? "Openings within " + pinDistance().text + ", plus applied and hidden"
+    : "Within " + pinDistance().text + " of " + pin.city + ", " + hiringRegionName(pin.region)));
   // Count each posting once even if it lists several cities in this window.
-  const visible = new Set();
-  for (const [key] of m.ranking) for (const job of m.cityJobs.get(key)) visible.add(job);
-  drawHiringCount(visible.size, new Set([...visible].map(job => job.employer)).size);
+  const visible = new Set(), marked = new Set(m.unplaced ? m.report.unplaced : []);
+  for (const [key] of m.ranking) for (const job of placeJobs(m,key)) {
+    if (marks?.has(job)) marked.add(job);
+    if (!job.marked && !markedOnly.has(key)) visible.add(job);
+  }
+  drawHiringCount(visible.size, new Set([...visible].map(job => job.employer)).size, marks && marked);
   const rows = [];
   for (const row of m.report.rows) {
     const jobs = row.jobs.filter(job => visible.has(job));
@@ -20197,11 +20400,16 @@ function renderVisiblePlaces(m) {
   rows.sort((a,b) => b.jobs.length - a.jobs.length || a.company.localeCompare(b.company));
   renderHiringCompanies(rows);
 }
-function drawHiringCount(openings, companies) {
+// A city outside the circle lists only the jobs you marked there.
+function placeJobs(m, key) {
+  return (m.markedOnly?.has(key) ? m.report?.markedCities.get(key) : m.cityJobs.get(key)) || new Set();
+}
+function drawHiringCount(openings, companies, marked) {
   $("hiringHideDone").checked = hideDone.hiringRows !== false;
-  const fmt = hiringMap.format;
+  const fmt = hiringMap.format, tally = marked && markTally(marked);
   drawText("hiringCount", uiText(fmt(openings) + (openings === 1 ? " opening" : " openings")) + " · " +
-    uiText(fmt(companies) + (companies === 1 ? " company" : " companies")));
+    uiText(fmt(companies) + (companies === 1 ? " company" : " companies")) + (tally ? " · " + uiText(fmt(tally.applied) + " applied") +
+    " · " + uiText(fmt(tally.hidden) + " hidden") : ""));
 }
 // Search's own row for each of these openings, where it has one: grouped, scored and with its description.
 function hiringMatches(ids) {
@@ -20293,8 +20501,8 @@ function hiringPostedAt(row, now = Date.now()) {
   return Number.isFinite(row.posted) ? Math.min(now, row.posted + (row.dateOnly ? DAY_MS - 1 : 0)) : 0;
 }
 function cityOpenings(m,key) {
-  const jobs = m.cityJobs.get(key);
-  if (!jobs?.size) return "";
+  const jobs = placeJobs(m,key);
+  if (!jobs.size) return "";
   const marks = new Map([...jobs].map(job => [job, hiringMark(job)])), now = Date.now();
   const ordered = [...jobs].sort((a,b) => Boolean(marks.get(a)) - Boolean(marks.get(b)) || hiringPostedAt(b, now) - hiringPostedAt(a, now)
     || a.company.localeCompare(b.company) || a.title.localeCompare(b.title));
@@ -20318,14 +20526,14 @@ function renderPlaceList(m) {
   if (hiringListHeld("hiringTiles")) return;
   m.readRows = [];
   const selected = hiring.city || hiring.region;
-  const list = m.ranking.map(([key,count]) => {
-    const name = esc(hiringPlaceLabel(key)), id = esc(key);
-    const share = Math.round(100 * count / m.peak);
+  const list = [...(m.unplaced ? [[UNPLACED,m.unplaced]] : []), ...m.ranking].map(([key,count]) => {
+    const name = esc(key === UNPLACED ? uiText("No city on this map") : hiringPlaceLabel(key)), id = esc(key);
+    const share = Math.min(100, Math.round(100 * count / m.peak));
     const city = m.layer === "city";
     const open = m.openCity === key;
     const number = `<b>${m.format(count)}</b>`;
     // Says why a city outside your list is on the map: only remote openings ignore that list.
-    const remote = city && m.limited && [...m.cityJobs.get(key)].every(job => job.work === "Remote")
+    const remote = city && key !== UNPLACED && m.limited && [...placeJobs(m,key)].every(job => job.work === "Remote")
       ? `<small class="city-remote">${esc(uiText("Remote"))}</small>` : "";
     if (!city) return `<button type="button" data-hiring-place="${id}" aria-pressed="${selected === key}"
       style="--share:${share}%"><span>${name}</span>${number}</button>`;
@@ -20518,7 +20726,13 @@ function initHiringMap(redraw) {
       return;
     }
     const key = event.target.closest("[data-hiring-place]")?.dataset.hiringPlace;
-    if (key) select(key === (hiring.city || hiring.region) ? "" : key);
+    // Jobs with no city open in the list. There is no place to show or to filter companies by.
+    if (key === UNPLACED) {
+      if (hiring.city || hiring.region) select("");
+      m.openCity = m.openCity === UNPLACED ? "" : UNPLACED;
+      m.jobLimit = 20;
+      renderPlaceList(m);
+    } else if (key) select(key === (hiring.city || hiring.region) ? "" : key);
   });
   bindMapGestures(m,canvas,select,reset);
   bindMapGestures(miniMap,$("miniCanvas"), key => {
@@ -20539,7 +20753,7 @@ function bindMapGestures(m,canvas,select,reset) {
   };
   const zoom = (factor, x = m.width/2, y = m.height/2) => {
     if (!m.width || !m.height) return;
-    const least = Math.min(m.width/1850,m.height/1500), most = Math.max(m.scale, roads.on ? ROAD_ZOOM : 120);
+    const least = widestScale(m), most = Math.max(m.scale, roads.on ? ROAD_ZOOM : 120);
     const by = Math.max(least, Math.min(most, m.scale * factor)) / m.scale, view = m.road || m, scale = view.scale * by;
     moveMap(m, view.x + (x - m.width/2) * (1/view.scale - 1/scale), view.y + (y - m.height/2) * (1/view.scale - 1/scale), scale);
     tip.hidden = true;
@@ -20616,7 +20830,8 @@ function bindMapGestures(m,canvas,select,reset) {
       tip.hidden = !key;
       if (key) {
         const counts = hiringCities.has(key) ? m.counts : m.regionCounts;
-        tip.textContent = hiringPlaceLabel(key) + " · " + (counts.get(key) || 0).toLocaleString(uiLocale());
+        const listed = m.ranking.find(([place]) => place === key)?.[1];
+        tip.textContent = hiringPlaceLabel(key) + " · " + (listed ?? counts.get(key) ?? 0).toLocaleString(uiLocale());
         tip.style.left = Math.max(0,Math.min(next.x + 12, m.width-tip.offsetWidth)) + "px";
         tip.style.top = Math.max(0,next.y-tip.offsetHeight-12) + "px";
       }
@@ -20800,7 +21015,7 @@ function renderHiring(candidates) {
     return;
   }
   const waiting = hiringWaiting(candidates || shownCandidates());
-  const report = showWaiting ? hiringReport(waiting.values(), filters) : employerReport;
+  const report = withMarkedJobs(showWaiting ? hiringReport(waiting.values(), filters) : employerReport, filters);
   // Its last opening was marked or closed: go back to every city instead of an empty one.
   if (hiring.city && !report.cityCounts.get(hiring.city)) {
     hiring.city = hiring.region = hiringMap.openCity = "";
@@ -20814,11 +21029,11 @@ function renderHiring(candidates) {
     report.undated ? uiText("No posting date") + " · " + fmt(report.undated) : "",
     hiringCache.latest ? uiText("Last update") + " " + new Date(hiringCache.latest).toLocaleString(uiLocale(), {dateStyle:"short", timeStyle:"short"}) : ""
   ].filter(Boolean).join("  |  "));
-  $("hiringEmpty").hidden = Boolean(report.total);
+  $("hiringEmpty").hidden = Boolean(report.total || report.marks?.size);
   drawText("hiringEmpty", uiText(hiring.jobs.size ? "No openings fit your settings yet."
     : hiring.total ? "No employer listings received yet." : "Start a scan to see which companies are hiring."));
-  renderHiringMap(report, fmt, waiting, filters.profile?.settings);
   hiringMap.report = report;
+  renderHiringMap(report, fmt, waiting, filters.profile?.settings);
   if (hiringMap.layer !== "city") renderHiringCompanies(report.rows);
 }
 function renderHiringCompanies(rows) {
