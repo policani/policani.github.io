@@ -1716,6 +1716,12 @@
   .hiring-zoom { margin-left:auto; display:flex; gap:6px; }
   .hiring-zoom button { min-width:38px; font-size:1.1rem; }
   .hiring-zoom #hiringReset { font-size:.875rem; }
+  .hiring-pin[hidden] { display:none; }
+  .hiring-pin input[type="text"] { width:min(230px,60vw); min-height:36px; }
+  .hiring-pin input[type="range"] { width:min(220px,50vw); accent-color:var(--accent); }
+  .hiring-pin output { min-width:9ch; font-weight:700; color:var(--accent-strong); }
+  #hiringPinNote { color:var(--muted); font-size:.8125rem; }
+  #hiringCanvas.is-placing { cursor:crosshair; }
   .hiring-map-grid { display:grid; grid-template-columns:minmax(0,2fr) minmax(280px,1fr); gap:16px; }
   .hiring-map-surface { position:relative; min-width:0; border-radius:10px; overflow:hidden; background:var(--bg); }
   #hiringCanvas { display:block; width:100%; height:clamp(410px,60vh,680px); touch-action:none; cursor:grab; }
@@ -2852,6 +2858,14 @@
           <button type="button" class="secondary" id="hiringReset">Reset view</button>
         </div>
       </div>
+      <div class="hiring-map-tools hiring-pin" id="hiringPin" role="group" aria-label="Distance from a pin">
+        <button type="button" class="secondary" id="hiringPinDrop" aria-pressed="false">Drop a pin</button>
+        <label><span>Pin</span><input type="text" id="hiringPinCity" list="hiringPinCities" autocomplete="off" placeholder="City or state" translate="no"></label>
+        <datalist id="hiringPinCities"></datalist>
+        <label id="hiringMilesField" hidden><span>Distance</span><input type="range" id="hiringMiles" min="0" max="12" step="1" value="4" aria-describedby="hiringPinNote"><output id="hiringMilesOut" for="hiringMiles"></output></label>
+        <button type="button" class="secondary" id="hiringPinClear" hidden>Remove pin</button>
+        <span id="hiringPinNote" role="status"></span>
+      </div>
       <div class="hiring-map-grid" id="hiringMapGrid">
         <div class="hiring-map-surface">
           <canvas id="hiringCanvas" tabindex="0" aria-label="Hiring heat map" aria-describedby="hiringMapHint"></canvas>
@@ -3008,7 +3022,7 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-29" translate="no">2026-12-29</time><span translate="no">.5</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-30" translate="no">2026-12-30</time><span translate="no">.1</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 <p class="mark-toast" id="markToast" hidden></p>
 
@@ -3100,6 +3114,20 @@ const UI_STRINGS = [
   ["One opening can count in several places. Locations without a clear match stay in the totals.", "Une offre peut compter dans plusieurs lieux. Les lieux incertains restent dans les totaux.", "Una vacante puede contar en varios lugares. Las ubicaciones ambiguas permanecen en los totales."],
   ["Jobs in Main Candidates and the listed Review Queue that you have yet to handle.", "Offres des candidats principaux et de la file à revoir que vous devez encore traiter.", "Puestos pendientes en Candidatos principales y en la Cola de revisión."],
   ["Clear location", "Effacer le lieu", "Borrar ubicación"],
+  ["Distance from a pin", "Distance depuis un repère", "Distancia desde un marcador"],
+  ["Drop a pin", "Placer un repère", "Colocar un marcador"],
+  ["Move pin", "Déplacer le repère", "Mover marcador"],
+  ["Remove pin", "Retirer le repère", "Quitar marcador"],
+  ["Select a spot on the map", "Sélectionnez un point sur la carte", "Selecciona un punto en el mapa"],
+  ["Pin", "Repère", "Marcador"],
+  ["Distance", "Distance", "Distancia"],
+  ["City or state", "Ville ou État", "Ciudad o estado"],
+  ["{#0} miles", "{0} miles", "{0} millas"],
+  ["Near {0}", "Près de {0}", "Cerca de {0}"],
+  ["Within {0} of {1}", "À {0} ou moins de {1}", "A {0} o menos de {1}"],
+  ["Straight-line distance. The drive is usually longer.", "Distance à vol d’oiseau. Le trajet en voiture est souvent plus long.", "Distancia en línea recta. El viaje en auto suele ser más largo."],
+  ["No city by that name on this map.", "Aucune ville de ce nom sur cette carte.", "No hay ninguna ciudad con ese nombre en este mapa."],
+  ["No openings inside this circle. Try a longer distance.", "Aucune offre dans ce cercle. Essayez une distance plus grande.", "No hay vacantes dentro de este círculo. Prueba una distancia mayor."],
   ["New match", "Nouvelle correspondance", "Nueva coincidencia"],
   ["Zoom to a state or province", "Zoomer sur un État ou une province", "Acercar a un estado o provincia"],
   ["Hiring heat map", "Carte de chaleur du recrutement", "Mapa de calor de contratación"],
@@ -19279,7 +19307,7 @@ function hiringRegionName(key) {
 // Keep zoom and pan independent of the once-per-second scan refresh.
 const hiringMap = {
   shapes: new Map(), pointers: new Map(), pulses: new Map(), scale: 1,
-  x: 0, y: 0, frame: 0, layer: "region", fit: true
+  x: 0, y: 0, frame: 0, layer: "region", fit: true, pin: null, miles: 25
 };
 const miniMap = {
   mini: true, useFocus: true, layer: "city", regions: new Map(), counts: new Map(), countries: new Map(), pointers: new Map(),
@@ -19362,6 +19390,111 @@ function hiringProgress(fmt) {
   }
   return parts.join("  |  ");
 }
+// A pin with a distance around it (Marco, 2026-12-30). The circle, at any zoom, sets which cities and
+// companies the lists count. It never changes Search or the scan.
+// These constants undo the map's projection, a cone centered on 100° west, so distances are real.
+const MAP_CONE = { n: 0.6811109, c: 1848.412, lon: -100 * Math.PI / 180 };
+const EARTH_KM = 6371;
+function mapToEarth({ x, y }) {
+  const { n, c, lon } = MAP_CONE;
+  return { lat: 2 * Math.atan((c / Math.hypot(x, y)) ** (1 / n)) - Math.PI / 2, lon: lon + Math.atan2(x, y) / n };
+}
+function earthToMap(lat, lon) {
+  const { n, c, lon: middle } = MAP_CONE;
+  const r = c / Math.tan(Math.PI / 4 + lat / 2) ** n, turn = n * (lon - middle);
+  return { x: r * Math.sin(turn), y: r * Math.cos(turn) };
+}
+function mapKm(a, b) {
+  const from = mapToEarth(a), to = mapToEarth(b);
+  const h = Math.sin((to.lat - from.lat) / 2) ** 2 +
+    Math.cos(from.lat) * Math.cos(to.lat) * Math.sin((to.lon - from.lon) / 2) ** 2;
+  return 2 * EARTH_KM * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+function mapCircle(center, km) {
+  const { lat, lon } = mapToEarth(center), d = km / EARTH_KM;
+  return Array.from({ length: 72 }, (_, i) => {
+    const turn = i * Math.PI / 36;
+    const to = Math.asin(Math.sin(lat) * Math.cos(d) + Math.cos(lat) * Math.sin(d) * Math.cos(turn));
+    return earthToMap(to, lon + Math.atan2(Math.sin(turn) * Math.sin(d) * Math.cos(lat), Math.cos(d) - Math.sin(lat) * Math.sin(to)));
+  });
+}
+const PIN_MILES = [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 75, 100];
+const PIN_KEY = `${STORAGE_KEY}:mapPin`;
+// The pin in use: only on a city map that includes its state or province.
+function hiringPin() {
+  const { pin, layer } = hiringMap, area = $("hiringNation").value;
+  return pin && layer === "city" && area !== "world" && hiringInArea(pin.region, area) ? pin : null;
+}
+// Canada and Mexico read distances in kilometers.
+function pinDistance() {
+  const { miles, metric } = hiringMap, km = miles * 1.609344;
+  const round = Math.round(km / 5) * 5;
+  return metric ? { km: round, text: round + " km" } : { km, text: miles + " miles" };
+}
+function pinName(pin) {
+  const name = pin.city + ", " + hiringRegionName(pin.region);
+  return pin.exact ? name : uiText("Near " + name);
+}
+function pinAt(x, y, key) {
+  if (!hiringCities.size) indexHiringCities();
+  let city = hiringCities.get(key);
+  if (city) return { x: city.x, y: city.y, region: city.region, city: city.name, exact: true };
+  let best = Infinity;
+  for (const place of hiringCities.values()) {
+    const gap = (place.x - x) ** 2 + (place.y - y) ** 2;
+    if (gap < best) { best = gap; city = place; }
+  }
+  return { x, y, region: city.region, city: city.name, exact: false };
+}
+function savePin() {
+  const { pin, miles } = hiringMap;
+  try { localStorage.setItem(PIN_KEY, JSON.stringify({ pin, miles })); } catch { /* this visit only */ }
+}
+function restorePin() {
+  try {
+    const { pin, miles } = JSON.parse(localStorage.getItem(PIN_KEY)) || {};
+    if (PIN_MILES.includes(miles)) hiringMap.miles = miles;
+    if (pin && Number.isFinite(pin.x) && Number.isFinite(pin.y) && typeof pin.city === "string" && hiringGeography.regions[pin.region]) {
+      hiringMap.pin = { x: pin.x, y: pin.y, region: pin.region, city: pin.city, exact: pin.exact === true };
+    }
+  } catch { /* start without a pin */ }
+}
+// Cities on this map whose name starts with the text, those with the most openings first.
+function pinCityChoices(text) {
+  if (!hiringCities.size) indexHiringCities();
+  const [name, region = ""] = text.split(",").map(placeKey), area = $("hiringNation").value;
+  if (!name) return [];
+  const count = key => hiringMap.report?.cityCounts.get(key) || 0;
+  return [...hiringCities].filter(([key, city]) => placeKey(city.name).startsWith(name) && hiringInArea(key, area) &&
+      (!region || placeKey(hiringRegionName(city.region)).startsWith(region) || city.region.endsWith("/" + region)))
+    .sort((a, b) => (placeKey(b[1].name) === name) - (placeKey(a[1].name) === name) || count(b[0]) - count(a[0]))
+    .slice(0, 8).map(([key]) => key);
+}
+function renderPinControls(note = "") {
+  const { pin, placing, miles } = hiringMap, city = $("hiringPinCity");
+  $("hiringPin").hidden = $("hiringNation").value === "world";
+  drawText("hiringPinDrop", uiText(placing ? "Select a spot on the map" : pin ? "Move pin" : "Drop a pin"));
+  $("hiringPinDrop").setAttribute("aria-pressed", String(Boolean(placing)));
+  $("hiringCanvas").classList.toggle("is-placing", Boolean(placing));
+  $("hiringMilesField").hidden = $("hiringPinClear").hidden = !pin;
+  $("hiringMiles").value = String(PIN_MILES.indexOf(miles));
+  const distance = uiText(pinDistance().text);
+  $("hiringMiles").setAttribute("aria-valuetext", distance);
+  drawText("hiringMilesOut", distance);
+  if (document.activeElement !== city) city.value = pin ? pinName(pin) : "";
+  drawText("hiringPinNote", uiText(note || (pin ? "Straight-line distance. The drive is usually longer." : "")));
+}
+// Keep the zoom while the circle is comfortably in view. Otherwise bring it into view.
+function showCircle() {
+  const m = hiringMap, pin = hiringPin();
+  if (!pin || !m.width || !m.zoom) return;
+  const size = Math.min(m.width, m.height), scale = m.zoom * size;
+  const points = mapCircle(pin, pinDistance().km);
+  const wide = (Math.max(...points.map(p => p.x)) - Math.min(...points.map(p => p.x))) * scale;
+  const x = (pin.x - m.x) * scale + m.width / 2, y = (pin.y - m.y) * scale + m.height / 2, r = wide / 2;
+  if (wide > size || wide < size * .15) m.fit = true;
+  else if (x < r || y < r || x + r > m.width || y + r > m.height) { m.x = pin.x; m.y = pin.y; }
+}
 function hiringShape(key) {
   const shapes = hiringMap.shapes;
   if (shapes.has(key)) return shapes.get(key);
@@ -19413,8 +19546,8 @@ function hiringCityFocus(settings, area) {
   return [...points];
 }
 function fitHiringMap(map) {
-  const city = hiringCities.get(hiring.city);
-  const points = city ? [city] : !hiring.region && map.useFocus
+  const city = hiringCities.get(hiring.city), pin = hiringPin();
+  const points = pin ? mapCircle(pin, pinDistance().km) : city ? [city] : !hiring.region && map.useFocus
     ? map.focus.filter(point => map.mini || hiringInArea(point.region, $("hiringNation").value)) : [];
   const targets = map.useFocus ? map.visible.filter(b => map.focusRegions.includes(b.key)) : [];
   const boxes = hiring.region ? [hiringShape(hiring.region)] : targets.length ? targets : map.visible;
@@ -19424,7 +19557,7 @@ function fitHiringMap(map) {
   const bottom = Math.max(...(points.length ? points.map(p => p.y) : boxes.map(b => b.bottom)));
   map.x = (left + right) / 2;
   map.y = (top + bottom) / 2;
-  const padding = points.length ? 22 : 0;
+  const padding = pin ? 0 : points.length ? 22 : 0;
   map.scale = Math.min(map.width / (right - left + padding), map.height / (bottom - top + padding)) * .9;
   map.fit = false;
 }
@@ -19436,6 +19569,24 @@ function hiringPoint(x, y, m = hiringMap) {
 }
 function drawHiringMap(now) {
   paintHiringMap(hiringMap, $("hiringCanvas"), now);
+}
+// Choosing a place can zoom in on it, but never zooms out (Marco, 2026-12-30). A place out of view
+// is brought in at the same zoom.
+function revealPlace(m, camera, size) {
+  const place = hiringCities.get(hiring.city) || (hiring.region && hiringShape(hiring.region));
+  if (!place) return;
+  const scale = camera.zoom * size, wide = m.width / 2 / scale, high = m.height / 2 / scale;
+  const { x, y, left = x, right = x, top = y, bottom = y } = place;
+  const seen = right >= camera.x - wide && left <= camera.x + wide && bottom >= camera.y - high && top <= camera.y + high;
+  const { x: atX, y: atY } = camera;
+  fitHiringMap(m);
+  camera.x = atX;
+  camera.y = atY;
+  const closer = !hiringPin() && m.scale > scale;
+  if (seen && !closer) return;
+  camera.x = x;
+  camera.y = y;
+  if (closer || (!hiring.city && !seen)) camera.zoom = m.scale / size;
 }
 function paintHiringMap(m, canvas, now) {
   m.frame = 0;
@@ -19456,7 +19607,8 @@ function paintHiringMap(m, canvas, now) {
     camera.y = m.y;
     camera.zoom = m.scale / size;
     camera.fit = false;
-  }
+  } else if (camera.reveal) revealPlace(m, camera, size);
+  camera.reveal = false;
   m.x = camera.x;
   m.y = camera.y;
   m.scale = camera.zoom * size;
@@ -19488,24 +19640,45 @@ function paintHiringMap(m, canvas, now) {
     ctx.stroke(shape.path);
   }
   ctx.setTransform(dpr,0,0,dpr,0,0);
+  const pin = hiringPin();
+  const [pinX,pinY] = pin ? hiringPoint(pin.x,pin.y,m) : [];
+  const circle = pin && new Path2D();
+  if (pin) {
+    for (const p of mapCircle(pin, pinDistance().km)) circle.lineTo(...hiringPoint(p.x,p.y,m));
+    circle.closePath();
+    const veil = new Path2D();
+    veil.rect(0,0,m.width,m.height);
+    veil.addPath(circle);
+    ctx.globalAlpha = .55;
+    ctx.fillStyle = m.palette.paper;
+    ctx.fill(veil,"evenodd");
+    ctx.globalAlpha = 1;
+  }
   ctx.font = "600 12px system-ui";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   const labels = [];
+  if (pin && !m.mini) labels.push({label:"",x:pinX,y:pinY-19,width:10});
   m.hits = [];
-  for (const [key,count] of m.ranking) {
+  // Cities outside the circle stay on the map, faint, so you can see what a longer distance would add.
+  const outside = !m.mini && m.outside || [];
+  const peak = m.peak || outside[0]?.[1] || 1;
+  let left = m.ranking.length;
+  for (const [key,count] of outside.length ? [...m.ranking,...outside] : m.ranking) {
+    const strength = left-- > 0 ? 1 : .35;
     const place = byCity ? hiringCities.get(key) : hiringShape(key);
     const [x,y] = hiringPoint(place.x, place.y,m);
     if (x < 0 || x > m.width || y < 0 || y > m.height) continue;
-    const radius = m.mini ? 2 + 6 * Math.sqrt(count / m.peak) : 3 + 12 * Math.sqrt(count / m.peak);
+    const share = Math.sqrt(Math.min(1,count / peak));
+    const radius = m.mini ? 2 + 6 * share : 3 + 12 * share;
     if (byCity) {
       m.hits.push({key,x,y,radius});
       ctx.fillStyle = m.palette.accent;
-      ctx.globalAlpha = .14;
+      ctx.globalAlpha = .14 * strength;
       ctx.beginPath();
       ctx.arc(x,y,radius*1.8,0,Math.PI*2);
       ctx.fill();
-      ctx.globalAlpha = 1;
+      ctx.globalAlpha = strength;
       ctx.beginPath();
       if (count === m.peak) ctx.fillStyle = m.palette.strong;
       ctx.arc(x,y,radius,0,Math.PI*2);
@@ -19515,6 +19688,7 @@ function paintHiringMap(m, canvas, now) {
         ctx.lineWidth = 2;
         ctx.stroke();
       }
+      ctx.globalAlpha = 1;
     }
     if (!byCity && (place.right-place.left)*m.scale < 25) continue;
     const label = byCity ? place.name : key.split("/")[1].toUpperCase();
@@ -19523,16 +19697,42 @@ function paintHiringMap(m, canvas, now) {
     for (const [cx,cy] of positions) {
       if (cy < 10 || cy > m.height-10 || cx < width || cx+width > m.width) continue;
       if (labels.some(l => Math.abs(l.x-cx) < width+l.width && Math.abs(l.y-cy) < 17)) continue;
-      labels.push({label,x:cx,y:cy,width});
+      labels.push({label,x:cx,y:cy,width,strength});
       break;
     }
   }
-  for (const {label,x,y} of labels) {
+  for (const {label,x,y,strength} of labels) {
+    ctx.globalAlpha = strength < 1 ? .6 : 1;
     ctx.strokeStyle = m.palette.paper;
     ctx.lineWidth = 3;
     ctx.strokeText(label,x,y);
     ctx.fillStyle = m.palette.ink;
     ctx.fillText(label,x,y);
+  }
+  ctx.globalAlpha = 1;
+  if (pin) {
+    ctx.strokeStyle = m.palette.strong;
+    ctx.lineWidth = 2;
+    ctx.stroke(circle);
+    ctx.fillStyle = m.palette.strong;
+    ctx.beginPath();
+    if (m.mini) ctx.arc(pinX,pinY,3,0,Math.PI*2);
+    else {
+      ctx.moveTo(pinX,pinY);
+      ctx.bezierCurveTo(pinX-3,pinY-8,pinX-9,pinY-12,pinX-9,pinY-19);
+      ctx.arc(pinX,pinY-19,9,Math.PI,0);
+      ctx.bezierCurveTo(pinX+9,pinY-12,pinX+3,pinY-8,pinX,pinY);
+    }
+    ctx.fill();
+    ctx.strokeStyle = m.palette.paper;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    if (!m.mini) {
+      ctx.fillStyle = m.palette.paper;
+      ctx.beginPath();
+      ctx.arc(pinX,pinY-19,3.5,0,Math.PI*2);
+      ctx.fill();
+    }
   }
   for (const [key,started] of m.pulses) {
     const progress = (now - started) / 1350;
@@ -19561,6 +19761,7 @@ function updateHiringFocus() {
   if (key === m.focusKey) return;
   m.focusKey = key;
   const nation = nationOf(settings.locationCountry);
+  m.metric = nation === "ca" || nation === "mx";
   const cities = hiringCityFocus(settings, "all");
   const regions = (settings.regions || []).map(code => nation + "/" + code);
   const worldKey = hiringCountryKey(countryTables().names.get(placeKey(settings.locationCountry)));
@@ -19586,17 +19787,26 @@ function updateHiringLayer(layer) {
   $("hiringStates").textContent = uiText(world ? "Countries" : "States & provinces");
   $("hiringStates").setAttribute("aria-pressed", hiringMap.layer === "region");
   $("hiringCityLayer").setAttribute("aria-pressed", hiringMap.layer === "city");
+  if (hiringMap.layer !== "city") hiringMap.placing = false;
+  renderPinControls();
 }
-// Only map visibility narrows the city ranking. Keep the full coordinate
+// Only the pin's circle, or without a pin the visible map, narrows the city ranking. Keep the full coordinate
 // index so panning and zooming back out can reveal additional openings.
 function renderVisiblePlaces(m) {
-  const viewport = [m.x,m.y,m.scale,m.width,m.height].join("|");
+  if (m.grab) return;
+  const pin = hiringPin(), { km } = pinDistance();
+  const viewport = [m.x,m.y,m.scale,m.width,m.height,pin?.x,pin?.y,pin && km].join("|");
   if (m.viewport === viewport) return;
   m.viewport = viewport;
-  m.ranking = m.layer === "city" ? m.allPlaces.filter(([key]) => {
-    const city = hiringCities.get(key);
+  m.outside = [];
+  m.ranking = m.layer === "city" ? m.allPlaces.filter(place => {
+    const city = hiringCities.get(place[0]);
     const [x,y] = hiringPoint(city.x,city.y,m);
-    return x >= 0 && x <= m.width && y >= 0 && y <= m.height;
+    const visible = x >= 0 && x <= m.width && y >= 0 && y <= m.height;
+    if (!pin) return visible;
+    const inside = mapKm(pin,city) <= km;
+    if (visible && !inside) m.outside.push(place);
+    return inside;
   }) : m.allPlaces;
   m.peak = m.ranking[0]?.[1] || 0;
   drawText("hiringPeak", m.format(m.peak));
@@ -19737,7 +19947,7 @@ function renderPlaceList(m) {
       <button type="button" data-city-jobs="${id}" aria-expanded="${open}"
         aria-label="${name} · ${m.format(count)} ${esc(uiText("Openings"))}">${number}<span aria-hidden="true">${open ? "▴" : "▾"}</span></button>
       </div>${open ? cityOpenings(m,key) : ""}</section>`;
-  }).join("");
+  }).join("") || (hiringPin() ? `<p>${esc(uiText("No openings inside this circle. Try a longer distance."))}</p>` : "");
   if (m.list === list && !m.scrollToCity) return;
   const active = document.activeElement;
   const attr = ["data-hiring-place","data-city-jobs","data-more-city","data-city-read"].find(name => active?.hasAttribute(name));
@@ -19801,20 +20011,72 @@ function initHiringMap(redraw) {
     m.scrollToCity = Boolean(hiring.city);
     m.jobLimit = 20;
     hiring.region = city?.region || key;
-    m.fit = true;
+    m.reveal = Boolean(key);
     tip.hidden = true;
     redraw();
     requestMiniMap();
   };
   // Back to the area set in Configuration, or to the map picked under All openings.
-  const reset = () => { m.useFocus = !m.areaPicked; select(""); };
+  // With a pin, back to its circle.
+  const reset = () => { m.useFocus = !m.areaPicked; m.fit = true; select(""); };
+  const pinChanged = moved => {
+    savePin();
+    renderPinControls();
+    showCircle();
+    if (moved && (hiring.city || hiring.region)) select("");
+    requestHiringMap();
+    requestMiniMap();
+  };
+  m.dropPin = (x, y, key) => {
+    m.pin = pinAt(x, y, key);
+    m.placing = false;
+    if (m.layer !== "city") { updateHiringLayer("city"); redraw(); }
+    pinChanged(true);
+  };
+  restorePin();
+  renderPinControls();
+  $("hiringPinDrop").addEventListener("click", () => {
+    m.placing = !m.placing;
+    if (m.placing && m.layer !== "city") {
+      updateHiringLayer("city");
+      m.placing = true;
+      redraw();
+    }
+    renderPinControls();
+  });
+  $("hiringPinClear").addEventListener("click", () => {
+    m.pin = null;
+    m.placing = false;
+    pinChanged(false);
+    $("hiringPinDrop").focus({ preventScroll: true });
+  });
+  $("hiringMiles").addEventListener("input", event => {
+    m.miles = PIN_MILES[Number(event.target.value)] ?? 25;
+    pinChanged(false);
+  });
+  const pinCity = $("hiringPinCity");
+  const usePinCity = key => { m.dropPin(0, 0, key); pinCity.value = pinName(m.pin); };
+  pinCity.addEventListener("input", () => {
+    const choices = pinCityChoices(pinCity.value);
+    $("hiringPinCities").replaceChildren(...choices.map(key => new Option("", hiringPlaceLabel(key))));
+    const chosen = choices.find(key => hiringPlaceLabel(key) === pinCity.value);
+    if (chosen) usePinCity(chosen);
+  });
+  pinCity.addEventListener("change", () => {
+    if (!pinCity.value.trim() || (m.pin && pinCity.value === pinName(m.pin))) return renderPinControls();
+    const [key] = pinCityChoices(pinCity.value);
+    if (key) usePinCity(key);
+    else renderPinControls("No city by that name on this map.");
+  });
+  pinCity.addEventListener("focus", () => pinCity.select());
+  pinCity.addEventListener("blur", () => { if (pinCityChoices(pinCity.value).length || !pinCity.value.trim()) renderPinControls(); });
   $("hiringNation").addEventListener("change", () => {
     updateHiringLayer(m.layer);
     m.pulses.clear();
     m.areaPicked = true;
     reset();
   });
-  $("hiringRegion").addEventListener("click", reset);
+  $("hiringRegion").addEventListener("click", () => select(""));
   $("hiringReset").addEventListener("click", reset);
   $("hiringScope").addEventListener("change", redraw);
   for (const [id, layer] of [["hiringStates","region"], ["hiringCityLayer","city"]]) {
@@ -19823,6 +20085,7 @@ function initHiringMap(redraw) {
       updateHiringLayer(layer);
       m.useFocus = !m.areaPicked;
       m.pulses.clear();
+      m.fit = true;
       select("");
     });
   }
@@ -19896,6 +20159,7 @@ function bindMapGestures(m,canvas,select,reset) {
     if (direction) pan(...direction);
     else if (event.key === "+" || event.key === "=") zoom(1.6);
     else if (event.key === "-") zoom(1/1.6);
+    else if (event.key === "Escape" && m.placing) { m.placing = false; renderPinControls(); }
     else if (event.key === "Escape") { reset(); requestMiniMap(); }
     else if (event.key === "Enter" && m.mini) setView("hiring");
     else return;
@@ -19916,17 +20180,31 @@ function bindMapGestures(m,canvas,select,reset) {
       m.ctx.isPointInPath(b.path,wx,wy,"evenodd"))?.key;
   };
   const point = event => ({x:event.offsetX,y:event.offsetY});
+  const spot = (x,y) => ({ x: m.x + (x-m.width/2)/m.scale, y: m.y + (y-m.height/2)/m.scale });
+  // The head of the pin is its handle. Its tip can sit on a city, which stays selectable.
+  const onPin = (x,y) => {
+    const pin = !m.mini && hiringPin();
+    if (!pin) return false;
+    const [px,py] = hiringPoint(pin.x,pin.y,m);
+    return Math.hypot(x-px,y-(py-19)) <= 13;
+  };
+  const drop = (x,y) => {
+    const { x: wx, y: wy } = spot(x,y), key = hit(x,y);
+    m.dropPin(wx, wy, hiringCities.has(key) ? key : "");
+  };
   const gap = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
   canvas.addEventListener("pointerdown", event => {
     canvas.setPointerCapture(event.pointerId);
     m.pointers.set(event.pointerId, point(event));
     m.drag = m.pointers.size > 1;
+    m.grab = !m.drag && !m.placing && onPin(event.offsetX,event.offsetY);
     tip.hidden = true;
   });
   canvas.addEventListener("pointermove", event => {
     const next = point(event), prev = m.pointers.get(event.pointerId);
     if (!prev) {
       if (m.mini || event.pointerType !== "mouse" || !m.visible) return;
+      canvas.style.cursor = !m.placing && onPin(next.x,next.y) ? "move" : "";
       const key = hit(next.x,next.y);
       tip.hidden = !key;
       if (key) {
@@ -19940,7 +20218,10 @@ function bindMapGestures(m,canvas,select,reset) {
     if (!m.drag && gap(prev,next) < 5) return;
     m.drag = true;
     m.pointers.set(event.pointerId,next);
-    if (m.pointers.size === 1) pan(next.x-prev.x,next.y-prev.y);
+    if (m.grab) {
+      Object.assign(m.pin, spot(next.x,next.y + 19));
+      requestHiringMap();
+    } else if (m.pointers.size === 1) pan(next.x-prev.x,next.y-prev.y);
     else if (m.pointers.size === 2) {
       const other = [...m.pointers.values()].find(p => p !== next);
       pan((next.x-prev.x)/2,(next.y-prev.y)/2);
@@ -19948,12 +20229,22 @@ function bindMapGestures(m,canvas,select,reset) {
     }
   });
   canvas.addEventListener("pointerup", event => {
-    if (!m.pointers.delete(event.pointerId) || m.drag) return;
+    if (!m.pointers.delete(event.pointerId) || m.drag || m.grab) return;
+    if (m.placing) return drop(event.offsetX,event.offsetY);
     const key = hit(event.offsetX,event.offsetY);
+    // With a pin, only the cities in its circle are on the list to choose from.
+    if (!m.mini && hiringPin() && !m.ranking.some(([place]) => place === key)) return;
     if (key) select(key);
     else if (m.mini) setView("hiring");
   });
-  canvas.addEventListener("lostpointercapture", event => m.pointers.delete(event.pointerId));
+  canvas.addEventListener("lostpointercapture", event => {
+    m.pointers.delete(event.pointerId);
+    if (!m.grab) return;
+    m.grab = false;
+    if (!m.drag) return;
+    const [x,y] = hiringPoint(m.pin.x,m.pin.y,m);
+    drop(x,y);
+  });
   canvas.addEventListener("pointerleave", () => { tip.hidden = true; });
 }
 
@@ -20136,7 +20427,9 @@ function renderHiringCompanies(rows) {
     const now = Date.now(), cutoff = new Date(now).setHours(0, 0, 0, 0) - 6 * DAY_MS;
     let recent = 0;
     for (const row of rows) for (const job of row.jobs) if (job.posted >= cutoff && job.posted <= now) recent++;
-    drawHtml("hiringLocal", `<strong>${esc(uiText("In view"))} · ${fmt(total)} ${esc(uiText("Openings"))} · ${fmt(rows.length)} ${esc(uiText("Companies"))}</strong>
+    const pin = hiringPin();
+    const area = pin ? uiText("Within " + pinDistance().text + " of " + pin.city + ", " + hiringRegionName(pin.region)) : uiText("In view");
+    drawHtml("hiringLocal", `<strong>${esc(area)} · ${fmt(total)} ${esc(uiText("Openings"))} · ${fmt(rows.length)} ${esc(uiText("Companies"))}</strong>
       <span>${esc(uiText("Posted in the last 7 days"))} · ${fmt(recent)}</span>
       <span>${esc(uiText("Share of the top 5 companies"))} · ${rate}</span>`);
   }
