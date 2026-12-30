@@ -1685,17 +1685,12 @@
   #hiringCoverage { margin:0 0 12px; font-size:.8125rem; color:var(--muted); }
   #hiringCoverage:empty { display:none; }
   .hiring-table { overflow-x:auto; }
-  .hiring-company { border-top:1px solid var(--line); }
-  .hiring-company h4 { margin:0; font-size:.875rem; }
-  .hiring-company [data-hiring-company] { display:grid; grid-template-columns:minmax(0,30%) 12ch minmax(0,1fr) auto; gap:4px 20px; align-items:center; width:100%; padding:11px 8px; border:0; border-radius:0; background:none; color:var(--ink); font-size:inherit; font-weight:400; text-align:left; }
-  .hiring-company [data-hiring-company]:hover, .hiring-company [aria-expanded="true"] { background:var(--accent-soft); }
-  .co-name { color:var(--accent-strong); font-weight:600; overflow-wrap:anywhere; }
-  .co-mix { display:flex; flex-wrap:wrap; gap:2px 16px; color:var(--muted); }
-  .co-mix b { color:var(--ink); font-variant-numeric:tabular-nums; }
-  .co-count { font-variant-numeric:tabular-nums; }
-  .hiring-jobs { padding:0 0 14px; }
-  .hiring-jobs .result-card { margin:0; }
-  .hiring-jobs [data-more-jobs] { margin-top:10px; }
+  .hiring-table .result-card { margin:0; }
+  .hiring-table tr.is-first td { border-top:2px solid var(--muted); }
+  @container results (max-width:1060px) {
+    .hiring-table .result-card tr.is-first { border-top:2px solid var(--muted); }
+    .hiring-table .result-card tr.is-first td { border-top:0; }
+  }
   #hiringMore { margin-top:14px; }
   #hiringMap { margin:0 0 24px; }
   .hiring-map-tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; font-size:.875rem; margin:0 0 12px; }
@@ -1795,10 +1790,6 @@
   }
   @media (max-width:719px) {
     .tabs button.tab-icon { min-width:0; padding-inline:6px; }
-    .hiring-company [data-hiring-company] { grid-template-columns:minmax(0,1fr) auto; }
-    .hiring-company [data-hiring-company] > :last-child { grid-area:2 / 2; justify-self:end; }
-    .hiring-company .co-count { grid-area:1 / 2; }
-    .co-mix { grid-column:1 / 2; }
   }
   .results-view .card + .card, .results-view > .card { margin-top:0; margin-bottom:14px; }
   .count { font-weight:600; color:var(--muted); }
@@ -2890,7 +2881,7 @@
     <div id="hiringMap">
       <div class="hiring-map-tools">
         <label><span class="sr-only">Show</span><select id="hiringScope">
-          <option value="fit" selected>Fits your settings</option><option value="waiting">Main Candidates and Review Queue</option><option value="all">All openings (ignores settings)</option>
+          <option value="fit" selected>Fits your settings</option><option value="waiting">Main Candidates and Review Queue</option><option value="all">All openings (only work arrangement applies)</option>
         </select></label>
         <label id="hiringAreaField" hidden><span class="sr-only">Map</span><select id="hiringNation">
           <option value="world">World</option><option value="all">North America</option><option value="us">United States</option>
@@ -2939,7 +2930,7 @@
       <button type="button" id="hiringRegion" class="secondary" hidden></button>
     </div>
     <div class="hiring-table" id="hiringTable" hidden><div id="hiringRows"></div></div>
-    <button type="button" class="secondary" id="hiringMore" hidden>Show more companies</button>
+    <button type="button" class="secondary" id="hiringMore" hidden>Show more jobs</button>
     <details class="hiring-about">
       <summary>About this map</summary>
       <p id="hiringAboutNow"></p>
@@ -3076,7 +3067,7 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-30" translate="no">2026-12-30</time><span translate="no">.7</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-30" translate="no">2026-12-30</time><span translate="no">.8</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 <p class="mark-toast" id="markToast" hidden></p>
 
@@ -3125,7 +3116,7 @@ const UI_STRINGS = [
   ["Internship", "Stage", "Prácticas"],
   ["Fits your settings", "Conformes à vos réglages", "Cumplen tus ajustes"],
   ["Main Candidates and Review Queue", "Candidats principaux et file à revoir", "Candidatos principales y Cola de revisión"],
-  ["All openings (ignores settings)", "Toutes les offres (sans vos réglages)", "Todas las vacantes (sin tus ajustes)"],
+  ["All openings (only work arrangement applies)", "Toutes les offres (seul le mode de travail compte)", "Todas las vacantes (solo cuenta la modalidad de trabajo)"],
   ["Waiting for a scan with these settings", "En attente d'une analyse avec ces réglages", "Pendientes de un escaneo con estos ajustes"],
   ["No openings fit your settings yet.", "Aucune offre ne correspond encore à vos réglages.", "Aún no hay vacantes que cumplan tus ajustes."],
   ["Updating openings…", "Mise à jour des offres…", "Actualizando vacantes…"],
@@ -3133,7 +3124,6 @@ const UI_STRINGS = [
   ["Loading job description…", "Chargement de la description…", "Cargando la descripción…"],
   ["Openings in view", "Offres dans la zone visible", "Vacantes en la zona visible"],
   ["Show more jobs", "Afficher plus d’offres", "Mostrar más vacantes"],
-  ["Show more companies", "Afficher plus d’entreprises", "Mostrar más empresas"],
   ["Show", "Afficher", "Mostrar"],
   ["Map", "Carte", "Mapa"],
   ["North America", "Amérique du Nord", "Norteamérica"],
@@ -12690,8 +12680,10 @@ const SORT_DEFAULT_DIR = {
 const DEFAULT_TABLE_SORT = { key: "age", dir: "asc" };
 function sortRows(list, key, dir) {
   const acc = SORT_ACCESSORS[key] || SORT_ACCESSORS.match;
+  // Each row's value is worked out once, not once per comparison: the hiring heat map sorts long lists.
+  const values = new Map(list.map(row => [row, acc(row)]));
   const compare = (a, b) => {
-    const va = acc(a), vb = acc(b);
+    const va = values.get(a), vb = values.get(b);
     if (typeof va === "string" || typeof vb === "string") {
       const c = String(va).localeCompare(String(vb));
       return dir === "asc" ? c : -c;
@@ -18291,8 +18283,7 @@ let renderTimer = 0;
 let diagnosticsAt = 0;
 // Hiring uses the current scan's employer listings, before age, location, scoring and Done marks.
 // Keep only the fields needed for the report. A new scan replaces the snapshot, including after Stop.
-const hiringWork = ["Remote", "Hybrid", "Onsite", "Unknown"];
-const hiring = { jobs: new Map(), industries: new Set(), boards: 0, total: 0, limit: 30, jobLimit: 50, expanded: "", rowsHtml: "", region: "", city: "" };
+const hiring = { jobs: new Map(), industries: new Set(), boards: 0, total: 0, jobLimit: 100, rowsHtml: "", region: "", city: "" };
 
 // Group the board's own labels. Selecting a sector also includes labels arriving later in the scan.
 const hiringSectors = [
@@ -18329,6 +18320,10 @@ function hiringIndustryMatch(job, selected) {
   if (!selected?.length) return true;
   const name = job.sector ? job.industry : hiringIndustryName(job.industry);
   return selected.includes(name) || selected.includes("sector:" + (job.sector || hiringSector(name)));
+}
+// An opening whose board doesn't state its arrangement stays, as it does in the Review Queue.
+function hiringWorkMatch(work, selected) {
+  return !selected || (work === "Unknown" ? selected.length > 0 : selected.includes(work.toLowerCase()));
 }
 function hiringType(value) {
   const key = norm(value).replace(/ /g, "");
@@ -19055,7 +19050,7 @@ function* hiringReportSteps(jobs, filters, now, previous, delta, sliced) {
       yield;
       deadline = performance.now() + 8;
     }
-    if (!hiringIndustryMatch(job, industry)) continue;
+    if (!hiringIndustryMatch(job, industry) || !hiringWorkMatch(job.work, filters.work)) continue;
     let location = job.location, verdict = true;
     if (profile) {
       if (!profile.screened && !hiringPasses(job, profile, now)) continue;
@@ -19614,10 +19609,12 @@ function hiringWaiting({ main, review }) {
   return waiting;
 }
 
-// The one set of settings, as Search would use them now. All openings turns them off for this view.
+// The one set of settings, as Search would use them now. All openings turns them off for this view,
+// except the work arrangement (Marco, 2026-12-30): with Onsite off, no view lists an onsite job.
 function hiringFilters() {
-  let profile = null;
-  if ($("hiringScope").value !== "all") {
+  let profile = null, work = null;
+  if ($("hiringScope").value === "all") work = selectedWorkTypes(currentLocationSettings());
+  else {
     const settings = searchSettings(), criteria = currentCriteria([]);
     profile = { settings, criteria, scope: hiringScreenKey(settings, criteria) };
   }
@@ -19625,7 +19622,7 @@ function hiringFilters() {
   const home = profile && hiringMap.layer === "region" && homeLimit();
   return { industry: profile ? [...hiringSelection] : [], region: hiring.region,
     nation: $("hiringNation").value, city: hiring.city, reach: home ? home.key : "",
-    hideMarked: hideDone.hiringRows !== false, profile };
+    hideMarked: hideDone.hiringRows !== false, work, profile };
 }
 function hiringRegionName(key) {
   const [nation, code] = key.split("/");
@@ -19637,18 +19634,28 @@ const hiringMap = {
   x: 0, y: 0, frame: 0, layer: "region", fit: true, pin: null, distance: 25
 };
 const miniMap = {
-  mini: true, useFocus: true, layer: "city", regions: new Map(), counts: new Map(), countries: new Map(), pointers: new Map(),
+  mini: true, useFocus: true, layer: "city", byWork: new Map(), pointers: new Map(),
   pulses: new Map(), frame: 0, fit: true
 };
+// Every opening by place, kept apart by work arrangement so the small map can leave some out.
 function countHiringPlace(job, delta) {
-  const {regions, cities, countries} = hiringLocation(job.location);
-  for (const [keys,counts] of [[regions,miniMap.regions], [cities,miniMap.counts], [countries,miniMap.countries]]) {
-    for (const key of keys) {
+  const places = hiringLocation(job.location), { byWork } = miniMap;
+  if (!byWork.has(job.work)) byWork.set(job.work, { regions: new Map(), cities: new Map(), countries: new Map() });
+  for (const [kind, counts] of Object.entries(byWork.get(job.work))) {
+    for (const key of places[kind]) {
       const value = (counts.get(key) || 0) + delta;
       if (value) counts.set(key,value);
       else counts.delete(key);
     }
   }
+}
+function placeCounts(kind, selected) {
+  const total = new Map();
+  for (const [work, counts] of miniMap.byWork) {
+    if (!hiringWorkMatch(work, selected)) continue;
+    for (const [key, count] of counts[kind]) total.set(key, (total.get(key) || 0) + count);
+  }
+  return total;
 }
 function requestMiniMap() {
   if (miniMap.frame || $("resultsView").hidden) return;
@@ -19685,9 +19692,9 @@ function drawMiniMap(now) {
     $("miniStatus").textContent = uiText("Updating openings…");
     return;
   }
-  m.regionCounts = report?.counts || (world ? m.countries : m.regions);
+  m.regionCounts = report?.counts || placeCounts(world ? "countries" : "regions", filters.work);
   m.regionPeak = Math.max(1,...m.regionCounts.values());
-  const counts = m.layer === "city" ? report?.cityCounts || m.counts : m.regionCounts;
+  const counts = m.layer === "city" ? report?.cityCounts || placeCounts("cities", filters.work) : m.regionCounts;
   m.ranking = [...counts].filter(([key]) => hiringInArea(hiringCities.get(key)?.region || key,area))
     .sort((a,b) => b[1]-a[1]);
   const pin = hiringPin(), { text } = pinDistance();
@@ -20418,7 +20425,7 @@ function hiringMatches(ids) {
     state.previousCandidates?.main, state.previousCandidates?.review];
   for (const list of lists) for (const job of list || []) for (const part of jobPostings(job)) {
     const id = postingIdentity(part);
-    if (ids.has(id) && !found.has(id)) found.set(id, job);
+    if ((!ids || ids.has(id)) && !found.has(id)) found.set(id, job);
   }
   return found;
 }
@@ -21036,59 +21043,71 @@ function renderHiring(candidates) {
   renderHiringMap(report, fmt, waiting, filters.profile?.settings);
   if (hiringMap.layer !== "city") renderHiringCompanies(report.rows);
 }
+// One table in Main Candidates' columns. It opens with each company's jobs together, companies A to Z
+// and newest first inside each (Marco, 2026-12-30); a column header sorts the whole table.
 function renderHiringCompanies(rows) {
-  const m = hiringMap;
-  const fmt = m.format;
   if (hiringListHeld("hiringTable")) return;
+  const target = "hiringRows";
+  const { list, more } = hiringCompanyJobs(rows, target);
   $("hiringTable").hidden = !rows.length;
-  $("hiringMore").hidden = rows.length <= hiring.limit;
+  $("hiringMore").hidden = !more;
   $("hiringCompaniesHead").hidden = !rows.length && $("hiringRegion").hidden;
-  const present = new Set();
-  for (const row of rows) for (const job of row.jobs) present.add(job.work);
-  const shown = hiringWork.filter(value => present.has(value));
-  const html = rows.slice(0, hiring.limit).map(row => {
-    const expanded = row.key === hiring.expanded;
-    const slices = new Map();
-    for (const job of row.jobs) slices.set(job.work, (slices.get(job.work) || 0) + 1);
-    const count = row.jobs.length;
-    const mix = shown.filter(key => slices.get(key)).map(key => `<span>${esc(uiText(key))} <b>${fmt(slices.get(key))}</b></span>`).join("");
-    return `<section class="hiring-company"><h4><button type="button" data-hiring-company="${esc(row.key)}" aria-expanded="${expanded}">
-      <span class="co-name" translate="no">${esc(row.company)}</span>
-      <b class="co-count">${esc(uiText(fmt(count) + (count === 1 ? " opening" : " openings")))}</b>
-      <span class="co-mix">${mix}</span><span aria-hidden="true">${expanded ? "▴" : "▾"}</span></button></h4>
-      ${expanded ? `<div class="hiring-jobs">${hiringJobsTable(row)}</div>` : ""}</section>`;
-  }).join("");
-  const body = $("hiringRows");
+  state.tables = state.tables || {};
+  state.tables[target] = { list: list.map(({ job }) => job) };
+  const html = !list.length ? "" : `<div class="result-card"><div class="table-scroll"><table aria-label="${esc(uiText("Companies"))}"><thead><tr>${jobTableHead(target)}</tr></thead>
+    <tbody>${list.map(({ job, mark, first }) => jobRow(job, target, [mark && `is-done is-${mark}`, first && "is-first",
+      lastOpened[target] === resultKey(job) && "is-current"].filter(Boolean).join(" "))).join("")}</tbody></table></div></div>`;
+  const body = $(target);
   // A scan redraws this every second: leave an unchanged list alone, and keep the keyboard's place in a changed one.
-  if (hiring.rowsHtml === html && body.firstChild) return;
+  if (hiring.rowsHtml === html && (body.firstChild || !html)) return;
   hiring.rowsHtml = html;
-  const place = el => [el.tagName, el.closest("tr[data-job]")?.dataset.job, el.dataset.hiringCompany, el.dataset.mark, el.dataset.readJob].join("\n");
+  const place = el => [el.tagName, el.closest("tr[data-job]")?.dataset.job, el.dataset.mark, el.dataset.readJob].join("\n");
   const held = body.contains(document.activeElement) ? place(document.activeElement) : "";
+  const sideways = body.querySelector(".table-scroll")?.scrollLeft || 0;
   body.innerHTML = html;
+  if (sideways) body.querySelector(".table-scroll").scrollLeft = sideways;
   if (held) [...body.querySelectorAll("button, a")].find(el => place(el) === held)?.focus({ preventScroll: true });
 }
-const HIRING_JOBS_STEP = 50;
-// An employer's openings, in Main Candidates' columns. Jobs you marked list last, as they do there.
-function hiringJobsTable(row) {
-  const target = "hiringRows";
-  const matches = hiringMatches(new Set(row.jobs.map(hiringId)));
-  const list = [...new Set(row.jobs.map(job => matches.get(hiringId(job)) || hiringJob(job)))];
-  state.tables = state.tables || {};
-  state.tables[target] = { list };
+const HIRING_JOBS_STEP = 100;
+const HIRING_COMPANY_SORT = { key: "company", dir: "asc" };
+const companyOrder = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
+// The rows on screen, up to the limit, with jobs you marked after the others as in Main Candidates.
+function hiringCompanyJobs(rows, target) {
   state.tableSort = state.tableSort || {};
-  const sort = state.tableSort[target] ||= { ...DEFAULT_TABLE_SORT };
-  const marks = new Map(list.map(job => [job, markOf(job)]));
-  const sorted = sortRows(list, sort.key, sort.dir);
-  const shown = [...sorted.filter(job => !marks.get(job)), ...sorted.filter(job => marks.get(job))].slice(0, hiring.jobLimit);
-  const rowClass = job => [marks.get(job) && `is-done is-${marks.get(job)}`, lastOpened[target] === resultKey(job) && "is-current"].filter(Boolean).join(" ");
-  return `<div class="result-card"><div class="table-scroll"><table aria-label="${esc(row.company)}"><thead><tr>${jobTableHead(target)}</tr></thead>
-    <tbody>${shown.map(job => jobRow(job, target, rowClass(job))).join("")}</tbody></table></div>
-    ${list.length > shown.length ? `<button type="button" class="secondary" data-more-jobs>Show more jobs</button>` : ""}</div>`;
+  const sort = state.tableSort[target] ||= { ...HIRING_COMPANY_SORT };
+  const matches = hiringMatches(), limit = hiring.jobLimit, used = new Set();
+  const sorted = (jobs, key, dir) => {
+    const found = [];
+    for (const row of jobs) {
+      const job = matches.get(hiringId(row)) || hiringJob(row);
+      if (!used.has(job)) { used.add(job); found.push(job); }
+    }
+    const marks = new Map(found.map(job => [job, markOf(job)])), order = sortRows(found, key, dir);
+    return [...order.filter(job => !marks.get(job)), ...order.filter(job => marks.get(job))].map(job => ({ job, mark: marks.get(job) }));
+  };
+  if (sort.key !== "company") {
+    // A scan redraws this every second. A very long list is sorted again at most every 10 seconds.
+    const last = hiring.sorted, { x, y, scale } = hiringMap;
+    const key = JSON.stringify([sort, limit, marksVersion, hiring.report?.place, x, y, scale]);
+    if (last?.key === key && Date.now() - last.at < 10000) return last.result;
+    const all = sorted(rows.flatMap(row => row.jobs), sort.key, sort.dir);
+    const result = { list: all.slice(0, limit), more: all.length > limit };
+    hiring.sorted = all.length > 10000 ? { key, at: Date.now(), result } : null;
+    return result;
+  }
+  const turn = sort.dir === "asc" ? 1 : -1, list = [];
+  // Only the companies on screen are worked out, so a map of every opening stays quick.
+  for (const row of rows.slice().sort((a, b) => turn * companyOrder.compare(a.company, b.company) || companyOrder.compare(a.key, b.key))) {
+    if (list.length > limit) break;
+    const jobs = sorted(row.jobs, "age", "asc");
+    if (jobs.length && list.length) jobs[0].first = true;
+    list.push(...jobs);
+  }
+  return { list: list.slice(0, limit), more: list.length > limit };
 }
 function initHiring() {
   const redraw = () => {
-    hiring.limit = 30;
-    hiring.expanded = "";
+    hiring.jobLimit = HIRING_JOBS_STEP;
     hiringMap.pulses.clear();
     renderHiring();
     requestMiniMap();
@@ -21103,15 +21122,10 @@ function initHiring() {
   initHiringMap(redraw);
   new ResizeObserver(requestMiniMap).observe($("miniCanvas"));
   $("openMiniMap").addEventListener("click", () => setView("hiring"));
-  $("hiringRows").addEventListener("click", event => {
-    const key = event.target.closest("[data-hiring-company]")?.dataset.hiringCompany;
-    if (key) {
-      hiring.expanded = hiring.expanded === key ? "" : key;
-      hiring.jobLimit = HIRING_JOBS_STEP;
-      renderHiring();
-    } else if (event.target.closest("[data-more-jobs]")) { hiring.jobLimit += HIRING_JOBS_STEP; renderHiring(); }
+  $("hiringMore").addEventListener("click", () => {
+    hiring.jobLimit += HIRING_JOBS_STEP;
+    renderHiring();
   });
-  $("hiringMore").addEventListener("click", () => { hiring.limit += 30; renderHiring(); });
 }
 
 function scheduleRender() {
