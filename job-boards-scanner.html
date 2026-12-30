@@ -1921,9 +1921,8 @@
   .cfg-profile-disclosure[open] > summary::before { transform:rotate(90deg); }
   .cfg-profile-disclosure > summary:hover { text-decoration:underline; }
   .cfg-profiles :is(button, summary, select, input):focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-  .cfg-profile-name, .cfg-backup-review { margin-top:10px; }
-  .cfg-backup-review { padding:10px 12px; border:1px solid var(--line); border-radius:7px; }
-  .cfg-backup-review p { margin-top:0; }
+  .cfg-profile-name { margin-top:10px; }
+  #backupStatus { white-space:pre-line; }
   .cfg-profiles .cfg-profile-status:empty { margin:0 !important; }
   @media (max-width:800px) { .cfg-profile-grid { grid-template-columns:minmax(0, 1fr); } }
 
@@ -2748,7 +2747,6 @@
             <button type="button" class="secondary" id="profileNew">New blank profile…</button>
             <button type="button" class="secondary" id="profileSaveAs">Duplicate active profile…</button>
             <button type="button" class="secondary" id="profileRename">Rename…</button>
-            <button type="button" class="secondary" id="profileDefault">Open this profile by default</button>
             <button type="button" class="secondary" id="profileDelete">Delete this profile</button>
           </div>
         </details>
@@ -2773,21 +2771,13 @@
     </section>
     <section class="cfg-section cfg-profiles" aria-labelledby="backupTitle">
       <h3 class="cfg-profile-title" id="backupTitle">Backup and recovery</h3>
-      <p class="cfg-section-line" id="backupHelp">One file includes all your profiles, Applied log and Hidden jobs. Choose where to save it.</p>
+      <p class="cfg-section-line" id="backupHelp">One file includes all your profiles, Applied log and Hidden jobs. Importing a file switches to its profile right away and keeps the profiles you already have.</p>
       <div class="cfg-profile-actions">
         <button type="button" class="secondary" id="backupSave" aria-describedby="backupHelp">Save backup file…</button>
         <button type="button" class="secondary" id="backupRestore" aria-describedby="backupHelp">Import backup file…</button>
         <input type="file" id="backupFile" accept=".json,application/json" hidden>
       </div>
       <p class="cfg-section-line" id="backupLast"></p>
-      <div class="cfg-backup-review" id="backupReview" hidden>
-        <p class="cfg-section-line" id="backupFileSummary"></p>
-        <p class="cfg-section-line">Import adds profiles and job records from this file. Your current profiles are kept.</p>
-        <div class="cfg-profile-actions">
-          <button type="button" class="secondary" id="backupConfirm" aria-describedby="backupFileSummary">Import this backup</button>
-          <button type="button" class="secondary" id="backupCancel">Cancel</button>
-        </div>
-      </div>
       <p class="cfg-section-line cfg-profile-status" id="backupStatus" role="status" aria-atomic="true"></p>
     </section>
   <div class="cfg-footer">
@@ -3067,7 +3057,7 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-30" translate="no">2026-12-30</time><span translate="no">.8</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-30" translate="no">2026-12-30</time><span translate="no">.9</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 <p class="mark-toast" id="markToast" hidden></p>
 
@@ -3276,16 +3266,13 @@ const UI_STRINGS = [
   ["Choose an example", "Choisir un exemple", "Elige un ejemplo"],
   ["Use example", "Utiliser cet exemple", "Usar ejemplo"],
   ["Create profile", "Créer le profil", "Crear perfil"],
-  ["My search (default)", "Ma recherche (par défaut)", "Mi búsqueda (predeterminada)"],
   ["My search", "Ma recherche", "Mi búsqueda"],
-  ["{0} (default)", "{0} (par défaut)", "{0} (predeterminado)"],
   ["Your profiles", "Vos profils", "Tus perfiles"],
   ["Examples: {0}", "Exemples : {0}", "Ejemplos: {0}"],
   ["French and Spanish titles and phrases were added to this example.", "Des titres et expressions en français et en espagnol ont été ajoutés à cet exemple.", "Se agregaron títulos y frases en francés y en español a este ejemplo."],
   ["French titles and phrases were added to this example.", "Des titres et expressions en français ont été ajoutés à cet exemple.", "Se agregaron títulos y frases en francés a este ejemplo."],
   ["Spanish titles and phrases were added to this example.", "Des titres et expressions en espagnol ont été ajoutés à cet exemple.", "Se agregaron títulos y frases en español a este ejemplo."],
   ["More", "Plus", "Más"],
-  ["Open this profile by default", "Ouvrir ce profil par défaut", "Abrir este perfil por defecto"],
   ["Rename…", "Renommer…", "Cambiar nombre…"],
   ["Rename", "Renommer", "Cambiar nombre"],
   ["Delete this profile", "Supprimer ce profil", "Eliminar este perfil"],
@@ -3296,14 +3283,10 @@ const UI_STRINGS = [
   ["Backup and recovery", "Sauvegarde et récupération", "Copia de seguridad y recuperación"],
   ["Save backup file…", "Enregistrer la sauvegarde…", "Guardar copia de seguridad…"],
   ["Import backup file…", "Importer une sauvegarde…", "Importar copia de seguridad…"],
-  ["One file includes all your profiles, Applied log and Hidden jobs. Choose where to save it.", "Un seul fichier contient tous vos profils, votre journal des candidatures et vos offres masquées. Choisissez où l’enregistrer.", "Un archivo incluye todos tus perfiles, tu registro de postulaciones y tus ofertas ocultas. Elige dónde guardarlo."],
-  ["Import adds profiles and job records from this file. Your current profiles are kept.", "L’importation ajoute les profils et le suivi des offres de ce fichier. Vos profils actuels sont conservés.", "La importación agrega perfiles y registros de ofertas de este archivo. Se conservan tus perfiles actuales."],
-  ["Import this backup", "Importer cette sauvegarde", "Importar esta copia"],
+  ["One file includes all your profiles, Applied log and Hidden jobs. Importing a file switches to its profile right away and keeps the profiles you already have.", "Un seul fichier contient tous vos profils, votre journal des candidatures et vos offres masquées. Importer un fichier active aussitôt son profil et conserve vos profils existants.", "Un archivo incluye todos tus perfiles, tu registro de postulaciones y tus ofertas ocultas. Al importar un archivo se activa su perfil de inmediato y se conservan los perfiles que ya tienes."],
   ["Switch to {0}", "Passer à {0}", "Cambiar a {0}"],
-  ["Edits save to this profile automatically. Opens by default.", "Les modifications sont enregistrées automatiquement dans ce profil. S'ouvre par défaut.", "Los cambios se guardan automáticamente en este perfil. Se abre por defecto."],
+  ["Edits save to this profile automatically. It stays active when you reopen the scanner.", "Les modifications sont enregistrées automatiquement dans ce profil. Il reste actif à la réouverture du scanner.", "Los cambios se guardan automáticamente en este perfil. Sigue activo cuando vuelves a abrir el escáner."],
   ["Edits save to this profile automatically.", "Les modifications sont enregistrées automatiquement dans ce profil.", "Los cambios se guardan automáticamente en este perfil."],
-  ["Opens by default.", "S'ouvre par défaut.", "Se abre por defecto."],
-  ["{0} opens by default.", "{0} s'ouvre par défaut.", "{0} se abre por defecto."],
   ["Example: your edits save to your copy of {0}.", "Exemple : vos modifications sont enregistrées dans votre copie de {0}.", "Ejemplo: tus cambios se guardan en tu copia de {0}."],
   ["No backup file saved from this browser yet.", "Aucun fichier de sauvegarde enregistré depuis ce navigateur pour l'instant.", "Aún no se ha guardado ningún archivo de respaldo desde este navegador."],
   ["Last backup: {0}, {1}", "Dernière sauvegarde : {0}, {1}", "Último respaldo: {0}, {1}"],
@@ -3312,7 +3295,7 @@ const UI_STRINGS = [
   ["Saved settings unavailable", "Réglages enregistrés indisponibles", "Configuración guardada no disponible"],
   ["Current settings", "Réglages actuels", "Configuración actual"],
   ["Settings before restore", "Réglages avant restauration", "Configuración antes de restaurar"],
-  ["These settings are not saved as a profile yet. Reload this page to keep them as your default profile.", "Ces réglages ne sont pas encore enregistrés comme profil. Rechargez cette page pour les garder comme profil par défaut.", "Esta configuración aún no está guardada como perfil. Vuelve a cargar esta página para conservarla como tu perfil predeterminado."],
+  ["These settings are not saved as a profile yet. Reload this page to keep them as a profile.", "Ces réglages ne sont pas encore enregistrés comme profil. Rechargez cette page pour les garder dans un profil.", "Esta configuración aún no está guardada como perfil. Vuelve a cargar esta página para conservarla como tu perfil predeterminado."],
 
   // Configuration: what you're looking for
   ["Role match", "Correspondance du poste", "Coincidencia del puesto"],
@@ -4221,16 +4204,14 @@ UI_STRINGS.push(
   ["The Save dialog could not open. Try again.", "Impossible d’ouvrir la boîte d’enregistrement. Réessayez.", "No se pudo abrir el cuadro de guardado. Inténtalo de nuevo."],
   ["The Open dialog could not open. Try again.", "Impossible d’ouvrir le sélecteur de fichiers. Réessayez.", "No se pudo abrir el selector de archivos. Inténtalo de nuevo."],
   ["Could not read {0}. Choose the file again.", "Impossible de lire {0}. Sélectionnez de nouveau le fichier.", "No se pudo leer {0}. Vuelve a seleccionar el archivo."],
-  ["{0} contains 1 profile.", "{0} contient 1 profil.", "{0} contiene 1 perfil."],
-  ["{0} contains {#1} profiles.", "{0} contient {1} profils.", "{0} contiene {1} perfiles."],
   ["{0} is not a Job Boards Scanner backup file. Nothing was changed.", "{0} n'est pas un fichier de sauvegarde de Job Boards Scanner. Rien n'a été modifié.", "{0} no es un archivo de respaldo de Job Boards Scanner. No se cambió nada."],
   ["The backup could not be restored. {0}", "Impossible de restaurer la sauvegarde. {0}", "No se pudo restaurar el respaldo. {0}"],
   ["{#0} profile restored ({1})", "{0} profil restauré ({1})", "{0} perfil restaurado ({1})"],
   ["{#0} profiles restored ({1})", "{0} profils restaurés ({1})", "{0} perfiles restaurados ({1})"],
   ["{#0} applied job added", "{0} candidature ajoutée", "{0} postulación agregada"],
   ["{#0} applied jobs added", "{0} candidatures ajoutées", "{0} postulaciones agregadas"],
-  ["{1} is loaded and opens by default; your earlier settings are saved as “Settings before restore”.", "{1} est chargé et s'ouvre par défaut ; vos réglages précédents sont enregistrés sous « Réglages avant restauration ».", "{1} está cargado y se abre por defecto; tu configuración anterior se guardó como «Configuración antes de restaurar»."],
-  ["Choose an imported profile from the Active profile list to use it.", "Pour utiliser un profil importé, choisissez-le dans la liste Profil actif.", "Para usar un perfil importado, selecciónalo en la lista Perfil activo."],
+  ["{0} is now the active profile and stays active when you reopen the scanner.", "{0} est maintenant le profil actif et le reste à la réouverture du scanner.", "{0} es ahora el perfil activo y lo seguirá siendo cuando vuelvas a abrir el escáner."],
+  ["Your earlier settings are saved as “Settings before restore”.", "Vos réglages précédents sont enregistrés sous « Réglages avant restauration ».", "Tu configuración anterior se guardó como «Configuración antes de restaurar»."],
   ["The profiles in this backup are already here.", "Les profils de cette sauvegarde sont déjà ici.", "Los perfiles de este respaldo ya están aquí."],
   ["No new profiles or job marks to import.", "Aucun nouveau profil ni marquage d’offre à importer.", "No hay perfiles ni marcas de ofertas nuevos para importar."],
   ["{0} is ready. Add titles to start searching.", "{0} est prêt. Ajoutez des intitulés pour lancer la recherche.", "{0} está listo. Agrega títulos para iniciar la búsqueda."],
@@ -4239,8 +4220,6 @@ UI_STRINGS.push(
   ["Profile renamed to {0}.", "Profil renommé en {0}.", "Perfil renombrado a {0}."],
   ["Profile could not be renamed. {0}", "Impossible de renommer le profil. {0}", "No se pudo cambiar el nombre del perfil. {0}"],
   ["Saved as {0}. Edits now save to {1}.", "Enregistré sous {0}. Les modifications sont maintenant enregistrées dans {1}.", "Guardado como {0}. Los cambios ahora se guardan en {1}."],
-  ["{0} will open by default.", "{0} s'ouvrira par défaut.", "{0} se abrirá por defecto."],
-  ["Default profile could not be changed. {0}", "Impossible de changer le profil par défaut. {0}", "No se pudo cambiar el perfil predeterminado. {0}"],
   ["Start the {0} example over? Your changes to it are replaced with the original example.", "Recommencer l'exemple {0} ? Vos modifications sont remplacées par l'exemple d'origine.", "¿Reiniciar el ejemplo {0}? Tus cambios se reemplazan por el ejemplo original."],
   ["{0} example restored to the original.", "Exemple {0} rétabli à l'original.", "Ejemplo {0} restablecido al original."],
   ["Delete the saved profile “{0}”?", "Supprimer le profil enregistré « {0} » ?", "¿Eliminar el perfil guardado «{0}»?"],
@@ -22661,20 +22640,15 @@ function renderProfileControls() {
   select.disabled = !ready;
   if (!ready) {
     select.add(new Option(settingsStorageProblem ? "Saved settings unavailable" : "Current settings", ""));
-    $("profileNote").textContent = settingsStorageProblem ? "" : "These settings are not saved as a profile yet. Reload this page to keep them as your default profile.";
+    $("profileNote").textContent = settingsStorageProblem ? "" : "These settings are not saved as a profile yet. Reload this page to keep them as a profile.";
     return;
   }
-  const isDefault = profile => profile?.id === profileLibrary.defaultId;
-  const saved = [...profileLibrary.entries].sort((a, b) => isDefault(b) - isDefault(a));
-  saved.forEach(profile => select.add(new Option(profile.name + (isDefault(profile) ? " (default)" : ""), profile.id)));
+  profileLibrary.entries.forEach(profile => select.add(new Option(profile.name, profile.id)));
   select.value = active.id;
-  const onDefault = isDefault(active);
   const example = isExampleCopy(active);
-  $("profileDefault").disabled = onDefault;
   $("profileDelete").textContent = example ? "Start this example over" : "Delete this profile";
-  $("profileDelete").disabled = onDefault && !example;
-  $("profileNote").textContent = "Edits save to this profile automatically. "
-    + (onDefault ? "Opens by default." : `${profileById(profileLibrary.defaultId).name} opens by default.`);
+  $("profileDelete").disabled = profileLibrary.entries.length === 1 && !example;
+  $("profileNote").textContent = "Edits save to this profile automatically. It stays active when you reopen the scanner.";
 }
 function initProfileExamples() {
   const select = $("profileExampleSelect");
@@ -22736,6 +22710,13 @@ function loadProfile(profile, message = `${profile.name} loaded. The next scan r
   renderProfileControls();
   setStatus("");
   profileStatus(message);
+  // The active profile is the one that opens next time (Marco, 2026-12-30).
+  if (profileLibrary.defaultId === profile.id) return;
+  try {
+    writeProfileLibrary({ ...profileLibrary, defaultId: profile.id });
+  } catch (e) {
+    setStatus("Settings could not be saved in this browser: " + (e?.message || e), { sticky: true });
+  }
 }
 function hasProfileName(name, exceptId) {
   return profileLibrary.entries.some(profile => profile.id !== exceptId && profile.name.toLowerCase() === name.toLowerCase());
@@ -22754,7 +22735,7 @@ function createProfile(name, settings, template = null) {
   const profile = template ? { id, name, template, settings } : { id, name, settings };
   try {
     if (!activeProfileId) assertLegacyCriteriaCurrent();
-    writeProfileLibrary({ defaultId: profileLibrary.defaultId || id, entries: [...profileLibrary.entries, profile] });
+    writeProfileLibrary({ defaultId: id, entries: [...profileLibrary.entries, profile] });
     legacyNeedsProfile = false;
     return profile;
   } catch (e) {
@@ -22762,7 +22743,7 @@ function createProfile(name, settings, template = null) {
     return null;
   }
 }
-// Settings from before profiles existed, or a first visit, become the default profile on load,
+// Settings from before profiles existed, or a first visit, become a profile on load,
 // so there is always a profile to return to.
 function ensureDefaultProfile() {
   if (activeProfileId || settingsStorageProblem) return;
@@ -22777,7 +22758,6 @@ const BACKUP_PICKER = {
   startIn: "documents",
   types: [{ description: "Job Boards Scanner backup", accept: { "application/json": [".json"] } }]
 };
-let pendingBackup = null;
 function backupStatus(message) {
   $("backupStatus").textContent = message;
 }
@@ -22866,11 +22846,6 @@ function readBackup(text) {
   if (!entries.length && !Object.keys(applied).length && !Object.keys(hidden).length) throw new Error("empty backup");
   return { entries, defaultId: data.defaultId, applied, hidden, hide: done.hide === true ? true : obj(done.hide) };
 }
-function closeBackupReview() {
-  pendingBackup = null;
-  $("backupReview").hidden = true;
-  $("backupRestore").focus();
-}
 async function openBackupFile() {
   if (window.showOpenFilePicker) {
     let handle;
@@ -22884,30 +22859,28 @@ async function openBackupFile() {
       }
     }
     if (handle) {
-      try {
-        await reviewBackupFile(await handle.getFile());
-      } catch {
-        backupStatus(`Could not read ${handle.name}. Choose the file again.`);
-      }
+      await importBackupFile(handle.name, () => handle.getFile());
       return;
     }
   }
   $("backupFile").click();
 }
-async function reviewBackupFile(file) {
-  if (!file) return;
-  closeBackupReview();
+// Choosing the file is the import: it only adds, so there is nothing to confirm (Marco, 2026-12-30).
+async function importBackupFile(name, getFile) {
+  let text, backup;
   try {
-    pendingBackup = readBackup(await file.text());
+    text = await (await getFile()).text();
   } catch {
-    backupStatus(`${file.name} is not a Job Boards Scanner backup file. Nothing was changed.`);
+    backupStatus(`Could not read ${name}. Choose the file again.`);
     return;
   }
-  const count = pendingBackup.entries.length;
-  $("backupFileSummary").textContent = count === 1 ? `${file.name} contains 1 profile.` : `${file.name} contains ${count} profiles.`;
-  backupStatus("");
-  $("backupReview").hidden = false;
-  $("backupConfirm").focus();
+  try {
+    backup = readBackup(text);
+  } catch {
+    backupStatus(`${name} is not a Job Boards Scanner backup file. Nothing was changed.`);
+    return;
+  }
+  if (await canLoadProfile(true)) importBackup(backup);
 }
 function importBackup(backup) {
   const existing = activeProfileId ? profileLibrary.entries : [];
@@ -22919,7 +22892,9 @@ function importBackup(backup) {
     return name;
   };
   const added = [];
-  let restoredDefaultId = null;
+  // The profile to switch to: the one active when the backup was saved, or else the file's first.
+  let openId = null;
+  const opens = (entry, id) => { if (!openId || entry.id === backup.defaultId) openId = id; };
   for (const entry of backup.entries) {
     const base = entry.name.trim();
     const original = base.slice(0, 80).toLowerCase();
@@ -22933,27 +22908,25 @@ function importBackup(backup) {
       return sameName && JSON.stringify(p.settings) === serialized;
     });
     if (twin) {
-      if (entry.id === backup.defaultId) restoredDefaultId = twin.id;
+      opens(entry, twin.id);
       continue;
     }
     const profile = { id: newProfileId(), name: uniqueName(entry.name), settings };
     // An example copy stays linked to its example unless this browser already has one.
     if (typeof entry.template === "string" && !existing.concat(added).some(p => p.template === entry.template)) profile.template = entry.template;
     added.push(profile);
-    if (entry.id === backup.defaultId) restoredDefaultId = profile.id;
+    opens(entry, profile.id);
   }
-  let loadAfter = null;
+  const keepsEarlier = !activeProfileId && added.length > 0;
   try {
     if (activeProfileId) {
-      if (added.length) writeProfileLibrary({ ...profileLibrary, entries: [...profileLibrary.entries, ...added] });
+      if (openId) writeProfileLibrary({ defaultId: openId, entries: [...profileLibrary.entries, ...added] });
     } else if (added.length) {
-      // Settings not yet saved as a profile are kept as one, then the backup's default opens.
+      // Settings not yet saved as a profile are kept as one.
       assertLegacyCriteriaCurrent();
       const before = { id: newProfileId(), name: uniqueName("Settings before restore"), settings: profileSnapshot() };
-      const defaultId = restoredDefaultId || added[0].id;
-      writeProfileLibrary({ defaultId, entries: [...added, before] });
+      writeProfileLibrary({ defaultId: openId, entries: [...added, before] });
       legacyNeedsProfile = false;
-      loadAfter = profileLibrary.entries.find(p => p.id === defaultId);
     }
   } catch (e) {
     backupStatus("The backup could not be restored. " + (e?.message || e));
@@ -22989,15 +22962,18 @@ function importBackup(backup) {
   if (added.length) parts.push(`${added.length} profile${added.length === 1 ? "" : "s"} restored (${names})`);
   if (appliedAdded) parts.push(`${appliedAdded.toLocaleString()} applied job${appliedAdded === 1 ? "" : "s"} added`);
   if (hiddenAdded) parts.push(`${hiddenAdded.toLocaleString()} hidden job${hiddenAdded === 1 ? "" : "s"} added`);
-  if (loadAfter) {
-    loadProfile(loadAfter);
-    backupStatus(`${parts.join("; ")}. ${loadAfter.name} is loaded and opens by default; your earlier settings are saved as “Settings before restore”.`);
-  } else if (added.length) {
-    renderProfileControls();
-    backupStatus(`${parts.join("; ")}. Choose an imported profile from the Active profile list to use it.`);
-  } else {
-    backupStatus(parts.length ? `${parts.join("; ")}. The profiles in this backup are already here.` : "No new profiles or job marks to import.");
+  const opened = openId && profileById(openId);
+  if (!opened) {
+    backupStatus(parts.join("; ") || "No new profiles or job marks to import.");
+    return;
   }
+  loadProfile(opened, "");
+  // One line each, so each is translated on its own.
+  const said = [`${opened.name} is now the active profile and stays active when you reopen the scanner.`];
+  if (!added.length) said.push("The profiles in this backup are already here.");
+  if (parts.length) said.push(parts.join("; "));
+  if (keepsEarlier) said.push("Your earlier settings are saved as “Settings before restore”.");
+  backupStatus(said.join("\n"));
 }
 function initProfileControls() {
   ensureDefaultProfile();
@@ -23006,19 +22982,7 @@ function initProfileControls() {
   $("backupFile").addEventListener("change", async e => {
     const file = e.target.files?.[0];
     e.target.value = "";
-    await reviewBackupFile(file);
-  });
-  $("backupConfirm").addEventListener("click", async () => {
-    const backup = pendingBackup;
-    if (!backup || !await canLoadProfile(true) || pendingBackup !== backup) return;
-    closeBackupReview();
-    importBackup(backup);
-  });
-  $("backupCancel").addEventListener("click", closeBackupReview);
-  $("backupReview").addEventListener("keydown", e => {
-    if (e.key !== "Escape") return;
-    e.preventDefault();
-    closeBackupReview();
+    if (file) await importBackupFile(file.name, () => file);
   });
   showLastBackup();
   if (settingsStorageProblem) profileStatus(settingsStorageProblem);
@@ -23085,18 +23049,6 @@ function initProfileControls() {
     loadProfile(profile, blank ? `${profile.name} is ready. Add titles to start searching.` : `Saved as ${profile.name}. Edits now save to ${profile.name}.`);
     $("profileSelect").focus();
   });
-  $("profileDefault").addEventListener("click", () => {
-    const profile = profileById(activeProfileId);
-    if (!profile) return;
-    try {
-      writeProfileLibrary({ ...profileLibrary, defaultId: profile.id });
-      renderProfileControls();
-      $("profileSelect").focus();
-      profileStatus(`${profile.name} will open by default.`);
-    } catch (e) {
-      profileStatus("Default profile could not be changed. " + (e?.message || e));
-    }
-  });
   $("profileDelete").addEventListener("click", async () => {
     const profile = profileById(activeProfileId);
     if (!profile || !await canLoadProfile()) return;
@@ -23110,10 +23062,11 @@ function initProfileControls() {
         $("profileSelect").focus();
         return;
       }
-      if (profile.id === profileLibrary.defaultId) return;
+      const entries = profileLibrary.entries.filter(entry => entry.id !== profile.id);
+      if (!entries.length) return;
       if (!confirm(`Delete the saved profile “${profile.name}”?`)) return;
-      writeProfileLibrary({ ...profileLibrary, entries: profileLibrary.entries.filter(entry => entry.id !== profile.id) });
-      const home = profileById(profileLibrary.defaultId);
+      const home = entries[0];
+      writeProfileLibrary({ defaultId: home.id, entries });
       loadProfile(home, `${profile.name} deleted. ${home.name} is loaded.`);
       $("profileSelect").focus();
     } catch (e) {
