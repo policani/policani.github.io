@@ -2005,6 +2005,27 @@
   .cfg-stack .cfg-section { scroll-margin-top:12px; }
   .cfg-top .cfg-profile-bar { flex:1 1 240px; max-width:380px; }
   .cfg-top .cfg-profile-bar select { flex:1 1 10rem; min-width:0; }
+  .cfg-top .profile-tools { flex:1 1 315px; max-width:420px; min-width:0; }
+  .profile-tools .cfg-profile-actions { justify-content:flex-end; margin-top:8px; }
+  .profile-tools .cfg-profile-actions button { font-size:.8125rem; padding:7px 10px; white-space:normal; }
+  #profileToolStatus { margin:6px 0 0; font-size:.8125rem; line-height:1.45; overflow-wrap:anywhere; }
+  #profileToolStatus:empty { display:none; }
+  #clearProfileDialog { width:min(480px,94vw); max-height:88dvh; background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:10px; padding:18px; }
+  #clearProfileDialog::backdrop { background:rgba(0,0,0,.45); }
+  #clearProfileDialog h2 { margin:0; }
+  #clearProfileDialog p { font-size:.9rem; line-height:1.45; margin:10px 0; }
+  #clearProfileDialog label { display:flex; align-items:center; gap:10px; min-height:40px; padding:5px 8px; cursor:pointer; overflow-wrap:anywhere; }
+  #clearProfileDialog input[type=checkbox] { flex:none; width:18px; height:18px; padding:0; margin:0; accent-color:var(--accent); }
+  #clearProfileDialog label:hover { background:var(--soft); }
+  #clearProfileList { max-height:40dvh; overflow:auto; border:1px solid var(--line); border-radius:6px; }
+  #clearProfileList label + label { border-top:1px solid var(--line); }
+  #clearProfileDialog .cfg-profile-actions { margin-top:14px; justify-content:flex-end; }
+  #clearProfileDialog button { min-height:40px; }
+  #clearProfileError { color:var(--red); }
+  @media (max-width:640px) {
+    .cfg-top .profile-tools { max-width:none; }
+    .profile-tools .cfg-profile-actions button { flex:1 1 auto; min-height:40px; }
+  }
   .cfg-top .cfg-intro { max-width:52ch; }
   .cfg-profile-grid .cfg-footer { grid-column:1 / -1; margin:0; }
   .config-view .cfg-layout .cfg-section-title { font-size:1.3125rem; }
@@ -2344,9 +2365,18 @@
       <p class="cfg-start" id="cfgStart" hidden><b>Start here.</b> Type a job you want under Primary titles and press Enter. Check Where &amp; when, then click the magnifying glass to start.</p>
       <a class="scanner-story" translate="no" href="https://policani.net/pmo-portfolio-governance-leader.html?utm_source=job-boards-scanner#scanner" target="_blank" rel="noopener noreferrer"><span lang="en">How pay filters work&nbsp;↗</span><span lang="fr">Le filtre de salaire&nbsp;↗</span><span lang="es">El filtro salarial&nbsp;↗</span></a>
     </div>
-      <div class="cfg-profile-bar">
-        <label class="cfg-label" for="profileSelect">Active profile</label>
-        <select id="profileSelect" aria-describedby="profileNote"></select>
+      <div class="profile-tools">
+        <div class="cfg-profile-bar">
+          <label class="cfg-label" for="profileSelect">Active profile</label>
+          <select id="profileSelect" aria-describedby="profileNote"></select>
+        </div>
+        <div class="cfg-profile-actions">
+          <button type="button" class="secondary" id="uploadProfiles">Upload profiles…</button>
+          <input type="file" id="profileFile" accept=".json,application/json" hidden>
+          <button type="button" class="secondary" id="downloadProfiles">Download profiles</button>
+          <button type="button" class="secondary" id="clearProfiles" aria-haspopup="dialog">Clear profiles…</button>
+        </div>
+        <p id="profileToolStatus" role="status"></p>
       </div>
   </div>
   <div class="cfg-status" id="saveStatus" role="status"></div>
@@ -3084,6 +3114,18 @@
   </div>
 </section>
 
+<dialog id="clearProfileDialog" aria-labelledby="clearProfileTitle" aria-describedby="clearProfileHelp">
+  <h2 class="view-title" id="clearProfileTitle">Clear profiles</h2>
+  <p id="clearProfileHelp">Select the profiles to delete from this browser. Your Applied log and Hidden jobs stay here.</p>
+  <label><input type="checkbox" id="clearAllProfiles">Select all profiles</label>
+  <div id="clearProfileList"></div>
+  <p id="clearProfileNote" role="status"></p>
+  <p id="clearProfileError" role="alert" hidden></p>
+  <div class="cfg-profile-actions">
+    <button type="button" class="secondary" id="cancelClearProfiles" autofocus>Cancel</button>
+    <button type="button" id="confirmClearProfiles" disabled>Delete selected profiles</button>
+  </div>
+</dialog>
 <dialog id="industryDialog" aria-labelledby="industryTitle">
   <div class="industry-head">
     <h2 id="industryTitle" class="view-title">Industry</h2>
@@ -3144,12 +3186,27 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-30" translate="no">2026-12-30</time><span translate="no">.12</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-30" translate="no">2026-12-30</time><span translate="no">.13</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 <p class="mark-toast" id="markToast" hidden></p>
 
 <script>
 const UI_STRINGS = [
+  ["Upload profiles…", "Importer des profils…", "Subir perfiles…"],
+  ["Download profiles", "Télécharger les profils", "Descargar perfiles"],
+  ["Clear profiles…", "Effacer des profils…", "Borrar perfiles…"],
+  ["Clear profiles", "Effacer des profils", "Borrar perfiles"],
+  ["Select the profiles to delete from this browser. Your Applied log and Hidden jobs stay here.", "Sélectionnez les profils à supprimer de ce navigateur. Les candidatures et les offres masquées restent ici.", "Selecciona los perfiles que quieras borrar de este navegador. Se conservan las solicitudes y las ofertas ocultas."],
+  ["Select all profiles", "Sélectionner tous les profils", "Seleccionar todos los perfiles"],
+  ["Delete selected profiles", "Supprimer les profils sélectionnés", "Borrar los perfiles seleccionados"],
+  ["Delete all profiles", "Supprimer tous les profils", "Borrar todos los perfiles"],
+  ["A blank search will open after deletion.", "Une recherche vide s’ouvrira après la suppression.", "Se abrirá una búsqueda vacía después de borrar los perfiles."],
+  ["Profiles deleted. A blank search is ready.", "Profils supprimés. Une recherche vide est prête.", "Perfiles borrados. Ya puedes iniciar una búsqueda vacía."],
+  ["Selected profiles deleted.", "Profils sélectionnés supprimés.", "Perfiles seleccionados borrados."],
+  ["Profile download requested.", "Téléchargement des profils demandé.", "Descarga de perfiles solicitada."],
+  ["Choose a Job Boards Scanner profile or backup JSON file.", "Choisissez un fichier JSON de profil ou de sauvegarde de Job Boards Scanner.", "Elige un archivo JSON de perfiles o de respaldo de Job Boards Scanner."],
+  ["Profiles uploaded. The default profile is now active.", "Profils importés. Le profil par défaut est maintenant actif.", "Perfiles subidos. El perfil predeterminado está activo."],
+  ["The profiles in this file are already here.", "Les profils de ce fichier sont déjà présents.", "Los perfiles de este archivo ya están aquí."],
   ["Default", "Par défaut", "Predeterminado"],
   ["The active profile is your default. It opens the next time you use the scanner.", "Le profil actif est votre profil par défaut. Il s’ouvre à la prochaine utilisation du scanner.", "El perfil activo es tu perfil predeterminado. Se abrirá la próxima vez que uses el buscador."],
   ["Work areas", "Domaines d’activité", "Áreas de trabajo"],
@@ -12476,8 +12533,11 @@ function saveCriteria({ quiet = false } = {}) {
     if (settingsStorageProblem) throw new Error(settingsStorageProblem);
     if (activeProfileId) {
       const settings = profileSnapshot(data);
-      const entries = profileLibrary.entries.map(profile =>
-        profile.id === activeProfileId ? { ...profile, settings } : profile);
+      const entries = profileLibrary.entries.map(profile => {
+        if (profile.id !== activeProfileId) return profile;
+        const { emptyAfterClear, ...saved } = profile;
+        return { ...saved, settings };
+      });
       writeProfileLibrary({ ...profileLibrary, defaultId: activeProfileId, entries });
     } else {
       writeLegacyCriteria(data);
@@ -22785,6 +22845,10 @@ function openProfileName(mode) {
 function renderProfileControls() {
   const active = profileById(activeProfileId);
   const ready = Boolean(active) && !settingsStorageProblem;
+  $("clearProfiles").disabled = !ready;
+  $("downloadProfiles").disabled = !ready;
+  $("uploadProfiles").disabled = !ready;
+  $("profileToolStatus").textContent = "";
   if (!ready) profileNameMode = null;
   $("profileNameForm").hidden = !profileNameMode;
   $("profileActions").hidden = !ready || Boolean(profileNameMode);
@@ -22932,7 +22996,7 @@ function backupFileName() {
 }
 function backupData() {
   const current = { id: "current", name: PERSONAL_PROFILE_NAME || "My search", settings: profileSnapshot() };
-  const entries = activeProfileId ? profileLibrary.entries : [current];
+  const entries = activeProfileId ? profileLibrary.entries.map(({ emptyAfterClear, ...profile }) => profile) : [current];
   const selectedId = activeProfileId || current.id;
   return {
     kind: BACKUP_KIND,
@@ -22953,6 +23017,20 @@ function noteBackup(text) {
   const message = `Last backup: ${new Date().toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}, ${text}`;
   try { localStorage.setItem(BACKUP_KEY, message); } catch {}
   showLastBackup();
+}
+function downloadProfileFile(text, name) {
+  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  const link = Object.assign(document.createElement("a"), { href: url, download: name });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+function downloadProfiles() {
+  if (!flushPendingSave()) return;
+  const { done, ...profiles } = backupData();
+  downloadProfileFile(JSON.stringify(profiles, null, 2), backupFileName().replace("-backup-", "-profiles-"));
+  $("profileToolStatus").textContent = "Profile download requested.";
 }
 async function saveBackupFile() {
   if (!flushPendingSave()) {
@@ -22987,19 +23065,33 @@ async function saveBackupFile() {
     }
     return;
   }
-  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
-  const link = Object.assign(document.createElement("a"), { href: url, download: name });
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  downloadProfileFile(text, name);
   backupStatus(`Download requested for ${name}. Check your browser’s Downloads list for the file and its location.`);
+}
+function profileEntries(entries) {
+  return entries.filter(p => p && typeof p.name === "string" && p.name.trim() &&
+    p.settings && typeof p.settings === "object" && !Array.isArray(p.settings));
+}
+function readProfileUpload(text) {
+  const data = readSettingsObject(text);
+  if (data.kind && data.kind !== BACKUP_KIND) throw new Error("not a scanner profile");
+  const entries = Array.isArray(data.entries) ? data.entries : [data];
+  if (!entries.length || profileEntries(entries).length !== entries.length) throw new Error("invalid profiles");
+  for (const { settings } of entries) {
+    for (const key of CRITERIA_FIELDS) {
+      const value = settings[key];
+      if (value == null || ["string", "number", "boolean"].includes(typeof value)) continue;
+      if (!Array.isArray(value) || value.some(item => typeof item !== "string")) throw new Error("invalid setting");
+    }
+    if (settings.industries != null && !Array.isArray(settings.industries)) throw new Error("invalid industries");
+    if (settings.sourceChanges != null && (typeof settings.sourceChanges !== "object" || Array.isArray(settings.sourceChanges))) throw new Error("invalid sources");
+  }
+  return { entries, activeProfileId: data.activeProfileId, defaultId: data.defaultId };
 }
 function readBackup(text) {
   const data = JSON.parse(text);
   if (!data || data.kind !== BACKUP_KIND || !Array.isArray(data.entries)) throw new Error("not a backup");
-  const entries = data.entries.filter(p => p && typeof p.name === "string" && p.name.trim() &&
-    p.settings && typeof p.settings === "object" && !Array.isArray(p.settings));
+  const entries = profileEntries(data.entries);
   // Backups from before Applied and Hidden (2026-12-11) hold Done marks, which restore as Applied.
   const obj = v => v && typeof v === "object" && !Array.isArray(v) ? v : {};
   const done = obj(data.done);
@@ -23058,8 +23150,10 @@ async function importBackupFile(name, getFile) {
   }
   if (await canLoadProfile(true)) importBackup(backup);
 }
-function importBackup(backup) {
-  const existing = activeProfileId ? profileLibrary.entries : [];
+function importBackup(backup, profilesOnly = false) {
+  const say = profilesOnly ? message => { $("profileToolStatus").textContent = message; } : backupStatus;
+  const replaceBlank = backup.entries.length && profileLibrary.entries.length === 1 && profileLibrary.entries[0].emptyAfterClear;
+  const existing = activeProfileId && !replaceBlank ? profileLibrary.entries : [];
   const taken = new Set(existing.map(p => p.name.toLowerCase()));
   const uniqueName = base => {
     let name = base.trim().slice(0, 80);
@@ -23095,7 +23189,7 @@ function importBackup(backup) {
   const keepsEarlier = !activeProfileId && added.length > 0;
   try {
     if (activeProfileId) {
-      if (openId) writeProfileLibrary({ defaultId: openId, entries: [...profileLibrary.entries, ...added] });
+      if (openId) writeProfileLibrary({ defaultId: openId, entries: [...existing, ...added] });
     } else if (added.length) {
       // Settings not yet saved as a profile are kept as one.
       assertLegacyCriteriaCurrent();
@@ -23104,7 +23198,13 @@ function importBackup(backup) {
       legacyNeedsProfile = false;
     }
   } catch (e) {
-    backupStatus("The backup could not be restored. " + (e?.message || e));
+    say("The backup could not be restored. " + (e?.message || e));
+    return;
+  }
+  if (profilesOnly) {
+    const opened = openId && profileById(openId);
+    if (opened) loadProfile(opened, "");
+    say(added.length ? "Profiles uploaded. The default profile is now active." : "The profiles in this file are already here.");
     return;
   }
   // Restoring only adds: a job already marked here keeps its mark, though an Applied mark without
@@ -23150,8 +23250,95 @@ function importBackup(backup) {
   if (keepsEarlier) said.push("Your earlier settings are saved as “Settings before restore”.");
   backupStatus(said.join("\n"));
 }
+async function uploadProfiles(file) {
+  let profiles;
+  try {
+    profiles = readProfileUpload(await file.text());
+  } catch {
+    $("profileToolStatus").textContent = "Choose a Job Boards Scanner profile or backup JSON file.";
+    return;
+  }
+  if (await canLoadProfile()) importBackup(profiles, true);
+  else $("profileToolStatus").textContent = $("profileStatus").textContent;
+}
+function clearProfileSelection() {
+  const checks = [...$("clearProfileList").querySelectorAll("input")];
+  const count = checks.filter(input => input.checked).length;
+  const all = count === checks.length;
+  $("clearAllProfiles").checked = all;
+  $("clearAllProfiles").indeterminate = count > 0 && !all;
+  $("confirmClearProfiles").disabled = !count;
+  $("confirmClearProfiles").textContent = all ? "Delete all profiles" : "Delete selected profiles";
+  $("clearProfileNote").textContent = all ? "A blank search will open after deletion." : "";
+}
+function openClearProfiles() {
+  const list = $("clearProfileList");
+  list.replaceChildren();
+  for (const profile of profileLibrary.entries) {
+    const label = document.createElement("label");
+    const input = Object.assign(document.createElement("input"), { type: "checkbox", value: profile.id });
+    const name = document.createElement("span");
+    name.translate = "no";
+    name.textContent = profile.name + (profile.id === activeProfileId ? " (" + uiText("Default") + ")" : "");
+    label.append(input, name);
+    list.append(label);
+  }
+  $("clearProfileError").hidden = true;
+  clearProfileSelection();
+  $("clearProfileDialog").showModal();
+}
+// One storage write replaces the entire library. Keep the active search when
+// possible and leave a usable empty profile when the last one is deleted.
+function removeProfiles(ids) {
+  const entries = profileLibrary.entries.filter(profile => !ids.has(profile.id));
+  if (entries.length === profileLibrary.entries.length) return;
+  const blank = !entries.length;
+  if (blank) {
+    const settings = profileSnapshot({ ...BLANK_PROFILE_SETTINGS, sourceList: DEFAULTS.sourceList });
+    entries.push({ id: newProfileId(), name: "My search", settings, emptyAfterClear: true });
+  }
+  const home = entries.find(profile => profile.id === activeProfileId) || entries[0];
+  writeProfileLibrary({ defaultId: home.id, entries });
+  if (home.id !== activeProfileId) loadProfile(home, "");
+  else renderProfileControls();
+  if (!hasRoleTitles() && continuousSearch) stopScout();
+  $("profileToolStatus").textContent = blank ? "Profiles deleted. A blank search is ready." : "Selected profiles deleted.";
+}
+async function confirmClearProfiles() {
+  const dialog = $("clearProfileDialog");
+  const ids = new Set([...$("clearProfileList").querySelectorAll("input:checked")].map(input => input.value));
+  if (!ids.size) return;
+  const button = $("confirmClearProfiles");
+  button.disabled = true;
+  try {
+    if (!await canLoadProfile()) throw new Error($("profileStatus").textContent);
+    if (!dialog.open) return;
+    removeProfiles(ids);
+    dialog.close();
+  } catch (error) {
+    $("clearProfileError").textContent = error.message;
+    $("clearProfileError").hidden = false;
+  } finally {
+    button.disabled = false;
+  }
+}
 function initProfileControls() {
   ensureDefaultProfile();
+  $("uploadProfiles").addEventListener("click", () => $("profileFile").click());
+  $("profileFile").addEventListener("change", e => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (file) uploadProfiles(file);
+  });
+  $("downloadProfiles").addEventListener("click", downloadProfiles);
+  $("clearProfiles").addEventListener("click", openClearProfiles);
+  $("clearProfileList").addEventListener("change", clearProfileSelection);
+  $("clearAllProfiles").addEventListener("change", e => {
+    for (const input of $("clearProfileList").querySelectorAll("input")) input.checked = e.target.checked;
+    clearProfileSelection();
+  });
+  $("cancelClearProfiles").addEventListener("click", () => $("clearProfileDialog").close());
+  $("confirmClearProfiles").addEventListener("click", confirmClearProfiles);
   $("backupSave").addEventListener("click", saveBackupFile);
   $("backupRestore").addEventListener("click", openBackupFile);
   $("backupFile").addEventListener("change", async e => {
@@ -23202,7 +23389,7 @@ function initProfileControls() {
         // A renamed example becomes one of your profiles; the example itself starts fresh next time.
         const entries = profileLibrary.entries.map(profile => {
           if (profile.id !== active.id) return profile;
-          const { template, ...rest } = profile;
+          const { template, emptyAfterClear, ...rest } = profile;
           return { ...rest, name };
         });
         writeProfileLibrary({ ...profileLibrary, entries });
