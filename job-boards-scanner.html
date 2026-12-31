@@ -2399,8 +2399,26 @@
     </div>
     <p id="resumeStatus" role="status"></p>
     <div id="resumeReview" hidden>
-      <h3 id="resumeQuestion" tabindex="-1">Which work would you like to explore?</h3>
+      <h3 id="resumeQuestion" tabindex="-1">Your search</h3>
+      <p id="resumeOverview" translate="no"></p>
+      <p class="resume-note">Save and scan starts Continuous Scan. You can adjust your search at any time.</p>
+      <div class="resume-actions resume-row">
+        <button type="button" id="resumeScan" disabled>Save and scan</button>
+        <button type="button" class="secondary" id="resumeSave" disabled>Save search profile</button>
+        <button type="button" class="secondary" id="resumeCancel">Cancel</button>
+      </div>
+      <div id="resumeUncertain" hidden>
+        <p>Do any of these belong in your search?</p>
+        <div id="resumeUncertainFields" class="resume-fields"></div>
+      </div>
+      <details id="resumeAdjust" class="resume-family">
+      <summary>Adjust roles and keywords</summary>
       <p>Check the roles you want. Open a role to change its titles or work phrases.</p>
+      <details id="resumeSkills" class="resume-family" hidden>
+        <summary>Skills and tools from your resume <span id="resumeSkillCount"></span></summary>
+        <p>Choose the skills and tools you want to use across roles. They add points to matching jobs.</p>
+        <div id="resumeSkillFields" class="resume-fields"></div>
+      </details>
       <div id="resumeRoles"></div>
       <button type="button" class="secondary" id="resumeAdd">Add a role</button>
       <div id="resumePicker" hidden>
@@ -2415,9 +2433,8 @@
       <div id="resumePreview" aria-live="polite"></div>
       <div class="resume-actions resume-row">
         <label for="resumeName">Profile name<input type="text" id="resumeName" maxlength="80" translate="no"></label>
-        <button type="button" id="resumeSave">Save search profile</button>
-        <button type="button" class="secondary" id="resumeCancel">Cancel</button>
       </div>
+      </details>
     </div>
     <button type="button" class="cfg-link-btn" id="resumeManual">Enter titles manually</button>
   </section>
@@ -3186,12 +3203,18 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-31" translate="no">2026-12-31</time><span translate="no">.1</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-31" translate="no">2026-12-31</time><span translate="no">.2</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 <p class="mark-toast" id="markToast" hidden></p>
 
 <script>
 const UI_STRINGS = [
+  ["Skills and tools from your resume", "Compétences et outils de votre CV", "Habilidades y herramientas de tu currículum"],
+  ["Two duties from the same role can match a different job title.", "Deux tâches du même poste peuvent correspondre à un autre intitulé.", "Dos tareas del mismo puesto pueden coincidir con un título diferente."],
+  ["Skills add points for matching work. Tools earn bonus points.", "Les compétences rapportent des points pour les tâches correspondantes. Les outils rapportent des points bonus.", "Las habilidades suman puntos por tareas coincidentes. Las herramientas dan puntos extra."],
+  ["Choose the skills and tools you want to use across roles. They add points to matching jobs.", "Choisissez les compétences et les outils à utiliser pour tous les postes. Ils ajoutent des points aux offres correspondantes.", "Elige las habilidades y herramientas que quieras usar en todos los puestos. Suman puntos a las ofertas que coinciden."],
+  ["Skills", "Compétences", "Habilidades"],
+  ["Choose a job title to use these skills in a search.", "Choisissez un intitulé pour utiliser ces compétences dans une recherche.", "Elige un puesto para usar estas habilidades en una búsqueda."],
   ["Checking earlier openings…", "Vérification des offres précédentes…", "Revisando ofertas anteriores…"],
   ["Upload profiles…", "Importer des profils…", "Subir perfiles…"],
   ["Download profiles", "Télécharger les profils", "Descargar perfiles"],
@@ -3234,6 +3257,15 @@ const UI_STRINGS = [
   ["Use this title", "Utiliser cet intitulé", "Usar este puesto"],
   ["Profile name", "Nom du profil", "Nombre del perfil"],
   ["Save search profile", "Enregistrer le profil de recherche", "Guardar perfil de búsqueda"],
+  ["Your search", "Votre recherche", "Tu búsqueda"],
+  ["Save and scan", "Enregistrer et rechercher", "Guardar y buscar"],
+  ["Save and scan starts Continuous Scan. You can adjust your search at any time.", "Enregistrer et rechercher lance la recherche continue. Vous pouvez ajuster votre recherche à tout moment.", "Guardar y buscar inicia la búsqueda continua. Puedes ajustar tu búsqueda en cualquier momento."],
+  ["Choose a job title to start your search.", "Choisissez un intitulé de poste pour lancer la recherche.", "Elige un puesto para iniciar tu búsqueda."],
+  ["Adjust roles and keywords", "Ajuster les postes et les mots-clés", "Ajustar puestos y palabras clave"],
+  ["Do any of these belong in your search?", "Souhaitez-vous inclure certains de ces termes ?", "¿Quieres incluir alguno de estos términos?"],
+  ["Leave out", "Ignorer", "Omitir"],
+  ["Skill or duty", "Compétence ou mission", "Habilidad o tarea"],
+  ["Software or tool", "Logiciel ou outil", "Programa o herramienta"],
   ["Work phrases", "Expressions liées au travail", "Frases de trabajo"],
   ["Edit titles and work phrases", "Modifier les intitulés et les expressions", "Editar puestos y frases"],
   ["New role", "Nouveau poste", "Nuevo puesto"],
@@ -24039,6 +24071,27 @@ const resumeDuties = [
   ["change orders", /change orders?/i],
   ["portfolio governance", /portfolio governance|portfolio operating model/i],
   ["portfolio management", /portfolio management|managed (?:a |the )?portfolio/i],
+  ["investment scoring", /investment scoring|scor(?:ed|ing) investments/i],
+  ["benefits realization", /benefits? reali[sz]ation/i],
+  ["dependency management", /dependency management|managed dependencies/i],
+  ["AI literacy", /\bAI literacy\b/i],
+  ["AI adoption", /\bAI adoption\b/i],
+  ["AI governance", /\bAI governance\b/i],
+  ["AI value realization", /\bAI value reali[sz]ation\b/i],
+  ["prompt design", /prompt (?:and instruction )?design|prompt engineering/i],
+  ["context engineering", /context engineering/i],
+  ["agent orchestration", /agent orchestration/i],
+  ["human review", /human(?:.in.the.loop)? review/i],
+  ["field readiness", /field readiness/i],
+  ["technical delivery", /technical delivery/i],
+  ["technical adoption", /technical adoption/i],
+  ["executive reporting", /executive reporting/i],
+  ["customer experience", /customer experience/i],
+  ["conflict resolution", /conflict resolution|resolved conflicts/i],
+  ["time management", /time management/i],
+  ["team leadership", /team leadership|led (?:a |the )?team/i],
+  ["problem solving", /problem.solving|solved problems/i],
+  ["data entry", /data entry/i],
   ["program management", /program management|managed (?:a |the )?program/i],
   ["software planning", /software planning|planned software/i],
   ["software delivery", /software delivery|delivered software/i],
@@ -24096,6 +24149,9 @@ function resumeUnique(values) {
     return true;
   });
 }
+function resumeTermKey(term) {
+  return SYMBOL_TERM.test(term) ? term.toLowerCase() : termNorm(term);
+}
 // A date marks an employment record. Only the portion with an occupation can
 // become a search title. A date beside a company or city is not title evidence.
 const resumeMetadata = /\b(?:inc\.?|llc|ltd|corp|company|university|college|school|hospital|department of|via|coursework|degree|diploma)\b/i;
@@ -24150,6 +24206,22 @@ const resumeStopWords = new Set(`
   were what when where whether which while who whole will with within
   work worked would your
 `.trim().split(/\s+/));
+// Only concrete work performed inside an experience entry can unlock
+// description scoring. A discipline, skill, or product alone cannot.
+const resumeFunctionTerms = new Set([
+  "cash handling", "inventory management", "stocking shelves", "food preparation", "coffee preparation",
+  "order fulfillment", "appointment scheduling", "patient care", "lesson planning", "release planning",
+  "software deployment", "user acceptance testing", "subcontractor coordination", "site inspections",
+  "change orders", "portfolio governance", "portfolio management", "investment scoring", "benefits realization",
+  "dependency management", "prompt design", "agent orchestration", "executive reporting", "data entry",
+  "software planning", "product development", "capacity planning", "resource planning", "project scheduling",
+  "risk management", "change management", "business cases", "investment prioritization", "stakeholder engagement",
+  "process improvement", "process documentation", "workflow automation", "financial planning", "partner enablement",
+  "partner management", "technical training", "data analysis", "business requirements", "technical recruiting",
+  "document formatting", "copy editing", "candidate screening", "curriculum development", "safety inspections",
+  "preventive maintenance", "patient assessment", "medication administration", "order picking",
+  "accounts payable", "accounts receivable", "bank reconciliation"
+]);
 function resumePhrases(duties, focus = "") {
   const hits = new Map();
   const add = (phrase, points) => {
@@ -24159,28 +24231,41 @@ function resumePhrases(duties, focus = "") {
     term.value += points;
     hits.set(key, term);
   };
-  // Named duties capture common paraphrases. The fallback extracts short
-  // noun phrases from unfamiliar trades and industries, never sentence tails.
-  const all = [focus, ...duties];
+  // A short work area explicitly attached to a title carries more evidence
+  // than two neighboring words in a sentence.
+  const terminal = focus.match(/(?:\band|&)\s+(deployment|commissioning|welding|fabrication|procurement|reconciliation|auditing|dispatch|installation|estimating)$/i);
+  const all = [terminal ? "" : focus, ...duties];
+  if (terminal) add(terminal[1], 8);
+  const functions = new Set();
   for (let index = 0; index < all.length; index++) {
     const line = all[index];
     if (!line || /@|https?:|www\.|\d{3}[-. ]\d{3}/i.test(line)) continue;
     const weight = index === 0 ? 5 : 1;
     for (const [phrase, pattern] of resumeDuties) {
-      if (pattern.test(line)) add(phrase, weight + 3);
+      if (!pattern.test(line)) continue;
+      add(phrase, weight + 3);
+      if (index > 0 && resumeFunctionTerms.has(phrase)) functions.add(phrase);
     }
-    const words = line.replace(/[-–—]/g, " ").match(/[\p{L}]+(?:['’][\p{L}]+)?|[^\s]/gu) || [];
-    for (let i = 1; i < words.length; i++) {
-      if (!resumeWorkNoun.test(words[i])) continue;
-      const prev = words[i - 1];
-      if (!/^[\p{L}]{2,}$/u.test(prev) || resumeStopWords.has(prev.toLowerCase()) || resumeAction.test(prev)) continue;
-      if (words[i + 1] === "'" || words[i + 1] === "’") continue;
-      if (/^(?:microsoft|google|amazon|apple|facebook|adobe|salesforce|azure|office|windows|system|division|department|company|corporate)$/i.test(prev) && index === 0) continue;
-      add((prev + " " + words[i]).toLowerCase(), weight);
+    if (index === 0 && /^[\p{L}]+ [\p{L}]+$/u.test(line)) {
+      const [first, last] = line.toLowerCase().split(" ");
+      if (resumeWorkNoun.test(last) && !resumeStopWords.has(first) && !resumeAction.test(first)) add(line.toLowerCase(), weight);
     }
   }
-  return [...hits.values()].sort((a, b) => b.value - a.value).slice(0, 8).map(term => term.phrase);
+  const ranked = [...hits.values()].sort((a, b) => b.value - a.value);
+  const phrases = ranked.slice(0, 8).map(term => term.phrase);
+  return { phrases, functions: phrases.filter(phrase => functions.has(phrase)) };
 }
+
+// Only interchangeable titles may qualify a posting automatically.
+const resumeEquivalentTitles = [
+  ["Cashier", "Checkout Clerk", "Checkout Operator"], ["Server", "Waiter", "Waitress"],
+  ["Automotive Technician", "Auto Mechanic", "Automotive Mechanic"],
+  ["Registered Nurse", "RN"], ["Certified Nursing Assistant", "CNA"],
+  ["Teaching Assistant", "Teacher Assistant"], ["Warehouse Associate", "Warehouse Worker"],
+  ["Stock Clerk", "Stocker"]
+];
+const resumeLimitedExperience = /\b(?:familiarity|familiar with|basic|introductory|end.user|exposure|beginner|working knowledge|learning|limited|training only|currently studying)\b/i;
+const resumeNegatedExperience = /\b(?:no (?:prior |direct |hands.on )?(?:experience|knowledge|training|exposure)|never (?:used|performed|worked)|not (?:trained|experienced|certified|proficient)|without (?:experience|training))\b/i;
 
 function resumeRelated(title) {
   const base = titleNorm(title).replace(/^(?:senior|junior|lead|entry level)\s+/, "");
@@ -24205,8 +24290,9 @@ function resumeTitlePair(value) {
 }
 function resumeRole(raw, duties) {
   const { title, focus } = resumeTitleParts(raw);
+  duties = duties.filter(line => !resumeLimitedExperience.test(line) && !resumeNegatedExperience.test(line));
   const evidence = [focus, ...duties].join("\n");
-  const phrases = resumePhrases(duties, focus);
+  const { phrases, functions } = resumePhrases(duties, focus);
   const primary = resumeTitlePair(title);
   const rank = title.match(/^(?:senior|sr\.?|junior|jr\.?|principal|lead|executive|chief|interim|acting)\b/i)?.[0];
   const seniority = rank && titleNorm(rank) !== titleNorm(primary.split(" ")[0]) ? [rank.replace(/^sr\.?$/i, "Senior").replace(/^jr\.?$/i, "Junior")] : [];
@@ -24225,15 +24311,21 @@ function resumeRole(raw, duties) {
     related.unshift("Portfolio Manager", "PMO Lead");
   }
   if (/^founder and director\b/i.test(title)) related.unshift("Business Owner", "Managing Director");
-  const tools = hasAnyWord(evidence, resumeTools).slice(0, 8);
+  const tools = resumeToolHits(evidence).slice(0, 8);
+  const equivalents = resumeEquivalentTitles.find(group => group.some(term => titleNorm(term) === titleNorm(title))) || [];
   return {
-    title: primary, focus: focus || specialty, specialty, seniority, phrases, tools,
-    related: resumeUnique(related.map(resumeTitlePair)).filter(t => titleNorm(t) !== titleNorm(primary)).slice(0, 5)
+    title: primary, focus: focus || specialty, specialty, seniority, phrases, functions, tools,
+    related: equivalents.filter(term => titleNorm(term) !== titleNorm(primary) && titleNorm(term) !== titleNorm(title)),
+    optionalRelated: resumeUnique(related.map(resumeTitlePair)).filter(t => titleNorm(t) !== titleNorm(primary)).slice(0, 5)
   };
 }
 
 function parseResume(text) {
+  return readResumeExperience(text).roles;
+}
+function readResumeExperience(text) {
   const roles = [];
+  const skills = [], summary = [];
   let current = null, section = "unknown";
   const rows = text.slice(0, resumeLimit).replace(/<!--[\s\S]*?-->/g, "").replace(/\r\n?/g, "\n")
     .split("\n").map(raw => {
@@ -24253,9 +24345,36 @@ function parseResume(text) {
       current = null;
       continue;
     }
+    const toolHeading = heading.match(/^(?:(?:software|technical|digital) )?(?:tools|software|platforms)(?:\s*:\s*(.*))?$/i);
+    if (toolHeading) {
+      section = "tools";
+      current = null;
+      if (toolHeading[1]) skills.push("Tools: " + toolHeading[1]);
+      continue;
+    }
+    const skillHeading = heading.match(/^(?:(?:key|core|technical|professional|soft|hard|relevant|additional|specialized|computer|language|job|transferable|software|clinical|digital|area[s]? of) )?(?:skills|competencies|expertise|tools|technologies|proficiencies|compétences|habilidades)(?:\s*(?:&|and|\/)\s*(?:skills|tools|technologies|software|expertise|abilities))?(?:\s*:\s*(.*))?$/i);
+    if (skillHeading) {
+      section = "skills";
+      current = null;
+      if (skillHeading[1]) skills.push(skillHeading[1]);
+      continue;
+    }
+    if (/^(?:(?:professional|career|executive|personal) )?(?:summary|profile|qualifications|summary of qualifications|highlights|about me)$/i.test(heading)) {
+      section = "summary";
+      current = null;
+      continue;
+    }
     if (isOther(heading)) {
       section = "other";
       current = null;
+      continue;
+    }
+    if (section === "tools") {
+      skills.push("Tools: " + line);
+      continue;
+    }
+    if (section === "skills" || section === "summary") {
+      (section === "skills" ? skills : summary).push(line);
       continue;
     }
     if (section === "other" || (section === "unknown" && hasWorkHeading)) continue;
@@ -24286,12 +24405,12 @@ function parseResume(text) {
     const earlier = distinct.get(key);
     if (!earlier) distinct.set(key, role);
     else {
-      for (const field of ["related", "phrases", "tools", "seniority"]) {
+      for (const field of ["related", "optionalRelated", "phrases", "functions", "tools", "seniority"]) {
         earlier[field] = resumeUnique([...earlier[field], ...role[field]]).slice(0, 12);
       }
     }
   }
-  return [...distinct.values()];
+  return { roles: [...distinct.values()], skills, summary };
 }
 
 let activeResumeRoles = [];
@@ -24301,19 +24420,21 @@ function validResumeRoles(value) {
   return value.slice(0, 60).filter(role => role && typeof role.title === "string" && role.title.trim() && role.title.length <= 100)
     .map(role => ({
       title: role.title, related: terms(role.related), phrases: terms(role.phrases), tools: terms(role.tools),
+      functions: terms(role.functions ?? role.phrases),
       seniority: terms(role.seniority), specialty: resumeSpecialties.find(s => s.name === role.specialty)?.name || ""
     }));
 }
-function resumeSettings(roles) {
+function resumeSettings(roles, shared = {}) {
   const phrases = resumeUnique(roles.flatMap(role => role.phrases));
+  const functions = resumeUnique(roles.flatMap(role => role.functions ?? role.phrases));
   const titleStrong = resumeUnique(roles.map(role => role.title));
   const primary = new Set(titleStrong.map(titleNorm));
   const titleModerate = resumeUnique(roles.flatMap(role => role.related)).filter(t => !primary.has(titleNorm(t)));
   return {
-    resumeRoles: roles, titleStrong, titleModerate, bodyEvidence: phrases, functionPhrases: phrases,
+    resumeRoles: roles, titleStrong, titleModerate, bodyEvidence: resumeUnique([...phrases, ...(shared.phrases || [])]), functionPhrases: functions,
     seniorityTerms: resumeUnique(roles.flatMap(role => role.seniority || [])),
-    toolTerms: resumeUnique(roles.flatMap(role => role.tools || [])),
-    descriptionScoring: roles.some(role => role.phrases.length >= 2)
+    toolTerms: resumeUnique([...roles.flatMap(role => role.tools || []), ...(shared.tools || [])]),
+    descriptionScoring: false
   };
 }
 // The editable chip lists are authoritative. Removed entries cannot keep scoring.
@@ -24323,7 +24444,7 @@ function resumeGroups(criteria, roles) {
   const groups = roles.map(role => ({
     titleStrong: [role.title], titleModerate: role.related,
     seniorityTerms: role.seniority || [], specialty: role.specialty,
-    bodyEvidence: role.phrases, functionPhrases: role.phrases, toolTerms: role.tools || []
+    bodyEvidence: role.phrases, functionPhrases: role.functions ?? role.phrases, toolTerms: role.tools || []
   }));
   const extras = {};
   for (const field of fields) {
@@ -24403,14 +24524,23 @@ function clearResumeDraft() {
   $("resumeText").value = "";
   $("resumeTextBox").hidden = true;
   $("resumeReview").hidden = true;
+  $("resumeAdjust").open = false;
+  $("resumeOverview").textContent = "";
+  $("resumeAdd").hidden = false;
   $("resumePicker").hidden = true;
   $("resumeRoleQuery").value = "";
   $("resumeChoices").replaceChildren();
   $("resumeRoles").replaceChildren();
+  $("resumeSkills").hidden = true;
+  $("resumeSkills").open = false;
+  $("resumeUncertain").hidden = true;
+  $("resumeUncertainFields").replaceChildren();
+  $("resumeSkillFields").replaceChildren();
+  $("resumeSkillCount").textContent = "";
   $("resumePreview").replaceChildren();
   $("resumeStatus").textContent = "";
   $("resumeName").value = "";
-  $("resumeSave").disabled = false;
+  $("resumeScan").disabled = $("resumeSave").disabled = true;
 }
 function resumeField(label, field, value, max) {
   const input = Object.assign(document.createElement("input"), { type: "text", value, maxLength: max, translate: "no" });
@@ -24439,7 +24569,13 @@ const resumeExtraTools = {
   "Bookkeeper": ["QuickBooks", "Excel", "Xero"],
   "Graphic Designer": ["Photoshop", "Illustrator", "InDesign"]
 };
-const resumeTools = resumeUnique([...Object.values(TEMPLATE_TOOLS).flat(), ...Object.values(resumeExtraTools).flat()]);
+const resumeTools = resumeUnique([
+  ...Object.values(TEMPLATE_TOOLS).flat(), ...Object.values(resumeExtraTools).flat(),
+  "SharePoint", "ServiceNow", "Microsoft Teams", "Microsoft Word", "PowerPoint", "Outlook", "Microsoft Dynamics",
+  "ChatGPT", "OpenAI Codex", "Codex", "Claude", "Google Sheets", "Google Docs", "Google Workspace", "Siebel CRM",
+  "QuickBooks", "Workday", "Canva", "Figma", "SolidWorks", "Revit", "ArcGIS", "MATLAB", "RStudio",
+  "WordPress", "Adobe Acrobat", "Epic", "Cerner", "SPSS", "SAS", "C++", "C#", ".NET"
+]);
 const resumeSuggestions = [
   ["Cashier", "cash handling", "point of sale", "customer service", "making change"],
   ["Barista", "coffee preparation", "espresso drinks", "customer service", "point of sale"],
@@ -24474,17 +24610,25 @@ function resumeKnownTerms(title) {
 function openResumePicker() {
   for (const details of $("resumeRoles").querySelectorAll("details")) details.open = false;
   $("resumeReview").hidden = false;
+  $("resumeAdjust").open = true;
   $("resumePicker").hidden = false;
   $("resumeAdd").hidden = true;
   $("resumeRoleQuery").value = "";
   renderResumeChoices();
   $("resumeRoleQuery").focus();
 }
+function resumeSuggestedTitles(phrases) {
+  const terms = new Set(phrases.map(resumeTermKey));
+  return resumeSuggestions.map(([title, ...duties]) => ({
+    title, hits: duties.filter(term => terms.has(resumeTermKey(term))).length
+  })).filter(choice => choice.hits >= 2).sort((a, b) => b.hits - a.hits).map(choice => choice.title);
+}
 function renderResumeChoices() {
   const query = titleNorm($("resumeRoleQuery").value);
   const options = $("resumeChoices");
   options.replaceChildren();
   const names = resumeUnique([
+    ...resumeSuggestedTitles(selectedResumeSkills().phrases),
     ...resumeSuggestions.map(row => row[0]), ...resumeAliases.flat(),
     ...PROFILE_TEMPLATES.flatMap(t => [...t.settings.titleStrong, ...t.settings.titleModerate])
   ]);
@@ -24500,9 +24644,10 @@ function renderResumeChoices() {
 function chooseResumeTitle(value, suggested = false) {
   const title = value.trim();
   if (!title || $("resumeRoles").querySelectorAll("fieldset").length >= 60) return;
-  const { related, phrases } = resumeKnownTerms(title);
-  const role = suggested ? resumeRole(title, []) : { title, related: resumeUnique(related.map(resumeTitlePair)) };
-  role.phrases = phrases.slice(0, 3);
+  const role = suggested ? resumeRole(title, []) : { title, related: [] };
+  const fromSkills = !$("resumeSkills").hidden || !$("resumeUncertain").hidden;
+  role.phrases = [];
+  role.functions = [];
   role.tools = [];
   $("resumePicker").hidden = true;
   $("resumeAdd").hidden = false;
@@ -24512,8 +24657,14 @@ function chooseResumeTitle(value, suggested = false) {
     $("resumeName").value = availableProfileName(uiText("My experience"));
   }
   const row = addResumeRole(role);
-  row.querySelector("details").open = true;
-  row.querySelector("summary").focus();
+  updateResumeOverview();
+  if (fromSkills) {
+    $("resumeAdjust").open = false;
+    $("resumeScan").focus();
+  } else {
+    row.querySelector("details").open = true;
+    row.querySelector("summary").focus();
+  }
   previewResume();
 }
 function resumeOptions(input, known) {
@@ -24527,15 +24678,16 @@ function resumeOptions(input, known) {
     const button = Object.assign(document.createElement("button"), { type: "button", className: "secondary", textContent: value, translate: "no" });
     button.addEventListener("click", () => {
       const terms = list();
-      const present = terms.some(term => termNorm(term) === termNorm(value));
-      input.value = (present ? terms.filter(term => termNorm(term) !== termNorm(value)) : [...terms, value]).join(", ");
+      const key = resumeTermKey(value);
+      const present = terms.some(term => resumeTermKey(term) === key);
+      input.value = (present ? terms.filter(term => resumeTermKey(term) !== key) : [...terms, value]).join(", ");
       input.dispatchEvent(new Event("input", { bubbles: true }));
     });
     options.append(button);
   }
   input.oninput = () => {
-    const chosen = new Set(list().map(termNorm));
-    for (const button of options.children) button.setAttribute("aria-pressed", String(chosen.has(termNorm(button.textContent))));
+    const chosen = new Set(list().map(resumeTermKey));
+    for (const button of options.children) button.setAttribute("aria-pressed", String(chosen.has(resumeTermKey(button.textContent))));
   };
   input.onchange = () => resumeOptions(input, known);
   input.oninput();
@@ -24561,9 +24713,15 @@ function addResumeRole(role, container = $("resumeRoles")) {
   fields.className = "resume-fields";
   fields.append(resumeField("Job title", "title", role.title, 100),
     resumeField("Related titles", "related", role.related.join(", "), 1200),
-    resumeField("Work phrases", "phrases", role.phrases.join(", "), 1200),
+    resumeField("Body evidence", "phrases", role.phrases.join(", "), 1200),
+    resumeField("Function phrases", "functions", (role.functions || []).join(", "), 1200),
     resumeField("Tools you use", "tools", role.tools.join(", "), 1200));
   if (role.seniority?.length) fields.append(resumeField("Seniority words", "seniority", role.seniority.join(", "), 1200));
+  const functionField = fields.querySelector('[data-field="functions"]').closest("div");
+  const functionHelp = document.createElement("p");
+  functionHelp.className = "resume-note";
+  functionHelp.textContent = uiText("Two duties from the same role can match a different job title.");
+  functionField.querySelector("b").after(functionHelp);
   const summary = document.createElement("p");
   summary.className = "resume-summary resume-note";
   summary.translate = "no";
@@ -24578,14 +24736,16 @@ function addResumeRole(role, container = $("resumeRoles")) {
   row.dataset.originalTitle = role.title;
   const update = () => {
     name.textContent = title.value.trim() || uiText("New role");
-    summary.textContent = [...fields.querySelectorAll("input")].slice(1).map(input => input.value.trim()).filter(Boolean).join(" · ");
+    summary.textContent = [...fields.querySelectorAll("input")].slice(1).filter(input => input.dataset.field !== "functions").map(input => input.value.trim()).filter(Boolean).join(" · ");
   };
   const suggestions = () => {
     const known = resumeKnownTerms(role.specialty && title.value === role.title ? role.specialty + " " + title.value : title.value);
+    resumeOptions(fields.querySelector('[data-field="functions"]'), role.phrases.filter(term => resumeFunctionTerms.has(term)));
     if (role.seniority?.length) resumeOptions(fields.querySelector('[data-field="seniority"]'), role.seniority);
     for (const field of ["related", "phrases", "tools"]) {
       const input = fields.querySelector('[data-field="' + field + '"]');
       const options = field === "related" ? known[field].map(resumeTitlePair) : known[field];
+      if (field === "related" && title.value === role.title) options.push(...(role.optionalRelated || []));
       if (field === "related" && row.dataset.suggestions && title.value === role.title) {
         options.push(...JSON.parse(row.dataset.suggestions));
       }
@@ -24655,7 +24815,7 @@ function readResumeRole(row) {
   const list = key => resumeUnique(value(key).split(/[,;]/).map(s => s.trim()).filter(Boolean));
   const title = value("title");
   return {
-    title, related: list("related"), phrases: list("phrases"), tools: list("tools"),
+    title, related: list("related"), phrases: list("phrases"), functions: list("functions"), tools: list("tools"),
     seniority: list("seniority"), specialty: title === row.dataset.originalTitle ? row.dataset.specialty : ""
   };
 }
@@ -24664,6 +24824,13 @@ function selectedResumeRows() {
 }
 function selectedResumeRoles() {
   return selectedResumeRows().map(readResumeRole);
+}
+function updateResumeOverview() {
+  const titles = resumeUnique(selectedResumeRows().map(row => row.querySelector('[data-field="title"]').value.trim()).filter(Boolean));
+  $("resumeScan").disabled = $("resumeSave").disabled = !titles.length;
+  const arrangements = ["Remote", "Hybrid", "Onsite"].filter(name => $("loc" + name).checked).map(uiText);
+  const shown = titles.slice(0, 5).join(", ") + (titles.length > 5 ? " (+" + (titles.length - 5) + ")" : "");
+  $("resumeOverview").textContent = [shown, uiText(selectedCountry()), arrangements.join(" / ")].filter(Boolean).join(" · ");
 }
 // Use a bounded snapshot for this review. Scans may keep receiving jobs, but
 // checkbox changes should never have to walk the whole results history again.
@@ -24694,9 +24861,15 @@ function resumePreviewMatch(posting, group, employers) {
   const matches = term => titleTermHit(job.title, title, tokens, term);
   const primary = group.titleStrong.some(matches);
   const related = !primary && group.titleModerate.some(matches);
-  if (!primary && !related && phrases.length < 2) return null;
+  if (!primary && !related && resumePostingHits(posting, group.functionPhrases ?? group.bodyEvidence).length < DESCRIPTION_MIN) return null;
   if (!resumeCompatible(job.title, job.body, group)) return null;
+  if (primary || related) {
+    for (const term of resumePostingHits(posting, group.shared?.phrases || [])) {
+      if (!phrases.includes(term)) phrases.push(term);
+    }
+  }
   if (!phrases.length && !resumePostingHits(posting, group.toolTerms).length &&
+      !resumePostingHits(posting, group.shared?.tools || []).length &&
       (!group.titleStrong.some(term => titleNorm(term) === title) || /\b(?:consultant|manager|director|analyst|lead)\b/i.test(job.title))) return null;
   // Suggest an adjacent title only when two employers use it for the same work.
   if (employers && !primary && !related && job.company && job.title.length <= 90 && !/[,;]|https?:|@/.test(job.title)) {
@@ -24706,7 +24879,7 @@ function resumePreviewMatch(posting, group, employers) {
       employers.get(pair).add(job.company);
     }
   }
-  return { job, phrases, score: (primary ? 10 : related ? 6 : 0) + Math.min(phrases.length, 5) };
+  return { job, phrases, titleMatched: primary || related, score: (primary ? 10 : related ? 6 : 0) + Math.min(phrases.length, 5) };
 }
 function resumeTopMatches(matches) {
   const best = new Map();
@@ -24727,7 +24900,7 @@ function showResumePreview(matches) {
   label.className = "resume-note";
   preview.append(label);
   if (!matches.length) {
-    label.textContent = uiText("Save your profile, check Where & when and start a search to see openings.");
+    preview.replaceChildren();
     return;
   }
   label.textContent = uiText("Examples from earlier searches, before location and other filters");
@@ -24754,16 +24927,17 @@ async function previewResume() {
   const cache = resumeReviewCache;
   if (!cache.jobs.length) return showResumePreview([]);
   const matches = [];
+  const shared = selectedResumeSkills();
   let slice = performance.now();
   for (let index = 0; index < roles.length; index++) {
     const role = roles[index];
     if (!role.title) continue;
-    const key = JSON.stringify(role);
+    const key = JSON.stringify([role, shared]);
     let result = cache.results.get(key);
     if (!result) {
       if (!$("resumePreview").firstChild) $("resumePreview").textContent = uiText("Checking earlier openings…");
-      const group = { titleStrong: [role.title], titleModerate: role.related, bodyEvidence: role.phrases,
-        toolTerms: role.tools, specialty: role.specialty };
+      const group = { titleStrong: [role.title], titleModerate: role.related, bodyEvidence: role.phrases, functionPhrases: role.functions,
+        toolTerms: role.tools, specialty: role.specialty, shared };
       const candidates = [];
       const employers = new Map();
       for (let i = 0; i < cache.jobs.length; i++) {
@@ -24774,7 +24948,7 @@ async function previewResume() {
         }
         cache.postings[i] ??= resumePosting(cache.jobs[i]);
         const match = resumePreviewMatch(cache.postings[i], group, employers);
-        if (match) candidates.push(match);
+        if (match?.titleMatched) candidates.push(match);
       }
       result = { matches: resumeTopMatches(candidates), related: resumeSuggestionsFromJobs(employers) };
       if (cache.results.size >= 120) cache.results.delete(cache.results.keys().next().value);
@@ -24789,12 +24963,145 @@ async function previewResume() {
   showResumePreview(resumeTopMatches(matches));
 }
 
+// A skills list can name abilities and tools that never appear in a job bullet.
+// Keep these as shared scoring evidence, outside the role-specific function gates.
+const resumeSkillNames = [
+  "Agile", "Waterfall", "Scrum", "Kanban", "Lean", "Six Sigma", "SAFe", "PMO",
+  "SQL", "UX", "UI", "B2B", "GTM", "CPR", "First aid", "BLS", "ACLS", "HIPAA",
+  "Food safety", "Bookkeeping", "Payroll", "Scheduling", "Recruiting", "Budgeting",
+  "Forecasting", "Procurement", "Negotiation", "Writing", "Editing", "Teaching",
+  "Welding", "Soldering", "Carpentry", "Plumbing", "Sales", "Marketing", "Accounting",
+  "Research", "Communication", "Leadership", "Teamwork", "Mentoring", "Training",
+  "Accessibility", "Photography", "Translation", "Transcription", "Troubleshooting",
+  "Bilingual", "Spanish", "French", "English", "German", "Portuguese", "Mandarin"
+];
+const resumeSkillToolAliases = [
+  ["Microsoft Project", /\b(?:MS|Microsoft) Project\b/i],
+  ["Excel", /\b(?:Microsoft |MS )?Excel\b/i],
+  ["Microsoft Teams", /\b(?:Microsoft|MS) Teams\b/i],
+  ["Power BI", /\bPower ?BI\b/i],
+  ["Google Sheets", /\bGoogle Sheets\b/i],
+  ["Aha!", /\bAha!?(?=\s|$|[,;.)])/i]
+];
+function resumeToolHits(text) {
+  const found = hasAnyWord(text, resumeTools).map(name => name === "Codex" ? "OpenAI Codex" : name);
+  for (const [name, pattern] of resumeSkillToolAliases) if (pattern.test(text)) found.push(name);
+  return distinctTools(resumeUnique(found));
+}
+function extractResumeSkills(skills, summary, roles) {
+  const phrases = new Map(), tools = new Map();
+  const record = (map, term, optional, uncertain = false) => {
+    const key = resumeTermKey(term);
+    if (!key || term.length > 65) return;
+    const previous = map.get(key);
+    if (!previous || (previous.optional && !optional)) map.set(key, { term, optional, uncertain });
+  };
+  const named = new Map(resumeSkillNames.map(term => [termNorm(term), term]));
+  const work = new Set(roles.flatMap(role => role.phrases).map(termNorm));
+  const software = new Set(roles.flatMap(role => role.tools).map(resumeTermKey));
+  const scan = (raw, listed, toolList = false, limitedList = false) => {
+    if (!raw || /@|https?:|www\.|\d{3}[-. ]\d{3}/i.test(raw)) return;
+    const line = raw.replace(/^[^:]{1,35}:\s*/, "").trim();
+    if (resumeNegatedExperience.test(raw)) return;
+    const optional = limitedList || resumeLimitedExperience.test(raw) ||
+      /\bliteracy\b/i.test(line) && !/\bAI literacy\b/i.test(line);
+    const plain = line.replace(/\([^)]*\)/g, "").trim();
+    const foundTools = resumeToolHits(line);
+    for (const term of foundTools) record(tools, term, optional);
+    const matches = resumeDuties.filter(([, pattern]) => pattern.test(plain)).map(([name]) => name);
+    for (const term of matches) record(phrases, term, optional);
+    if (!listed) return;
+    const clean = plain.replace(/^(?:proficient in|experienced in|experience with|knowledge of|familiar with|skilled in)\s+/i, "")
+      .replace(/[.:\s]+$/, "").trim();
+    if (!clean || !/^[\p{L}][\p{L}\d+.#&'’ /-]*$/u.test(clean)) return;
+    const key = resumeTermKey(clean);
+    if (tools.has(key) || foundTools.length || matches.length) return;
+    if (/\bliteracy\b/i.test(clean) && !/\bAI literacy\b/i.test(clean)) {
+      for (const term of resumeSkillNames) if (hasAnyWord(clean, [term]).length) record(phrases, term, true);
+      return;
+    }
+    if (/\b(?:prompt and instruction design|human.in.the.loop review controls|user acceptance testing|UAT)\b/i.test(clean)) return;
+    if (named.has(key)) record(phrases, named.get(key), optional || /^(?:communication|leadership|teamwork|training|research)$/i.test(clean));
+    else if (clean.split(/\s+/).length <= 5 && !resumeAction.test(clean) &&
+             !/^(?:and|or|with|for|of|in|including|using|a|an|the|our|my)\b/i.test(clean) &&
+             !/\b(?:years?|I|we|they|them|their|me|my|was|were|will|currently|seeking|looking|want|interested|experience|proficient)\b/i.test(clean)) {
+      if (toolList && clean.split(/\s+/).length <= 3 && !/\b(?:and|or|with|using)\b/i.test(clean)) record(tools, clean, optional);
+      else if (clean.split(/\s+/).length > 1 || /^[A-Z][\w.+#-]{1,25}$/.test(clean)) record(phrases, clean, true, !optional);
+    }
+  };
+  for (const line of skills) {
+    if (resumeNegatedExperience.test(line)) continue;
+    const listed = line.replace(/^Tools:\s*/i, "");
+    const limitedList = /^(?:familiar with|familiarity with|basic knowledge of|exposure to|learning)\b/i.test(listed);
+    for (const term of listed.split(/[,;|•▪\t]|\s+[–—]\s+/)) scan(term, true, listed !== line, limitedList);
+  }
+  // Only established phrases and recognized tools come from prose. A summary
+  // may contain company names and aspirations that should never become skills.
+  for (const line of summary) scan(line, false);
+  // An explicit tool elsewhere on the resume settles an otherwise ambiguous label.
+  for (const [key, item] of phrases) if (item.uncertain && (tools.has(key) || software.has(key))) phrases.delete(key);
+  const collect = (map, already, limit) => [...map.values()].filter(item => !already.has(resumeTermKey(item.term)))
+    .sort((a, b) => Number(a.optional) - Number(b.optional)).slice(0, limit);
+  return { phrases: collect(phrases, work, 80), tools: collect(tools, software, 40) };
+}
+function selectedResumeSkills() {
+  const selected = field => {
+    const input = $("resumeSkillFields").querySelector('[data-field="' + field + '"]');
+    const terms = (input?.value || "").split(/[,;]/).map(term => term.trim()).filter(Boolean);
+    for (const choice of $("resumeUncertainFields").querySelectorAll("select")) {
+      if (choice.value === field) terms.push(choice.dataset.term);
+    }
+    return resumeUnique(terms);
+  };
+  return { phrases: selected("phrases"), tools: selected("tools") };
+}
+function showResumeSkills(shared) {
+  const panel = $("resumeSkills");
+  const fields = $("resumeSkillFields");
+  fields.replaceChildren();
+  const questions = shared.phrases.filter(item => item.uncertain).slice(0, 3);
+  const questionFields = $("resumeUncertainFields");
+  questionFields.replaceChildren();
+  $("resumeUncertain").hidden = !questions.length;
+  for (const { term } of questions) {
+    const label = document.createElement("label");
+    const name = Object.assign(document.createElement("span"), { textContent: term, translate: "no" });
+    const choice = document.createElement("select");
+    choice.dataset.term = term;
+    for (const [value, caption] of [["", "Leave out"], ["phrases", "Skill or duty"], ["tools", "Software or tool"]]) {
+      choice.add(new Option(uiText(caption), value));
+    }
+    label.append(name, " ", choice);
+    questionFields.append(label);
+  }
+  const count = shared.phrases.length + shared.tools.length - questions.length;
+  panel.hidden = !count;
+  if (!count) return;
+  const update = () => {
+    const selected = [...fields.querySelectorAll("input")].flatMap(input => input.value.split(/[,;]/)).filter(term => term.trim());
+    $("resumeSkillCount").textContent = " · " + selected.length + "/" + count;
+  };
+  for (const [field, label] of [["phrases", "Skills"], ["tools", "Tools you use"]]) {
+    const choices = shared[field].filter(item => !questions.includes(item));
+    if (!choices.length) continue;
+    const picked = choices.filter(item => !item.optional).map(item => item.term);
+    const wrapper = resumeField(label, field, picked.join(", "), 5000);
+    fields.append(wrapper);
+    const input = wrapper.querySelector("input");
+    resumeOptions(input, choices.map(item => item.term));
+    input.addEventListener("input", update);
+  }
+  update();
+}
 function showResumeRoles(text) {
-  const roles = parseResume(text);
+  const { roles, skills, summary } = readResumeExperience(text);
+  const shared = extractResumeSkills(skills, summary, roles);
+  showResumeSkills(shared);
   if (!roles.length) {
-    $("resumeStatus").textContent = uiText("We couldn’t find a job title. Paste a title and its duties on separate lines, or enter titles manually.");
-    $("resumeTextBox").hidden = false;
-    $("resumeText").focus();
+    $("resumeTextBox").hidden = true;
+    $("resumeText").value = "";
+    $("resumeStatus").textContent = uiText($("resumeSkills").hidden ? "Choose a job title to start your search." : "Choose a job title to use these skills in a search.");
+    openResumePicker();
     return;
   }
   addParsedRoles(roles);
@@ -24802,6 +25109,7 @@ function showResumeRoles(text) {
   $("resumeText").value = "";
   $("resumeReview").hidden = false;
   $("resumeName").value = availableProfileName(roles.length === 1 ? roles[0].title : uiText("My experience"));
+  updateResumeOverview();
   $("resumeStatus").textContent = "";
   $("resumeQuestion").focus();
   resumePreviewTimer = setTimeout(previewResume, 0);
@@ -24821,7 +25129,9 @@ async function importResume(file) {
     $("resumeTextBox").hidden = false;
   }
 }
-async function saveResumeProfile() {
+let savingResume = false;
+async function saveResumeProfile(scan = false) {
+  if (savingResume) return;
   const roles = selectedResumeRoles();
   const name = $("resumeName").value.trim();
   const status = $("resumeStatus");
@@ -24829,20 +25139,27 @@ async function saveResumeProfile() {
     status.textContent = uiText("Select at least one role and enter a title for each selected role.");
     return;
   }
-  if (roles.length > 60 || roles.some(role => [role.related, role.phrases, role.tools, role.seniority].some(list => list.length > 16 || list.some(term => term.length > 100)))) {
+  if (roles.length > 60 || roles.some(role => [role.related, role.phrases, role.functions, role.tools, role.seniority].some(list => list.length > 16 || list.some(term => term.length > 100)))) {
     status.textContent = uiText("Use up to 60 roles and 16 entries per field, with up to 100 characters per entry.");
     return;
   }
   if (!name || hasProfileName(name)) {
     status.textContent = uiText("Choose a unique profile name.");
+    $("resumeAdjust").open = true;
     $("resumeName").focus();
     return;
   }
   const request = resumeRequest;
-  $("resumeSave").disabled = true;
+  savingResume = true;
+  $("resumeScan").disabled = $("resumeSave").disabled = true;
   try {
-    if (!await canLoadProfile() || request !== resumeRequest) return;
-    const settings = { ...profileSnapshot(), ...BLANK_PROFILE_SETTINGS, ...resumeSettings(roles) };
+    const ready = await canLoadProfile();
+    if (request !== resumeRequest) return;
+    if (!ready) {
+      status.textContent = $("profileStatus").textContent;
+      return;
+    }
+    const settings = { ...profileSnapshot(), ...BLANK_PROFILE_SETTINGS, ...resumeSettings(roles, selectedResumeSkills()) };
     const profile = createProfile(name, settings);
     if (!profile) {
       status.textContent = $("profileStatus").textContent;
@@ -24854,8 +25171,16 @@ async function saveResumeProfile() {
     $("resumeHeading").textContent = uiText("Import a resume");
     $("resumeManual").hidden = true;
     $("resumeChoose").focus();
+    if (scan) {
+      // The old scan has settled. Start an explicit search now even outside scheduled hours.
+      if (settingsPause) settingsPause = null;
+      clearTimeout(settingsTimer);
+      $("pauseNote").hidden = true;
+      void startSearch("start-continuous");
+    }
   } finally {
-    $("resumeSave").disabled = false;
+    savingResume = false;
+    if (!$("resumeReview").hidden) updateResumeOverview();
   }
 }
 function initResumeImport(firstVisit) {
@@ -24902,12 +25227,20 @@ function initResumeImport(firstVisit) {
     $("resumeChoose").focus();
   });
   $("resumeAdd").addEventListener("click", openResumePicker);
-  $("resumeRoles").addEventListener("input", event => {
+  const schedulePreview = event => {
     clearTimeout(resumePreviewTimer);
     resumePreviewRevision++;
     resumePreviewTimer = setTimeout(previewResume, event.target.type === "checkbox" ? 0 : 200);
-  });
-  $("resumeSave").addEventListener("click", saveResumeProfile);
+  };
+  $("resumeRoles").addEventListener("input", schedulePreview);
+  $("resumeSkillFields").addEventListener("input", schedulePreview);
+  $("resumeUncertainFields").addEventListener("change", schedulePreview);
+  $("resumeRoles").addEventListener("input", updateResumeOverview);
+  $("resumeRoles").addEventListener("change", updateResumeOverview);
+  $("nationToggle").addEventListener("change", updateResumeOverview);
+  for (const id of ["locRemote", "locOnsite", "locHybrid", "customCountry"]) $(id).addEventListener("change", updateResumeOverview);
+  $("resumeSave").addEventListener("click", () => saveResumeProfile());
+  $("resumeScan").addEventListener("click", () => saveResumeProfile(true));
 }
 uiStart();
 init();
