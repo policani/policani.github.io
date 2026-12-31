@@ -3186,7 +3186,7 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-30" translate="no">2026-12-30</time><span translate="no">.14</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-31" translate="no">2026-12-31</time><span translate="no">.1</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 <p class="mark-toast" id="markToast" hidden></p>
 
@@ -17462,6 +17462,7 @@ function sortHeader(label, key, target) {
 // Every Done mark saved before then became Applied, with the day it was marked as the applied day.
 const MARKS_KEY = `${STORAGE_KEY}:jobMarks`;
 const DONE_KEY = `${STORAGE_KEY}:doneMarks`; // Done marks from before 2026-12-11, read once
+const DONE_UNTIL = Date.UTC(2026, 11, 12, 8); // the Done button's last day was 2026-12-11
 const DONE_SESSION_KEY = `${STORAGE_KEY}:appliedThisSession`; // Marks from when they lasted one tab carry over.
 const HIDDEN_KEEP_DAYS = POSTED_WITHIN_MAX_DAYS;
 const HIDDEN_MAX = 20000;
@@ -19045,9 +19046,10 @@ function hiringMark(row) {
   if (!known.titles.size) return "";
   return known.ids.get(hiringId(row)) || (known.titles.has(norm(row.title)) ? postingMark(hiringJob(row)) : "");
 }
-// With that box cleared, the map holds every job you marked (Marco, 2026-12-30): also those whose posting
-// closed or no longer fits your settings. Zoomed all the way out it counts all of them, and zoomed in,
-// the ones in view. These rows stand in for marked jobs that are not among the map's openings.
+// With that box cleared, the map also holds the jobs you marked, including those whose posting closed.
+// Under your settings they follow the same rules as any opening (Marco, 2026-12-31); All openings holds
+// every one of them. Zoomed all the way out it counts all of these, and zoomed in, the ones in view.
+// These rows stand in for marked jobs that are not among the map's openings.
 const UNPLACED = "unplaced";
 const hiringMarked = { version: -1, rows: new Map(), keys: new Map() };
 function markedRows() {
@@ -19074,7 +19076,7 @@ function markedRow(key, mark, loose) {
   const row = { id: "mark:" + key, marked: loose, company: named.company, employer: employerNameKey(named.company) || company,
     title: named.title, location: named.location || "", url: mark.url || "", posted: Date.parse(dateOnly ? posted + "T00:00:00" : posted), dateOnly,
     work: ({ remote: "Remote", hybrid: "Hybrid", onsite: "Onsite" })[mark.remote] || "Unknown",
-    places: written?.cities.size ? written : placesInWords(words) };
+    places: written?.cities.size ? written : placesInWords(words), ...(mark.title ? {} : { keyOnly: true }) };
   const job = { company: named.company, companyName: named.company, title: named.title, location: row.location, remote: mark.remote || "unclear",
     url: row.url, source: mark.source || "", posted, ...(mark.pay ? { comp: { display: mark.pay } } : {}) };
   resultKeys.set(job, key);
@@ -19139,10 +19141,36 @@ function placesInWords(text) {
   wordPlaces.set(text, found);
   return found;
 }
+// The marked jobs that pass the current settings, judged on what their marks saved. A mark is a record
+// of what you did, so its age doesn't count, and neither does pay it didn't save.
+const markedFit = { key: "", rows: null };
+function markedRowsFor({ profile, industry }) {
+  const { rows } = markedRows();
+  if (!profile) return rows;
+  const key = [marksVersion, profile.scope, ...(industry || [])].join("|");
+  if (markedFit.key !== key) {
+    const rules = prepareHiringProfile({ ...profile, settings: { ...profile.settings, requireSalaryRange: false } });
+    markedFit.key = key;
+    markedFit.rows = new Map([...rows].filter(([, row]) => {
+      const facts = markedFacts(row);
+      return hiringIndustryMatch(facts, industry) && hiringFactsMatch(facts, rules) && hiringFitPlaces(facts, rules) !== null;
+    }));
+  }
+  return markedFit.rows;
+}
+// A mark with only its key keeps plain words, "Remote Seattle Wa Us". Its city and arrangement are
+// read from them, so the location rules see "Seattle, WA" and Remote as they would in a posting.
+function markedFacts(row) {
+  if (!row.keyOnly) return row;
+  const cities = [...row.places.cities].map(key => hiringCities.get(key).name + ", " + key.split("/")[1].toUpperCase());
+  return { ...row, location: cities.join("; ") || row.location,
+    work: /\bremote\b/i.test(row.title + " " + row.location) ? "Remote" : row.work };
+}
 const markedReport = { from: null, key: "", report: null };
 function withMarkedJobs(report, filters) {
   if (!report || filters.hideMarked) return report;
-  const cached = markedReport, area = filters.nation, world = area === "world", key = marksVersion + "|" + area;
+  const cached = markedReport, area = filters.nation, world = area === "world", rows = markedRowsFor(filters);
+  const key = [marksVersion, area, filters.profile ? markedFit.key : ""].join("|");
   if (cached.from === report && cached.key === key) return cached.report;
   const counts = new Map(report.counts), cityCounts = new Map(report.cityCounts), cityJobs = new Map(report.cityJobs);
   const marks = new Set(), unplaced = new Set(), markedCities = new Map(), open = new Set();
@@ -19158,7 +19186,7 @@ function withMarkedJobs(report, filters) {
   }
   let unmapped = report.unmapped;
   const withoutCity = report.withoutCity - unplaced.size, added = new Set();
-  for (const [loose, row] of markedRows().rows) {
+  for (const [loose, row] of rows) {
     if (open.has(loose)) continue;
     const { regions, cities, countries } = row.places;
     const local = world ? [...countries] : [...regions].filter(region => hiringInArea(region, area));
@@ -23217,6 +23245,9 @@ function importBackup(backup, profilesOnly = false) {
   for (const [key, m] of Object.entries(backup.applied)) {
     if (!m || typeof m !== "object") continue;
     const here = appliedJobs.get(key), mark = { ...m, at: Number(m.at) || 0 };
+    // Before Applied and Hidden were separate, one Done mark meant applied or passed. A mark that old
+    // doesn't turn a job hidden here back into an application.
+    if (!here && hiddenJobs.has(key) && mark.at < DONE_UNTIL) continue;
     if (!here) { hiddenJobs.delete(key); appliedJobs.set(key, mark); appliedAdded++; }
     else if (!here.title && mark.title) appliedJobs.set(key, { ...mark, at: here.at || mark.at });
   }
