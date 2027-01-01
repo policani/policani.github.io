@@ -2689,18 +2689,6 @@
           <option value="60">60 days</option>
           <option value="90">90 days</option>
           </select>
-          <label class="cfg-label cfg-label-next" for="newHours">New</label>
-          <p class="cfg-lead" id="newHours-help">New uses the posting date. Newly seen marks older jobs the scanner just found, even outside your date range.</p>
-          <select id="newHours" aria-describedby="newHours-help">
-          <option value="0">Off</option>
-          <option value="4">4 hours</option>
-          <option value="8">8 hours</option>
-          <option value="12">12 hours</option>
-          <option value="18">18 hours</option>
-          <option value="24" selected>24 hours</option>
-          <option value="48">2 days</option>
-          <option value="72">3 days</option>
-          </select>
         </div>
         <fieldset class="cfg-field" id="tzFieldset">
           <legend class="cfg-label" id="tzLegend">Required working hours (US time zones)</legend>
@@ -3509,7 +3497,6 @@ const UI_STRINGS = [
   ["Choose the languages you can read. Changing countries resets this choice.", "Choisissez les langues que vous lisez. Un changement de pays réinitialise ce choix.", "Elige los idiomas que puedes leer. Cambiar de país restablece esta opción."],
   ["Select one or more.", "Sélectionnez un ou plusieurs modes.", "Elige una o más modalidades."],
   ["Choose a longer window to see more jobs.", "Élargissez la période pour voir plus d’offres.", "Amplía el periodo para ver más puestos."],
-  ["New uses the posting date. Newly seen marks older jobs the scanner just found, even outside your date range.", "Nouveau utilise la date de publication. Nouvellement vue signale une offre plus ancienne qui vient d’être trouvée, même hors période.", "Nuevo usa la fecha de publicación. Recién visto señala ofertas antiguas recién encontradas, incluso fuera del periodo."],
   ["Check the time zones whose hours you can work. Jobs with flexible or unstated hours stay in.", "Cochez les fuseaux dont les horaires vous conviennent. Les offres aux horaires flexibles ou non précisés restent visibles.", "Marca las zonas horarias en las que puedes trabajar. Se mantienen los puestos con horario flexible o sin horario indicado."],
   ["Set the most travel you can accept. A range counts at its upper end. Jobs without a travel percentage stay in.", "Fixez le maximum de déplacements acceptable. Une fourchette compte à sa valeur haute. Les offres sans pourcentage restent visibles.", "Fija el máximo de viajes que aceptarías. Se usa el extremo superior de un rango. Se mantienen los puestos sin porcentaje."],
   ["A posted range must reach your minimum. Jobs without a range stay in unless you require one.", "La fourchette affichée doit atteindre votre minimum. Les offres sans fourchette restent visibles sauf si vous l’exigez.", "El rango publicado debe alcanzar tu mínimo. Las ofertas sin rango se mantienen salvo que lo exijas."],
@@ -3957,7 +3944,6 @@ UI_STRINGS.push(
   ["Click to sort by {0}", "Cliquez pour trier par {0}", "Haz clic para ordenar por {0}"],
   ["Apply", "Postuler", "Postularse"],
   ["New", "Nouveau", "Nueva"],
-  ["Posted, or first seen on its board, within your New window ({0} hours).", "Publiée, ou vue pour la première fois sur son site, dans votre fenêtre Nouveau ({0} heures).", "Publicada, o vista por primera vez en su portal, dentro de tu ventana Nueva ({0} horas)."],
   ["unknown", "inconnu", "desconocida"],
   ["marked Applied", "marquée Postulé", "marcada como Postulado"],
   ["no longer marked", "n'est plus marquée", "ya no está marcada"],
@@ -4506,7 +4492,7 @@ UI_STRINGS.push(
   ["Apply opens the posting in a new tab and records nothing here. After you apply, check I applied to save the job to your log on the Applied tab. Hide removes a job that isn't for you for 90 days, or until its posting is 90 days old if that comes later. Marks stay in this browser on this computer, even after a restart.", "Postuler ouvre l'offre dans un nouvel onglet et n'enregistre rien ici. Après avoir postulé, cochez J'ai postulé pour ajouter l'offre à votre journal, onglet Candidatures. Masquer retire une offre qui ne vous concerne pas pendant 90 jours, ou jusqu'à ce qu'elle ait 90 jours si c'est plus tard. Les marques restent dans ce navigateur sur cet ordinateur, même après un redémarrage.", "Postularse abre la oferta en una pestaña nueva y no registra nada aquí. Después de postularte, marca Ya me postulé para guardar la oferta en tu registro, en la pestaña Postulaciones. Ocultar quita una oferta que no es para ti durante 90 días, o hasta que la oferta cumpla 90 días si eso ocurre después. Las marcas quedan en este navegador en esta computadora, incluso tras reiniciar."],
   ["Close", "Fermer", "Cerrar"],
   ["Newly seen", "Repérée récemment", "Detectada recientemente"],
-  ["Posted within your New window, based on the board's date.", "Publiée dans la période Nouveautés, selon la date du site.", "Publicada dentro del plazo de novedades, según la fecha del portal."],
+  ["Posted in the last 24 hours, based on the board's date.", "Publiée dans les dernières 24 heures selon la date du site.", "Publicada en las últimas 24 horas según la fecha del portal."],
   ["First seen on this board {0}. The board gives an older date or no posting date.", "Repérée sur ce site le {0}. Le site indique une date plus ancienne ou aucune date de publication.", "Detectada en este portal el {0}. El portal indica una fecha anterior o no da fecha de publicación."],
   ["The board reported an edit.", "Le site signale une modification.", "El portal indica que se editó."],
   ["Board date", "Date du site", "Fecha del portal"],
@@ -4888,12 +4874,10 @@ const POSTED_WITHIN_MAX_DAYS = 90;
 // employers often publish a job days or weeks after creating it, so its first public day can fall
 // outside Posted within. boardArrivals remembers every job seen on each of those boards; a job not
 // there at the board's last check first appeared now. A job whose board date is more than
-// LATE_PUBLISHED_MS before its first appearance was published late: it is kept for Configuration >
-// New (newHours) after it appears, whatever Posted within says, and its age counts from then.
+// LATE_PUBLISHED_MS before its first appearance was published late. It can surface outside
+// Posted within for 24 hours after discovery and keeps its original posting date.
 const LATE_PUBLISHED_MS = DAY_MS;
-const NEW_HOURS_DEFAULT = 24;
-let newWindowHours = NEW_HOURS_DEFAULT; // set by each scan from Configuration > New
-function setNewWindow(hours) { newWindowHours = Number(hours) || 0; }
+const NEW_WINDOW_DAYS = 1;
 function publishedLate(job) {
   const arrived = Date.parse(job?.arrivedAt || "");
   if (!Number.isFinite(arrived)) return false;
@@ -4906,10 +4890,10 @@ function isNewJob(job) {
   if (job.source === "greenhouse" && !job.postedDateBasis && !job.updatedAt) return false;
   const posted = Date.parse(jobDate(job));
   const age = Date.now() - posted;
-  return newWindowHours > 0 && age >= 0 && age <= newWindowHours * HOUR_MS;
+  return age >= 0 && age <= NEW_WINDOW_DAYS * DAY_MS;
 }
 function newlyPublished(job) {
-  return publishedLate(job) && newWindowHours > 0 && isFresh(job.arrivedAt, newWindowHours / 24);
+  return publishedLate(job) && isFresh(job.arrivedAt, NEW_WINDOW_DAYS);
 }
 // Display, sorting and posting-age metrics use the board's date, never the discovery or edit time.
 function jobDate(job) {
@@ -4926,7 +4910,7 @@ function withUpdate(job, updatedAt) {
   return job;
 }
 function isUpdatedJob(job) {
-  return newWindowHours > 0 && Boolean(job.updatedAt) && isFresh(job.updatedAt, newWindowHours / 24) && !isNewJob(job);
+  return Boolean(job.updatedAt) && isFresh(job.updatedAt, NEW_WINDOW_DAYS) && !isNewJob(job);
 }
 function withArrival(job, arrivedAt) {
   if (arrivedAt) {
@@ -11090,7 +11074,6 @@ const RETIRED_DEFAULT_SOURCES = [
 ];
 const RUN_DEFAULTS = {
   ageDays: "1",
-  newHours: String(NEW_HOURS_DEFAULT),
   travelMax: "100",
   locRemote: true,
   locHybrid: true,
@@ -12494,6 +12477,7 @@ function readProfileLibrary(raw) {
   }) || !ids.has(stored.defaultId)) {
     throw new Error("Invalid saved profiles.");
   }
+  for (const profile of stored.entries) delete profile.settings.newHours;
   return stored;
 }
 function loadSearchSettings() {
@@ -12530,6 +12514,7 @@ function loadSearchSettings() {
   return settingsStorageProblem ? {} : STARTER_PROFILE.settings;
 }
 function migrateLegacyCriteria(stored) {
+  delete stored.newHours;
   if (stored.sourceList == null) {
     stored.sourceList = DEFAULT_SOURCE_LIST;
   } else {
@@ -12649,7 +12634,6 @@ function applyCriteria(stored) {
   refreshConfigWidgets();
   syncTravelSlider();
   syncAgeMirror();
-  setNewWindow($("newHours")?.value ?? NEW_HOURS_DEFAULT);
 }
 // Posted within choices changed on 2026-12-11 (3 hours became 4; 45 and 75 days left the list, so
 // each choice is about 1.5 to 2 times the one before). A saved choice no longer listed opens as the
@@ -16207,7 +16191,6 @@ function rescreenEarlier(earlier, held, settings, criteria, chosenAge) {
 function searchSettings() {
   return {
     ageDays: Number($("ageDays").value),
-    newHours: Number($("newHours")?.value ?? NEW_HOURS_DEFAULT) || 0,
     travelMax: travelLimit(),
     ...currentLocationSettings(),
     compFloor: Number($("compFloor").value || 0),
@@ -16227,7 +16210,6 @@ async function runScout(criteria, interactive) {
   const settings = searchSettings();
   const chosenAge = settings.ageDays;
   const ageDays = chosenAge;
-  setNewWindow(settings.newHours);
   scanNation = nationOf(settings.locationCountry);
   const searchScope = searchFingerprint(settings, criteria);
   const earlier = visibleCandidates(undefined, HELD_MAX_DAYS);
@@ -16954,7 +16936,7 @@ function lateTip(r) {
 }
 function jobAgeCell(job) {
   const posted = jobDate(job);
-  const fresh = isNewJob(job) ? `<span class="tag tag-new" title="Posted within your New window, based on the board's date.">New</span>` : "";
+  const fresh = isNewJob(job) ? `<span class="tag tag-new" title="Posted in the last 24 hours, based on the board's date.">New</span>` : "";
   const seen = newlyPublished(job) ? `<span class="tag tag-late" title="${esc(lateTip(job))}">Newly seen</span>` : "";
   const edited = isUpdatedJob(job) || job.postedDateBasis === "updated" && isNewJob({ posted: job.posted });
   const updated = edited ? `<span class="tag tag-updated" title="The board reported an edit.">Updated</span>` : "";
@@ -22997,8 +22979,10 @@ async function saveBackupFile() {
   backupStatus(`Download requested for ${name}. Check your browser’s Downloads list for the file and its location.`);
 }
 function profileEntries(entries) {
-  return entries.filter(p => p && typeof p.name === "string" && p.name.trim() &&
+  const profiles = entries.filter(p => p && typeof p.name === "string" && p.name.trim() &&
     p.settings && typeof p.settings === "object" && !Array.isArray(p.settings));
+  for (const profile of profiles) delete profile.settings.newHours;
+  return profiles;
 }
 function readProfileUpload(text) {
   const data = readSettingsObject(text);
@@ -23516,7 +23500,6 @@ function init() {
     if (id === "connections") {
       $(id).value = String(currentConnections());
     }
-    if (id === "newHours") setNewWindow($(id).value);
     syncLocationUi(id);
     saveCriteria();
     render();
