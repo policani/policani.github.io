@@ -1725,7 +1725,12 @@
   .hiring-zoom button { font-size:1.1rem; border-radius:6px 6px 0 0; }
   .hiring-zoom button + button { border-top:0; border-radius:0 0 6px 6px; }
   .hiring-map-surface #hiringReset { position:absolute; right:12px; bottom:12px; }
-  #hiringCanvas.is-placing { cursor:crosshair; }
+  #hiringCanvas.is-placing, #homeCanvas.is-placing { cursor:crosshair; }
+  .home-map { margin-top:12px; }
+  #homeCanvas { position:relative; display:block; width:100%; height:clamp(300px,48vh,520px); touch-action:none; cursor:grab; }
+  #homeCanvas:focus-visible { outline:3px solid var(--accent); outline-offset:-4px; }
+  .home-map #homeReset { position:absolute; right:12px; bottom:12px; }
+  #homeDrop[aria-pressed="true"] { background:var(--accent-soft); color:var(--accent-strong); }
   .hiring-map-grid { display:grid; grid-template-columns:minmax(0,2fr) minmax(280px,1fr); gap:16px; }
   .hiring-map-surface { position:relative; min-width:0; border-radius:10px; overflow:hidden; background:var(--bg); }
   #hiringRoads { position:absolute; inset:0; overflow:hidden; opacity:0; }
@@ -1987,7 +1992,6 @@
   .cfg-stack .cfg-section-line { font-size:.875rem; line-height:1.5; }
   .config-view .cfg-stack .cfg-label { font-size:.9375rem; }
   .config-view .cfg-stack .cfg-subhead { font-size:.9375rem; margin-top:24px; padding-top:18px; }
-  .config-view .cfg-stack .cfg-points-row label { font-size:.8125rem; }
   .config-view .cfg-stack .cfg-profile-title { font-size:1.25rem; }
   .cfg-stack .cfg-section-head { margin-bottom:8px; }
   .cfg-stack .cfg-cols { column-gap:24px; }
@@ -2066,7 +2070,6 @@
   .cfg-how-body { margin-top:8px; padding:10px 12px; background:var(--soft); border-radius:7px; max-width:72ch; display:flex; flex-direction:column; gap:8px; }
   .cfg-how-body p { font-size:.8125rem; line-height:1.55; color:var(--ink); }
   .cfg-how-body b { font-weight:600; }
-  .cfg-example { background:var(--soft); padding:10px 12px; border-radius:7px; color:var(--ink); max-width:96ch; }
   .cfg-cols.cfg-description > .cfg-field { grid-row:span 5; }
   #functionNote:empty, #extraPayNote:empty { display:none; }
 
@@ -2104,7 +2107,6 @@
   .config-view .cfg-points-row label { font-size:.75rem; font-weight:600; color:var(--green); }
   .cfg-check-row { justify-content:flex-start; min-height:2.6rem; }
   .config-view .cfg-check-row .cfg-check { display:flex; align-items:center; gap:8px; margin:0; line-height:1.35; }
-  .cfg-points-row input[type="number"] { width:5em; }
   .cfg-pct { display:flex; align-items:center; gap:6px; font-size:.8125rem; color:var(--muted); }
   .cfg-scan-hours select { width:auto; min-width:7.5em; }
   .cfg-weights-foot { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; margin-top:12px; }
@@ -2117,7 +2119,7 @@
 
   .chip-box { display:flex; flex-wrap:wrap; align-items:center; align-content:flex-start; justify-content:flex-start; gap:6px; min-height:42px; padding:6px; border:1px solid var(--control-line); border-radius:7px; background:var(--soft); cursor:text; }
   .chip-box:has(.chip-input:focus-visible) { outline:2px solid var(--accent); outline-offset:2px; }
-  /* A long list scrolls inside its box, so the entry field and the points below it stay in view. */
+  /* A long list scrolls inside its box, so the entry field stay in view. */
   .chip-list { display:flex; flex-wrap:wrap; align-content:flex-start; gap:6px; max-width:100%; max-height:15rem; overflow-y:auto; overscroll-behavior:contain; list-style:none; margin:0; padding:2px; }
   .config-view .cfg-label .chip-count { margin-left:.35em; }
   .chip { display:inline-flex; align-items:center; gap:2px; max-width:100%; padding:3px 4px 3px 10px; border:1px solid var(--tag-line); border-radius:999px; background:var(--paper); color:var(--ink); font-size:.8125rem; line-height:1.4; cursor:default; }
@@ -2138,7 +2140,6 @@
   .cfg-alert-note svg { color:var(--accent); }
 
   .cfg-summary-row { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px 12px; margin-top:14px; padding:10px 12px; background:var(--soft); border:1px solid var(--line); border-radius:7px; font-size:.8125rem; line-height:1.4; color:var(--ink); }
-  #metroCitiesWrap .cfg-summary-row { margin-top:0; }
   .cfg-source-summary { flex:1 1 280px; display:flex; align-items:center; flex-wrap:wrap; gap:4px 10px; min-width:0; }
   .cfg-count { font-weight:600; font-variant-numeric:tabular-nums; }
   .cfg-pill { display:inline-flex; padding:1px 8px; border:1px solid var(--line); border-radius:999px; background:var(--paper); font-size:.75rem; color:var(--ink); }
@@ -2149,7 +2150,6 @@
   .cfg-region-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(170px, 1fr)); gap:0 14px; max-height:280px; overflow:auto; padding:8px 12px; border:1px solid var(--line); border-radius:7px; background:var(--paper); }
   .config-view .cfg-region-grid .cfg-check { margin:0; min-height:30px; }
   .cfg-region-row { margin-top:0; }
-  .config-view .cfg-city-list { min-height:120px; font-family:inherit; }
   .config-view .cfg-source-list { height:280px; min-height:160px; font-size:.75rem; line-height:1.5; }
   .cfg-formats { display:grid; grid-template-columns:max-content minmax(0, 1fr); gap:4px 14px; margin:10px 0; padding:10px 12px; background:var(--soft); border-radius:7px; font-size:.75rem; line-height:1.5; color:var(--ink); }
   .cfg-formats dt { font-weight:600; }
@@ -2443,13 +2443,11 @@
   <div class="cfg-layout">
   <nav class="cfg-jump" id="cfgJump" aria-label="Configuration sections">
     <a href="#secRole" aria-current="true">Role match<span id="summarysecRole"></span></a>
-    <a href="#secScoring">Scoring<span id="summarysecScoring"></span></a>
     <a href="#secStops">Hard stops<span id="summarysecStops"></span></a>
     <a href="#secWhere">Where &amp; when<span id="summarysecWhere"></span></a>
     <a href="#secSalary">Salary<span id="summarysecSalary"></span></a>
     <a href="#secSources">Sources<span id="summarysecSources"></span></a>
     <a href="#secScanning">Scanning<span id="summarysecScanning"></span></a>
-    <a href="#secUndo">Undo<span id="summarysecUndo"></span></a>
     <a href="#profileTitle">Profiles &amp; backup</a>
   </nav>
   <div class="cfg-stack" id="cfgStack">
@@ -2457,39 +2455,36 @@
       <div class="cfg-section-head">
         <h3 class="cfg-section-title" id="secRole">Role match</h3>
       </div>
-      <p class="cfg-section-line">Enter one job title to start. The other fields are optional. Scoring turns the points below into a Match %.</p>
+      <p class="cfg-section-line">Enter one job title to start. The other fields are optional.</p>
       <button type="button" class="secondary" id="configIndustry" aria-haspopup="dialog">Industry</button>
       <div class="cfg-alert cfg-alert-error" id="titlesRequired" hidden></div>
       <div class="cfg-cols cfg-cols-3">
         <div class="cfg-field">
           <label class="cfg-label" for="titleStrong-entry" id="titleStrong-lbl">Primary titles</label>
-          <p class="cfg-lead" id="titleStrong-help">Type a job you want, like Cashier, and press Enter. Matching titles earn these points once. Store Manager also matches Store Assistant Manager.</p>
+          <p class="cfg-lead" id="titleStrong-help">Type a job you want, like Cashier, and press Enter. Store Manager also matches Store Assistant Manager.</p>
           <div class="chip-box" data-field="titleStrong" data-label="Primary titles">
             <ul class="chip-list" role="list" aria-labelledby="titleStrong-lbl" hidden></ul>
             <input class="chip-input" id="titleStrong-entry" type="text" autocomplete="off" placeholder="e.g. Cashier" aria-describedby="titleStrong-help titlesRequired">
             <textarea id="titleStrong" hidden></textarea>
           </div>
-          <div class="cfg-points-row"><label for="pts_primaryTitle">Points for a match</label><input type="number" id="pts_primaryTitle" min="0" max="100" step="1" inputmode="numeric" aria-describedby="titleStrong-help"></div>
         </div>
         <div class="cfg-field">
           <label class="cfg-label" for="titleModerate-entry" id="titleModerate-lbl">Related titles</label>
-          <p class="cfg-lead" id="titleModerate-help">Add other jobs you would consider, like Sales Associate if you want to be a Cashier. Give them fewer points to favor your first choice. If both lists match, only the higher value counts.</p>
+          <p class="cfg-lead" id="titleModerate-help">Add other jobs you would consider, like Sales Associate if you want to be a Cashier. Primary titles rank higher. If both lists match, only the higher value counts.</p>
           <div class="chip-box" data-field="titleModerate" data-label="Related titles">
             <ul class="chip-list" role="list" aria-labelledby="titleModerate-lbl" hidden></ul>
             <input class="chip-input" id="titleModerate-entry" type="text" autocomplete="off" placeholder="e.g. Sales Associate" aria-describedby="titleModerate-help titlesRequired">
             <textarea id="titleModerate" hidden></textarea>
           </div>
-          <div class="cfg-points-row"><label for="pts_relatedTitle">Points for a match</label><input type="number" id="pts_relatedTitle" min="0" max="100" step="1" inputmode="numeric" aria-describedby="titleModerate-help"></div>
         </div>
         <div class="cfg-field">
           <label class="cfg-label" for="seniorityTerms-entry" id="seniorityTerms-lbl">Seniority words</label>
-          <p class="cfg-lead" id="seniorityTerms-help">Add a level like Junior or Senior if it matters to you. Earn these points once for a match in the title or a posted salary that reaches your regular minimum.</p>
+          <p class="cfg-lead" id="seniorityTerms-help">Add a level like Junior or Senior if it matters to you. The scanner checks the title and posted pay against your regular minimum.</p>
           <div class="chip-box" data-field="seniorityTerms" data-label="Seniority words">
             <ul class="chip-list" role="list" aria-labelledby="seniorityTerms-lbl" hidden></ul>
             <input class="chip-input" id="seniorityTerms-entry" type="text" autocomplete="off" placeholder="e.g. Junior" aria-describedby="seniorityTerms-help">
             <textarea id="seniorityTerms" hidden></textarea>
           </div>
-          <div class="cfg-points-row"><label for="pts_seniority">Points for a match</label><input type="number" id="pts_seniority" min="0" max="100" step="1" inputmode="numeric" aria-describedby="seniorityTerms-help"></div>
         </div>
       </div>
       <h4 class="cfg-subhead">Job description</h4>
@@ -2502,7 +2497,6 @@
             <input class="chip-input" id="bodyEvidence-entry" type="text" autocomplete="off" placeholder="e.g. Paid training" aria-describedby="bodyEvidence-help">
             <textarea id="bodyEvidence" hidden></textarea>
           </div>
-          <div class="cfg-points-row"><label for="pts_evidence">Points per phrase, up to 3</label><input type="number" id="pts_evidence" min="0" max="100" step="1" inputmode="numeric" aria-describedby="bodyEvidence-help"></div>
         </div>
         <div class="cfg-field">
           <label class="cfg-label" for="toolTerms-entry" id="toolTerms-lbl">Tools you use</label>
@@ -2512,11 +2506,10 @@
             <input class="chip-input" id="toolTerms-entry" type="text" autocomplete="off" placeholder="e.g. Jira" aria-describedby="toolTerms-help">
             <textarea id="toolTerms" hidden></textarea>
           </div>
-          <div class="cfg-points-row"><label for="pts_tools">Bonus points per tool, up to 4</label><input type="number" id="pts_tools" min="0" max="100" step="1" inputmode="numeric" aria-describedby="toolTerms-help"></div>
         </div>
         <div class="cfg-field">
           <label class="cfg-label" for="functionPhrases-entry" id="functionPhrases-lbl">Function phrases</label>
-          <p class="cfg-lead" id="functionPhrases-help">These earn 0 points. Use them to find familiar work under a different title. Add cash register and making change separately. With this option on, any two matches let the scanner leave title points out of the total.</p>
+          <p class="cfg-lead" id="functionPhrases-help">Use them to find familiar work under a different title. Add cash register and making change separately. With this option on, two matching phrases can qualify a job under a different title.</p>
           <div class="chip-box" data-field="functionPhrases" data-label="Function phrases">
             <ul class="chip-list" role="list" aria-labelledby="functionPhrases-lbl" hidden></ul>
             <input class="chip-input" id="functionPhrases-entry" type="text" autocomplete="off" placeholder="e.g. Cash register" aria-describedby="functionPhrases-help">
@@ -2527,40 +2520,6 @@
         </div>
       </div>
       <div id="coachPanel"></div>
-    </section>
-
-    <section class="cfg-section cfg-scores" aria-labelledby="secScoring">
-      <div class="cfg-section-head">
-        <h3 class="cfg-section-title" id="secScoring">Scoring</h3>
-      </div>
-      <!-- BEGIN scoring section -->
-      <p class="cfg-section-line">Role match and Salary set the points. Here you choose how much of that total a job needs to reach each list. Try the defaults first.</p>
-      <details class="cfg-how">
-        <summary>How this works<span class="sr-only">, Scoring</span></summary>
-        <div class="cfg-how-body">
-          <p>A job with no usable pay range leaves salary points out of the total. Tools add bonus points without changing the total.</p>
-          <p>Match % is the points earned divided by the points possible, rounded to the nearest percent and capped at 100%. Empty lists add nothing.</p>
-          <p>Other filters can still remove a job. An unclear location can send a Main match to Review.</p>
-        </div>
-      </details>
-      <p class="cfg-section-line cfg-example" id="weightTotal" aria-live="polite"></p>
-      <div class="cfg-alert cfg-alert-warning" id="scoreOrderWarning" hidden></div>
-      <div class="cfg-cols cfg-cols-2 cfg-thresholds">
-        <div class="cfg-field">
-          <label class="cfg-label" for="scoreMain">Main candidate score</label>
-          <p class="cfg-lead" id="scoreMain-help">Set the minimum for Main Candidates. Raise it if too many weak matches get through.</p>
-          <div class="cfg-pct"><input type="number" id="scoreMain" min="0" max="100" step="1" inputmode="numeric" aria-describedby="scoreMain-help"><span aria-hidden="true">%</span></div>
-        </div>
-        <div class="cfg-field">
-          <label class="cfg-label" for="scoreReview">Review queue score</label>
-          <p class="cfg-lead" id="scoreReview-help">Set the minimum for a second look. Lower it to see more jobs in Review. Jobs below both cutoffs drop out.</p>
-          <div class="cfg-pct"><input type="number" id="scoreReview" min="0" max="100" step="1" inputmode="numeric" aria-describedby="scoreReview-help"><span aria-hidden="true">%</span></div>
-        </div>
-      </div>
-      <div class="cfg-weights-foot">
-        <button type="button" class="secondary" id="resetScoringBtn">Reset scoring to defaults</button>
-      </div>
-      <!-- END scoring section -->
     </section>
 
     <section class="cfg-section cfg-screens" aria-labelledby="secStops">
@@ -2607,9 +2566,9 @@
       <details class="cfg-how">
         <summary>How this works<span class="sr-only">, Where &amp; when</span></summary>
         <div class="cfg-how-body">
-          <p>Country decides which filters appear. United States searches offer states, US metro areas and US time zones. Canada searches offer provinces and territories, Canadian metro areas, Canadian time zones (Atlantic and Newfoundland included) and a salary minimum in Canadian dollars, and they accept postings written in French. Mexico searches offer Mexican states, Mexican metro areas, North American time zones and a yearly salary minimum in pesos, and they accept postings written in Spanish. Other matches the country name in the job's location. Remote, hybrid and onsite work the same way in every country.</p>
+          <p>Country decides which filters appear. United States searches offer states and US time zones. Canada searches offer provinces and territories, Canadian time zones (Atlantic and Newfoundland included) and a salary minimum in Canadian dollars, and they accept postings written in French. Mexico searches offer Mexican states, North American time zones and a yearly salary minimum in pesos, and they accept postings written in Spanish. Other matches the country name in the job's location. Remote, hybrid and onsite work the same way in every country.</p>
           <p>Posting languages keeps postings written in the checked languages, wherever the job is located. Each country starts with its own languages, and changing the country starts them over. A title marked for the German market, such as "(m/w/d)", is always screened out.</p>
-          <p>United States, Canada and Mexico searches screen out jobs based in another country. A Main candidate needs a location in the chosen country or a statement that the job hires there or worldwide; a job that doesn't say where it hires, such as one labeled only "Remote," can still reach the Review Queue. States, provinces, metro areas and cities limit hybrid and onsite roles; remote roles follow the country only. Check each posting for state or provincial restrictions. In a Mexico search, a remote job open across Latin America (LATAM) counts as hiring in Mexico. Metro areas use editable city lists.</p>
+          <p>United States, Canada and Mexico searches screen out jobs based in another country. A Main candidate needs a location in the chosen country or a statement that the job hires there or worldwide; a job that doesn't say where it hires, such as one labeled only "Remote," can still reach the Review Queue. States, provinces, and distance from home limit hybrid and onsite roles; remote roles follow the country only. Check each posting for state or provincial restrictions. In a Mexico search, a remote job open across Latin America (LATAM) counts as hiring in Mexico.</p>
           <p>Required working hours reads the job description, not the job's location. Unchecking a time zone removes roles that require working its hours, such as "must work Eastern Time hours," "core hours are 9am-5pm ET," or "Hours: 9-5 ET." Roles that name no time zone, also allow a checked one, or call the hours preferred or flexible stay in, wherever the job is located. To limit hybrid and onsite roles by place, use Metro area.</p>
           <p>One day is the daily scan; use seven days when the window needs backfill. Hour windows catch new postings between scans. Boards that give only a posting date, such as Workable, keep anything dated today.</p>
           <p>Screens explicit foreign business-hours requirements. A global team or occasional overseas meeting alone is not a restriction. Unstated schedules still need review.</p>
@@ -2667,8 +2626,8 @@
           <div class="cfg-alert cfg-alert-warning" id="arrangementWarning" hidden></div>
         </fieldset>
       </div>
-      <div class="cfg-cols cfg-cols-2 cfg-places" id="placeFields">
-        <p class="cfg-alert cfg-alert-note cfg-place-off" id="placeOffNote" hidden>States, provinces and metro areas only limit hybrid and onsite roles. Check Hybrid or Onsite to use them.</p>
+      <div class="cfg-cols cfg-cols-plain cfg-places" id="placeFields">
+        <p class="cfg-alert cfg-alert-note cfg-place-off" id="placeOffNote" hidden>States and provinces only limit hybrid and onsite roles. Check Hybrid or Onsite to use them.</p>
         <div class="cfg-field" id="regionField">
           <span class="cfg-label" id="regionLabel">States</span>
           <p class="cfg-lead" id="region-help">Limits hybrid and onsite roles to the ones you check. Remote roles ignore it.</p>
@@ -2684,36 +2643,25 @@
           <input type="hidden" id="caProvinces">
           <input type="hidden" id="mxStates">
         </div>
-        <div class="cfg-field">
-          <label class="cfg-label" for="metroPreset">Metro area</label>
-          <p class="cfg-lead" id="metroPreset-help">Limits hybrid and onsite roles to one area's cities. Remote roles ignore it.</p>
-          <select id="metroPreset" aria-describedby="metroPreset-help">
-            <option value="" selected>Any metro area</option>
-            <option value="custom">Custom city list</option>
-          </select>
-        </div>
-      </div>
-      <div class="cfg-field" id="metroCitiesWrap" hidden>
-        <div class="cfg-summary-row" id="metroSummaryRow">
-          <span id="metroSummary"></span>
-          <button type="button" class="secondary cfg-small-btn" id="metroEditBtn" aria-expanded="false" aria-controls="metroEditor">Edit list<span class="sr-only">, cities</span></button>
-        </div>
-        <div class="cfg-editor" id="metroEditor" hidden>
-          <label class="cfg-label" for="metroCities">Included cities</label>
-          <p class="cfg-help" id="metroCities-help">Metro matching uses this editable city list. Use one city per line.</p>
-          <textarea id="metroCities" class="cfg-city-list" placeholder="Seattle&#10;Everett&#10;Bellevue" aria-describedby="metroCities-help metroEmptyNote"></textarea>
-        </div>
-        <div class="cfg-alert cfg-alert-note" id="metroEmptyNote" hidden></div>
       </div>
       <div class="cfg-field" id="homeField" role="group" aria-labelledby="homeTitle">
         <span class="cfg-label" id="homeTitle">Distance from home</span>
-        <p class="cfg-lead" id="home-help">Hybrid and onsite roles must be this close to your home city. Roles that name no city are left out. Remote roles ignore it.</p>
+        <p class="cfg-lead" id="home-help">Choose a city or drop a pin. Zoom in and drag the pin to fine-tune its position. Hybrid and onsite jobs must name a city inside the circle. Remote jobs ignore it.</p>
         <div class="pin-tools">
           <span class="pin-city"><input type="text" id="homeCity" list="homeCities" autocomplete="off" placeholder="City, state" aria-label="Home city" aria-describedby="home-help homeNote"><button type="button" id="homeClear" aria-label="Clear home city" hidden>×</button></span>
           <datalist id="homeCities"></datalist>
           <span class="pin-miles" id="homeMilesField" hidden><input type="range" id="homeMiles" min="1" max="100" step="1" value="25" aria-label="Distance"><output id="homeMilesOut" for="homeMiles"></output></span>
-          <button type="button" class="secondary cfg-small-btn" id="homeOnMap">Choose on the map</button>
+          <button type="button" aria-pressed="false" class="secondary cfg-small-btn" id="homeDrop">Drop a pin</button>
           <span class="pin-note" id="homeNote" role="status"></span>
+        </div>
+        <div class="hiring-map-surface home-map">
+          <canvas id="homeCanvas" tabindex="0" aria-label="Distance from home" aria-describedby="homeMapHint"></canvas>
+          <p class="sr-only" id="homeMapHint">Arrow keys pan. Plus and minus zoom. Escape resets the view. Enter places a pin at the center.</p>
+          <div class="hiring-zoom">
+            <button type="button" id="homeIn" aria-label="Zoom in">+</button>
+            <button type="button" id="homeOut" aria-label="Zoom out">−</button>
+          </div>
+          <button type="button" id="homeReset">Reset view</button>
         </div>
         <p class="cfg-alert cfg-alert-note" id="homeOffNote" hidden>Distance only limits hybrid and onsite roles. Check Hybrid or Onsite under Location &amp; work to use it on Search.</p>
         <input type="hidden" id="homePlace">
@@ -2792,9 +2740,8 @@
       <div class="cfg-cols cfg-cols-2 cfg-cols-plain">
         <div class="cfg-field">
           <label class="cfg-label" for="compFloor" id="compFloorLabel">Minimum base salary</label>
-          <p class="cfg-lead" id="compFloor-help">A range of $40,000–$50,000 meets a $45,000 minimum. A job without a range skips these points.</p>
+          <p class="cfg-lead" id="compFloor-help">A range of $40,000–$50,000 meets a $45,000 minimum.</p>
           <select id="compFloor" aria-describedby="compFloor-help"></select>
-        <div class="cfg-points-row"><label for="pts_salary">Points when a posted range meets it</label><input type="number" id="pts_salary" min="0" max="100" step="1" inputmode="numeric" aria-describedby="compFloor-help"></div>
         </div>
         <div class="cfg-field">
           <label class="cfg-check cfg-check-top"><input type="checkbox" id="requireSalaryRange" aria-describedby="requireSalaryRange-help"> Only show jobs with a posted salary range</label>
@@ -2864,12 +2811,6 @@
       </div>
     </section>
 
-    <section class="cfg-section" aria-labelledby="secUndo">
-      <h3 class="cfg-section-title" id="secUndo"><label for="markUndoSeconds">Undo time</label></h3>
-      <p class="cfg-section-line" id="markUndoHelp">Choose how long Undo stays at the bottom after you hide a job or mark it applied. This only changes the message.</p>
-      <div class="cfg-subfield"><select id="markUndoSeconds" aria-describedby="markUndoHelp"><option value="1">1 second</option><option value="2">2 seconds</option><option value="3">3 seconds</option><option value="4">4 seconds</option><option value="5">5 seconds</option><option value="6">6 seconds</option><option value="7">7 seconds</option></select></div>
-    </section>
-
   <div class="cfg-profile-grid" id="profilePanel">
     <section class="cfg-section cfg-profiles" aria-labelledby="profileTitle">
       <h3 class="cfg-profile-title" id="profileTitle">Search profiles</h3>
@@ -2935,7 +2876,6 @@
       <button type="button" data-filter="Salary" aria-haspopup="dialog" aria-controls="filterDialog">Salary<span data-quick="Salary"></span></button>
       <button type="button" data-filter="When" aria-haspopup="dialog" aria-controls="filterDialog">Hours &amp; travel<span data-quick="When"></span></button>
       <button type="button" data-filter="Stops" aria-haspopup="dialog" aria-controls="filterDialog">Hard stops<span data-quick="Stops"></span></button>
-      <button type="button" data-filter="Scoring" aria-haspopup="dialog" aria-controls="filterDialog">Scoring<span data-quick="Scoring"></span></button>
   </div>
     <strong id="nextScanLabel" hidden>Next scan</strong>
     <button type="button" class="secondary" id="editSearch" aria-controls="configView">Advanced settings</button>
@@ -3164,7 +3104,6 @@
       <button type="button" data-filter="Salary">Salary</button>
       <button type="button" data-filter="When">Hours &amp; travel</button>
       <button type="button" data-filter="Stops">Hard stops</button>
-      <button type="button" data-filter="Scoring">Scoring</button>
     </nav>
     <div id="filterBody"></div>
   </div>
@@ -3203,7 +3142,7 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-31" translate="no">2026-12-31</time><span translate="no">.2</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2026-12-31" translate="no">2026-12-31</time><span translate="no">.3</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 <p class="mark-toast" id="markToast" hidden></p>
 
@@ -3356,7 +3295,9 @@ const UI_STRINGS = [
   ["An opening listed in several cities counts in each. The total counts it once.", "Une offre publiée dans plusieurs villes compte dans chacune. Le total la compte une fois.", "Una vacante publicada en varias ciudades cuenta en cada una. El total la cuenta una vez."],
   ["Clear location", "Effacer le lieu", "Borrar ubicación"],
   ["Changes save to your profile and apply right away.", "Les modifications sont enregistrées dans votre profil et s’appliquent aussitôt.", "Los cambios se guardan en tu perfil y se aplican de inmediato."],
+  ["Arrow keys pan. Plus and minus zoom. Escape resets the view. Enter places a pin at the center.", "Les flèches déplacent la carte. Plus et moins règlent le zoom. Échap réinitialise la vue. Entrée place un repère au centre.", "Usa las flechas para mover el mapa. Más y menos ajustan el zoom. Esc restablece la vista. Intro coloca un pin en el centro."],
   ["Distance from home", "Distance du domicile", "Distancia desde casa"],
+  ["Choose a city or drop a pin. Zoom in and drag the pin to fine-tune its position. Hybrid and onsite jobs must name a city inside the circle. Remote jobs ignore it.", "Choisissez une ville ou placez un repère. Zoomez et déplacez le repère pour préciser sa position. Les postes hybrides et sur place doivent indiquer une ville dans le cercle. Le télétravail est indépendant de cette distance.", "Elige una ciudad o coloca un pin. Acerca el mapa y arrastra el pin para precisar la ubicación. Los puestos híbridos y presenciales deben indicar una ciudad dentro del círculo. El trabajo remoto no depende de esta distancia."],
   ["Home city", "Ville de domicile", "Ciudad de origen"],
   ["Clear home city", "Effacer la ville de domicile", "Borrar la ciudad de origen"],
   ["City, state", "Ville, État", "Ciudad, estado"],
@@ -3516,7 +3457,7 @@ const UI_STRINGS = [
   // Configuration: what you're looking for
   ["Role match", "Correspondance du poste", "Coincidencia del puesto"],
   ["Scores jobs", "Note les offres", "Puntúa las ofertas"],
-  ["Enter one job title to start. The other fields are optional. Scoring turns the points below into a Match %.", "Saisissez un titre de poste pour commencer. Les autres champs sont facultatifs. Le pointage convertit les points en pourcentage de correspondance.", "Escribe un título de puesto para empezar. Los demás campos son opcionales. Puntuación convierte los puntos en un porcentaje de coincidencia."],
+  ["Enter one job title to start. The other fields are optional.", "Saisissez un intitulé de poste pour commencer. Les autres champs sont facultatifs.", "Escribe un título de puesto para empezar. Los demás campos son opcionales."],
 
   ["Undo time", "Délai d’annulation", "Tiempo para deshacer"],
   ["Choose how long Undo stays at the bottom after you hide a job or mark it applied. This only changes the message.", "Choisissez la durée d’affichage d’Annuler en bas de l’écran après avoir masqué une offre ou indiqué une candidature. Seul le message change.", "Elige cuánto tiempo aparece Deshacer abajo al ocultar una oferta o marcarla como solicitada. Solo cambia el mensaje."],
@@ -3601,12 +3542,12 @@ const UI_STRINGS = [
   [", cities", ", villes", ", ciudades"],
   ["Press Enter to add each entry. Pasting several lines adds one entry per line. Double-click an entry to edit it. Matching ignores capitalization and punctuation.", "Appuyez sur Entrée pour ajouter chaque entrée. Coller plusieurs lignes ajoute une entrée par ligne. Double-cliquez sur une entrée pour la modifier. La correspondance ignore les majuscules et la ponctuation.", "Pulsa Intro para agregar cada entrada. Pegar varias líneas agrega una entrada por línea. Haz doble clic en una entrada para editarla. La coincidencia ignora mayúsculas y puntuación."],
   ["Primary titles", "Titres principaux", "Títulos principales"],
-  ["Type a job you want, like Cashier, and press Enter. Matching titles earn these points once. Store Manager also matches Store Assistant Manager.", "Saisissez un poste comme Caissier et appuyez sur Entrée. Les titres correspondants rapportent les points une fois. Directeur de magasin correspond aussi à Directeur adjoint de magasin.", "Escribe un puesto como Cajero y pulsa Intro. Los títulos que coinciden suman puntos una vez. Gerente de tienda también coincide con Gerente adjunto de tienda."],
+  ["Type a job you want, like Cashier, and press Enter. Store Manager also matches Store Assistant Manager.", "Saisissez un poste souhaité, comme caissier, puis appuyez sur Entrée. Responsable de magasin correspond aussi à responsable adjoint de magasin.", "Escribe un puesto, como cajero, y pulsa Intro. Gerente de tienda también coincide con subgerente de tienda."],
   ["Points for a match", "Points par correspondance", "Puntos por coincidencia"],
   ["Related titles", "Titres connexes", "Títulos relacionados"],
-  ["Add other jobs you would consider, like Sales Associate if you want to be a Cashier. Give them fewer points to favor your first choice. If both lists match, only the higher value counts.", "Ajoutez d’autres postes, comme Vendeur si vous cherchez un poste de Caissier. Donnez-leur moins de points pour favoriser votre premier choix. Si les deux listes correspondent, seule la valeur la plus élevée compte.", "Añade otros puestos, como Vendedor si buscas trabajo de Cajero. Dales menos puntos para favorecer tu primera opción. Si coinciden ambas listas, solo cuenta el valor mayor."],
+  ["Add other jobs you would consider, like Sales Associate if you want to be a Cashier. Primary titles rank higher. If both lists match, only the higher value counts.", "Ajoutez d’autres postes qui vous intéressent. Les titres principaux sont prioritaires.", "Añade otros puestos que te interesen. Los títulos principales tienen prioridad."],
   ["Seniority words", "Mots de niveau", "Palabras de nivel"],
-  ["Add a level like Junior or Senior if it matters to you. Earn these points once for a match in the title or a posted salary that reaches your regular minimum.", "Ajoutez un niveau comme Junior ou Senior si cela compte pour vous. Les points comptent une fois si le titre correspond ou si le salaire affiché atteint votre minimum habituel.", "Añade un nivel como Junior o Sénior si te importa. Suma estos puntos una vez si coincide el título o si el sueldo publicado alcanza tu mínimo habitual."],
+  ["Add a level like Junior or Senior if it matters to you. The scanner checks the title and posted pay against your regular minimum.", "Ajoutez un niveau comme junior ou senior. Le scanner vérifie le titre et le salaire affiché.", "Añade un nivel como júnior o sénior. El escáner revisa el título y el salario publicado."],
   ["Body evidence", "Indices du descriptif", "Evidencia en la descripción"],
   ["Add phrases you want to see in a description, like paid training. Each earns points once. Even with one entry, a job needs three matches for full points.", "Ajoutez des expressions recherchées dans le descriptif, comme formation rémunérée. Chacune rapporte des points une fois. Même avec une seule entrée, il faut trois correspondances pour obtenir tous les points.", "Añade frases que buscas en la descripción, como capacitación pagada. Cada una suma puntos una vez. Incluso con una sola entrada, se necesitan tres coincidencias para obtener todos los puntos."],
   ["Points per phrase, up to 3", "Points par expression, jusqu'à 3", "Puntos por frase, hasta 3"],
@@ -3805,7 +3746,7 @@ const UI_STRINGS = [
   // Where & when layout
   ["Where", "Où", "Dónde"],
   ["When", "Quand", "Cuándo"],
-  ["States, provinces and metro areas only limit hybrid and onsite roles. Check Hybrid or Onsite to use them.", "Les États, provinces et régions métropolitaines ne limitent que les postes hybrides et sur place. Cochez Hybride ou Sur place pour les utiliser.", "Los estados, provincias y áreas metropolitanas solo limitan los puestos híbridos y presenciales. Marca Híbrido o Presencial para usarlos."],
+  ["States and provinces only limit hybrid and onsite roles. Check Hybrid or Onsite to use them.", "Les États et les provinces limitent les postes hybrides et sur place. Cochez Hybride ou Sur place pour les utiliser.", "Los estados y las provincias limitan los puestos híbridos y presenciales. Marca Híbrido o Presencial para usarlos."],
 ];
 UI_STRINGS.push(
   // Applied and Hidden marks, and the Applied tab (2026-12-11).
@@ -4033,7 +3974,7 @@ UI_STRINGS.push(
   ["Job title", "Titre du poste", "Título del puesto"],
   ["Job description", "Description du poste", "Descripción del puesto"],
   ["Configuration sections", "Sections de la configuration", "Secciones de la configuración"],
-  ["These earn 0 points. Use them to find familiar work under a different title. Add cash register and making change separately. With this option on, any two matches let the scanner leave title points out of the total.", "Ces expressions valent 0 point. Servez-vous-en pour trouver un métier sous un autre titre. Ajoutez séparément caisse enregistreuse et rendre la monnaie. Avec cette option, deux correspondances permettent d’exclure les points du titre du total.", "Estas frases valen 0 puntos. Úsalas para encontrar el mismo trabajo con otro título. Añade caja registradora y dar cambio por separado. Con esta opción, dos coincidencias permiten quitar los puntos del título del total."],
+  ["Use them to find familiar work under a different title. Add cash register and making change separately. With this option on, two matching phrases can qualify a job under a different title.", "Ajoutez deux expressions décrivant le travail recherché. Si cette option est activée, deux correspondances peuvent qualifier un poste sous un autre titre.", "Añade dos frases sobre el trabajo que buscas. Con esta opción, dos coincidencias pueden incluir un puesto con otro título."],
   ["List tools you know, like Excel. A matching title or qualifying description earns a bonus for each tool named in the description. Missing tools never cost points.", "Indiquez les outils que vous connaissez, comme Excel. Si le titre correspond ou si le descriptif est admissible, chaque outil cité donne un bonus. Un outil absent ne coûte aucun point.", "Enumera herramientas que conozcas, como Excel. Si coincide el título o la descripción cumple el requisito, cada herramienta mencionada da un extra. Las herramientas ausentes no restan puntos."],
   ["Bonus points per tool, up to 4", "Points bonus par outil, jusqu'à 4", "Puntos extra por herramienta, hasta 4"],
   ["e.g. Jira", "p. ex. Jira", "p. ej., Jira"],
@@ -4124,7 +4065,7 @@ UI_STRINGS.push(
   ["Postings whose title matched, then a later check set aside. Latest scan.", "Offres dont le titre correspondait, puis écartées par un contrôle suivant. Dernière analyse.", "Ofertas cuyo título coincidía y que un control posterior descartó. Último escaneo."],
   ["No salary range posted", "Aucune fourchette de salaire publiée", "Sin rango salarial publicado"],
   ["Salary below your minimum", "Salaire sous votre minimum", "Sueldo por debajo de tu mínimo"],
-  ["Work arrangement or metro", "Mode de travail ou zone urbaine", "Modalidad de trabajo o zona metropolitana"],
+  ["Work arrangement or location", "Mode de travail ou zone urbaine", "Modalidad de trabajo o zona metropolitana"],
   ["Location outside your area", "Lieu hors de votre zone", "Ubicación fuera de tu zona"],
   ["More travel than your limit", "Plus de déplacements que votre limite", "Más viajes que tu límite"],
   ["Employer exclusion", "Employeur exclu", "Empleador excluido"],
@@ -4312,7 +4253,7 @@ UI_STRINGS.push(
   ["title/function hard stop", "critère éliminatoire de titre ou de fonction", "criterio eliminatorio de título o función"],
   ["title risk: {0}", "risque lié au titre : {0}", "riesgo del título: {0}"],
   ["body exclude: {0}", "exclusion du descriptif : {0}", "exclusión en la descripción: {0}"],
-  ["work arrangement or metro mismatch", "mode de travail ou région non correspondants", "modalidad o área metropolitana no coincide"],
+  ["work arrangement or location mismatch", "mode de travail ou région non correspondants", "modalidad o área metropolitana no coincide"],
   ["location unclear", "lieu incertain", "ubicación poco clara"],
   ["salary range required", "fourchette de salaire exigée", "se exige rango salarial"],
   ["posted salary range is below the selected minimum", "la fourchette affichée est sous le minimum choisi", "el rango publicado está por debajo del mínimo elegido"],
@@ -4779,8 +4720,7 @@ function uiText(s) {
   if (out === null) return s;
   return s.match(/^\s*/)[0] + out + s.match(/\s*$/)[0];
 }
-const uiSkip = el => !el || el.closest(UI_SKIP)
-  || (el.tagName === "OPTION" && el.parentElement?.id === "metroPreset" && el.value && el.value !== "custom");
+const uiSkip = el => !el || el.closest(UI_SKIP);
 function uiAttr(el, name) {
   const v = el.getAttribute(name);
   if (!v || uiSkip(el)) return;
@@ -11164,8 +11104,6 @@ const RUN_DEFAULTS = {
   tzNewfoundland: true,
   countryPreset: "United States",
   customCountry: "",
-  metroPreset: "",
-  metroCities: [],
   // States (United States) and provinces or territories (Canada) chosen in Where & when, as
   // comma-separated codes. Empty means all. Each country keeps its own choice.
   usStates: "",
@@ -11182,7 +11120,6 @@ const RUN_DEFAULTS = {
   compFloorExtra: "0",
   extraEquity: true,
   extraBonus: true,
-  markUndoSeconds: "7",
   connections: String(SOURCE_CONCURRENCY),
   scanFrom: "7",
   scanUntil: "17",
@@ -11227,10 +11164,8 @@ const DEFAULTS = {
 // BEGIN scoring model
 // Scoring. Points come only from the lists you fill in. A job's score is the share of the
 // available points it earns, where available points count only lists that have entries.
-// Main 75%, Review 65% (2026-12-11; were 60% and 30%). Saved settings still on the old defaults move
-// to the new ones when they load (see applyCriteria); thresholds someone chose stay as they are.
+// Profiles share the same weights and thresholds.
 const SCORE_DEFAULTS = { scoreMain: 75, scoreReview: 65 };
-const OLD_SCORE_DEFAULTS = { scoreMain: 60, scoreReview: 30 };
 const POINT_FIELDS = [
   { key: "primaryTitle", list: "titleStrong", def: 50 },
   { key: "relatedTitle", list: "titleModerate", def: 30 },
@@ -11250,10 +11185,8 @@ const TOOLS_MAX = 4;
 // its total, so the work it describes can carry it to Main. Function phrases are a short, separate
 // list: Body evidence is broad by design (it scores every job), so it is too loose for this gate.
 const DESCRIPTION_MIN = 2;
-const pointsId = key => "pts_" + key;
 const DEFAULT_POINTS = Object.fromEntries(POINT_FIELDS.map(f => [f.key, f.def]));
-Object.assign(DEFAULTS, Object.fromEntries(Object.entries(SCORE_DEFAULTS).map(([k, v]) => [k, String(v)])),
-  Object.fromEntries(POINT_FIELDS.map(f => [pointsId(f.key), String(f.def)])), { descriptionScoring: false });
+DEFAULTS.descriptionScoring = false;
 // Example Tools you use for each example profile: common software named in that role's postings.
 const TEMPLATE_TOOLS = {
   "Technology Program Management": ["Jira", "Confluence", "Smartsheet", "Microsoft Project", "Azure DevOps", "Asana"],
@@ -12202,28 +12135,6 @@ function metroPresetTitle(value) {
   const metro = metroMap().get(normalizeMetroValue(value));
   return metro ? metro.title : "";
 }
-function populateMetroOptions() {
-  const el = $("metroPreset");
-  if (!el) return;
-  const current = normalizeMetroValue(el.value);
-  el.textContent = "";
-  const anyOpt = document.createElement("option");
-  anyOpt.value = "";
-  anyOpt.textContent = "Any metro area";
-  el.appendChild(anyOpt);
-  const nation = nationOf(selectedCountry());
-  nationMetros(nation, chosenRegions(nation)).forEach(([code, title]) => {
-    const opt = document.createElement("option");
-    opt.value = String(code);
-    opt.textContent = title;
-    el.appendChild(opt);
-  });
-  const customOpt = document.createElement("option");
-  customOpt.value = "custom";
-  customOpt.textContent = "Custom city list";
-  el.appendChild(customOpt);
-  el.value = current && ([...el.options].some(o => o.value === current)) ? current : "";
-}
 function selectedCountry() {
   const preset = $("countryPreset")?.value ?? "United States";
   return preset === "custom" ? $("customCountry").value : preset;
@@ -12236,8 +12147,6 @@ function chosenRegions(nation) {
 function currentLocationSettings() {
   const country = selectedCountry();
   const nation = nationOf(country);
-  const metroPreset = normalizeMetroValue($("metroPreset")?.value || "");
-  const metroCities = lines("metroCities");
   // Added only when some are chosen, so searches saved before this setting keep their results.
   const regions = chosenRegions(nation);
   const languages = nation === "other" ? "" : String($("postingLanguages")?.value || "");
@@ -12254,15 +12163,15 @@ function currentLocationSettings() {
     locationCountry: country,
     excludeNonUsHours: $("excludeNonUsHours").checked,
     usTimeZones: (nation === "ca" ? CA_TIME_ZONES : US_TIME_ZONES).filter(z => $(z.id).checked).map(z => z.key),
-    metroPreset,
-    metroCities
+    metroPreset: "",
+    metroCities: []
   };
 }
-// The country last shown, so a change of country (not a profile load) can clear the old metro area.
+// The country last shown, so a change of country (not a profile load) can clear the old pin.
 let shownNation = "";
 let regionEditorOpen = false;
 function syncLocationUi(changedId = "") {
-  if (!$("countryPreset") || !$("metroPreset")) return;
+  if (!$("countryPreset")) return;
   // A custom name that is the United States, Canada or Mexico uses that country's own filters.
   if ($("countryPreset").value === "custom") {
     const typed = nationOf($("customCountry").value);
@@ -12287,30 +12196,11 @@ function syncLocationUi(changedId = "") {
     $("compFloor").value = "0";
     if ($("compFloorExtra")) $("compFloorExtra").value = "0";
   }
-  const before = normalizeMetroValue($("metroPreset").value);
-  populateMetroOptions();
-  let metro = normalizeMetroValue($("metroPreset").value);
-  // A new country, or states that no longer include the chosen metro area, start the area over.
-  if (nationChanged || (changedId && before && metro !== before)) {
-    $("metroPreset").value = "";
-    metro = "";
-    $("metroCities").value = "";
-  }
-  if ($("metroPreset").value !== metro) $("metroPreset").value = metro;
-  const showCities = Boolean(metro);
-  $("metroCitiesWrap").hidden = !showCities;
-  if (changedId === "metroPreset") {
-    if (metro && metro !== "custom") $("metroCities").value = metroPresetCities(metro).join("\n");
-    if (metro === "custom") $("metroCities").value = "";
-  }
-  if (metro && metro !== "custom" && !$("metroCities").value.trim()) {
-    $("metroCities").value = metroPresetCities(metro).join("\n");
-  }
-  // States and metro areas limit hybrid and onsite roles only; remote-only searches switch them off.
+  // States and distance limit hybrid and onsite roles only.
   const placesApply = $("locHybrid").checked || $("locOnsite").checked;
   $("placeFields").classList.toggle("is-inactive", !placesApply);
   $("placeOffNote").hidden = placesApply || nation === "other";
-  ["regionEditBtn", "regionClearBtn", "metroPreset", "metroEditBtn", "metroCities"].forEach(id => { if ($(id)) $(id).disabled = !placesApply; });
+  ["regionEditBtn", "regionClearBtn"].forEach(id => { if ($(id)) $(id).disabled = !placesApply; });
   $("regionGrid").querySelectorAll("input").forEach(box => { box.disabled = !placesApply; });
   if (nationChanged) $("homePlace").value = "";
   $("homeField").hidden = nation === "other";
@@ -12735,10 +12625,8 @@ function applyCriteria(stored) {
   if (Array.isArray(stored.industries)) for (const name of stored.industries) {
     if (typeof name === "string") hiringSelection.add(name.startsWith("sector:") ? name : hiringIndustryName(name));
   }
+  titleCheckFailed = false;
   updateIndustryPicker();
-  if (Number(stored.scoreMain) === OLD_SCORE_DEFAULTS.scoreMain && Number(stored.scoreReview) === OLD_SCORE_DEFAULTS.scoreReview) {
-    stored = { ...stored, scoreMain: String(SCORE_DEFAULTS.scoreMain), scoreReview: String(SCORE_DEFAULTS.scoreReview) };
-  }
   for (const [key, val] of Object.entries(DEFAULTS)) {
     const el = $(key);
     if (!el) continue;
@@ -12752,12 +12640,8 @@ function applyCriteria(stored) {
     const el = $(key);
     if (!el) continue;
     let current = Object.hasOwn(stored, key) ? stored[key] : val;
-    if (key === "markUndoSeconds" && !/^[1-7]$/.test(String(current))) current = val;
-    if (key === "metroPreset") current = normalizeMetroValue(current);
     if (key === "ageDays") current = postedWithinOption(el, current);
     if (key === "sourcesOff" && Object.hasOwn(stored, key)) current = withAggregatesOff(stored, current);
-    // A saved metro area from the other country's list is added for now; syncLocationUi then lists the right country's areas.
-    if (key === "metroPreset" && current && ![...el.options].some(o => o.value === String(current))) el.add(new Option(metroPresetTitle(current) || String(current), String(current)));
     if (el.type === "checkbox") el.checked = current === true || current === "true";
     else el.value = Array.isArray(current) ? current.join("\n") : String(current ?? "");
   }
@@ -13885,7 +13769,7 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
   stop = "place";
   const locationReason = locationScreenReason(job, settings);
   if (locationReason) return finish("suppressed", locationReason);
-  if (!locationMatches(job, settings)) return finish("suppressed", "work arrangement or metro mismatch");
+  if (!locationMatches(job, settings)) return finish("suppressed", "work arrangement or location mismatch");
   if (!locationKnown(job.remote)) risks.push("location unclear");
   const unverifiedRisk = homeUnverifiedRisk(job, nation, postingLanguages(settings));
   const usUnverified = Boolean(unverifiedRisk);
@@ -17688,11 +17572,10 @@ function showMarkToast(text, label) {
 // The bottom message has its own deadline. Clear and log removal have separate timers.
 function holdMarkToast() {
   clearTimeout(markToastTimer);
-  const seconds = Number($("markUndoSeconds").value) || Number(RUN_DEFAULTS.markUndoSeconds);
   markToastTimer = setTimeout(() => {
     $("markToast").hidden = true;
     lastMark = null;
-  }, Math.min(7, seconds) * 1000);
+  }, 7000);
 }
 // Undo puts back exactly what the last mark changed: an earlier Applied record keeps its date.
 function undoMark() {
@@ -18246,7 +18129,7 @@ function lostTitleMatches(suppressed) {
     const why = String(q.reason || "");
     const after = prefix => why.startsWith(prefix) ? why.slice(prefix.length) : "";
     const [label, term] = q.stop === "pay" ? [/required/.test(why) ? "No salary range posted" : "Salary below your minimum", ""]
-      : q.stop === "place" ? [/work arrangement or metro/.test(why) ? "Work arrangement or metro" : "Location outside your area", ""]
+      : q.stop === "place" ? [/work arrangement or (?:metro|location)/.test(why) ? "Work arrangement or location" : "Location outside your area", ""]
       : q.stop === "travel" ? ["More travel than your limit", ""]
       : after("employer exclude: ") ? ["Employer exclusion", after("employer exclude: ")]
       : after("body exclude: ") ? ["Description exclusion", after("body exclude: ")]
@@ -19873,6 +19756,27 @@ const hiringMap = {
   shapes: new Map(), pointers: new Map(), pulses: new Map(), scale: 1,
   x: 0, y: 0, frame: 0, layer: "region", fit: true, pin: null, distance: 25
 };
+// Configuration uses the same street renderer and gestures, with its own camera and no job counts.
+const homeMap = {
+  home: true, layer: "city", fit: true, frame: 0, pointers: new Map(), pulses: new Map(),
+  regionCounts: new Map(), regionPeak: 1, ranking: [], focus: [], useFocus: true
+};
+function requestHomeMap() {
+  const canvas = $("homeCanvas");
+  if (homeMap.frame || !canvas.clientWidth) return;
+  homeMap.frame = requestAnimationFrame(now => {
+    const { locationCountry, regions } = currentLocationSettings();
+    const nation = nationOf(locationCountry);
+    const key = JSON.stringify([nation, regions]);
+    if (key !== homeMap.area) {
+      homeMap.area = key;
+      homeMap.fit = true;
+      homeMap.focusRegions = (regions || []).map(code => nation + "/" + code);
+      homeMap.visible = Object.keys(hiringGeography.regions).filter(id => id.startsWith(nation + "/")).map(hiringShape);
+    }
+    paintHiringMap(homeMap, canvas, now);
+  });
+}
 const miniMap = {
   mini: true, useFocus: true, layer: "city", byWork: new Map(), pointers: new Map(),
   pulses: new Map(), frame: 0, fit: true
@@ -20056,10 +19960,14 @@ function readPin() {
 function syncHome() {
   const m = hiringMap, nation = nationOf(selectedCountry()), distance = Number($("homeDistance").value);
   const pin = readPin();
-  if (JSON.stringify(pin) !== JSON.stringify(m.pin)) { m.pin = pin; m.fit = true; }
+  if (JSON.stringify(pin) !== JSON.stringify(m.pin)) {
+    m.pin = pin;
+    m.fit = homeMap.fit = true;
+  }
   m.distance = validReach(distance) ? distance : DEFAULT_REACH;
   m.metric = nation === "ca" || nation === "mx";
   renderPinControls();
+  requestHomeMap();
 }
 // Distance limits hybrid and onsite roles, as states and metro areas do. It applies when the lists are
 // shown, not during a scan, so each mile takes effect at once.
@@ -20110,7 +20018,8 @@ function pinCityNamed(text) {
   const exact = choices.filter(key => placeKey(hiringCities.get(key).name) === name);
   const named = exact.length ? exact : choices;
   if (named.length < 2) return named[0] || "";
-  const local = named.filter(key => hiringMap.focusRegions?.includes(hiringCities.get(key).region));
+  const regions = chosenRegions(nationOf(selectedCountry()));
+  const local = named.filter(key => regions.includes(hiringCities.get(key).region.split("/")[1]));
   return local.length === 1 ? local[0] : "";
 }
 // The same place and distance controls, on the map and in Configuration.
@@ -20122,6 +20031,10 @@ function renderPinControls(note = "", noteId = "") {
   drawText("hiringPinDrop", uiText(placing ? "Select a spot on the map" : pin ? "Move pin" : "Drop a pin"));
   $("hiringPinDrop").setAttribute("aria-pressed", String(Boolean(placing)));
   $("hiringCanvas").classList.toggle("is-placing", Boolean(placing));
+  const picking = Boolean(homeMap.placing);
+  drawText("homeDrop", uiText(picking ? "Select a spot on the map" : pin ? "Move pin" : "Drop a pin"));
+  $("homeDrop").setAttribute("aria-pressed", String(picking));
+  $("homeCanvas").classList.toggle("is-placing", picking);
   const distance = uiText(pinDistance().text);
   for (const ids of PIN_CONTROLS) {
     const city = $(ids.city);
@@ -20134,15 +20047,15 @@ function renderPinControls(note = "", noteId = "") {
   }
 }
 // Keep the zoom while the circle is comfortably in view. Otherwise bring it into view.
-function showCircle() {
-  const m = hiringMap, pin = hiringPin();
+function showCircle(m = hiringMap) {
+  const pin = m.home ? hiringMap.pin : hiringPin();
   if (!pin) return;
   if (!m.width || !m.zoom) { m.fit = true; return; }
   const size = Math.min(m.width, m.height);
   m.scale = m.zoom * size;
   setRoadView(m);
-  const across = mapCircle(pin, pinDistance().km).map(p => hiringPoint(p.x, p.y)[0]);
-  const wide = Math.max(...across) - Math.min(...across), [x, y] = hiringPoint(pin.x, pin.y), r = wide / 2;
+  const across = mapCircle(pin, pinDistance().km).map(p => hiringPoint(p.x, p.y, m)[0]);
+  const wide = Math.max(...across) - Math.min(...across), [x, y] = hiringPoint(pin.x, pin.y, m), r = wide / 2;
   if (wide > size || wide < size * .15) m.fit = true;
   else if (x < r || y < r || x + r > m.width || y + r > m.height) { m.x = pin.x; m.y = pin.y; }
 }
@@ -20207,12 +20120,13 @@ function nearRegions(regions, map, flat) {
   return near.length ? near : regions;
 }
 function fitHiringMap(map) {
-  const city = hiringCities.get(hiring.city), pin = hiringPin();
-  const points = pin ? mapCircle(pin, pinDistance().km) : city ? [city] : !hiring.region && map.useFocus
-    ? map.focus.filter(point => map.mini || hiringInArea(point.region, $("hiringNation").value)) : [];
+  const city = !map.home && hiringCities.get(hiring.city), pin = map.home ? hiringMap.pin : hiringPin();
+  const region = !map.home && hiring.region;
+  const points = pin ? mapCircle(pin, pinDistance().km) : city ? [city] : !region && map.useFocus
+    ? map.focus.filter(point => map.home || map.mini || hiringInArea(point.region, $("hiringNation").value)) : [];
   const targets = map.useFocus ? map.visible.filter(b => map.focusRegions.includes(b.key)) : [];
   const flat = map.layer === "city";
-  const boxes = (hiring.region ? [hiringShape(hiring.region)] : nearRegions(targets.length ? targets : map.visible, map, flat)).map(b => flat ? b.road : b);
+  const boxes = (region ? [hiringShape(region)] : nearRegions(targets.length ? targets : map.visible, map, flat)).map(b => flat ? b.road : b);
   const spots = flat ? points.map(p => toRoad(p.x, p.y)) : points;
   const left = Math.min(...(spots.length ? spots.map(p => p.x) : boxes.map(b => b.left)));
   const right = Math.max(...(spots.length ? spots.map(p => p.x) : boxes.map(b => b.right)));
@@ -20282,10 +20196,11 @@ function roadsFailed() {
 }
 function requestRoadView() {
   if (!$("hiringView").hidden) requestHiringMap();
+  requestHomeMap();
   requestMiniMap();
 }
 function moveRoads(m) {
-  const surface = $(m.mini ? "miniCanvas" : "hiringCanvas").parentElement, box = $("hiringRoads");
+  const surface = $(m.home ? "homeCanvas" : m.mini ? "miniCanvas" : "hiringCanvas").parentElement, box = $("hiringRoads");
   roads.view = m;
   if (box.parentElement === surface) return;
   surface.prepend(box);
@@ -20397,7 +20312,7 @@ function revealPlace(m, camera, size) {
 }
 function paintHiringMap(m, canvas, now) {
   m.frame = 0;
-  if (!m.visible || !canvas.clientWidth || !canvas.clientHeight || (!m.mini && !m.report)) return;
+  if (!m.visible || !canvas.clientWidth || !canvas.clientHeight || (!m.home && !m.mini && !m.report)) return;
   if (m.pulses.size && matchMedia("(prefers-reduced-motion: reduce)").matches) m.pulses.clear();
   const dpr = Math.min(devicePixelRatio || 1, 2);
   m.width = canvas.clientWidth;
@@ -20406,7 +20321,7 @@ function paintHiringMap(m, canvas, now) {
     canvas.width = Math.round(m.width * dpr);
     canvas.height = Math.round(m.height * dpr);
   }
-  const camera = hiringMap;
+  const camera = m.home ? m : hiringMap;
   const size = Math.min(m.width,m.height);
   if (camera.fit || !camera.zoom) {
     fitHiringMap(m);
@@ -20420,7 +20335,7 @@ function paintHiringMap(m, canvas, now) {
   m.y = camera.y;
   m.scale = camera.zoom * size;
   setRoadView(m);
-  if (!m.mini) renderVisiblePlaces(m);
+  if (!m.home && !m.mini) renderVisiblePlaces(m);
   const style = getComputedStyle(canvas);
   const color = name => style.getPropertyValue("--" + name).trim();
   m.palette = { paper:color("paper"), ink:color("ink"), line:color("line"),
@@ -20443,12 +20358,12 @@ function paintHiringMap(m, canvas, now) {
     ctx.globalAlpha = byCity ? .04 + .13 * weight : .04 + .82 * weight;
     ctx.fill(shape.path, "evenodd");
     ctx.globalAlpha = 1;
-    ctx.strokeStyle = !m.mini && hiring.region === shape.key ? m.palette.ink : m.palette.line;
-    ctx.lineWidth = (!m.mini && hiring.region === shape.key ? 2 : .65) / view.scale;
+    ctx.strokeStyle = !m.home && !m.mini && hiring.region === shape.key ? m.palette.ink : m.palette.line;
+    ctx.lineWidth = (!m.home && !m.mini && hiring.region === shape.key ? 2 : .65) / view.scale;
     ctx.stroke(shape.path);
   }
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  const pin = hiringPin();
+  const pin = m.home ? hiringMap.pin : hiringPin();
   const [pinX,pinY] = pin ? hiringPoint(pin.x,pin.y,m) : [];
   const circle = pin && new Path2D();
   if (pin) {
@@ -20565,7 +20480,7 @@ function hiringPlaceLabel(key) {
 function updateHiringFocus() {
   const m = hiringMap, settings = currentLocationSettings();
   const all = $("hiringScope").value === "all";
-  const key = JSON.stringify([settings.locationCountry, settings.regions, settings.metroPreset, settings.metroCities, all]);
+  const key = JSON.stringify([settings.locationCountry, settings.regions, all]);
   if (key === m.focusKey) return;
   m.focusKey = key;
   const nation = nationOf(settings.locationCountry);
@@ -20866,19 +20781,23 @@ function initHiringMap(redraw) {
   // Back to the area set in Configuration, or to the map picked under All openings.
   // With a pin, back to its circle.
   const reset = () => { m.useFocus = !m.areaPicked; m.fit = true; select(""); };
-  const pinChanged = moved => {
+  const pinChanged = (moved, keepZoom = false) => {
+    if (!m.pin) homeMap.fit = true;
+    if (!keepZoom) showCircle(homeMap);
     showCircle();
     savePin();
     if (moved && (hiring.city || hiring.region)) select("");
     requestHiringMap();
     requestMiniMap();
   };
-  m.dropPin = (x, y, key) => {
+  m.dropPin = (x, y, key, noteId = "hiringPinNote") => {
+    homeMap.placing = false;
     const pin = pinAt(x, y, key);
     m.placing = false;
     if (!pin.region.startsWith(nationOf(selectedCountry()) + "/")) {
       m.pin = readPin();
-      renderPinControls("Choose a place in the country you search.", "hiringPinNote");
+      requestHomeMap();
+      renderPinControls("Choose a place in the country you search.", noteId);
       requestHiringMap();
       return;
     }
@@ -20888,28 +20807,32 @@ function initHiringMap(redraw) {
       updateHiringLayer("city");
       redraw();
     }
-    pinChanged(true);
+    pinChanged(true, noteId === "homeNote");
   };
   $("hiringPinDrop").addEventListener("click", () => {
     m.placing = !m.placing;
     renderPinControls();
   });
-  $("homeOnMap").addEventListener("click", () => {
-    setView("hiring");
-    if (m.layer !== "city") {
-      $("hiringNation").value = "all";
-      updateHiringLayer("city");
-      redraw();
-    }
-    m.placing = true;
+  const homeCanvas = $("homeCanvas");
+  homeMap.ctx = homeCanvas.getContext("2d");
+  homeMap.dropPin = (x, y) => {
+    m.dropPin(x, y, "", "homeNote");
+  };
+  const resetHome = () => { homeMap.fit = true; requestHomeMap(); };
+  $("homeReset").addEventListener("click", resetHome);
+  $("homeDrop").addEventListener("click", () => {
+    homeMap.placing = !homeMap.placing;
     renderPinControls();
-    $("hiringPinDrop").focus();
+    if (homeMap.placing) homeCanvas.focus({ preventScroll: true });
   });
+  bindMapGestures(homeMap, homeCanvas, () => {}, resetHome);
+  new ResizeObserver(requestHomeMap).observe(homeCanvas);
   for (const ids of PIN_CONTROLS) {
     const city = $(ids.city);
     $(ids.clear).addEventListener("click", () => {
       m.pin = null;
       m.placing = false;
+      homeMap.placing = false;
       city.value = "";
       pinChanged(false);
       city.focus({ preventScroll: true });
@@ -20918,12 +20841,14 @@ function initHiringMap(redraw) {
     $(ids.miles).addEventListener("input", event => {
       m.distance = Number(event.target.value);
       renderPinControls();
+      showCircle(homeMap);
+      requestHomeMap();
       showCircle();
       requestHiringMap();
       requestMiniMap();
     });
     $(ids.miles).addEventListener("change", savePin);
-    const usePinCity = key => { m.dropPin(0, 0, key); city.value = m.pin ? pinName(m.pin) : ""; };
+    const usePinCity = key => { homeMap.fit = true; m.dropPin(0, 0, key); city.value = m.pin ? pinName(m.pin) : ""; };
     city.addEventListener("input", () => {
       const choices = pinCityChoices(city.value);
       $(ids.list).replaceChildren(...choices.map(key => new Option("", hiringPlaceLabel(key))));
@@ -20991,6 +20916,12 @@ function initHiringMap(redraw) {
 function bindMapGestures(m,canvas,select,reset) {
   const tip = $("hiringTip");
   const refresh = () => {
+    if (m.home) {
+      m.zoom = m.scale / Math.min(m.width, m.height);
+      m.fit = false;
+      requestHomeMap();
+      return;
+    }
     hiringMap.x = m.x;
     hiringMap.y = m.y;
     hiringMap.zoom = m.scale / Math.min(m.width,m.height);
@@ -21006,8 +20937,11 @@ function bindMapGestures(m,canvas,select,reset) {
     tip.hidden = true;
     refresh();
   };
-  if (!m.mini) $("hiringIn").addEventListener("click", () => zoom(1.6));
-  if (!m.mini) $("hiringOut").addEventListener("click", () => zoom(1/1.6));
+  if (!m.mini) {
+    const prefix = m.home ? "home" : "hiring";
+    $(prefix + "In").addEventListener("click", () => zoom(1.6));
+    $(prefix + "Out").addEventListener("click", () => zoom(1/1.6));
+  }
   canvas.addEventListener("wheel", event => {
     event.preventDefault();
     zoom(event.deltaY < 0 ? 1.25 : .8, event.offsetX, event.offsetY);
@@ -21025,6 +20959,7 @@ function bindMapGestures(m,canvas,select,reset) {
     else if (event.key === "-") zoom(1/1.6);
     else if (event.key === "Escape" && m.placing) { m.placing = false; renderPinControls(); }
     else if (event.key === "Escape") { reset(); requestMiniMap(); }
+    else if (event.key === "Enter" && m.home) drop(m.width / 2, m.height / 2);
     else if (event.key === "Enter" && m.mini) setView("hiring");
     else return;
     event.preventDefault();
@@ -21051,13 +20986,13 @@ function bindMapGestures(m,canvas,select,reset) {
   const point = event => ({x:event.offsetX,y:event.offsetY});
   // The head of the pin is its handle. Its tip can sit on a city, which stays selectable.
   const onPin = (x,y) => {
-    const pin = !m.mini && hiringPin();
+    const pin = m.home ? hiringMap.pin : !m.mini && hiringPin();
     if (!pin) return false;
     const [px,py] = hiringPoint(pin.x,pin.y,m);
     return Math.hypot(x-px,y-(py-19)) <= 13;
   };
   const drop = (x,y) => {
-    const { x: wx, y: wy } = spot(x,y), key = hit(x,y);
+    const { x: wx, y: wy } = spot(x,y), key = m.home ? "" : hit(x,y);
     m.dropPin(wx, wy, hiringCities.has(key) ? key : "");
   };
   const gap = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
@@ -21073,6 +21008,7 @@ function bindMapGestures(m,canvas,select,reset) {
     if (!prev) {
       if (m.mini || event.pointerType !== "mouse" || !m.visible) return;
       canvas.style.cursor = !m.placing && onPin(next.x,next.y) ? "move" : "";
+      if (m.home) return;
       const key = hit(next.x,next.y);
       tip.hidden = !key;
       if (key) {
@@ -21088,8 +21024,8 @@ function bindMapGestures(m,canvas,select,reset) {
     m.drag = true;
     m.pointers.set(event.pointerId,next);
     if (m.grab) {
-      Object.assign(m.pin, spot(next.x,next.y + 19));
-      requestHiringMap();
+      Object.assign(m.home ? hiringMap.pin : m.pin, spot(next.x,next.y + 19));
+      if (m.home) requestHomeMap(); else requestHiringMap();
     } else if (m.pointers.size === 1) pan(next.x-prev.x,next.y-prev.y);
     else if (m.pointers.size === 2) {
       const other = [...m.pointers.values()].find(p => p !== next);
@@ -21100,6 +21036,7 @@ function bindMapGestures(m,canvas,select,reset) {
   canvas.addEventListener("pointerup", event => {
     if (!m.pointers.delete(event.pointerId) || m.drag || m.grab) return;
     if (m.placing) return drop(event.offsetX,event.offsetY);
+    if (m.home) return;
     const key = hit(event.offsetX,event.offsetY);
     // With a pin, only the cities in its circle are on the list to choose from.
     const listed = !hiringPin() || m.ranking.some(([place]) => place === key);
@@ -21111,7 +21048,8 @@ function bindMapGestures(m,canvas,select,reset) {
     if (!m.grab) return;
     m.grab = false;
     if (!m.drag) return;
-    const [x,y] = hiringPoint(m.pin.x,m.pin.y,m);
+    const pin = m.home ? hiringMap.pin : m.pin;
+    const [x,y] = hiringPoint(pin.x,pin.y,m);
     drop(x,y);
   });
   canvas.addEventListener("pointerleave", () => { tip.hidden = true; });
@@ -21660,6 +21598,7 @@ function currentView() {
   return (VIEWS.find(([, , panel]) => !$(panel).hidden) || VIEWS[0])[0];
 }
 function setView(view) {
+  if (homeMap.placing) { homeMap.placing = false; renderPinControls(); }
   if ($("filterDialog").open) closeFilters();
   for (const [name, tab, panel] of VIEWS) {
     const on = name === view;
@@ -21823,7 +21762,6 @@ function updateConfigSummary() {
   const titles = [...lines("titleStrong"), ...lines("titleModerate")];
   const titleCount = titles.length;
   const exclusions = lines("titleExclude").length + lines("bodyExclude").length + lines("employerExclude").length;
-  const { scoreMain, scoreReview } = currentScoring();
   const off = platformsOff();
   const enabled = sources.filter(src => !off.has(src.platform)).length;
   const stops = [exclusions === 0 ? "No exclusions" : exclusions === 1 ? "1 exclusion" : `${exclusions} exclusions`];
@@ -21833,13 +21771,11 @@ function updateConfigSummary() {
   if ($("requireSalaryRange").checked) pay.push("Pay range required");
   const summaries = {
     Role: titleCount === 0 ? "Add a title" : titleCount === 1 ? "1 title" : `${titleCount} titles`,
-    Scoring: `Main ${scoreMain}% · Review ${scoreReview}%`,
     Stops: stops.join(" · "),
     Where: location.filter(Boolean).join(" · "),
     Salary: pay.join(" · "),
     Sources: enabled === 0 ? "No active sources" : enabled === 1 ? "1 active source" : `${enabled.toLocaleString()} active sources`,
-    Scanning: scanHoursLabel(),
-    Undo: Number($("markUndoSeconds").value) === 1 ? "1 second" : `${$("markUndoSeconds").value} seconds`
+    Scanning: scanHoursLabel()
   };
   const quick = {
     Role: titleCount === 1 ? titles[0] : titleCount ? String(titleCount) : "",
@@ -21847,8 +21783,7 @@ function updateConfigSummary() {
     Near: homeLimit() ? pinDistance().text : "",
     Salary: minPay ? floor.selectedOptions[0]?.textContent : "",
     When: travelLimit() < 100 ? travelLimitLabel(travelLimit()) : "",
-    Stops: exclusions ? String(exclusions) : "",
-    Scoring: ""
+    Stops: exclusions ? String(exclusions) : ""
   };
   for (const [key, value] of Object.entries(quick)) {
     for (const label of document.querySelectorAll('[data-quick="' + key + '"]')) {
@@ -21866,7 +21801,6 @@ function updateConfigSummary() {
 let saveTimer = null;
 let savedNoticeTimer = null;
 let statusSticky = false;
-let metroEditorOpen = false;
 let sourceEditorOpen = false;
 let defaultSourceKeys = null;
 const lastAlertState = {};
@@ -21901,8 +21835,7 @@ function cancelPendingSave() {
   clearTimeout(saveTimer);
   saveTimer = null;
 }
-// Typing in the city list, source list, or custom country saves after a pause. It only saves:
-// it never re-syncs location fields, so a preset metro's list is not refilled mid-edit.
+// Save edits to the source list or custom country after a pause.
 function scheduleSave(delay = 800) {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
@@ -21975,15 +21908,15 @@ function hasSources() {
   if (text !== sourcesListed.text) sourcesListed = { text, any: parseSources(text).length > 0 };
   return sourcesListed.any;
 }
+let titleCheckFailed = false;
 function refreshAlerts(announceNew = false) {
-  const noTitles = !lines("titleStrong").length && !lines("titleModerate").length;
+  if (hasRoleTitles()) titleCheckFailed = false;
+  const noTitles = titleCheckFailed;
   const noArrangement = !["locRemote", "locHybrid", "locOnsite"].some(id => $(id).checked);
-  const noCities = normalizeMetroValue($("metroPreset").value) === "custom" && !lines("metroCities").length;
   const noSources = !hasSources();
   const alerts = {
     titlesRequired: noTitles && ["error", "Add at least one title to Primary or Related titles to run a search."],
     arrangementWarning: noArrangement && ["warning", "Select at least one work arrangement. With none selected, every job is screened out."],
-    metroEmptyNote: noCities && ["note", "No cities listed, so hybrid and onsite roles from any metro area are included."],
     sourcesRequired: noSources && ["error", "Add at least one source to run a search."]
   };
   for (const [id, alert] of Object.entries(alerts)) {
@@ -22039,20 +21972,6 @@ function refreshSourceSummary() {
   }).join("");
   if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; }
 }
-function metroCountText(count) {
-  return `${count.toLocaleString()} ${count === 1 ? "city" : "cities"} included`;
-}
-function refreshMetroUi() {
-  const isCustom = normalizeMetroValue($("metroPreset").value) === "custom";
-  const count = lines("metroCities").length;
-  $("metroSummaryRow").hidden = isCustom;
-  $("metroSummary").textContent = metroCountText(count);
-  const open = isCustom || metroEditorOpen;
-  $("metroEditor").hidden = !open;
-  $("metroEditBtn").setAttribute("aria-expanded", String(open));
-  $("metroEditBtn").firstChild.textContent = metroEditorOpen ? "Hide list" : "Edit list";
-}
-
 function chipBox(id) {
   return $(id).closest(".chip-box");
 }
@@ -22516,52 +22435,11 @@ function currentConnections() {
 }
 // BEGIN scoring settings
 function currentScoring() {
-  const clamp = n => Math.max(0, Math.min(100, Math.round(n)));
-  const points = Object.fromEntries(POINT_FIELDS.map(f => [f.key, Math.max(0, scoreInput(pointsId(f.key), f.def))]));
-  return {
-    points,
-    scoreMain: clamp(scoreInput("scoreMain", SCORE_DEFAULTS.scoreMain)),
-    scoreReview: clamp(scoreInput("scoreReview", SCORE_DEFAULTS.scoreReview)),
-    descriptionScoring: $("descriptionScoring").checked
-  };
+  return { points: DEFAULT_POINTS, ...SCORE_DEFAULTS, descriptionScoring: $("descriptionScoring").checked };
 }
 function refreshScoringNotes() {
-  const { points: P, scoreMain, scoreReview, descriptionScoring } = currentScoring();
-  const titleStrong = lines("titleStrong"), titleModerate = lines("titleModerate");
-  const seniorityTerms = lines("seniorityTerms"), bodyEvidence = lines("bodyEvidence");
-  const toolTerms = lines("toolTerms"), functionPhrases = lines("functionPhrases");
-  // Use the job's actual denominator for an example with no posted pay and no other matches.
-  const evidenceLimit = activeResumeRoles.length ? Math.min(EVIDENCE_MAX, bodyEvidence.length) : EVIDENCE_MAX;
-  const total = availablePoints(P, { titleStrong, titleModerate, seniorityTerms, bodyEvidence, evidenceLimit }, { compFloor: 0 });
-  const titleMax = Math.max(titleStrong.length ? P.primaryTitle : 0, titleModerate.length ? P.relatedTitle : 0);
-  const hasPay = Number($("compFloor").value) > 0 && P.salary > 0;
-  const canUseDescription = titleMax > 0 && (total > titleMax || hasPay);
-  $("functionNote").textContent = !descriptionScoring ? "" : functionPhrases.length < DESCRIPTION_MIN
-    ? "Add two different function phrases to use description scoring."
-    : !canUseDescription
-      ? "Description scoring needs title points to set aside and other points to earn." : "";
-  const parts = [];
-  if (total && titleMax) {
-    const earned = titleStrong.length ? P.primaryTitle : P.relatedTitle;
-    const pct = Math.round(100 * earned / total);
-    if (titleStrong.length) parts.push(hasPay
-      ? `With no pay range posted, a primary title earns ${earned} of ${total} points (${pct}%).`
-      : `A primary title alone earns ${earned} of ${total} points (${pct}%).`);
-    else parts.push(hasPay
-      ? `With no pay range posted, a related title earns ${earned} of ${total} points (${pct}%).`
-      : `A related title alone earns ${earned} of ${total} points (${pct}%).`);
-    parts.push(pct >= scoreMain ? "That reaches Main Candidates."
-      : pct >= scoreReview ? "That reaches the Review Queue." : "That falls below both cutoffs.");
-  } else {
-    parts.push("Choose a title and give it points to see an example.");
-  }
-  if (descriptionScoring && functionPhrases.length >= DESCRIPTION_MIN && titleMax > 0 && total > titleMax) {
-    parts.push(`With two function matches and no posted pay, the scanner can score the job out of ${total - titleMax} points instead.`);
-  }
-  if (titleMax && toolTerms.length && P.tools) parts.push(`Tools you use can add up to ${P.tools * TOOLS_MAX} bonus points.`);
-  $("weightTotal").textContent = activeResumeRoles.length
-    ? "Each role scores separately. Up to three work phrases per role earn points. The best match counts."
-    : parts.join(" ");
+  $("functionNote").textContent = $("descriptionScoring").checked && lines("functionPhrases").length < DESCRIPTION_MIN
+    ? "Add two different function phrases to use description scoring." : "";
   const help = $("bodyEvidence-help");
   if (activeResumeRoles.length && !help.dataset.original) {
     help.dataset.original = help.textContent;
@@ -22570,18 +22448,6 @@ function refreshScoringNotes() {
     help.textContent = help.dataset.original;
     delete help.dataset.original;
   }
-  let warning = "";
-  if (scoreReview > scoreMain) warning = "The Review queue score is above the Main candidate score, so jobs that miss Main also miss Review.";
-  setAlert("scoreOrderWarning", warning && "warning", warning);
-}
-function resetScoring() {
-  for (const [key, val] of Object.entries(SCORE_DEFAULTS)) $(key).value = String(val);
-  for (const f of POINT_FIELDS) $(pointsId(f.key)).value = String(f.def);
-  $("descriptionScoring").checked = Boolean(DEFAULTS.descriptionScoring);
-  const saved = saveCriteria({ quiet: true });
-  refreshScoringNotes();
-  updateConfigSummary();
-  if (saved) setStatus("Scoring reset to defaults.", { sticky: true });
 }
 // END scoring settings
 function refreshConfigDerived(announceNew = true) {
@@ -22593,7 +22459,6 @@ function refreshConfigDerived(announceNew = true) {
   }
   refreshScoringNotes();
   refreshAlerts(announceNew);
-  refreshMetroUi();
   refreshSourceSummary();
 }
 // Rebuilds every widget from the stored values; called after settings load, reset, or restore.
@@ -22617,6 +22482,7 @@ function validateRunInputs(interactive) {
     : { focus: "sourceList", message: "Add at least one source to run a search." });
   if (!problems.length) return criteria;
   if (!interactive) return null;
+  titleCheckFailed = !hasRoleTitles();
   setView("config");
   refreshAlerts(false);
   if (!parseSources($("sourceList").value).length) setSourceEditor(true);
@@ -22839,7 +22705,6 @@ async function resetAllSettings() {
   await scanSettled();
   const previous = readCriteriaFields();
   cancelPendingSave();
-  metroEditorOpen = false;
   setSourceEditor(false);
   applyCriteria(STARTER_PROFILE.settings);
   if (!saveCriteria({ quiet: true })) {
@@ -22997,7 +22862,6 @@ function loadProfile(profile, message = `${profile.name} loaded. The next scan r
   profileNameMode = null;
   cancelPendingSave();
   criteriaSaveFailed = false;
-  metroEditorOpen = false;
   setSourceEditor(false);
   applyCriteria(profileWithNewDefaults(withExampleTools(profile)));
   $("cfgStart").hidden = true;
@@ -23525,18 +23389,12 @@ function initConfigWidgets() {
   };
   ["input", "change"].forEach(type => view.addEventListener(type, onUserAction, true));
   view.addEventListener("change", e => {
-    if (e.target.id === "metroPreset") metroEditorOpen = false;
     if (CRITERIA_FIELDS.includes(e.target.id)) refreshConfigDerived(true);
   });
-  ["metroCities", "sourceList", "customCountry"].forEach(id => $(id).addEventListener("input", () => scheduleSave(800)));
-  $("metroCities").addEventListener("input", () => { refreshAlerts(true); refreshMetroUi(); });
+  ["sourceList", "customCountry"].forEach(id => $(id).addEventListener("input", () => scheduleSave(800)));
   window.addEventListener("pagehide", flushPendingSave);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") flushPendingSave();
-  });
-  $("metroEditBtn").addEventListener("click", () => {
-    metroEditorOpen = !metroEditorOpen;
-    refreshMetroUi();
   });
   // Country: the switch sets the stored Country value; Other starts at Any country.
   document.querySelectorAll('input[name="nation"]').forEach(radio => radio.addEventListener("change", () => {
@@ -23567,8 +23425,6 @@ function initConfigWidgets() {
     const box = e.target.closest("input[data-platform]");
     if (box) setPlatformOn(box.dataset.platform, box.checked);
   });
-  $("resetScoringBtn").addEventListener("click", resetScoring);
-  view.addEventListener("input", e => { if (e.target.type === "number") refreshScoringNotes(); });
   refreshConfigWidgets();
 }
 // Feedback goes through the same form relay policani.net uses, so no address is on the page.
@@ -23652,7 +23508,6 @@ function applyLinkChoices() {
 function init() {
   populateCompFloorOptions();
   populateScanHourOptions();
-  populateMetroOptions();
   const settings = loadSearchSettings();
   const newProfile = !activeProfileId && !legacyNeedsProfile && !settingsStorageProblem;
   applyCriteria(settings);
