@@ -39,6 +39,8 @@
   /* Theme palettes share component rules. Override a component token where a classic color differs. */
   :root {
     color-scheme:light;
+    --ring-hybrid:#b4500b;
+    --ring-onsite:#1e1b6b;
     --ink:#172033;
     --muted:#607086;
     --bg:#eef4f8;
@@ -127,6 +129,8 @@
   }
   html[data-theme="dark"] {
     color-scheme:dark;
+    --ring-hybrid:#e0741a;
+    --ring-onsite:#cfe6ff;
     --ink:#f2f6fb;
     --muted:#aebdd1;
     --bg:#070d18;
@@ -236,6 +240,8 @@
   }
   html[data-theme="charcoal"] {
     color-scheme:dark;
+    --ring-hybrid:#e0741a;
+    --ring-onsite:#cfe6ff;
     --ink:#e0e4df;
     --muted:#b3bcb4;
     --bg:#292c2b;
@@ -289,6 +295,8 @@
      filter-flow animation and the tables sit on the darkest surface. */
   html[data-theme="charcoal-inverse"] {
     color-scheme:dark;
+    --ring-hybrid:#e0741a;
+    --ring-onsite:#cfe6ff;
     --ink:#e3e7e2;
     --muted:#b4bdb5;
     --bg:#404643;
@@ -444,6 +452,8 @@
   /* Forest & Lime: #2F4F1F, #F5F3E8, #A6C36F, #16210F, #DCE7C8 */
   html[data-theme="forest-lime"] {
     color-scheme:dark;
+    --ring-hybrid:#e0741a;
+    --ring-onsite:#cfe6ff;
     --ink:#fcfcf9;
     --muted:#DCE7C8;
     --bg:#2F4F1F;
@@ -1710,8 +1720,16 @@
   .pin-city input[type="text"] { width:min(250px,60vw); min-height:36px; padding-right:38px; }
   .pin-city button { position:absolute; right:1px; top:1px; bottom:1px; width:34px; min-height:0; padding:0; border:0; background:none; color:var(--muted); font-size:1.1rem; }
   .pin-city button:hover { color:var(--ink); background:none; }
+  .pin-reach { display:flex; flex-wrap:wrap; gap:6px 20px; }
   .pin-miles { display:flex; align-items:center; gap:10px; }
-  .pin-miles input[type="range"] { width:min(240px,50vw); accent-color:var(--accent); }
+  .pin-miles input[type="range"] { width:min(200px,40vw); accent-color:var(--ring); }
+  .pin-miles[data-work="hybrid"] { --ring:var(--ring-hybrid); }
+  .pin-miles[data-work="onsite"] { --ring:var(--ring-onsite); }
+  .pin-ring { flex:none; width:16px; height:16px; border:3px solid var(--ring); border-radius:50%; }
+  .pin-miles[data-work="onsite"] .pin-ring { border-style:dashed; }
+  #homeReach { flex:1 0 100%; display:grid; grid-template-columns:minmax(0,1fr); gap:6px; }
+  #homeReach[hidden] { display:none; }
+  #homeReach .pin-miles > span:nth-child(2) { min-width:9ch; }
   .pin-miles output { min-width:9ch; font-weight:600; color:var(--accent-strong); font-variant-numeric:tabular-nums; }
   .pin-note { flex:1 0 100%; color:var(--muted); font-size:.8125rem; }
   .pin-note:empty { display:none; }
@@ -1781,8 +1799,10 @@
     .pin-tools .pin-city { flex:1; min-width:0; }
     .pin-city > span { display:none; }
     .pin-city input[type="text"] { width:100%; min-width:0; }
-    .pin-tools .pin-miles { order:1; flex:1 0 100%; }
-    .pin-miles input[type="range"] { flex:1; width:auto; }
+    .pin-tools .pin-reach { order:1; flex:1 0 100%; }
+    .pin-tools .pin-miles { flex:1 0 100%; min-width:0; }
+    .pin-miles > span:nth-child(2) { min-width:9ch; }
+    .pin-miles input[type="range"] { flex:1; width:auto; min-width:0; }
   }
   @media (pointer:coarse) {
     .hiring-map-surface button, .hiring-map-tools button { min-width:44px; min-height:44px; }
@@ -2615,12 +2635,12 @@
         </fieldset>
         <div class="cfg-field" id="homeField" role="group" aria-labelledby="homeTitle">
           <span class="cfg-label" id="homeTitle">Distance from home</span>
-          <p class="cfg-lead" id="home-help">Type a city or ZIP code, or drop a pin. Zoom in and drag the pin to fine-tune its position. Hybrid and onsite jobs must name a city inside the circle. Remote jobs ignore it.</p>
+          <p class="cfg-lead" id="home-help">Type a city or ZIP code, or drop a pin. Zoom in and drag the pin to fine-tune its position. Then set how far you would go for hybrid jobs and for onsite jobs. A job must name a city inside its circle. Remote jobs ignore both.</p>
           <div class="pin-tools">
             <span class="pin-city"><input type="text" id="homeCity" list="homeCities" autocomplete="off" placeholder="City, state or ZIP code" aria-label="Home city" aria-describedby="home-help homeNote"><button type="button" id="homeClear" aria-label="Clear home city" hidden>×</button></span>
             <datalist id="homeCities"></datalist>
-            <span class="pin-miles" id="homeMilesField" hidden><input type="range" id="homeMiles" min="1" max="100" step="1" value="25" aria-label="Distance"><output id="homeMilesOut" for="homeMiles"></output></span>
             <button type="button" aria-pressed="false" class="secondary cfg-small-btn" id="homeDrop">Drop a pin</button>
+            <span class="pin-reach" id="homeReach" hidden><span class="pin-miles" id="homeHybridField" data-work="hybrid"><span class="pin-ring" aria-hidden="true"></span><span aria-hidden="true">Hybrid</span><input type="range" id="homeHybrid" min="1" max="101" step="1" value="101" aria-label="Hybrid distance"><output id="homeHybridOut" for="homeHybrid"></output></span><span class="pin-miles" id="homeOnsiteField" data-work="onsite"><span class="pin-ring" aria-hidden="true"></span><span aria-hidden="true">Onsite</span><input type="range" id="homeOnsite" min="1" max="101" step="1" value="101" aria-label="Onsite distance"><output id="homeOnsiteOut" for="homeOnsite"></output></span></span>
             <span class="pin-note" id="homeNote" role="status"></span>
           </div>
           <div class="hiring-map-surface home-map">
@@ -2634,7 +2654,8 @@
           </div>
           <p class="cfg-alert cfg-alert-note" id="homeOffNote" hidden>Distance only limits hybrid and onsite roles. Check Hybrid or Onsite under Location &amp; work to use it on Search.</p>
           <input type="hidden" id="homePlace">
-          <input type="hidden" id="homeDistance" value="25">
+          <input type="hidden" id="hybridDistance">
+          <input type="hidden" id="onsiteDistance">
         </div>
       </div>
       <div id="timingFields">
@@ -2901,8 +2922,8 @@
         <div class="pin-tools" id="hiringPin" role="group" aria-label="Distance from home">
           <span class="pin-city"><span aria-hidden="true">Near</span><input type="text" id="hiringPinCity" list="hiringPinCities" autocomplete="off" placeholder="City, state or ZIP code" aria-label="Home city" aria-describedby="hiringPinNote"><button type="button" id="hiringPinClear" aria-label="Remove pin" hidden>×</button></span>
           <datalist id="hiringPinCities"></datalist>
-          <span class="pin-miles" id="hiringPinMilesField" hidden><input type="range" id="hiringPinMiles" min="1" max="100" step="1" value="25" aria-label="Distance"><output id="hiringPinMilesOut" for="hiringPinMiles"></output></span>
           <button type="button" class="secondary" id="hiringPinDrop" aria-pressed="false">Drop a pin</button>
+          <span class="pin-reach" id="hiringPinReach" hidden><span class="pin-miles" id="hiringPinHybridField" data-work="hybrid"><span class="pin-ring" aria-hidden="true"></span><span aria-hidden="true">Hybrid</span><input type="range" id="hiringPinHybrid" min="1" max="101" step="1" value="101" aria-label="Hybrid distance"><output id="hiringPinHybridOut" for="hiringPinHybrid"></output></span><span class="pin-miles" id="hiringPinOnsiteField" data-work="onsite"><span class="pin-ring" aria-hidden="true"></span><span aria-hidden="true">Onsite</span><input type="range" id="hiringPinOnsite" min="1" max="101" step="1" value="101" aria-label="Onsite distance"><output id="hiringPinOnsiteOut" for="hiringPinOnsite"></output></span></span>
           <span class="pin-note" id="hiringPinNote" role="status"></span>
         </div>
       </div>
@@ -3087,7 +3108,7 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2027-01-01" translate="no">2027-01-01</time><span translate="no">.4</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2027-01-01" translate="no">2027-01-01</time><span translate="no">.5</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 <p class="mark-toast" id="markToast" hidden></p>
 
@@ -3242,7 +3263,17 @@ const UI_STRINGS = [
   ["Changes save to your profile and apply right away.", "Les modifications sont enregistrées dans votre profil et s’appliquent aussitôt.", "Los cambios se guardan en tu perfil y se aplican de inmediato."],
   ["Arrow keys pan. Plus and minus zoom. Escape resets the view. Enter places a pin at the center.", "Les flèches déplacent la carte. Plus et moins règlent le zoom. Échap réinitialise la vue. Entrée place un repère au centre.", "Usa las flechas para mover el mapa. Más y menos ajustan el zoom. Esc restablece la vista. Intro coloca un pin en el centro."],
   ["Distance from home", "Distance du domicile", "Distancia desde casa"],
-  ["Type a city or ZIP code, or drop a pin. Zoom in and drag the pin to fine-tune its position. Hybrid and onsite jobs must name a city inside the circle. Remote jobs ignore it.", "Saisissez une ville ou un code ZIP, ou placez un repère. Zoomez et déplacez le repère pour préciser sa position. Les postes hybrides et sur place doivent indiquer une ville dans le cercle. Le télétravail est indépendant de cette distance.", "Escribe una ciudad o un código ZIP, o coloca un pin. Acerca el mapa y arrastra el pin para precisar la ubicación. Los puestos híbridos y presenciales deben indicar una ciudad dentro del círculo. El trabajo remoto no depende de esta distancia."],
+  ["Type a city or ZIP code, or drop a pin. Zoom in and drag the pin to fine-tune its position. Then set how far you would go for hybrid jobs and for onsite jobs. A job must name a city inside its circle. Remote jobs ignore both.", "Saisissez une ville ou un code ZIP, ou placez un repère. Zoomez et déplacez le repère pour préciser sa position. Indiquez ensuite jusqu’où vous iriez pour un poste hybride et pour un poste sur place. Une offre doit indiquer une ville dans son cercle. Le télétravail ignore les deux.", "Escribe una ciudad o un código ZIP, o coloca un marcador. Acerca el mapa y arrastra el marcador para ajustar su posición. Luego indica hasta dónde irías para un puesto híbrido y para uno presencial. La vacante debe nombrar una ciudad dentro de su círculo. Los puestos remotos ignoran ambas distancias."],
+  ["Hybrid distance", "Distance pour l’hybride", "Distancia para híbridos"],
+  ["Onsite distance", "Distance pour le travail sur place", "Distancia para presenciales"],
+  ["No limit", "Sans limite", "Sin límite"],
+  ["Move a slider to set a distance.", "Déplacez un curseur pour fixer une distance.", "Mueve un control para fijar una distancia."],
+  ["Hybrid {#0} · Onsite {#1}", "Hybride {0} · Sur place {1}", "Híbrido {0} · Presencial {1}"],
+  ["Hybrid {#0}", "Hybride {0}", "Híbrido {0}"],
+  ["Onsite {#0}", "Sur place {0}", "Presencial {0}"],
+  ["Cities with openings within your distances", "Villes avec des offres dans vos distances", "Ciudades con vacantes dentro de tus distancias"],
+  ["Openings within your distances", "Offres dans vos distances", "Vacantes dentro de tus distancias"],
+  ["Openings within your distances, plus applied and hidden", "Offres dans vos distances, plus postulées et masquées", "Vacantes dentro de tus distancias, más postuladas y ocultas"],
   ["Home city", "Ville de domicile", "Ciudad de origen"],
   ["Clear home city", "Effacer la ville de domicile", "Borrar la ciudad de origen"],
   ["City, state", "Ville, État", "Ciudad, estado"],
@@ -3272,7 +3303,7 @@ const UI_STRINGS = [
   ["That ZIP code is not on this map. Type a city and state.", "Ce code ZIP n'est pas sur cette carte. Saisissez une ville et un État.", "Ese código ZIP no está en este mapa. Escribe una ciudad y un estado."],
   ["That city and ZIP code are not near each other.", "Cette ville et ce code ZIP sont éloignés l'un de l'autre.", "Esa ciudad y ese código ZIP no están cerca."],
   ["No city by that name on this map.", "Aucune ville de ce nom sur cette carte.", "No hay ninguna ciudad con ese nombre en este mapa."],
-  ["No openings inside this circle. Try a longer distance.", "Aucune offre dans ce cercle. Essayez une distance plus grande.", "No hay vacantes dentro de este círculo. Prueba una distancia mayor."],
+  ["No openings this close to home. Try a longer distance.", "Aucune offre aussi près du domicile. Essayez une distance plus grande.", "No hay vacantes tan cerca de casa. Prueba una distancia mayor."],
   ["New match", "Nouvelle correspondance", "Nueva coincidencia"],
   ["Zoom to a state or province", "Zoomer sur un État ou une province", "Acercar a un estado o provincia"],
   ["Select a region to filter companies. A job can appear in more than one region.", "Sélectionnez une région pour filtrer les entreprises. Une offre peut apparaître dans plusieurs régions.", "Selecciona una región para filtrar las empresas. Una vacante puede aparecer en varias regiones."],
@@ -11188,9 +11219,11 @@ const RUN_DEFAULTS = {
   usStates: "",
   caProvinces: "",
   mxStates: "",
-  // Distance from home: the pin, as JSON, and how far around it (miles, or km for Canada and Mexico).
+  // Distance from home: the pin, as JSON, and how far around it for hybrid and for onsite jobs
+  // (miles, or km for Canada and Mexico). Empty means no limit.
   homePlace: "",
-  homeDistance: "25",
+  hybridDistance: "",
+  onsiteDistance: "",
   postingLanguages: "",
   compFloor: String(DEFAULT_COMP_FLOOR),
   requireSalaryRange: false,
@@ -12425,7 +12458,7 @@ let criteriaSaveFailed = false;
 // Each step must give the same result when it runs twice, because an older copy of the scanner
 // saves settings without the version number. A step with a mark is skipped once the mark is set
 // (the marks are from before version numbers, and older copies still read them).
-const SETTINGS_VERSION = 2;
+const SETTINGS_VERSION = 3;
 const SETTINGS_UPGRADES = [
   // New became a fixed 24 hours (2027-01-01).
   { version: 1, run: ({ newHours, ...settings }) => settings },
@@ -12452,6 +12485,12 @@ const SETTINGS_UPGRADES = [
       return { ...rest, phrases: withEntries(Array.isArray(role.phrases) ? role.phrases : [], functions) };
     });
     return next;
+  } },
+  // Hybrid and onsite distances (2027-01-01). One distance around a pin becomes both.
+  { version: 3, run: ({ homeDistance, ...settings }) => {
+    if (!settings.homePlace) return settings;
+    const both = /^(?:[1-9]\d?|100)$/.test(homeDistance) ? String(homeDistance) : "25";
+    return { hybridDistance: both, onsiteDistance: both, ...settings };
   } }
 ];
 function listEntries(saved) {
@@ -18461,6 +18500,8 @@ function hiringIndustryMatch(job, selected) {
   return selected.includes(name) || selected.includes("sector:" + (job.sector || hiringSector(name)));
 }
 // An opening whose board doesn't state its arrangement stays, as it does in the Review Queue.
+// A map opening's work arrangement, in the words Search uses.
+function hiringWork(job) { return job.work === "Unknown" ? "unclear" : job.work.toLowerCase(); }
 function hiringWorkMatch(work, selected) {
   return !selected || (work === "Unknown" ? selected.length > 0 : selected.includes(work.toLowerCase()));
 }
@@ -19179,17 +19220,30 @@ function markTally(jobs) {
   const applied = [...found].filter(key => appliedJobs.has(key)).length;
   return { applied, hidden: found.size - applied };
 }
-// Openings count inside the circle. The jobs you marked count wherever they are.
+// Openings count inside their own circle: hybrid and onsite jobs in the same city can differ. The jobs
+// you marked count wherever they are. parts holds the cities that list only some of their jobs.
 function circlePlaces(places, report) {
-  const pin = hiringPin(), { km } = pinDistance(), inside = [], outside = [], markedOnly = new Set();
+  const limit = mapCircles(), inside = [], outside = [], markedOnly = new Set(), parts = new Map();
+  let recounted = false;
   for (const place of places) {
-    const [key] = place, marked = pin && mapKm(pin, hiringCities.get(key)) > km ? report?.markedCities?.get(key)?.size || 0 : -1;
-    if (marked < 0) inside.push(place);
-    else if (!marked) outside.push(place);
-    else { inside.push([key, marked]); markedOnly.add(key); }
+    const [key] = place, gap = limit ? mapKm(limit.pin, hiringCities.get(key)) : 0;
+    if (!limit || gap <= Math.min(limit.hybrid, limit.onsite)) { inside.push(place); continue; }
+    const beyond = gap > Math.max(limit.hybrid, limit.onsite);
+    if (!report) {
+      const count = beyond ? 0 : cityCountWithin(key, gap, limit);
+      if (count) inside.push([key, count]); else outside.push(place);
+      recounted = true;
+      continue;
+    }
+    const near = new Set(beyond ? [] : [...report.cityJobs.get(key) || []].filter(job => gap <= reachKm(hiringWork(job), job.location, limit)));
+    const jobs = new Set([...near, ...report.markedCities?.get(key) || []]);
+    if (!jobs.size) { outside.push(place); continue; }
+    inside.push([key, jobs.size]);
+    parts.set(key, { jobs, near });
+    if (!near.size) markedOnly.add(key);
   }
-  if (markedOnly.size) inside.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  return { inside, outside, markedOnly };
+  if (parts.size || recounted) inside.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  return { inside, outside, markedOnly, parts };
 }
 function hiringReport(jobs, filters, now = Date.now(), previous, delta = 1) {
   return hiringReportSteps(jobs, filters, now, previous, delta, false).next().value;
@@ -19225,7 +19279,7 @@ function* hiringReportSteps(jobs, filters, now, previous, delta, sliced) {
       verdict = hiringVerdict(job, profile);
       location = hiringFitPlaces(job, profile, true);
     }
-    if (home && !jobInReach(job.work === "Unknown" ? "unclear" : job.work.toLowerCase(), location, home)) continue;
+    if (home && !jobInReach(hiringWork(job), location, home)) continue;
     const mark = hiringMark(job);
     if (filters.hideMarked && mark) continue;
     const { regions, cities, countries } = hiringLocation(location);
@@ -19786,7 +19840,7 @@ function hiringFilters() {
     const settings = searchSettings(), criteria = currentCriteria([]);
     profile = { settings, criteria, scope: hiringScreenKey(settings, criteria) };
   }
-  // Cities show the circle and keep what is outside it in view. Regions count only what is inside.
+  // Cities show the circles and keep what is outside them in view. Regions count only what is inside.
   const home = profile && hiringMap.layer === "region" && homeLimit();
   return { industry: profile ? [...hiringSelection] : [], region: hiring.region,
     nation: $("hiringNation").value, city: hiring.city, reach: home ? home.key : "",
@@ -19799,7 +19853,7 @@ function hiringRegionName(key) {
 // Keep zoom and pan independent of the once-per-second scan refresh.
 const hiringMap = {
   shapes: new Map(), pointers: new Map(), pulses: new Map(), scale: 1,
-  x: 0, y: 0, frame: 0, layer: "region", fit: true, pin: null, distance: 25
+  x: 0, y: 0, frame: 0, layer: "region", fit: true, pin: null, reach: { hybrid: null, onsite: null }
 };
 // Configuration uses the same street renderer and gestures, with its own camera and no job counts.
 const homeMap = {
@@ -19846,6 +19900,15 @@ function placeCounts(kind, selected) {
   }
   return total;
 }
+// The same count without a report: by work arrangement only.
+function cityCountWithin(key, gap, limit) {
+  const selected = selectedWorkTypes(currentLocationSettings());
+  let total = 0;
+  for (const [work, counts] of miniMap.byWork) {
+    if (hiringWorkMatch(work, selected) && gap <= reachKm(hiringWork({ work }), "", limit)) total += counts.cities.get(key) || 0;
+  }
+  return total;
+}
 function requestMiniMap() {
   if (miniMap.frame || $("resultsView").hidden) return;
   miniMap.frame = requestAnimationFrame(drawMiniMap);
@@ -19886,15 +19949,15 @@ function drawMiniMap(now) {
   const counts = m.layer === "city" ? report?.cityCounts || placeCounts("cities", filters.work) : m.regionCounts;
   m.ranking = [...counts].filter(([key]) => hiringInArea(hiringCities.get(key)?.region || key,area))
     .sort((a,b) => b[1]-a[1]);
-  const pin = hiringPin(), { text } = pinDistance();
-  const split = pin ? circlePlaces(m.ranking, report) : null;
+  const limit = mapCircles();
+  const split = limit ? circlePlaces(m.ranking, report) : null;
   m.outside = split?.outside || [];
   if (split) m.ranking = split.inside;
-  m.peak = m.ranking[0]?.[1] || (pin ? 0 : 1);
+  m.peak = m.ranking[0]?.[1] || (limit ? 0 : 1);
   paintHiringMap(m,canvas,now);
-  const count = m.layer === "city" && !pin ? m.hits.length : m.ranking.length - (split?.markedOnly.size || 0);
+  const count = m.layer === "city" && !limit ? m.hits.length : m.ranking.length - (split?.markedOnly.size || 0);
   $("miniStatus").textContent = hiringCache.loading ? uiText("Loading saved openings…")
-    : hiring.jobs.size ? uiText(pin ? "Cities with openings within " + text : m.layer === "city" ? "Cities with openings" : world ? "Openings by country" : "Openings by region") + " · " + count.toLocaleString(uiLocale())
+    : hiring.jobs.size ? uiText(limit ? "Cities with openings within " + (limit.text || "your distances") : m.layer === "city" ? "Cities with openings" : world ? "Openings by country" : "Openings by region") + " · " + count.toLocaleString(uiLocale())
     : uiText(hiring.total ? "Waiting for employer boards…" : "Start a scan to see openings.");
 }
 // The view of every opening waits for every saved board; the others need only the boards on the map.
@@ -19910,8 +19973,9 @@ function hiringProgress(fmt) {
     Number.isFinite(remaining) && remaining > 0 ? uiText("Estimated minutes left") + " " + fmt(Math.ceil(remaining / 60000)) : ""]
     .filter(Boolean).join(" · ");
 }
-// Distance from home (Marco, 2026-12-30): one place and one distance, set in Configuration, from
-// Search's Distance button or on the map. The map's lists count what is inside the circle.
+// Distance from home (Marco, 2026-12-30): one place, set in Configuration, from Search's Distance button
+// or on the map, with one distance for hybrid jobs and one for onsite (2027-01-01). The map's lists
+// count what is inside the circles.
 // These constants undo the map's projection, a cone centered on 100° west, so distances are real.
 const MAP_CONE = { n: 0.6811109, c: 1848.412, lon: -100 * Math.PI / 180 };
 const EARTH_KM = 6371;
@@ -19958,18 +20022,19 @@ function mapCircle(center, km) {
   });
 }
 const PIN_REACH = 100;
-const DEFAULT_REACH = 25;
+const PIN_VIEW_KM = 40; // how much to show around a pin with no distance set
+const PIN_WORK = [{ key: "hybrid", name: "Hybrid", box: "locHybrid" }, { key: "onsite", name: "Onsite", box: "locOnsite" }];
 // The pin in use: only on a city map that includes its state or province.
 function hiringPin() {
   const { pin, layer } = hiringMap, area = $("hiringNation").value;
   return pin && layer === "city" && area !== "world" && hiringInArea(pin.region, area) ? pin : null;
 }
-// The distance is in miles, or in kilometers for Canada and Mexico, one at a time.
-function pinDistance() {
-  const { distance, metric } = hiringMap;
-  return metric ? { km: distance, text: distance + " km" }
-    : { km: distance * 1.609344, text: distance + (distance === 1 ? " mile" : " miles") };
+// Distances are in miles, or in kilometers for Canada and Mexico, one at a time.
+function reachText(distance) {
+  return distance + (hiringMap.metric ? " km" : distance === 1 ? " mile" : " miles");
 }
+// The distances a map draws and counts by, or null without a pin or a distance.
+function mapCircles(m = hiringMap) { return m.home || hiringPin() ? homeLimit() : null; }
 function validReach(value) { return Number.isInteger(value) && value >= 1 && value <= PIN_REACH; }
 function pinName(pin) {
   const name = pin.city + ", " + hiringRegionName(pin.region);
@@ -19990,8 +20055,8 @@ function pinAt(x, y, key, zip = null) {
   return { x, y, region: city.region, city: city.name, exact: false };
 }
 function savePin() {
-  const { pin, distance } = hiringMap;
-  $("homeDistance").value = String(distance);
+  const { pin, reach } = hiringMap;
+  for (const { key } of PIN_WORK) $(key + "Distance").value = String(reach[key] ?? "");
   $("homePlace").value = pin ? JSON.stringify(pin) : "";
   $("homePlace").dispatchEvent(new Event("change", { bubbles: true }));
 }
@@ -20006,13 +20071,15 @@ function readPin() {
 }
 // Bring the map's pin and both sets of controls in line with the saved settings.
 function syncHome() {
-  const m = hiringMap, nation = nationOf(selectedCountry()), distance = Number($("homeDistance").value);
-  const pin = readPin();
+  const m = hiringMap, nation = nationOf(selectedCountry()), pin = readPin();
   if (JSON.stringify(pin) !== JSON.stringify(m.pin)) {
     m.pin = pin;
     m.fit = homeMap.fit = true;
   }
-  m.distance = validReach(distance) ? distance : DEFAULT_REACH;
+  for (const { key } of PIN_WORK) {
+    const distance = Number($(key + "Distance").value);
+    m.reach[key] = validReach(distance) ? distance : null;
+  }
   m.metric = nation === "ca" || nation === "mx";
   renderPinControls();
   requestHomeMap();
@@ -20020,25 +20087,40 @@ function syncHome() {
 // Distance limits hybrid and onsite roles, as states and metro areas do. It applies when the lists are
 // shown, not during a scan, so each mile takes effect at once.
 const reach = { key: "", places: new Map() };
+// hybrid and onsite: how far each may be, in km, Infinity without a distance. widest: the larger one set.
+// text: the distance when one covers every job. rings: the circles to draw.
 function homeLimit() {
-  const { pin } = hiringMap;
-  if (!pin || nationOf(selectedCountry()) === "other" || !($("locHybrid").checked || $("locOnsite").checked)) return null;
-  const { km } = pinDistance(), key = [pin.x, pin.y, km].join("|");
-  if (reach.key !== key) { reach.key = key; reach.places.clear(); }
-  return { pin, km, key };
+  const { pin, metric } = hiringMap;
+  if (!pin || nationOf(selectedCountry()) === "other") return null;
+  const wanted = PIN_WORK.filter(({ box }) => $(box).checked);
+  const rings = wanted.filter(({ key }) => hiringMap.reach[key])
+    .map(({ key, name }) => ({ key, name, distance: hiringMap.reach[key], km: hiringMap.reach[key] * (metric ? 1 : 1.609344) }));
+  if (!rings.length) return null;
+  const widest = Math.max(...rings.map(ring => ring.km));
+  // An arrangement left unchecked never narrows or widens the other one.
+  const km = key => wanted.some(work => work.key === key) ? rings.find(ring => ring.key === key)?.km ?? Infinity : widest;
+  const hybrid = km("hybrid"), onsite = km("onsite"), at = pin.x + "|" + pin.y;
+  if (reach.key !== at) { reach.key = at; reach.places.clear(); }
+  return { pin, rings, widest, hybrid, onsite, key: [at, hybrid, onsite].join("|"), text: hybrid === onsite ? reachText(rings[0].distance) : "" };
 }
-function placeInReach(location, { pin, km }) {
+// A posting that names both arrangements passes by either distance. One that names none gets the larger.
+function reachKm(work, location, limit) {
+  if (work === "hybrid" && /\b(?:on[- ]?site|in[- ]office)\b/i.test(location)) return Math.max(limit.hybrid, limit.onsite);
+  return limit[work] ?? limit.widest;
+}
+// From home to the closest city a posting names, or Infinity when it names none.
+function homeGap(location, pin) {
   if (reach.places.has(location)) return reach.places.get(location);
   const { cities, regions } = hiringLocation(location);
   // A name several cities share, with no state given, counts when one of them is close enough.
   const named = cities.size || regions.size ? [...cities]
     : location.split(/[;|\/,]+/).flatMap(part => [...hiringCityNames.get(placeKey(part)) || []]);
-  const near = named.some(key => mapKm(pin, hiringCities.get(key)) <= km);
-  reach.places.set(location, near);
-  return near;
+  const gap = Math.min(Infinity, ...named.map(key => mapKm(pin, hiringCities.get(key))));
+  reach.places.set(location, gap);
+  return gap;
 }
 function jobInReach(work, location, home) {
-  if (work === "remote" || placeInReach(location, home)) return true;
+  if (work === "remote" || homeGap(location, home.pin) <= reachKm(work, location, home)) return true;
   // "US East Coast" with no arrangement stated may be remote, so it stays, as it does without a distance.
   return work === "unclear" && $("locRemote").checked && namesOnlyUsArea(location);
 }
@@ -20179,7 +20261,7 @@ const ZIP_CITY_KM = 80;
 const PLACES_LISTED = 8;
 // The same place and distance controls, on the map and in Configuration.
 const PIN_CONTROLS = ["hiringPin", "home"].map(id => ({ city: id + "City", list: id + "Cities", clear: id + "Clear",
-  note: id + "Note", field: id + "MilesField", miles: id + "Miles", out: id + "MilesOut" }));
+  note: id + "Note", reach: id + "Reach", sliders: PIN_WORK.map(({ key, name, box }) => ({ key, box, slider: id + name })) }));
 function renderPinControls(note = "", noteId = "") {
   const { pin, placing, layer } = hiringMap;
   $("hiringPin").hidden = layer !== "city" || nationOf(selectedCountry()) === "other";
@@ -20190,19 +20272,26 @@ function renderPinControls(note = "", noteId = "") {
   drawText("homeDrop", uiText(picking ? "Select a spot on the map" : pin ? "Move pin" : "Drop a pin"));
   $("homeDrop").setAttribute("aria-pressed", String(picking));
   $("homeCanvas").classList.toggle("is-placing", picking);
-  const distance = uiText(pinDistance().text);
+  const wanted = PIN_WORK.some(({ box }) => $(box).checked);
+  // The full map stays free of instructions.
+  const start = pin && wanted && !homeLimit() ? "Move a slider to set a distance." : "";
   for (const ids of PIN_CONTROLS) {
     const city = $(ids.city);
-    $(ids.field).hidden = $(ids.clear).hidden = !pin;
-    $(ids.miles).value = String(hiringMap.distance);
-    $(ids.miles).setAttribute("aria-valuetext", distance);
-    drawText(ids.out, distance);
+    $(ids.clear).hidden = !pin;
+    $(ids.reach).hidden = !pin || !wanted;
+    for (const { key, box, slider } of ids.sliders) {
+      const distance = hiringMap.reach[key], text = uiText(distance ? reachText(distance) : "No limit");
+      $(slider + "Field").hidden = !$(box).checked;
+      $(slider).value = String(distance || PIN_REACH + 1);
+      $(slider).setAttribute("aria-valuetext", text);
+      drawText(slider + "Out", text);
+    }
     if (document.activeElement !== city) city.value = pin ? pinName(pin) : "";
     city.placeholder = uiText(nationOf(selectedCountry()) === "us" ? "City, state or ZIP code" : "City, state");
-    drawText(ids.note, noteId === ids.note ? uiText(note) : "");
+    drawText(ids.note, uiText(noteId === ids.note ? note : ids.note === "homeNote" ? start : ""));
   }
 }
-// Keep the zoom while the circle is comfortably in view. Otherwise bring it into view.
+// Keep the zoom while the larger circle is comfortably in view. Otherwise bring it into view.
 function showCircle(m = hiringMap) {
   const pin = m.home ? hiringMap.pin : hiringPin();
   if (!pin) return;
@@ -20210,7 +20299,7 @@ function showCircle(m = hiringMap) {
   const size = Math.min(m.width, m.height);
   m.scale = m.zoom * size;
   setRoadView(m);
-  const across = mapCircle(pin, pinDistance().km).map(p => hiringPoint(p.x, p.y, m)[0]);
+  const across = mapCircle(pin, homeLimit()?.widest || PIN_VIEW_KM).map(p => hiringPoint(p.x, p.y, m)[0]);
   const wide = Math.max(...across) - Math.min(...across), [x, y] = hiringPoint(pin.x, pin.y, m), r = wide / 2;
   if (wide > size || wide < size * .15) m.fit = true;
   else if (x < r || y < r || x + r > m.width || y + r > m.height) { m.x = pin.x; m.y = pin.y; }
@@ -20278,7 +20367,7 @@ function nearRegions(regions, map, flat) {
 function fitHiringMap(map) {
   const city = !map.home && hiringCities.get(hiring.city), pin = map.home ? hiringMap.pin : hiringPin();
   const region = !map.home && hiring.region;
-  const points = pin ? mapCircle(pin, pinDistance().km) : city ? [city] : !region && map.useFocus
+  const points = pin ? mapCircle(pin, homeLimit()?.widest || PIN_VIEW_KM) : city ? [city] : !region && map.useFocus
     ? map.focus.filter(point => map.home || map.mini || hiringInArea(point.region, $("hiringNation").value)) : [];
   const targets = map.useFocus ? map.visible.filter(b => map.focusRegions.includes(b.key)) : [];
   const flat = map.layer === "city";
@@ -20495,7 +20584,7 @@ function paintHiringMap(m, canvas, now) {
   const style = getComputedStyle(canvas);
   const color = name => style.getPropertyValue("--" + name).trim();
   m.palette = { paper:color("paper"), ink:color("ink"), line:color("line"),
-    accent:color("accent"), strong:color("accent-strong") };
+    accent:color("accent"), strong:color("accent-strong"), hybrid:color("ring-hybrid"), onsite:color("ring-onsite") };
   const ctx = m.ctx;
   ctx.resetTransform();
   ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -20521,13 +20610,18 @@ function paintHiringMap(m, canvas, now) {
   ctx.setTransform(dpr,0,0,dpr,0,0);
   const pin = m.home ? hiringMap.pin : hiringPin();
   const [pinX,pinY] = pin ? hiringPoint(pin.x,pin.y,m) : [];
-  const circle = pin && new Path2D();
-  if (pin) {
-    for (const p of mapCircle(pin, pinDistance().km)) circle.lineTo(...hiringPoint(p.x,p.y,m));
-    circle.closePath();
+  const limit = mapCircles(m);
+  const circles = (limit?.rings || []).map(ring => {
+    const path = new Path2D();
+    for (const p of mapCircle(pin, ring.km)) path.lineTo(...hiringPoint(p.x,p.y,m));
+    path.closePath();
+    return { ...ring, path };
+  });
+  // Nothing fades when one arrangement has no limit: its jobs count everywhere.
+  if (limit && Math.max(limit.hybrid, limit.onsite) === limit.widest) {
     const veil = new Path2D();
     veil.rect(0,0,m.width,m.height);
-    veil.addPath(circle);
+    veil.addPath(circles.find(ring => ring.km === limit.widest).path);
     ctx.globalAlpha = .55;
     ctx.fillStyle = m.palette.paper;
     ctx.fill(veil,"evenodd");
@@ -20589,10 +20683,22 @@ function paintHiringMap(m, canvas, now) {
     ctx.fillText(label,x,y);
   }
   ctx.globalAlpha = 1;
+  for (const { path } of circles) {
+    ctx.globalAlpha = .7;
+    ctx.strokeStyle = m.palette.paper;
+    ctx.lineWidth = m.mini ? 4 : 6;
+    ctx.stroke(path);
+  }
+  ctx.globalAlpha = 1;
+  // Hybrid is solid and onsite dashed, as beside their sliders, so equal circles show both.
+  for (const { key, path } of circles) {
+    ctx.strokeStyle = m.palette[key];
+    ctx.lineWidth = m.mini ? 2 : 3;
+    ctx.setLineDash(key === "onsite" ? [7,6] : []);
+    ctx.stroke(path);
+  }
+  ctx.setLineDash([]);
   if (pin) {
-    ctx.strokeStyle = m.palette.strong;
-    ctx.lineWidth = 2;
-    ctx.stroke(circle);
     ctx.fillStyle = m.palette.strong;
     ctx.beginPath();
     if (m.mini) ctx.arc(pinX,pinY,3,0,Math.PI*2);
@@ -20670,12 +20776,12 @@ function updateHiringLayer(layer) {
 }
 // As far out as the map zooms: the list and counts leave nothing out, wherever the map is centered.
 function widestScale(m) { return Math.min(m.width/1850,m.height/1500); }
-// Only the pin's circle, or without a pin the visible map, narrows the city ranking. Keep the full coordinate
+// Only the pin's circles, or without a distance the visible map, narrow the city ranking. Keep the full coordinate
 // index so panning and zooming back out can reveal additional openings.
 function renderVisiblePlaces(m) {
   if (m.grab) return;
-  const pin = hiringPin(), { km } = pinDistance();
-  const viewport = [m.x,m.y,m.scale,m.width,m.height,pin?.x,pin?.y,pin && km].join("|");
+  const limit = mapCircles();
+  const viewport = [m.x,m.y,m.scale,m.width,m.height,limit?.key].join("|");
   if (m.viewport === viewport) return;
   m.viewport = viewport;
   const byCity = m.layer === "city";
@@ -20684,11 +20790,11 @@ function renderVisiblePlaces(m) {
     return x >= 0 && x <= m.width && y >= 0 && y <= m.height;
   }) : m.allPlaces;
   const widest = byCity && (seen.length === m.allPlaces.length || m.scale <= widestScale(m) * 1.25);
-  const { inside, outside, markedOnly } = byCity ? circlePlaces(widest || pin ? m.allPlaces : seen, m.report) : { inside: seen, outside: [] };
+  const { inside, outside, markedOnly, parts } = byCity ? circlePlaces(widest || limit ? m.allPlaces : seen, m.report) : { inside: seen, outside: [] };
   // The circle's cities list even off screen. Marked jobs outside it follow the visible map.
   const onScreen = new Set(seen.map(([key]) => key));
-  m.markedOnly = markedOnly;
-  m.ranking = pin && !widest ? inside.filter(([key]) => !markedOnly.has(key) || onScreen.has(key)) : inside;
+  m.parts = parts;
+  m.ranking = limit && !widest ? inside.filter(([key]) => !markedOnly.has(key) || onScreen.has(key)) : inside;
   m.outside = outside.filter(([key]) => onScreen.has(key));
   m.unplaced = widest && m.report.unplaced?.size || 0;
   m.peak = m.ranking[0]?.[1] || 0;
@@ -20701,13 +20807,13 @@ function renderVisiblePlaces(m) {
       ? [...marks].filter(job => (job.places || hiringLocation(job.location))[at].has(hiring.region)) : marks));
     return;
   }
-  drawText("hiringRankingTitle", uiText(!pin ? "Openings in view" : markedOnly.size || m.unplaced ? "Openings within " + pinDistance().text + ", plus applied and hidden"
-    : "Within " + pinDistance().text + " of " + pin.city + ", " + hiringRegionName(pin.region)));
+  drawText("hiringRankingTitle", uiText(!limit ? "Openings in view" : markedOnly.size || m.unplaced ? "Openings within " + (limit.text || "your distances") + ", plus applied and hidden"
+    : limit.text ? "Within " + limit.text + " of " + limit.pin.city + ", " + hiringRegionName(limit.pin.region) : "Openings within your distances"));
   // Count each posting once even if it lists several cities in this window.
   const visible = new Set(), marked = new Set(m.unplaced ? m.report.unplaced : []);
   for (const [key] of m.ranking) for (const job of placeJobs(m,key)) {
     if (marks?.has(job)) marked.add(job);
-    if (!job.marked && !markedOnly.has(key)) visible.add(job);
+    if (!job.marked && (!parts.has(key) || parts.get(key).near.has(job))) visible.add(job);
   }
   drawHiringCount(visible.size, new Set([...visible].map(job => job.employer)).size, marks && marked);
   const rows = [];
@@ -20718,9 +20824,9 @@ function renderVisiblePlaces(m) {
   rows.sort((a,b) => b.jobs.length - a.jobs.length || a.company.localeCompare(b.company));
   renderHiringCompanies(rows);
 }
-// A city outside the circle lists only the jobs you marked there.
+// A city outside a circle lists only the jobs that reach it and the ones you marked there.
 function placeJobs(m, key) {
-  return (m.markedOnly?.has(key) ? m.report?.markedCities.get(key) : m.cityJobs.get(key)) || new Set();
+  return m.parts?.get(key)?.jobs || m.cityJobs.get(key) || new Set();
 }
 function drawHiringCount(openings, companies, marked) {
   $("hiringHideDone").checked = hideDone.hiringRows !== false;
@@ -20860,7 +20966,7 @@ function renderPlaceList(m) {
     return `<section class="city-item"><button type="button" class="city-heading" data-hiring-place="${id}" aria-expanded="${open}"
       style="--share:${share}%"><span>${name}</span>${remote}${number}<span aria-hidden="true">${open ? "▴" : "▾"}</span></button>
       ${open ? cityOpenings(m,key) : ""}</section>`;
-  }).join("") || (hiringPin() ? `<p>${esc(uiText("No openings inside this circle. Try a longer distance."))}</p>` : "");
+  }).join("") || (mapCircles() ? `<p>${esc(uiText("No openings this close to home. Try a longer distance."))}</p>` : "");
   if (m.list === list && !m.scrollToCity) return;
   const active = document.activeElement;
   const attr = ["data-hiring-place","data-more-city","data-city-read"].find(name => active?.hasAttribute(name));
@@ -20937,7 +21043,7 @@ function initHiringMap(redraw) {
     requestMiniMap();
   };
   // Back to the area set in Configuration, or to the map picked under All openings.
-  // With a pin, back to its circle.
+  // With a pin, back to its circles.
   const reset = () => { m.useFocus = !m.areaPicked; m.fit = true; select(""); };
   const pinChanged = (moved, keepZoom = false) => {
     if (!m.pin) homeMap.fit = true;
@@ -20995,17 +21101,20 @@ function initHiringMap(redraw) {
       pinChanged(false);
       city.focus({ preventScroll: true });
     });
-    // The circle follows the slider. Letting go saves the distance and updates the lists on Search.
-    $(ids.miles).addEventListener("input", event => {
-      m.distance = Number(event.target.value);
-      renderPinControls();
-      showCircle(homeMap);
-      requestHomeMap();
-      showCircle();
-      requestHiringMap();
-      requestMiniMap();
-    });
-    $(ids.miles).addEventListener("change", savePin);
+    // Each circle follows its slider. Letting go saves the distance and updates the lists on Search.
+    for (const { key, slider } of ids.sliders) {
+      $(slider).addEventListener("input", event => {
+        const distance = Number(event.target.value);
+        m.reach[key] = validReach(distance) ? distance : null;
+        renderPinControls();
+        showCircle(homeMap);
+        requestHomeMap();
+        showCircle();
+        requestHiringMap();
+        requestMiniMap();
+      });
+      $(slider).addEventListener("change", savePin);
+    }
     const pinned = () => { city.value = m.pin ? pinName(m.pin) : ""; };
     const usePinCity = key => { homeMap.fit = true; m.dropPin(0, 0, key); pinned(); };
     city.addEventListener("input", () => {
@@ -21208,8 +21317,8 @@ function bindMapGestures(m,canvas,select,reset) {
     if (m.placing) return drop(event.offsetX,event.offsetY);
     if (m.home) return;
     const key = hit(event.offsetX,event.offsetY);
-    // With a pin, only the cities in its circle are on the list to choose from.
-    const listed = !hiringPin() || m.ranking.some(([place]) => place === key);
+    // With a distance set, only the cities inside it are on the list to choose from.
+    const listed = !mapCircles() || m.ranking.some(([place]) => place === key);
     if (key && listed) select(key);
     else if (m.mini) setView("hiring");
   });
@@ -21944,10 +22053,11 @@ function updateConfigSummary() {
     Salary: pay.join(" · "),
     Sources: enabled === 0 ? "No active sources" : enabled === 1 ? "1 active source" : `${enabled.toLocaleString()} active sources`
   };
+  const near = homeLimit();
   const quick = {
     Role: titleCount === 1 ? titles[0] : titleCount ? String(titleCount) : "",
     Where: work.length === 1 ? work[0] : "",
-    Near: homeLimit() ? pinDistance().text : "",
+    Near: near?.text || (near?.rings || []).map(ring => ring.name + " " + ring.distance).join(" · "),
     Salary: minPay ? floor.selectedOptions[0]?.textContent : "",
     When: travelLimit() < 100 ? travelLimitLabel(travelLimit()) : "",
     Stops: exclusions ? String(exclusions) : ""
