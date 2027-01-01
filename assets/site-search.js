@@ -1,5 +1,5 @@
 (() => {
-  const SEARCH_INDEX_VERSION = "01b2692ca8b4";
+  const SEARCH_INDEX_VERSION = "2a1820d49b24";
   const PAGE_SIZE = 10;
   const form = document.querySelector("[data-site-search-form]");
   const input = document.querySelector("[data-site-search-input]");

@@ -1727,6 +1727,16 @@
   .pin-miles[data-work="onsite"] { --ring:var(--ring-onsite); }
   .pin-ring { flex:none; width:16px; height:16px; border:3px solid var(--ring); border-radius:50%; }
   .pin-miles[data-work="hybrid"] .pin-ring { border-style:dashed; }
+  .pin-miles .pin-color { flex:none; min-width:0; min-height:0; padding:6px; margin:-6px; border:0; border-radius:50%; background:none; line-height:0; }
+  .pin-miles .pin-color:hover, .pin-miles .pin-color[aria-expanded="true"] { background:var(--accent-soft); }
+  .pin-color .pin-ring { display:block; box-sizing:content-box; }
+  #ringMenu { position:fixed; inset:auto; margin:0; padding:10px; border:1px solid var(--control-line); border-radius:10px; background:var(--paper); box-shadow:0 8px 22px rgba(0, 0, 0, .28); }
+  #ringMenu:popover-open { display:grid; grid-template-columns:repeat(4,auto); gap:10px; }
+  #ringMenu input { appearance:none; width:30px; height:30px; min-height:0; margin:0; padding:0; border:0; border-radius:50%; background:var(--swatch); cursor:pointer; }
+  #ringMenu input:hover:not(:disabled) { box-shadow:0 0 0 2px var(--paper), 0 0 0 3px var(--muted); }
+  #ringMenu input:checked { box-shadow:0 0 0 2px var(--paper), 0 0 0 4px var(--ink); }
+  #ringMenu input:focus-visible { outline:2px solid var(--accent); outline-offset:5px; }
+  #ringMenu input:disabled { opacity:.25; cursor:not-allowed; }
   #homeReach { flex:1 0 100%; display:grid; grid-template-columns:minmax(0,1fr); gap:6px; }
   #homeReach[hidden] { display:none; }
   #homeReach .pin-miles > span:nth-child(2) { min-width:9ch; }
@@ -1806,6 +1816,8 @@
   }
   @media (pointer:coarse) {
     .hiring-map-surface button, .hiring-map-tools button { min-width:44px; min-height:44px; }
+    .pin-miles .pin-color { min-width:0; min-height:0; padding:11px; margin:-11px; }
+    #ringMenu input { width:44px; height:44px; }
     .pin-city input[type="text"] { min-height:44px; }
     .pin-city button { min-height:0; }
     #hiringTiles .city-heading { min-height:44px; }
@@ -2413,6 +2425,7 @@
     <div id="resumeReview" hidden>
       <h3 id="resumeQuestion" tabindex="-1">Your search</h3>
       <p id="resumeOverview" translate="no"></p>
+      <p id="resumeHomeRow" hidden><label><input type="checkbox" id="resumeHome"><span id="resumeHomeText" translate="no"></span></label></p>
       <p class="resume-note">Save and scan starts Continuous Scan. You can adjust your search at any time.</p>
       <div class="resume-actions resume-row">
         <button type="button" id="resumeScan" disabled>Save and scan</button>
@@ -2641,7 +2654,7 @@
             <button type="button" class="secondary cfg-small-btn pin-set" id="homeSet">Set home</button>
             <button type="button" class="secondary cfg-small-btn" id="homeCancel" hidden>Cancel</button>
             <span class="sr-only" id="homeSaid" role="status"></span>
-            <span class="pin-reach" id="homeReach" hidden><span class="pin-miles" id="homeHybridField" data-work="hybrid"><span class="pin-ring" aria-hidden="true"></span><span aria-hidden="true">Hybrid</span><input type="range" id="homeHybrid" min="1" max="101" step="1" value="101" aria-label="Hybrid distance"><output id="homeHybridOut" for="homeHybrid"></output></span><span class="pin-miles" id="homeOnsiteField" data-work="onsite"><span class="pin-ring" aria-hidden="true"></span><span aria-hidden="true">Onsite</span><input type="range" id="homeOnsite" min="1" max="101" step="1" value="101" aria-label="Onsite distance"><output id="homeOnsiteOut" for="homeOnsite"></output></span></span>
+            <span class="pin-reach" id="homeReach" hidden><span class="pin-miles" id="homeHybridField" data-work="hybrid"><button type="button" class="pin-color" aria-label="Hybrid color" title="Hybrid color"><span class="pin-ring" aria-hidden="true"></span></button><span aria-hidden="true">Hybrid</span><input type="range" id="homeHybrid" min="1" max="101" step="1" value="101" aria-label="Hybrid distance"><output id="homeHybridOut" for="homeHybrid"></output></span><span class="pin-miles" id="homeOnsiteField" data-work="onsite"><button type="button" class="pin-color" aria-label="Onsite color" title="Onsite color"><span class="pin-ring" aria-hidden="true"></span></button><span aria-hidden="true">Onsite</span><input type="range" id="homeOnsite" min="1" max="101" step="1" value="101" aria-label="Onsite distance"><output id="homeOnsiteOut" for="homeOnsite"></output></span></span>
             <span class="pin-note" id="homeNote" role="status"></span>
           </div>
           <div class="hiring-map-surface home-map">
@@ -2926,7 +2939,7 @@
           <button type="button" class="secondary pin-set" id="hiringPinSet">Set home</button>
           <button type="button" class="secondary" id="hiringPinCancel" hidden>Cancel</button>
           <span class="sr-only" id="hiringPinSaid" role="status"></span>
-          <span class="pin-reach" id="hiringPinReach" hidden><span class="pin-miles" id="hiringPinHybridField" data-work="hybrid"><span class="pin-ring" aria-hidden="true"></span><span aria-hidden="true">Hybrid</span><input type="range" id="hiringPinHybrid" min="1" max="101" step="1" value="101" aria-label="Hybrid distance"><output id="hiringPinHybridOut" for="hiringPinHybrid"></output></span><span class="pin-miles" id="hiringPinOnsiteField" data-work="onsite"><span class="pin-ring" aria-hidden="true"></span><span aria-hidden="true">Onsite</span><input type="range" id="hiringPinOnsite" min="1" max="101" step="1" value="101" aria-label="Onsite distance"><output id="hiringPinOnsiteOut" for="hiringPinOnsite"></output></span></span>
+          <span class="pin-reach" id="hiringPinReach" hidden><span class="pin-miles" id="hiringPinHybridField" data-work="hybrid"><button type="button" class="pin-color" aria-label="Hybrid color" title="Hybrid color"><span class="pin-ring" aria-hidden="true"></span></button><span aria-hidden="true">Hybrid</span><input type="range" id="hiringPinHybrid" min="1" max="101" step="1" value="101" aria-label="Hybrid distance"><output id="hiringPinHybridOut" for="hiringPinHybrid"></output></span><span class="pin-miles" id="hiringPinOnsiteField" data-work="onsite"><button type="button" class="pin-color" aria-label="Onsite color" title="Onsite color"><span class="pin-ring" aria-hidden="true"></span></button><span aria-hidden="true">Onsite</span><input type="range" id="hiringPinOnsite" min="1" max="101" step="1" value="101" aria-label="Onsite distance"><output id="hiringPinOnsiteOut" for="hiringPinOnsite"></output></span></span>
           <span class="pin-note" id="hiringPinNote" role="status"></span>
         </div>
       </div>
@@ -3112,7 +3125,7 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2027-01-01" translate="no">2027-01-01</time><span translate="no">.7</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2027-01-01" translate="no">2027-01-01</time><span translate="no">.8</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 <p class="mark-toast" id="markToast" hidden></p>
 
@@ -3270,6 +3283,20 @@ const UI_STRINGS = [
   ["A hybrid or onsite job must name a city inside its circle. Remote jobs ignore distance.", "Une offre hybride ou sur place doit indiquer une ville dans son cercle. Les offres en télétravail ignorent la distance.", "Una vacante híbrida o presencial debe indicar una ciudad dentro de su círculo. Las vacantes remotas ignoran la distancia."],
   ["Hybrid distance", "Distance pour l’hybride", "Distancia para híbridos"],
   ["Onsite distance", "Distance pour le travail sur place", "Distancia para presenciales"],
+  ["Hybrid color", "Couleur pour l’hybride", "Color para híbridos"],
+  ["Onsite color", "Couleur pour le travail sur place", "Color para presenciales"],
+  ["Color: sand", "Couleur : sable", "Color: arena"],
+  ["Color: blue", "Couleur : bleu", "Color: azul"],
+  ["Color: orange", "Couleur : orange", "Color: naranja"],
+  ["Color: rose", "Couleur : rose", "Color: rosa"],
+  ["Color: violet", "Couleur : violet", "Color: violeta"],
+  ["Color: green", "Couleur : vert", "Color: verde"],
+  ["Color: sky", "Couleur : bleu ciel", "Color: celeste"],
+  ["Color: gray", "Couleur : gris", "Color: gris"],
+  ["Used by Hybrid", "Utilisée pour l’hybride", "En uso para híbridos"],
+  ["Used by Onsite", "Utilisée pour le travail sur place", "En uso para presenciales"],
+  ["Home from your resume:", "Domicile d’après votre CV :", "Casa según tu currículum:"],
+  ["Now:", "Actuel :", "Ahora:"],
   ["No limit", "Sans limite", "Sin límite"],
   ["Move a slider to set a distance.", "Déplacez un curseur pour fixer une distance.", "Mueve un control para fijar una distancia."],
   ["Hybrid {#0} · Onsite {#1}", "Hybride {0} · Sur place {1}", "Híbrido {0} · Presencial {1}"],
@@ -21153,7 +21180,7 @@ function initHiringMap(redraw) {
     $(ids.cancel).addEventListener("click", cancel);
     // Escape cancels from anywhere beside the map, before the filter window or the map itself uses it.
     document.addEventListener("keydown", event => {
-      if (event.key !== "Escape" || homeDraft?.map !== map) return;
+      if (event.key !== "Escape" || homeDraft?.map !== map || document.querySelector("#ringMenu:popover-open")) return;
       const at = document.activeElement;
       if (at !== document.body && !at.closest("#homeField, #hiringMap")) return;
       event.preventDefault();
@@ -21815,6 +21842,83 @@ function initFocusTips() {
   document.addEventListener("keydown", e => { if (e.key === "Escape" && target) hide(); });
   new MutationObserver(() => { if (target) show(target); }).observe(header, { subtree: true, attributeFilter: ["title"] });
 }
+// The colors of the hybrid and onsite circles, chosen from the ring beside each slider (Marco, 2027-01-01).
+// Like the theme, they belong to this browser and not to a profile. Each has a shade for light themes and
+// one for dark themes, both easy to see on the map. Two circles never share a color.
+const RING_COLORS_KEY = `${STORAGE_KEY}:ringColors`;
+const RING_COLORS = {
+  sand: ["#8a6426", "#bf965a"], blue: ["#1e1b6b", "#cfe6ff"], orange: ["#b4500b", "#e0741a"], rose: ["#a3415f", "#e08aa3"],
+  violet: ["#6d3fa0", "#b79be6"], green: ["#2f6b2f", "#7fbf6a"], sky: ["#0b6a9e", "#5fb4e6"], gray: ["#5a6068", "#b4bac0"],
+};
+const RING_DEFAULTS = { hybrid: "sand", onsite: "blue" };
+function readRingColors(text) {
+  let saved = null;
+  try { saved = JSON.parse(text); } catch { /* the usual colors */ }
+  const pick = key => typeof saved?.[key] === "string" && Object.hasOwn(RING_COLORS, saved[key]) ? saved[key] : RING_DEFAULTS[key];
+  const colors = { hybrid: pick("hybrid"), onsite: pick("onsite") };
+  return colors.hybrid === colors.onsite ? { ...RING_DEFAULTS } : colors;
+}
+let ringColors = { ...RING_DEFAULTS };
+function ringShade() { return getComputedStyle(document.documentElement).colorScheme.includes("dark") ? 1 : 0; }
+function paintRings() {
+  const shade = ringShade(), { style } = document.documentElement;
+  for (const [key, name] of Object.entries(ringColors)) style.setProperty("--ring-" + key, RING_COLORS[name][shade]);
+  requestHomeMap();
+  requestMiniMap();
+  requestHiringMap();
+}
+function initRingColors() {
+  try { ringColors = readRingColors(localStorage.getItem(RING_COLORS_KEY)); } catch { /* the usual colors */ }
+  const menu = document.createElement("div");
+  menu.id = "ringMenu";
+  menu.popover = "auto";
+  menu.setAttribute("role", "radiogroup");
+  const open = button => {
+    const key = button.parentElement.dataset.work, other = key === "hybrid" ? "onsite" : "hybrid", shade = ringShade();
+    menu.setAttribute("aria-label", button.getAttribute("aria-label"));
+    menu.replaceChildren(...Object.entries(RING_COLORS).map(([name, shades]) => {
+      const choice = document.createElement("input");
+      Object.assign(choice, { type: "radio", name: "ringColor", value: name, checked: ringColors[key] === name,
+        autofocus: ringColors[key] === name, disabled: ringColors[other] === name });
+      choice.style.setProperty("--swatch", shades[shade]);
+      const label = uiText("Color: " + name);
+      choice.setAttribute("aria-label", label);
+      choice.title = choice.disabled ? uiText(other === "hybrid" ? "Used by Hybrid" : "Used by Onsite") : label;
+      return choice;
+    }));
+    menu.dataset.work = key;
+    // Beside its button, so it also works inside the Distance window.
+    button.parentElement.append(menu);
+    const at = button.getBoundingClientRect(), below = at.bottom + 140 < innerHeight;
+    menu.style.left = Math.max(8, Math.min(innerWidth - 250, at.left)) + "px";
+    menu.style.top = below ? at.bottom + 6 + "px" : "auto";
+    menu.style.bottom = below ? "auto" : innerHeight - at.top + 6 + "px";
+  };
+  for (const button of document.querySelectorAll(".pin-color")) {
+    button.popoverTargetElement = menu;
+    button.addEventListener("click", () => {
+      if (!menu.matches(":popover-open") || menu.parentElement !== button.parentElement) open(button);
+    });
+  }
+  // A color is not a search setting: choosing one never pauses a scan or changes the profile.
+  menu.addEventListener("input", event => event.stopPropagation());
+  menu.addEventListener("change", event => {
+    event.stopPropagation();
+    ringColors = { ...ringColors, [menu.dataset.work]: event.target.value };
+    try { localStorage.setItem(RING_COLORS_KEY, JSON.stringify(ringColors)); } catch { /* applies for this visit */ }
+    paintRings();
+  });
+  // Arrow keys try each color. A click or Enter chooses it and closes the menu.
+  menu.addEventListener("click", event => {
+    if (event.detail && event.target.matches("input")) menu.hidePopover();
+  });
+  menu.addEventListener("keydown", event => {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    menu.hidePopover();
+  });
+  addEventListener("scroll", () => { if (menu.matches(":popover-open")) menu.hidePopover(); }, { capture: true, passive: true });
+}
 // The head script applies the saved theme before the page first paints; this keeps the picker in step.
 const THEME_KEY = "jobBoardsScannerTheme";
 function initThemePicker() {
@@ -21823,8 +21927,7 @@ function initThemePicker() {
     document.documentElement.dataset.theme = picker.value;
     picker.title = `${uiText("Theme")}: ${picker.selectedOptions[0]?.textContent.trim() || ""}`;
     scanDash.retheme();
-    requestMiniMap();
-    requestHiringMap();
+    paintRings();
   };
   const defaultTheme = picker.value;
   try { picker.value = localStorage.getItem(THEME_KEY) || defaultTheme; } catch { /* use the default */ }
@@ -23945,6 +24048,7 @@ function init() {
   });
   initConfigWidgets();
   initProfileControls();
+  initRingColors();
   initThemePicker();
   initFocusTips();
   scanDash.init();
@@ -24008,7 +24112,7 @@ function resumePlainText(bytes) {
 }
 // Read just the main document part, with an expansion limit. Word may store the
 // sizes in the central directory only, when it writes a ZIP data descriptor.
-async function resumeWordXml(bytes) {
+async function resumeWordXml(bytes, wanted = /^word\/document\.xml$/) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length);
   const word = i => view.getUint16(i, true);
   const number = i => view.getUint32(i, true);
@@ -24020,7 +24124,7 @@ async function resumeWordXml(bytes) {
     if (number(pos) !== 0x02014b50) throw new Error();
     const length = word(pos + 28);
     const name = new TextDecoder().decode(bytes.subarray(pos + 46, pos + 46 + length));
-    if (name !== "word/document.xml") {
+    if (!wanted.test(name)) {
       pos += 46 + length + word(pos + 30) + word(pos + 32);
       continue;
     }
@@ -24049,8 +24153,8 @@ async function resumeWordXml(bytes) {
   }
   throw new Error();
 }
-async function resumeDocx(bytes) {
-  const xml = await resumeWordXml(bytes);
+async function resumeDocx(bytes, wanted) {
+  const xml = await resumeWordXml(bytes, wanted);
   if (/<!DOCTYPE/i.test(xml)) throw new Error();
   const doc = new DOMParser().parseFromString(xml, "application/xml");
   const paragraphs = [];
@@ -24141,6 +24245,16 @@ async function resumePdf(bytes) {
   } finally {
     await task.destroy();
   }
+}
+// Word keeps the page header apart from the page, and many resumes put the address there. A first page with
+// its own header can come under any of the three numbers.
+async function resumePageHeader(file) {
+  if (!/\.docx$/i.test(file.name)) return "";
+  const bytes = new Uint8Array(await file.arrayBuffer()), found = [];
+  for (const n of [1, 2, 3]) {
+    try { found.push(await resumeDocx(bytes, new RegExp(`^word/header${n}\\.xml$`))); } catch { /* no such header */ }
+  }
+  return found.join("\n");
 }
 async function readResumeFile(file) {
   if (!file.size || file.size > 10 * 1024 * 1024) throw new Error();
@@ -24467,6 +24581,66 @@ function resumeRole(raw, duties) {
   };
 }
 
+// The home in a resume's contact lines, as a pin, or null. It reads only what comes above the first section
+// or dated job, and wants a state or a ZIP code beside the city, so an employer's city or a person's name
+// is never taken for home. A street address is read past and never saved.
+const resumeElsewhere = /\b(?:relocat\w*|willing|open to|moving to|mobilité|déménag\w*|reubica\w*|mudar\w*)\b/i;
+function resumeHome(text) {
+  const nation = nationOf(selectedCountry());
+  if (nation === "other") return null;
+  const rows = String(text || "").slice(0, resumeLimit).replace(/<!--[\s\S]*?-->/g, "").split(/[\r\n]+/)
+    .map(row => row.replace(/^[\s#>•●▪*-]+/, "").replace(/[*_\x60]+/g, "").trim()).filter(Boolean).slice(0, 15);
+  for (const [i, row] of rows.entries()) {
+    const heading = row.replace(/:$/, "").trim();
+    if (/^(?:contact|personal)\b[\w ]{0,20}$/i.test(heading)) continue;
+    if (resumeWork.test(heading) || resumeOther.test(heading) || resumeDate.test(row)) return null;
+    const clean = row.replace(/\S+@\S+/g, "|").replace(/\b(?:https?:\/\/|www\.)\S+|\b[\w-]+\.(?:com|net|org|io|me|dev)\b\S*/gi, "|")
+      .replace(/(?<!\d)(?:\+?\d{1,2}[\s.-]*)?\(?\d{3}\)?[\s.-]*\d{3}[\s.-]+\d{4}\b/g, "|");
+    for (const [j, part] of clean.split(/[|•·●▪;\t]|\s{3,}|\s[-–—]\s/).entries()) {
+      // A name can read as a city: "James Salisbury, MD". The name comes first, and has no ZIP code.
+      if (resumeElsewhere.test(part) || i === 0 && j === 0 && /\b(?:MD|MA|MS|PA|PE)\.?$/.test(part.trim())) continue;
+      const pin = resumePlace(part.replace(/^[^:]{0,20}:/, ""), nation);
+      if (pin) return pin;
+    }
+  }
+  return null;
+}
+function resumePlace(part, nation) {
+  let place = part.replace(/^[\s,]+|[\s,.]+$/g, "").replace(/(?:,\s*|(?<=\d)\s+)(?:USA?|U\.S\.(?:A\.?)?|United States(?: of America)?|Canada|M[eé]xico)$/i, "");
+  let zip = "";
+  if (nation === "us") place = place.replace(/(?:^|[\s,]+)(\d{5})(?:-\d{4})?$/, (_, digits) => { zip = digits; return ""; });
+  if (nation === "ca") place = place.replace(/[\s,]*\b[A-Z]\d[A-Z]\s?\d[A-Z]\d$/i, "");
+  if (nation === "mx") place = place.replace(/[\s,]*(?:C\.?\s?P\.?\s*)?\b\d{5}\b/i, "");
+  if (place.length > 120) return null;
+  typedPlace(""); // the city names, ready to compare
+  const parts = place.split(",").map(text => text.trim()).filter(Boolean);
+  // "Seattle, WA", or "Seattle WA" with no comma.
+  const loose = parts.length === 1 && /^(.+)\s([A-Z]{2})$/.exec(parts[0]);
+  const state = cityKey(loose ? loose[2] : parts.length > 1 ? parts.at(-1) : "");
+  const fits = region => region.startsWith(nation + "/") && regionFits(region, state, 3);
+  const words = cityKey(loose ? loose[1] : parts.at(parts.length > 1 ? -2 : -1) || "").replace(/^greater | (?:metro(?:politan)? )?area$/g, "").split(" ");
+  // A street can run into its city, "123 Main St Seattle": then the longest ending that is a city in that state.
+  const endings = /\d/.test(words.join("")) ? words.map((_, i) => words.slice(i).join(" ")) : [words.join(" ")];
+  let key = "";
+  if (state) for (const name of endings) {
+    key = cityKeys.find(([label, id]) => label === name && fits(hiringCities.get(id).region))?.[1] || "";
+    if (key) break;
+  }
+  const spot = zip ? zipSpot(Number(zip)) : null;
+  if (spot && (!state || fits(spot.region)) && (!key || mapKm(spot, hiringCities.get(key)) <= ZIP_CITY_KM)) return pinAt(spot.x, spot.y, "", { ...spot, city: key });
+  return key ? pinAt(0, 0, key) : null;
+}
+// Offered in the review, and saved with the new profile. Checked when no home is set; a home you already
+// have stays unless you check it.
+let resumeAddress = "", resumePin = null;
+function showResumeHome() {
+  const pin = resumeAddress ? resumeHome(resumeAddress) : null, now = readPin();
+  const same = pin && now && pin.region === now.region && pin.city === now.city && mapKm(pin, now) < 2;
+  $("resumeHomeRow").hidden = !pin || Boolean(same);
+  if (JSON.stringify(pin) !== JSON.stringify(resumePin)) $("resumeHome").checked = Boolean(pin) && !now;
+  resumePin = pin;
+  if (pin) $("resumeHomeText").textContent = uiText("Home from your resume:") + " " + pinName(pin) + (now ? " · " + uiText("Now:") + " " + pinName(now) : "");
+}
 function parseResume(text) {
   return readResumeExperience(text).roles;
 }
@@ -24665,6 +24839,8 @@ function clearResumeDraft() {
   $("resumeReview").hidden = true;
   $("resumeAdjust").open = false;
   $("resumeOverview").textContent = "";
+  resumeAddress = "";
+  showResumeHome();
   $("resumeAdd").hidden = false;
   $("resumePicker").hidden = true;
   $("resumeRoleQuery").value = "";
@@ -24963,6 +25139,7 @@ function updateResumeOverview() {
   $("resumeScan").disabled = $("resumeSave").disabled = !titles.length;
   const arrangements = ["Remote", "Hybrid", "Onsite"].filter(name => $("loc" + name).checked).map(uiText);
   const shown = titles.slice(0, 5).join(", ") + (titles.length > 5 ? " (+" + (titles.length - 5) + ")" : "");
+  showResumeHome();
   $("resumeOverview").textContent = [shown, uiText(selectedCountry()), arrangements.join(" / ")].filter(Boolean).join(" · ");
 }
 // Use a bounded snapshot for this review. Scans may keep receiving jobs, but
@@ -25225,7 +25402,9 @@ function showResumeSkills(shared) {
   }
   update();
 }
-function showResumeRoles(text) {
+function showResumeRoles(text, pageHeader = "") {
+  resumeAddress = pageHeader && resumeHome(pageHeader) ? pageHeader : text;
+  showResumeHome();
   const { roles, skills, summary } = readResumeExperience(text);
   const shared = extractResumeSkills(skills, summary, roles);
   showResumeSkills(shared);
@@ -25254,7 +25433,9 @@ async function importResume(file) {
     const text = await readResumeFile(file);
     if (request !== resumeRequest) return;
     if (!text.trim() || text.length > resumeLimit || text.includes("\0")) throw new Error();
-    showResumeRoles(text);
+    const pageHeader = await resumePageHeader(file);
+    if (request !== resumeRequest) return;
+    showResumeRoles(text, pageHeader);
   } catch {
     if (request !== resumeRequest) return;
     $("resumeStatus").textContent = uiText("Couldn’t read this file. Try a text-based PDF or Word document under 10 MB, or paste the text.");
@@ -25292,6 +25473,7 @@ async function saveResumeProfile(scan = false) {
       return;
     }
     const settings = upgradeSettings({ ...profileSnapshot(), ...BLANK_PROFILE_SETTINGS, ...resumeSettings(roles, selectedResumeSkills()), settingsVersion: 0 });
+    if (resumePin && !$("resumeHomeRow").hidden && $("resumeHome").checked) settings.homePlace = JSON.stringify(resumePin);
     const profile = createProfile(name, settings);
     if (!profile) {
       status.textContent = $("profileStatus").textContent;
