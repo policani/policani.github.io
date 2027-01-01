@@ -1308,12 +1308,6 @@
   /* Touch screens have no hover, so a tap on the Match %, a tag or the Travel value shows its explanation in the cell. */
   .cell-tip { margin:2px 0 4px; font-size:12px; line-height:1.4; color:var(--ink); white-space:pre-line; overflow-wrap:anywhere; min-width:180px; }
   @media (hover:none) { td .tip-target[title], td .tag[title] { cursor:pointer; } }
-  .coach-panel > .hint { max-width:900px; }
-  .coach-list { list-style:none; margin:8px 0 10px; padding:0; display:grid; gap:6px; grid-template-columns:repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
-  .coach-item { display:flex; flex-wrap:wrap; gap:6px 8px; align-items:center; padding:6px 10px; background:var(--paper); border:1px solid var(--line); border-radius:8px; }
-  .coach-phrase { font-weight:700; color:var(--ink); margin-right:auto; }
-  .coach-btn { padding:4px 9px; font-size:12px; }
-  .coach-done { opacity:.7; }
   .dash-head .clear-btn { margin-left:auto; align-self:center; padding:3px 12px; font-size:12px; }
   .dash-head .hide-done, .hiring-tally .hide-done { margin-left:auto; align-self:center; display:inline-flex; gap:6px; align-items:center; font-size:13px; font-weight:400; color:var(--ink); }
   .hiring-tally { display:flex; flex-wrap:wrap; gap:4px 12px; align-items:center; margin-bottom:8px; }
@@ -1347,8 +1341,6 @@
   .result-card .table-scroll { border:1px solid var(--line); border-radius:8px; }
   .result-card table { border:0; border-radius:0; }
   .result-card .empty { border:0; padding:14px 4px 4px; text-align:left; background:none; }
-  .coach-panel { margin-top:18px; padding-top:16px; border-top:1px solid var(--line); }
-  .coach-panel .cfg-lead { max-width:80ch; }
   .done-cell input { width:auto; margin:0; }
   .done-cell label { display:inline-flex; gap:5px; align-items:center; margin:0; font-size:12px; color:var(--accent-strong); white-space:nowrap; cursor:pointer; }
   tr.is-done > td { background:var(--done-bg); }
@@ -1909,7 +1901,6 @@
   #filterBody .cfg-cols { grid-template-columns:minmax(0,1fr); }
   #filterBody .cfg-cols > .cfg-field { display:block; grid-row:auto; }
   #filterBody .chip-list { max-height:7rem; }
-  #filterBody .cfg-description > .cfg-field { grid-row:auto; }
   #filterBody .cfg-field { margin-top:16px; }
   #filterBody .cfg-section-head { margin-bottom:6px; }
   #filterBody .cfg-section-line { font-size:.875rem; }
@@ -2076,8 +2067,7 @@
   .cfg-how-body { margin-top:8px; padding:10px 12px; background:var(--soft); border-radius:7px; max-width:72ch; display:flex; flex-direction:column; gap:8px; }
   .cfg-how-body p { font-size:.8125rem; line-height:1.55; color:var(--ink); }
   .cfg-how-body b { font-weight:600; }
-  .cfg-cols.cfg-description > .cfg-field { grid-row:span 5; }
-  #functionNote:empty, #extraPayNote:empty { display:none; }
+  #extraPayNote:empty { display:none; }
 
   .cfg-field { margin-top:16px; min-width:0; }
   .cfg-subfield { margin-top:10px; }
@@ -2112,10 +2102,6 @@
 
   .cfg-start { margin-top:8px !important; padding:8px 10px; border:1px solid var(--line); border-left:3px solid var(--accent); border-radius:6px; background:var(--soft); font-size:.8125rem; line-height:1.45; color:var(--ink); max-width:80ch; }
   .config-view input[type="number"] { width:6em; border-color:var(--control-line); font-size:.8125rem; line-height:1.4; font-variant-numeric:tabular-nums; }
-  .cfg-points-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:8px; padding:6px 10px; border-radius:6px; background:var(--green-soft); }
-  .config-view .cfg-points-row label { font-size:.75rem; font-weight:600; color:var(--green); }
-  .cfg-check-row { justify-content:flex-start; min-height:2.6rem; }
-  .config-view .cfg-check-row .cfg-check { display:flex; align-items:center; gap:8px; margin:0; line-height:1.35; }
   .cfg-pct { display:flex; align-items:center; gap:6px; font-size:.8125rem; color:var(--muted); }
   .cfg-weights-foot { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; margin-top:12px; }
   .cfg-toggles { display:flex; flex-wrap:wrap; gap:8px; }
@@ -2368,7 +2354,7 @@
     <div class="cfg-top-text">
       <h2 class="cfg-page-title view-title">Configuration</h2>
       <p class="cfg-intro view-intro">Changes save to your active profile in this browser.</p>
-      <p class="cfg-start" id="cfgStart" hidden><b>Start here.</b> Type a job you want under Primary titles and press Enter. Check Where &amp; when, then click the magnifying glass to start.</p>
+      <p class="cfg-start" id="cfgStart" hidden><b>Start here.</b> Type a job you want under Job titles and press Enter. Check Where &amp; when, then click the magnifying glass to start.</p>
       <a class="scanner-story" translate="no" href="https://policani.net/pmo-portfolio-governance-leader.html?utm_source=job-boards-scanner#scanner" target="_blank" rel="noopener noreferrer"><span lang="en">How pay filters work&nbsp;↗</span><span lang="fr">Le filtre de salaire&nbsp;↗</span><span lang="es">El filtro salarial&nbsp;↗</span></a>
     </div>
       <div class="profile-tools">
@@ -2463,23 +2449,14 @@
       <p class="cfg-section-line">Enter one job title to start. The other fields are optional.</p>
       <button type="button" class="secondary" id="configIndustry" aria-haspopup="dialog">Industry</button>
       <div class="cfg-alert cfg-alert-error" id="titlesRequired" hidden></div>
-      <div class="cfg-cols cfg-cols-3">
+      <div class="cfg-cols cfg-cols-2">
         <div class="cfg-field">
-          <label class="cfg-label" for="titleStrong-entry" id="titleStrong-lbl">Primary titles</label>
-          <p class="cfg-lead" id="titleStrong-help">Type a job you want, like Cashier, and press Enter. Store Manager also matches Store Assistant Manager.</p>
-          <div class="chip-box" data-field="titleStrong" data-label="Primary titles">
+          <label class="cfg-label" for="titleStrong-entry" id="titleStrong-lbl">Job titles</label>
+          <p class="cfg-lead" id="titleStrong-help">Type a job you want, like Cashier, and press Enter. Add every title you would take. They all count the same. Store Manager also matches Store Assistant Manager.</p>
+          <div class="chip-box" data-field="titleStrong" data-label="Job titles">
             <ul class="chip-list" role="list" aria-labelledby="titleStrong-lbl" hidden></ul>
             <input class="chip-input" id="titleStrong-entry" type="text" autocomplete="off" placeholder="e.g. Cashier" aria-describedby="titleStrong-help titlesRequired">
             <textarea id="titleStrong" hidden></textarea>
-          </div>
-        </div>
-        <div class="cfg-field">
-          <label class="cfg-label" for="titleModerate-entry" id="titleModerate-lbl">Related titles</label>
-          <p class="cfg-lead" id="titleModerate-help">Add other jobs you would consider, like Sales Associate if you want to be a Cashier. Primary titles rank higher. If both lists match, only the higher value counts.</p>
-          <div class="chip-box" data-field="titleModerate" data-label="Related titles">
-            <ul class="chip-list" role="list" aria-labelledby="titleModerate-lbl" hidden></ul>
-            <input class="chip-input" id="titleModerate-entry" type="text" autocomplete="off" placeholder="e.g. Sales Associate" aria-describedby="titleModerate-help titlesRequired">
-            <textarea id="titleModerate" hidden></textarea>
           </div>
         </div>
         <div class="cfg-field">
@@ -2493,7 +2470,7 @@
         </div>
       </div>
       <h4 class="cfg-subhead">Job description</h4>
-      <div class="cfg-cols cfg-cols-3 cfg-description">
+      <div class="cfg-cols cfg-cols-2">
         <div class="cfg-field">
           <label class="cfg-label" for="bodyEvidence-entry" id="bodyEvidence-lbl">Body evidence</label>
           <p class="cfg-lead" id="bodyEvidence-help">Add phrases you want to see in a description, like paid training. Each earns points once. Even with one entry, a job needs three matches for full points.</p>
@@ -2505,26 +2482,14 @@
         </div>
         <div class="cfg-field">
           <label class="cfg-label" for="toolTerms-entry" id="toolTerms-lbl">Tools you use</label>
-          <p class="cfg-lead" id="toolTerms-help">List tools you know, like Excel. A matching title or qualifying description earns a bonus for each tool named in the description. Missing tools never cost points.</p>
+          <p class="cfg-lead" id="toolTerms-help">List tools you know, like Excel. When a job's title matches, each tool named in its description adds bonus points. Missing tools never cost points.</p>
           <div class="chip-box" data-field="toolTerms" data-label="Tools you use">
             <ul class="chip-list" role="list" aria-labelledby="toolTerms-lbl" hidden></ul>
             <input class="chip-input" id="toolTerms-entry" type="text" autocomplete="off" placeholder="e.g. Jira" aria-describedby="toolTerms-help">
             <textarea id="toolTerms" hidden></textarea>
           </div>
         </div>
-        <div class="cfg-field">
-          <label class="cfg-label" for="functionPhrases-entry" id="functionPhrases-lbl">Function phrases</label>
-          <p class="cfg-lead" id="functionPhrases-help">Use them to find familiar work under a different title. Add cash register and making change separately. With this option on, two matching phrases can qualify a job under a different title.</p>
-          <div class="chip-box" data-field="functionPhrases" data-label="Function phrases">
-            <ul class="chip-list" role="list" aria-labelledby="functionPhrases-lbl" hidden></ul>
-            <input class="chip-input" id="functionPhrases-entry" type="text" autocomplete="off" placeholder="e.g. Cash register" aria-describedby="functionPhrases-help">
-            <textarea id="functionPhrases" hidden></textarea>
-          </div>
-          <div class="cfg-points-row cfg-check-row"><label class="cfg-check"><input type="checkbox" id="descriptionScoring" aria-describedby="functionPhrases-help"> Allow description scoring</label></div>
-          <p class="cfg-help" id="functionNote" role="status"></p>
-        </div>
       </div>
-      <div id="coachPanel"></div>
     </section>
 
     <section class="cfg-section cfg-screens" aria-labelledby="secStops">
@@ -3122,7 +3087,7 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2027-01-01" translate="no">2027-01-01</time><span translate="no">.3</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2027-01-01" translate="no">2027-01-01</time><span translate="no">.4</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 <p class="mark-toast" id="markToast" hidden></p>
 
@@ -3446,26 +3411,17 @@ const UI_STRINGS = [
   ["1 second", "1 seconde", "1 segundo"],
   ["{#0} seconds", "{0} secondes", "{0} segundos"],
   ["e.g. Cashier", "p. ex. Caissier", "p. ej., Cajero"],
-  ["e.g. Sales Associate", "p. ex. Vendeur", "p. ej., Vendedor"],
   ["e.g. Paid training", "p. ex. Formation rémunérée", "p. ej., Capacitación pagada"],
-  ["e.g. Cash register", "p. ex. Caisse enregistreuse", "p. ej., Caja registradora"],
   ["e.g. Junior", "p. ex. Junior", "p. ej., Junior"],
 
 
-  ["A primary title alone earns {#0} of {#1} points ({#2}%).", "Un titre principal seul rapporte {0} points sur {1} ({2} %).", "Un título principal por sí solo suma {0} de {1} puntos ({2} %)."],
-  ["A related title alone earns {#0} of {#1} points ({#2}%).", "Un titre connexe seul rapporte {0} points sur {1} ({2} %).", "Un título relacionado por sí solo suma {0} de {1} puntos ({2} %)."],
   ["That reaches Main Candidates.", "Cela suffit pour les candidats principaux.", "Eso alcanza Candidatos principales."],
   ["That reaches the Review Queue.", "Cela suffit pour la file à revoir.", "Eso alcanza la Cola de revisión."],
   ["That falls below both cutoffs.", "Ce score est sous les deux seuils.", "Queda por debajo de ambos mínimos."],
 
 
-  ["With two function matches and no posted pay, the scanner can score the job out of {#0} points instead.", "Avec deux expressions de fonction et sans salaire affiché, l’offre peut être notée sur {0} points.", "Con dos frases de función y sin salario publicado, la oferta puede puntuarse sobre {0} puntos."],
-  ["Add two different function phrases to use description scoring.", "Ajoutez deux expressions de fonction distinctes pour noter le descriptif.", "Añade dos frases de función distintas para puntuar la descripción."],
-  ["Description scoring needs title points to set aside and other points to earn.", "Il faut des points de titre à écarter et d’autres points à gagner pour noter le descriptif.", "Para puntuar la descripción se necesitan puntos de título que excluir y otros puntos que ganar."],
   ["Choose a title and give it points to see an example.", "Choisissez un titre et attribuez-lui des points pour voir un exemple.", "Elige un título y asígnale puntos para ver un ejemplo."],
 
-  ["With no pay range posted, a primary title earns {#0} of {#1} points ({#2}%).", "Sans fourchette salariale affichée, un titre principal rapporte {0} points sur {1} ({2} %).", "Sin rango salarial publicado, un título principal suma {0} de {1} puntos ({2} %)."],
-  ["With no pay range posted, a related title earns {#0} of {#1} points ({#2}%).", "Sans fourchette salariale affichée, un titre connexe rapporte {0} points sur {1} ({2} %).", "Sin rango salarial publicado, un título relacionado suma {0} de {1} puntos ({2} %)."],
   ["Profiles & backup", "Profils et sauvegarde", "Perfiles y copias"],
   ["No exclusions", "Aucune exclusion", "Sin exclusiones"],
   ["{#0} exclusions", "{0} exclusions", "{0} exclusiones"],
@@ -3521,11 +3477,9 @@ const UI_STRINGS = [
   [", provinces and territories", ", provinces et territoires", ", provincias y territorios"],
   [", cities", ", villes", ", ciudades"],
   ["Press Enter to add each entry. Pasting several lines adds one entry per line. Double-click an entry to edit it. Matching ignores capitalization and punctuation.", "Appuyez sur Entrée pour ajouter chaque entrée. Coller plusieurs lignes ajoute une entrée par ligne. Double-cliquez sur une entrée pour la modifier. La correspondance ignore les majuscules et la ponctuation.", "Pulsa Intro para agregar cada entrada. Pegar varias líneas agrega una entrada por línea. Haz doble clic en una entrada para editarla. La coincidencia ignora mayúsculas y puntuación."],
-  ["Primary titles", "Titres principaux", "Títulos principales"],
-  ["Type a job you want, like Cashier, and press Enter. Store Manager also matches Store Assistant Manager.", "Saisissez un poste souhaité, comme caissier, puis appuyez sur Entrée. Responsable de magasin correspond aussi à responsable adjoint de magasin.", "Escribe un puesto, como cajero, y pulsa Intro. Gerente de tienda también coincide con subgerente de tienda."],
+  ["Job titles", "Titres de poste", "Títulos de puesto"],
+  ["Type a job you want, like Cashier, and press Enter. Add every title you would take. They all count the same. Store Manager also matches Store Assistant Manager.", "Saisissez un poste souhaité, comme caissier, puis appuyez sur Entrée. Ajoutez tous les titres que vous accepteriez. Ils comptent tous autant. Responsable de magasin correspond aussi à responsable adjoint de magasin.", "Escribe un puesto, como cajero, y pulsa Intro. Añade todos los títulos que aceptarías. Todos cuentan igual. Gerente de tienda también coincide con gerente adjunto de tienda."],
   ["Points for a match", "Points par correspondance", "Puntos por coincidencia"],
-  ["Related titles", "Titres connexes", "Títulos relacionados"],
-  ["Add other jobs you would consider, like Sales Associate if you want to be a Cashier. Primary titles rank higher. If both lists match, only the higher value counts.", "Ajoutez d’autres postes qui vous intéressent. Les titres principaux sont prioritaires.", "Añade otros puestos que te interesen. Los títulos principales tienen prioridad."],
   ["Seniority words", "Mots de niveau", "Palabras de nivel"],
   ["Add a level like Junior or Senior if it matters to you. The scanner checks the title and posted pay against your regular minimum.", "Ajoutez un niveau comme junior ou senior. Le scanner vérifie le titre et le salaire affiché.", "Añade un nivel como júnior o sénior. El escáner revisa el título y el salario publicado."],
   ["Body evidence", "Indices du descriptif", "Evidencia en la descripción"],
@@ -3645,7 +3599,6 @@ const UI_STRINGS = [
   ["Posted pay is below your salary minimum but reaches your lower minimum, and the job offers equity and a bonus.", "Le salaire affiché est sous votre salaire minimum mais atteint votre minimum réduit, et l'offre comprend des actions et une prime.", "El sueldo publicado está por debajo de tu salario mínimo pero alcanza tu mínimo reducido, y la oferta incluye acciones y un bono."],
   ["Posted pay is below your salary minimum but reaches your lower minimum, and the job offers equity.", "Le salaire affiché est sous votre salaire minimum mais atteint votre minimum réduit, et l'offre comprend des actions.", "El sueldo publicado está por debajo de tu salario mínimo pero alcanza tu mínimo reducido, y la oferta incluye acciones."],
   ["Posted pay is below your salary minimum but reaches your lower minimum, and the job offers a bonus.", "Le salaire affiché est sous votre salaire minimum mais atteint votre minimum réduit, et l'offre comprend une prime.", "El sueldo publicado está por debajo de tu salario mínimo pero alcanza tu mínimo reducido, y la oferta incluye un bono."],
-  ["Scoring", "Pointage", "Puntuación"],
   ["Role match and Salary set the points. Here you choose how much of that total a job needs to reach each list. Try the defaults first.", "Correspondance du poste et Salaire fixent les points. Choisissez ici la part du total requise pour chaque liste. Essayez d’abord les valeurs par défaut.", "Coincidencia del puesto y Salario fijan los puntos. Aquí eliges qué parte del total necesita una oferta para entrar en cada lista. Prueba primero los valores predeterminados."],
   ["Main candidate score", "Score des candidats principaux", "Puntuación de candidato principal"],
   ["Set the minimum for Main Candidates. Raise it if too many weak matches get through.", "Fixez le minimum pour les candidats principaux. Augmentez-le si trop d’offres peu pertinentes passent.", "Fija el mínimo para Candidatos principales. Súbelo si pasan demasiadas ofertas poco relevantes."],
@@ -3694,7 +3647,7 @@ const UI_STRINGS = [
   ["Reset all settings…", "Réinitialiser tous les réglages…", "Restablecer toda la configuración…"],
   // Help popovers: a bold lead, then the explanation
   ["Start here.", "Commencez ici.", "Empieza aquí."],
-  ["Type a job you want under Primary titles and press Enter. Check Where & when, then click the magnifying glass to start.", "Saisissez un métier dans Titres principaux et appuyez sur Entrée. Vérifiez Où et quand, puis cliquez sur la loupe.", "Escribe un puesto en Títulos principales y pulsa Intro. Revisa Dónde y cuándo y haz clic en la lupa."],
+  ["Type a job you want under Job titles and press Enter. Check Where & when, then click the magnifying glass to start.", "Saisissez un métier dans Titres de poste et appuyez sur Entrée. Vérifiez Où et quand, puis cliquez sur la loupe.", "Escribe un puesto en Títulos de puesto y pulsa Intro. Revisa Dónde y cuándo y haz clic en la lupa."],
 
 
 
@@ -3934,30 +3887,19 @@ UI_STRINGS.push(
   ["unknown", "inconnu", "desconocida"],
   ["marked Applied", "marquée Postulé", "marcada como Postulado"],
   ["no longer marked", "n'est plus marquée", "ya no está marcada"],
-  ["Primary title", "Titre principal", "Título principal"],
-  ["Related title", "Titre connexe", "Título relacionado"],
-  ["Primary", "Principal", "Principal"],
-  ["Related", "Connexe", "Relacionado"],
   ["No title match", "Aucun titre correspondant", "Sin coincidencia de título"],
-  ["Description match", "Correspondance par la description", "Coincidencia por la descripción"],
-  ["Function phrases: {0}. The title isn't on your Primary or Related titles, so the job is scored without the title points.", "Expressions de fonction : {0}. Le titre ne figure ni dans vos titres principaux ni dans vos titres connexes, donc l'offre est notée sans les points du titre.", "Frases de función: {0}. El título no está entre tus títulos principales ni relacionados, así que la oferta se puntúa sin los puntos del título."],
-  ["Function phrases", "Expressions de fonction", "Frases de función"],
-  ["e.g. Steering committee", "p. ex. Comité de pilotage", "p. ej., Comité directivo"],
   ["Tools you use", "Outils que vous utilisez", "Herramientas que usas"],
   ["Job title", "Titre du poste", "Título del puesto"],
   ["Job description", "Description du poste", "Descripción del puesto"],
   ["Configuration sections", "Sections de la configuration", "Secciones de la configuración"],
-  ["Use them to find familiar work under a different title. Add cash register and making change separately. With this option on, two matching phrases can qualify a job under a different title.", "Ajoutez deux expressions décrivant le travail recherché. Si cette option est activée, deux correspondances peuvent qualifier un poste sous un autre titre.", "Añade dos frases sobre el trabajo que buscas. Con esta opción, dos coincidencias pueden incluir un puesto con otro título."],
-  ["List tools you know, like Excel. A matching title or qualifying description earns a bonus for each tool named in the description. Missing tools never cost points.", "Indiquez les outils que vous connaissez, comme Excel. Si le titre correspond ou si le descriptif est admissible, chaque outil cité donne un bonus. Un outil absent ne coûte aucun point.", "Enumera herramientas que conozcas, como Excel. Si coincide el título o la descripción cumple el requisito, cada herramienta mencionada da un extra. Las herramientas ausentes no restan puntos."],
+  ["List tools you know, like Excel. When a job's title matches, each tool named in its description adds bonus points. Missing tools never cost points.", "Indiquez les outils que vous connaissez, comme Excel. Quand le titre d’une offre correspond, chaque outil cité dans son descriptif ajoute des points bonus. Un outil absent ne coûte aucun point.", "Enumera herramientas que conozcas, como Excel. Cuando el título de una oferta coincide, cada herramienta mencionada en su descripción suma puntos extra. Las herramientas ausentes no restan puntos."],
   ["Bonus points per tool, up to 4", "Points bonus par outil, jusqu'à 4", "Puntos extra por herramienta, hasta 4"],
   ["e.g. Jira", "p. ex. Jira", "p. ej., Jira"],
 
 
   ["Tools you use can add up to {#0} bonus points.", "Les outils que vous utilisez peuvent ajouter jusqu'à {0} points bonus.", "Las herramientas que usas pueden sumar hasta {0} puntos extra."],
-  ["Allow description scoring", "Autoriser la notation du descriptif", "Permitir la puntuación por descripción"],
-  ["The title isn't on your Primary or Related titles.", "Le titre ne figure ni dans vos titres principaux ni dans vos titres connexes.", "El título no está en tus títulos principales ni relacionados."],
-  ["Primary title: {0}.", "Titre principal : {0}.", "Título principal: {0}."],
-  ["Related title: {0}.", "Titre connexe : {0}.", "Título relacionado: {0}."],
+  ["The title doesn't match your Job titles.", "Le titre ne correspond à aucun de vos titres de poste.", "El título no coincide con tus títulos de puesto."],
+  ["Job title: {0}.", "Titre de poste : {0}.", "Título de puesto: {0}."],
   ["Seniority word: {0}.", "Mot de niveau : {0}.", "Palabra de nivel: {0}."],
   ["No seniority", "Pas de niveau", "Sin nivel"],
   ["No Seniority word in the title, but the posted pay reaches your salary minimum, so the level counts.", "Aucun mot de niveau dans le titre, mais le salaire affiché atteint votre salaire minimum : le niveau compte.", "No hay palabra de nivel en el título, pero el salario publicado alcanza tu salario mínimo, así que el nivel cuenta."],
@@ -3993,12 +3935,6 @@ UI_STRINGS.push(
   ["Mexico hiring not stated", "Recrutement au Mexique non précisé", "Contratación en México no indicada"],
   ["Scores as a Main candidate, but the location is unclear.", "Obtient le score d'un candidat principal, mais le lieu est incertain.", "Puntúa como candidato principal, pero la ubicación no es clara."],
   ["Scores as a Main candidate, but the posting doesn't say it hires in {0}.", "Obtient le score d'un candidat principal, mais l'offre ne dit pas qu'elle recrute {0}.", "Puntúa como candidato principal, pero la oferta no dice que contrate en {0}."],
-  ["Title suggestions", "Suggestions de titres", "Sugerencias de títulos"],
-  ["Words that recur in {#0} or more Review Queue titles that match none of your titles. Those jobs are there because their descriptions matched. Add a word to Related titles to score roles like these higher, or exclude it to screen them out. Changes apply from the next scan.", "Mots qui reviennent dans {0} titres ou plus de la file à revoir sans correspondre à aucun de vos titres. Ces offres y sont parce que leur description correspondait. Ajoutez un mot aux titres connexes pour mieux noter ces postes, ou excluez-le pour les écarter. Les changements s'appliquent dès la prochaine analyse.", "Palabras que se repiten en {0} o más títulos de la cola de revisión que no coinciden con ninguno de tus títulos. Esas ofertas están ahí porque su descripción coincidió. Agrega una palabra a títulos relacionados para puntuar más alto estos puestos, o exclúyela para descartarlos. Los cambios se aplican desde el próximo escaneo."],
-  ["Add to Related titles", "Ajouter aux titres connexes", "Agregar a títulos relacionados"],
-  ["Exclude", "Exclure", "Excluir"],
-  ["Excluded. Applies from the next scan.", "Exclu. S'applique dès la prochaine analyse.", "Excluido. Se aplica desde el próximo escaneo."],
-  ["Added to Related titles. Applies from the next scan.", "Ajouté aux titres connexes. S'applique dès la prochaine analyse.", "Agregado a títulos relacionados. Se aplica desde el próximo escaneo."],
 
   // Analytics
   ["Are you keeping up, is your search tuned, and is the scanner healthy?", "Suivez-vous le rythme, votre recherche est-elle bien réglée, et l'outil fonctionne-t-il bien ?", "¿Llevas el ritmo, está bien ajustada tu búsqueda y funciona bien el escáner?"],
@@ -4232,8 +4168,7 @@ UI_STRINGS.push(
   ["posted salary range is below the selected minimum", "la fourchette affichée est sous le minimum choisi", "el rango publicado está por debajo del mínimo elegido"],
   ["pay posted in {0}", "salaire affiché en {0}", "sueldo publicado en {0}"],
   ["compensation unknown", "rémunération inconnue", "remuneración desconocida"],
-  ["primary title: {0}", "titre principal : {0}", "título principal: {0}"],
-  ["related title: {0}", "titre connexe : {0}", "título relacionado: {0}"],
+  ["job title: {0}", "titre de poste : {0}", "título de puesto: {0}"],
   ["body evidence: {0}", "indices du descriptif : {0}", "evidencia en la descripción: {0}"],
   ["tools: {0}", "outils : {0}", "herramientas: {0}"],
   ["posted salary meets minimum", "le salaire affiché atteint le minimum", "el salario publicado alcanza el mínimo"],
@@ -4242,14 +4177,12 @@ UI_STRINGS.push(
   ["posted salary meets the minimum with equity and bonus", "le salaire affiché atteint le minimum avec des actions et une prime", "el salario publicado alcanza el mínimo con acciones y bono"],
   ["below the Review queue score", "sous le score de la file à revoir", "por debajo de la puntuación de la cola de revisión"],
   ["meets the Main candidate score", "atteint le score des candidats principaux", "alcanza la puntuación de candidato principal"],
-  ["title not on your lists", "titre absent de vos listes", "título fuera de tus listas"],
-  ["related title, not primary", "titre connexe, pas principal", "título relacionado, no principal"],
+  ["title not in Job titles", "titre absent de Titres de poste", "título fuera de Títulos de puesto"],
   ["no seniority word", "aucun mot de niveau", "sin palabra de nivel"],
   ["hybrid schedule", "horaire hybride", "horario híbrido"],
   ["onsite role", "poste sur place", "puesto presencial"],
   ["fully remote", "entièrement en télétravail", "totalmente remoto"],
-  ["Review: close match", "À revoir : correspondance proche", "Revisión: coincidencia cercana"],
-  ["Review: other role", "À revoir : autre poste", "Revisión: otro puesto"],
+  ["Review", "À revoir", "Revisión"],
   ["Board pay field", "Champ salaire du site", "Campo de sueldo del portal"],
   ["Description", "Descriptif", "Descripción"],
   ["Stopped", "Arrêtée", "Detenido"],
@@ -4305,7 +4238,7 @@ UI_STRINGS.push(
   ["Run complete; the rest continue in the next scan", "Exécution terminée ; le reste continue à la prochaine analyse", "Ejecución completa; el resto sigue en el próximo escaneo"],
   ["Done", "Terminé", "Hecho"],
   ["{#0} postings read.", "{0} offres lues.", "{0} ofertas leídas."],
-  ["Add at least one title to Primary or Related titles to run a search.", "Ajoutez au moins un titre aux titres principaux ou connexes pour lancer une recherche.", "Agrega al menos un título a los títulos principales o relacionados para buscar."],
+  ["Add at least one job title to run a search.", "Ajoutez au moins un titre de poste pour lancer une recherche.", "Agrega al menos un título de puesto para buscar."],
   ["Select at least one work arrangement. With none selected, every job is screened out.", "Choisissez au moins un mode de travail. Sans aucun, toutes les offres sont écartées.", "Elige al menos una modalidad de trabajo. Sin ninguna, se descartan todas las ofertas."],
   ["Add at least one source to run a search.", "Ajoutez au moins une source pour lancer une recherche.", "Agrega al menos una fuente para buscar."],
   ["Switch on at least one platform in Sources to run a search.", "Activez au moins une plateforme dans Sources pour lancer une recherche.", "Activa al menos una plataforma en Fuentes para buscar."],
@@ -4515,8 +4448,6 @@ UI_STRINGS.push(
   ["About {#0}%", "Environ {0} %", "Alrededor de {0}%"],
   ["No description was read for this job.", "Aucun descriptif n'a été lu pour cette offre.", "No se leyó ninguna descripción para esta oferta."],
   ["The description doesn't mention travel.", "Le descriptif ne mentionne pas de déplacements.", "La descripción no menciona viajes."],
-  ["Function phrases: {0}.", "Expressions de fonction : {0}.", "Frases de función: {0}."],
-  ["The title isn't on your Primary or Related titles, so the job is scored without the title points.", "Le titre ne figure ni dans vos titres principaux ni dans vos titres connexes : l'offre est notée sans les points du titre.", "El título no está en tus títulos principales ni relacionados, así que la oferta se puntúa sin los puntos del título."],
   ["Title risk: {0}.", "Risque lié au titre : {0}.", "Riesgo en el título: {0}."],
   ["Below your Main score, or a Main score held back by location (hover the Match % for points)", "Sous votre score Principaux, ou un score Principaux retenu à cause du lieu (survolez le % de correspondance pour les points)", "Por debajo de tu puntuación de Principales, o una puntuación de Principales retenida por la ubicación (pasa el cursor sobre el % de coincidencia para ver los puntos)"],
   ["Below your Main score, or a Main score held back by location (tap the Match % for points)", "Sous votre score Principaux, ou un score Principaux retenu à cause du lieu (touchez le % de correspondance pour les points)", "Por debajo de tu puntuación de Principales, o una puntuación de Principales retenida por la ubicación (toca el % de coincidencia para ver los puntos)"],
@@ -4541,8 +4472,7 @@ UI_STRINGS.push(
   ["Main score, held back", "Score Principaux, retenu", "Puntuación de Principales, retenida"],
   ["What the jobs below Main missed", "Ce qui a manqué aux offres sous Principaux", "Qué les faltó a las ofertas por debajo de Principales"],
   ["What held Main scores back", "Ce qui a retenu les scores Principaux", "Qué retuvo las puntuaciones de Principales"],
-  ["Title not on your lists", "Titre absent de vos listes", "Título fuera de tus listas"],
-  ["Related title, not primary", "Titre connexe, pas principal", "Título relacionado, no principal"],
+  ["Title not in Job titles", "Titre absent de Titres de poste", "Título fuera de Títulos de puesto"],
   ["No seniority word", "Aucun mot de niveau", "Sin palabra de nivel"],
   ["Fewer than {#0} evidence phrases", "Moins de {0} expressions d'indices", "Menos de {0} frases de evidencia"],
   ["Your list entries", "Vos entrées de listes", "Tus entradas de listas"],
@@ -4919,8 +4849,8 @@ const MAIN_HISTORY_KEY = `${STORAGE_KEY}:mainMatchHistory`;
 const MAIN_HISTORY_DAYS = POSTED_WITHIN_MAX_DAYS + 1;
 const seenMainMatches = new Map();
 // When each match first appeared (2026-12-06), for the Search tiles (New matches today, Time to
-// Done) and Analytics' Posting age when found. A match is a job in Main Candidates or a Review Queue role whose title matched a Primary
-// or Related title (not one found on descriptions alone), keyed like Done marks (resultKey). Each record is [first seen,
+// Done) and Analytics' Posting age when found. A match is a job in Main Candidates or the Review Queue,
+// keyed like Done marks (resultKey). Each record is [first seen,
 // posting age then in minutes (-1 when the board gives no time), kind: 1 Main, 2 Review, 0 known].
 // Jobs already found when this began, and every job a browser's first full scan finds, are recorded
 // as known and counted in neither tile. Kept FIRST_SEEN_DAYS in localStorage.
@@ -4967,13 +4897,12 @@ const firstSeen = (() => {
       cache = null;
       save();
     },
-    // A board's new Main Candidates (main true) or Review Queue roles. Returns how many are new.
+    // A board's new Main Candidates (main true) or Review Queue jobs. Returns how many are new.
     note(jobs, main) {
       if (!data.since) return 0;
       const now = Date.now();
       let n = 0;
       for (const job of jobs) {
-        if (!main && !reviewTitleMatched(job)) continue;
         const key = resultKey(job);
         if (data.jobs[key]) continue;
         data.jobs[key] = baseline ? [now, -1, 0] : [now, postingAgeMinutes(jobDate(job), now), main ? 1 : 2];
@@ -5159,7 +5088,7 @@ const userWork = (() => {
       const { main, review } = shownCandidates();
       const waiting = [];
       for (const job of main) if (!isMarkedJob(job)) waiting.push({ main: true, posted: jobDate(job) });
-      for (const job of review) if (reviewTitleMatched(job) && !isMarkedJob(job)) waiting.push({ main: false, posted: jobDate(job) });
+      for (const job of review) if (!isMarkedJob(job)) waiting.push({ main: false, posted: jobDate(job) });
       const figures = userWorkFigures({ waiting, done: markEntries(), found: firstSeen.records(), days, now });
       // Today's count is saved only once there are results, so the empty page before they are
       // restored does not record a day with nothing waiting.
@@ -11298,13 +11227,11 @@ const FALLBACK_METRO_PRESETS = {
 
 const DEFAULTS = {
   titleStrong: [],
-  titleModerate: [],
   seniorityTerms: [],
   titleExclude: [],
   bodyEvidence: [],
   bodyExclude: [],
   employerExclude: [],
-  functionPhrases: [],
   toolTerms: [],
   sourceList: DEFAULT_SOURCE_LIST
 };
@@ -11314,8 +11241,7 @@ const DEFAULTS = {
 // Profiles share the same weights and thresholds.
 const SCORE_DEFAULTS = { scoreMain: 75, scoreReview: 65 };
 const POINT_FIELDS = [
-  { key: "primaryTitle", list: "titleStrong", def: 50 },
-  { key: "relatedTitle", list: "titleModerate", def: 30 },
+  { key: "title", list: "titleStrong", def: 50 },
   { key: "seniority", list: "seniorityTerms", def: 10 },
   { key: "evidence", list: "bodyEvidence", def: 10 },
   { key: "salary", list: null, def: 10 },
@@ -11325,15 +11251,9 @@ const POINT_FIELDS = [
 const EVIDENCE_MAX = 3;
 // Tools you use: each tool a job description names, as a whole word, adds the tools points, up to
 // TOOLS_MAX tools. They are a bonus: they never count in the points a job could earn, so a job that
-// names none loses nothing, and only a job whose title or description already matches gets them.
+// names none loses nothing, and only a job whose title matches gets them.
 const TOOLS_MAX = 4;
-// Description scoring (off by default): a job whose title matches none of your titles, but whose
-// description has at least DESCRIPTION_MIN Function phrases, is scored without the title points in
-// its total, so the work it describes can carry it to Main. Function phrases are a short, separate
-// list: Body evidence is broad by design (it scores every job), so it is too loose for this gate.
-const DESCRIPTION_MIN = 2;
 const DEFAULT_POINTS = Object.fromEntries(POINT_FIELDS.map(f => [f.key, f.def]));
-DEFAULTS.descriptionScoring = false;
 // Example Tools you use for each example profile: common software named in that role's postings.
 const TEMPLATE_TOOLS = {
   "Technology Program Management": ["Jira", "Confluence", "Smartsheet", "Microsoft Project", "Azure DevOps", "Asana"],
@@ -11378,11 +11298,11 @@ const TEMPLATE_TOOLS = {
   "Growth and Demand Generation": ["HubSpot", "Marketo", "Google Analytics", "Google Ads", "Salesforce", "Amplitude"],
   "Brand and Communications": ["Adobe Creative Cloud", "Canva", "Cision", "Meltwater", "Sprout Social"]
 };
-function roleTemplate(name, titleStrong, titleModerate, bodyEvidence, options = {}) {
+function roleTemplate(name, titleStrong, bodyEvidence, options = {}) {
   return {
     name,
     settings: {
-      titleStrong, titleModerate, bodyEvidence,
+      titleStrong, bodyEvidence,
       toolTerms: TEMPLATE_TOOLS[name] || [],
       seniorityTerms: ["Senior", "Lead", "Principal"],
       titleExclude: ["Internship"],
@@ -11395,197 +11315,156 @@ const EXECUTIVE_KEYWORDS = ["Chief", "President", "Executive Vice President"];
 const PUBLIC_PROFILE_GROUPS = [
   ["Product, program and project management", [
     roleTemplate("Technology Program Management",
-      ["Technical Program Manager", "IT Program Manager", "Technology Program Manager"],
-      ["Delivery Manager", "IT Project Manager", "Program Lead"],
+      ["Technical Program Manager", "IT Program Manager", "Technology Program Manager", "Delivery Manager", "IT Project Manager", "Program Lead"],
       ["cross-functional delivery", "roadmap", "dependencies", "risk management"],
       { titleExclude: ["Internship", "Coordinator"], bodyExclude: ["active security clearance required"] }),
     roleTemplate("Product Management",
-      ["Product Manager", "Technical Product Manager", "Product Owner"],
-      ["Product Lead", "Product Management Director"],
+      ["Product Manager", "Technical Product Manager", "Product Owner", "Product Lead", "Product Management Director"],
       ["product discovery", "customer research", "product strategy", "product roadmap"]),
     roleTemplate("Project Management",
-      ["Project Manager", "Implementation Project Manager"],
-      ["Project Lead", "Delivery Manager", "Implementation Manager"],
+      ["Project Manager", "Implementation Project Manager", "Project Lead", "Delivery Manager", "Implementation Manager"],
       ["project schedule", "milestones", "scope management", "stakeholder communication"],
       { titleExclude: ["Internship", "Project Coordinator"] }),
     roleTemplate("Portfolio Management and PMO",
-      ["Project Portfolio Manager", "PMO Director", "PMO Lead"],
-      ["Portfolio Director", "Enterprise Program Manager", "Project Management Office"],
+      ["Project Portfolio Manager", "PMO Director", "PMO Lead", "Portfolio Director", "Enterprise Program Manager", "Project Management Office"],
       ["portfolio governance", "investment prioritization", "resource planning", "benefits realization"]),
     roleTemplate("Agile Delivery",
-      ["Scrum Master", "Agile Delivery Lead", "Agile Coach"],
-      ["Delivery Manager", "Release Train Engineer"],
+      ["Scrum Master", "Agile Delivery Lead", "Agile Coach", "Delivery Manager", "Release Train Engineer"],
       ["sprint planning", "team facilitation", "continuous improvement", "delivery metrics"])
   ]],
   ["Software development", [
     roleTemplate("Software Engineering",
-      ["Software Engineer", "Backend Engineer", "Full Stack Engineer"],
-      ["Software Developer", "Platform Engineer", "Application Engineer"],
+      ["Software Engineer", "Backend Engineer", "Full Stack Engineer", "Software Developer", "Platform Engineer", "Application Engineer"],
       ["distributed systems", "API design", "automated testing", "observability"],
       { seniorityTerms: ["Senior", "Staff", "Tech Lead"], titleExclude: ["Internship", "Engineering Manager"] }),
     roleTemplate("Frontend Development",
-      ["Frontend Engineer", "Front End Developer", "UI Engineer"],
-      ["Web Developer", "Design Systems Engineer"],
+      ["Frontend Engineer", "Front End Developer", "UI Engineer", "Web Developer", "Design Systems Engineer"],
       ["TypeScript", "accessibility", "design systems", "web performance"]),
     roleTemplate("Backend Development",
-      ["Backend Engineer", "Back End Developer", "API Engineer"],
-      ["Server Side Developer", "Distributed Systems Engineer"],
+      ["Backend Engineer", "Back End Developer", "API Engineer", "Server Side Developer", "Distributed Systems Engineer"],
       ["API design", "distributed systems", "databases", "service reliability"]),
     roleTemplate("Full Stack Development",
-      ["Full Stack Developer", "Full Stack Engineer"],
-      ["Web Application Developer", "Product Engineer"],
+      ["Full Stack Developer", "Full Stack Engineer", "Web Application Developer", "Product Engineer"],
       ["TypeScript", "REST API", "database design", "integration testing"]),
     roleTemplate("Mobile Development",
-      ["Mobile Engineer", "iOS Engineer", "Android Engineer"],
-      ["Mobile Developer", "React Native Developer", "Flutter Developer"],
+      ["Mobile Engineer", "iOS Engineer", "Android Engineer", "Mobile Developer", "React Native Developer", "Flutter Developer"],
       ["Swift", "Kotlin", "mobile app performance", "app store release"]),
     roleTemplate("Platform Engineering and SRE",
-      ["Platform Engineer", "Site Reliability Engineer", "DevOps Engineer"],
-      ["Infrastructure Engineer", "Cloud Engineer"],
+      ["Platform Engineer", "Site Reliability Engineer", "DevOps Engineer", "Infrastructure Engineer", "Cloud Engineer"],
       ["Kubernetes", "infrastructure as code", "observability", "service level objectives"]),
     roleTemplate("Quality Engineering and Test Automation",
-      ["Test Automation Engineer", "Software Development Engineer in Test", "Quality Engineer"],
-      ["QA Engineer", "Software Test Engineer", "SDET"],
+      ["Test Automation Engineer", "Software Development Engineer in Test", "Quality Engineer", "QA Engineer", "Software Test Engineer", "SDET"],
       ["automated testing", "CI/CD", "regression testing", "test coverage"]),
     roleTemplate("AI and Machine Learning Engineering",
-      ["Machine Learning Engineer", "AI Engineer", "Applied ML Engineer"],
-      ["Applied Scientist", "ML Platform Engineer"],
+      ["Machine Learning Engineer", "AI Engineer", "Applied ML Engineer", "Applied Scientist", "ML Platform Engineer"],
       ["model evaluation", "model serving", "training pipelines", "MLOps"])
   ]],
   ["Data, cybersecurity and IT", [
     roleTemplate("Data and Analytics",
-      ["Data Analyst", "Analytics Engineer", "Business Intelligence Analyst"],
-      ["BI Developer", "Product Analyst", "Reporting Analyst"],
+      ["Data Analyst", "Analytics Engineer", "Business Intelligence Analyst", "BI Developer", "Product Analyst", "Reporting Analyst"],
       ["SQL", "data modeling", "dashboard", "experimentation"],
       { titleExclude: ["Internship", "Data Entry"], ageDays: "14" }),
     roleTemplate("Data Engineering",
-      ["Data Engineer", "Data Platform Engineer"],
-      ["ETL Developer", "Analytics Engineer"],
+      ["Data Engineer", "Data Platform Engineer", "ETL Developer", "Analytics Engineer"],
       ["data pipelines", "data warehouse", "data quality", "orchestration"]),
     roleTemplate("Cybersecurity",
-      ["Security Engineer", "Application Security Engineer", "Cloud Security Engineer"],
-      ["Security Analyst", "Detection Engineer", "Security Consultant"],
+      ["Security Engineer", "Application Security Engineer", "Cloud Security Engineer", "Security Analyst", "Detection Engineer", "Security Consultant"],
       ["threat modeling", "incident response", "vulnerability management", "security automation"],
       { titleExclude: ["Internship", "Physical Security"], ageDays: "14" }),
     roleTemplate("IT Infrastructure and Administration",
-      ["Systems Administrator", "IT Infrastructure Engineer", "Network Administrator"],
-      ["IT Systems Engineer", "Endpoint Engineer", "Network Engineer"],
+      ["Systems Administrator", "IT Infrastructure Engineer", "Network Administrator", "IT Systems Engineer", "Endpoint Engineer", "Network Engineer"],
       ["endpoint management", "identity management", "network troubleshooting", "system administration"]),
     roleTemplate("IT Service Desk",
-      ["Service Desk Analyst", "IT Support Specialist", "Desktop Support Technician"],
-      ["Help Desk Analyst", "IT Support Technician"],
+      ["Service Desk Analyst", "IT Support Specialist", "Desktop Support Technician", "Help Desk Analyst", "IT Support Technician"],
       ["ticket triage", "endpoint troubleshooting", "incident management", "knowledge base"]),
     roleTemplate("IT Leadership",
-      ["IT Director", "Head of IT", "IT Operations Director"],
-      ["Infrastructure Director", "IT Operations Manager"],
+      ["IT Director", "Head of IT", "IT Operations Director", "Infrastructure Director", "IT Operations Manager"],
       ["IT strategy", "vendor management", "service delivery", "technology governance"],
       { seniorityTerms: ["Head", "Director", "VP"] })
   ]],
   ["C-suite and executive leadership", [
     roleTemplate("Chief Executive Officer",
-      ["Chief Executive Officer", "CEO"],
-      ["Managing Director", "Executive Director", "General Manager"],
+      ["Chief Executive Officer", "CEO", "Managing Director", "Executive Director", "General Manager"],
       ["business strategy", "board of directors", "profit and loss", "enterprise growth"],
       { seniorityTerms: EXECUTIVE_KEYWORDS }),
     roleTemplate("Chief Operating Officer",
-      ["Chief Operating Officer"],
-      ["President of Operations", "VP Operations", "Head of Operations"],
+      ["Chief Operating Officer", "President of Operations", "VP Operations", "Head of Operations"],
       ["operating model", "operational excellence", "business transformation", "profit and loss"],
       { seniorityTerms: EXECUTIVE_KEYWORDS }),
     roleTemplate("Chief Financial Officer",
-      ["Chief Financial Officer", "CFO"],
-      ["VP Finance", "Head of Finance", "Finance Director"],
+      ["Chief Financial Officer", "CFO", "VP Finance", "Head of Finance", "Finance Director"],
       ["capital allocation", "financial planning", "cash flow", "board reporting"],
       { seniorityTerms: EXECUTIVE_KEYWORDS }),
     roleTemplate("Chief Technology Officer",
-      ["Chief Technology Officer"],
-      ["VP Engineering", "Head of Engineering"],
+      ["Chief Technology Officer", "VP Engineering", "Head of Engineering"],
       ["technology strategy", "engineering organization", "software architecture", "technical roadmap"],
       { seniorityTerms: EXECUTIVE_KEYWORDS }),
     roleTemplate("Chief Information Officer",
-      ["Chief Information Officer", "CIO"],
-      ["VP Information Technology", "Head of IT"],
+      ["Chief Information Officer", "CIO", "VP Information Technology", "Head of IT"],
       ["enterprise systems", "IT governance", "technology investment", "digital transformation"],
       { seniorityTerms: EXECUTIVE_KEYWORDS }),
     roleTemplate("Chief Information Security Officer",
-      ["Chief Information Security Officer", "CISO"],
-      ["VP Security", "Head of Information Security"],
+      ["Chief Information Security Officer", "CISO", "VP Security", "Head of Information Security"],
       ["security strategy", "enterprise risk", "security governance", "incident response"],
       { seniorityTerms: EXECUTIVE_KEYWORDS }),
     roleTemplate("Chief Marketing Officer",
-      ["Chief Marketing Officer", "CMO"],
-      ["VP Marketing", "Head of Marketing"],
+      ["Chief Marketing Officer", "CMO", "VP Marketing", "Head of Marketing"],
       ["go-to-market strategy", "brand strategy", "pipeline growth", "marketing investment"],
       { seniorityTerms: EXECUTIVE_KEYWORDS })
   ]],
   ["Recruiting and human resources", [
     roleTemplate("Technical Recruiting",
-      ["Technical Recruiter", "Engineering Recruiter", "Technical Sourcer"],
-      ["Talent Acquisition Partner", "Recruiting Partner"],
+      ["Technical Recruiter", "Engineering Recruiter", "Technical Sourcer", "Talent Acquisition Partner", "Recruiting Partner"],
       ["technical sourcing", "candidate pipelines", "hiring managers", "interview process"]),
     roleTemplate("Talent Acquisition Leadership",
-      ["Head of Talent Acquisition", "Talent Acquisition Director", "Recruiting Director"],
-      ["Recruiting Manager", "Talent Acquisition Manager"],
+      ["Head of Talent Acquisition", "Talent Acquisition Director", "Recruiting Director", "Recruiting Manager", "Talent Acquisition Manager"],
       ["workforce planning", "recruiting operations", "hiring strategy", "talent market"],
       { seniorityTerms: ["Head", "Director", "VP"] }),
     roleTemplate("HR Executive and Chief People Officer",
-      ["Chief People Officer", "Chief Human Resources Officer", "CHRO", "VP Human Resources"],
-      ["Head of People", "People Director", "HR Director"],
+      ["Chief People Officer", "Chief Human Resources Officer", "CHRO", "VP Human Resources", "Head of People", "People Director", "HR Director"],
       ["people strategy", "organizational design", "succession planning", "total rewards"],
       { seniorityTerms: EXECUTIVE_KEYWORDS }),
     roleTemplate("Human Resources Business Partner",
-      ["HR Business Partner", "Human Resources Business Partner", "People Partner"],
-      ["HR Manager", "Employee Relations Manager"],
+      ["HR Business Partner", "Human Resources Business Partner", "People Partner", "HR Manager", "Employee Relations Manager"],
       ["employee relations", "performance management", "workforce planning", "manager coaching"])
   ]],
   ["Legal and compliance", [
     roleTemplate("In-House Counsel",
-      ["Corporate Counsel", "Commercial Counsel", "General Counsel"],
-      ["Legal Counsel", "Commercial Attorney", "Associate General Counsel"],
+      ["Corporate Counsel", "Commercial Counsel", "General Counsel", "Legal Counsel", "Commercial Attorney", "Associate General Counsel"],
       ["commercial agreements", "contract negotiation", "legal advice", "corporate governance"]),
     roleTemplate("Legal Operations",
-      ["Legal Operations Manager", "Legal Operations Director", "Legal Operations Specialist"],
-      ["Legal Program Manager", "Contracts Operations Manager"],
+      ["Legal Operations Manager", "Legal Operations Director", "Legal Operations Specialist", "Legal Program Manager", "Contracts Operations Manager"],
       ["contract lifecycle management", "matter management", "outside counsel", "legal technology"]),
     roleTemplate("Privacy and Compliance",
-      ["Privacy Counsel", "Privacy Manager", "Compliance Manager"],
-      ["Data Protection Officer", "Compliance Counsel"],
+      ["Privacy Counsel", "Privacy Manager", "Compliance Manager", "Data Protection Officer", "Compliance Counsel"],
       ["data protection", "privacy impact assessment", "regulatory compliance", "privacy program"])
   ]],
   ["Sales and customer operations", [
     roleTemplate("B2B Sales and Account Executive",
-      ["Account Executive", "Enterprise Account Executive", "Commercial Account Executive"],
-      ["Sales Executive", "Enterprise Account Manager"],
+      ["Account Executive", "Enterprise Account Executive", "Commercial Account Executive", "Sales Executive", "Enterprise Account Manager"],
       ["sales quota", "pipeline management", "complex sales", "contract negotiation"]),
     roleTemplate("Sales Leadership",
-      ["Chief Revenue Officer", "VP Sales", "Sales Director"],
-      ["Head of Sales", "Regional Sales Director", "Revenue Operations Director"],
+      ["Chief Revenue Officer", "VP Sales", "Sales Director", "Head of Sales", "Regional Sales Director", "Revenue Operations Director"],
       ["revenue strategy", "forecasting", "sales team", "territory planning"]),
     roleTemplate("Sales Engineering",
-      ["Sales Engineer", "Solutions Engineer", "Pre-Sales Engineer"],
-      ["Solutions Consultant", "Pre-Sales Architect"],
+      ["Sales Engineer", "Solutions Engineer", "Pre-Sales Engineer", "Solutions Consultant", "Pre-Sales Architect"],
       ["technical discovery", "product demonstrations", "proof of concept", "sales cycle"]),
     roleTemplate("Customer Success",
-      ["Customer Success Manager", "Customer Success Director"],
-      ["Client Success Manager", "Customer Onboarding Manager"],
+      ["Customer Success Manager", "Customer Success Director", "Client Success Manager", "Customer Onboarding Manager"],
       ["customer adoption", "renewals", "success plans", "customer health"]),
     roleTemplate("Technical and Customer Support",
-      ["Technical Support Engineer", "Customer Support Specialist", "Product Support Specialist"],
-      ["Customer Support Engineer", "Support Analyst", "Customer Support Manager"],
+      ["Technical Support Engineer", "Customer Support Specialist", "Product Support Specialist", "Customer Support Engineer", "Support Analyst", "Customer Support Manager"],
       ["issue resolution", "escalations", "incident triage", "knowledge base"])
   ]],
   ["Marketing and communications", [
     roleTemplate("Product Marketing",
-      ["Product Marketing Manager", "Product Marketing Director"],
-      ["Go-to-Market Manager", "Solutions Marketing Manager"],
+      ["Product Marketing Manager", "Product Marketing Director", "Go-to-Market Manager", "Solutions Marketing Manager"],
       ["positioning", "messaging", "product launches", "sales enablement"]),
     roleTemplate("Growth and Demand Generation",
-      ["Growth Marketing Manager", "Demand Generation Manager", "Performance Marketing Manager"],
-      ["Acquisition Marketing Manager", "Growth Lead"],
+      ["Growth Marketing Manager", "Demand Generation Manager", "Performance Marketing Manager", "Acquisition Marketing Manager", "Growth Lead"],
       ["marketing experimentation", "pipeline generation", "conversion optimization", "campaign measurement"]),
     roleTemplate("Brand and Communications",
-      ["Brand Manager", "Communications Manager", "Brand Marketing Director"],
-      ["Corporate Communications Director", "Public Relations Manager"],
+      ["Brand Manager", "Communications Manager", "Brand Marketing Director", "Corporate Communications Director", "Public Relations Manager"],
       ["brand strategy", "editorial calendar", "media relations", "campaign planning"])
   ]]
 ];
@@ -11593,7 +11472,7 @@ const PUBLIC_PROFILE_GROUPS = [
 // for each posting language checked besides English, so a Mexico search that accepts Spanish
 // postings also matches "Gerente de Proyecto", and a Canada search with French matches "Chargé de
 // projet". Checking a language or switching country later adds its terms to an example in use;
-// nothing is removed. Each list is [Primary titles, Related titles, Body evidence, Excluded titles].
+// nothing is removed. Each list is [Job titles, Body evidence, Excluded titles].
 // Singular titles also match plurals ("Gerente de Proyecto" in "Gerente de Proyectos"), and matching
 // ignores accents, so "Direccion" matches "Dirección".
 const TEMPLATE_LANGUAGE_EXCLUDES = {
@@ -11602,171 +11481,171 @@ const TEMPLATE_LANGUAGE_EXCLUDES = {
 };
 const TEMPLATE_LANGUAGE_TERMS = {
   "Technology Program Management": {
-    es: [["Gerente de Programa de TI", "Gerente de Programas de TI", "Gerente de Programa de Tecnología"], ["Gerente de Proyecto de TI", "Líder de Programa", "Gerente de Entrega"], ["gestión de riesgos", "dependencias", "hoja de ruta"], ["Coordinador"]],
-    fr: [["Gestionnaire de programme TI", "Directeur de programme", "Responsable de programme"], ["Chef de projet TI", "Gestionnaire de projets TI", "Gestionnaire de la livraison"], ["gestion des risques", "feuille de route", "dépendances"], ["Coordonnateur", "Coordinateur"]]
+    es: [["Gerente de Programa de TI", "Gerente de Programas de TI", "Gerente de Programa de Tecnología", "Gerente de Proyecto de TI", "Líder de Programa", "Gerente de Entrega"], ["gestión de riesgos", "dependencias", "hoja de ruta"], ["Coordinador"]],
+    fr: [["Gestionnaire de programme TI", "Directeur de programme", "Responsable de programme", "Chef de projet TI", "Gestionnaire de projets TI", "Gestionnaire de la livraison"], ["gestion des risques", "feuille de route", "dépendances"], ["Coordonnateur", "Coordinateur"]]
   },
   "Product Management": {
-    es: [["Gerente de Producto", "Dueño de Producto"], ["Líder de Producto", "Director de Producto"], ["estrategia de producto", "hoja de ruta del producto", "investigación de usuarios"]],
-    fr: [["Gestionnaire de produit", "Chef de produit", "Responsable produit"], ["Directeur produit", "Propriétaire de produit"], ["stratégie produit", "feuille de route produit", "recherche utilisateur"]]
+    es: [["Gerente de Producto", "Dueño de Producto", "Líder de Producto", "Director de Producto"], ["estrategia de producto", "hoja de ruta del producto", "investigación de usuarios"]],
+    fr: [["Gestionnaire de produit", "Chef de produit", "Responsable produit", "Directeur produit", "Propriétaire de produit"], ["stratégie produit", "feuille de route produit", "recherche utilisateur"]]
   },
   "Project Management": {
-    es: [["Gerente de Proyecto", "Jefe de Proyecto", "Líder de Proyecto"], ["Gerente de Implementación", "Administrador de Proyecto"], ["cronograma", "alcance del proyecto", "partes interesadas"], ["Coordinador de Proyecto"]],
-    fr: [["Chargé de projet", "Gestionnaire de projet", "Chef de projet"], ["Responsable de projet", "Directeur de projet"], ["échéancier", "jalons", "parties prenantes"], ["Coordonnateur de projet", "Coordinateur de projet"]]
+    es: [["Gerente de Proyecto", "Jefe de Proyecto", "Líder de Proyecto", "Gerente de Implementación", "Administrador de Proyecto"], ["cronograma", "alcance del proyecto", "partes interesadas"], ["Coordinador de Proyecto"]],
+    fr: [["Chargé de projet", "Gestionnaire de projet", "Chef de projet", "Responsable de projet", "Directeur de projet"], ["échéancier", "jalons", "parties prenantes"], ["Coordonnateur de projet", "Coordinateur de projet"]]
   },
   "Portfolio Management and PMO": {
-    es: [["Gerente de PMO", "Director de PMO", "Líder de PMO"], ["Gerente de Portafolio", "Oficina de Proyectos"], ["gobierno de portafolio", "priorización", "planeación de recursos"]],
-    fr: [["Gestionnaire de portefeuille de projets", "Directeur du bureau de projets", "Responsable PMO"], ["Bureau de projets", "Directeur de portefeuille"], ["gouvernance de portefeuille", "priorisation", "planification des ressources"]]
+    es: [["Gerente de PMO", "Director de PMO", "Líder de PMO", "Gerente de Portafolio", "Oficina de Proyectos"], ["gobierno de portafolio", "priorización", "planeación de recursos"]],
+    fr: [["Gestionnaire de portefeuille de projets", "Directeur du bureau de projets", "Responsable PMO", "Bureau de projets", "Directeur de portefeuille"], ["gouvernance de portefeuille", "priorisation", "planification des ressources"]]
   },
   "Agile Delivery": {
-    es: [["Coach Ágil", "Líder Ágil"], ["Gerente de Entrega"], ["planificación de sprint", "mejora continua", "facilitación"]],
-    fr: [["Coach agile", "Responsable agile"], ["Responsable de la livraison"], ["planification de sprint", "amélioration continue", "facilitation"]]
+    es: [["Coach Ágil", "Líder Ágil", "Gerente de Entrega"], ["planificación de sprint", "mejora continua", "facilitación"]],
+    fr: [["Coach agile", "Responsable agile", "Responsable de la livraison"], ["planification de sprint", "amélioration continue", "facilitation"]]
   },
   "Software Engineering": {
-    es: [["Ingeniero de Software", "Desarrollador de Software"], ["Desarrollador Backend", "Desarrollador Full Stack"], ["pruebas automatizadas", "sistemas distribuidos", "diseño de APIs"], ["Gerente de Ingeniería"]],
-    fr: [["Ingénieur logiciel", "Développeur logiciel", "Développeur de logiciels"], ["Programmeur", "Développeur backend"], ["tests automatisés", "systèmes distribués", "conception d'API"], ["Gestionnaire en ingénierie"]]
+    es: [["Ingeniero de Software", "Desarrollador de Software", "Desarrollador Backend", "Desarrollador Full Stack"], ["pruebas automatizadas", "sistemas distribuidos", "diseño de APIs"], ["Gerente de Ingeniería"]],
+    fr: [["Ingénieur logiciel", "Développeur logiciel", "Développeur de logiciels", "Programmeur", "Développeur backend"], ["tests automatisés", "systèmes distribués", "conception d'API"], ["Gestionnaire en ingénierie"]]
   },
   "Frontend Development": {
-    es: [["Desarrollador Frontend", "Desarrollador Front End"], ["Desarrollador Web"], ["accesibilidad", "sistemas de diseño", "rendimiento web"]],
-    fr: [["Développeur frontend", "Développeur front-end"], ["Développeur web", "Intégrateur web"], ["accessibilité", "systèmes de design", "performance web"]]
+    es: [["Desarrollador Frontend", "Desarrollador Front End", "Desarrollador Web"], ["accesibilidad", "sistemas de diseño", "rendimiento web"]],
+    fr: [["Développeur frontend", "Développeur front-end", "Développeur web", "Intégrateur web"], ["accessibilité", "systèmes de design", "performance web"]]
   },
   "Backend Development": {
-    es: [["Desarrollador Backend", "Desarrollador Back End"], ["Ingeniero Backend"], ["bases de datos", "sistemas distribuidos", "diseño de APIs"]],
-    fr: [["Développeur backend", "Développeur back-end"], ["Ingénieur backend"], ["bases de données", "systèmes distribués", "conception d'API"]]
+    es: [["Desarrollador Backend", "Desarrollador Back End", "Ingeniero Backend"], ["bases de datos", "sistemas distribuidos", "diseño de APIs"]],
+    fr: [["Développeur backend", "Développeur back-end", "Ingénieur backend"], ["bases de données", "systèmes distribués", "conception d'API"]]
   },
   "Full Stack Development": {
-    es: [["Desarrollador Full Stack", "Desarrollador Fullstack"], ["Desarrollador de Aplicaciones Web"], ["diseño de bases de datos", "pruebas de integración"]],
-    fr: [["Développeur full stack", "Développeur fullstack"], ["Développeur d'applications web"], ["conception de bases de données", "tests d'intégration"]]
+    es: [["Desarrollador Full Stack", "Desarrollador Fullstack", "Desarrollador de Aplicaciones Web"], ["diseño de bases de datos", "pruebas de integración"]],
+    fr: [["Développeur full stack", "Développeur fullstack", "Développeur d'applications web"], ["conception de bases de données", "tests d'intégration"]]
   },
   "Mobile Development": {
-    es: [["Desarrollador Móvil", "Desarrollador iOS", "Desarrollador Android"], ["Ingeniero Móvil"], ["aplicaciones móviles", "rendimiento de la aplicación"]],
-    fr: [["Développeur mobile", "Développeur iOS", "Développeur Android"], ["Ingénieur mobile"], ["applications mobiles", "performance mobile"]]
+    es: [["Desarrollador Móvil", "Desarrollador iOS", "Desarrollador Android", "Ingeniero Móvil"], ["aplicaciones móviles", "rendimiento de la aplicación"]],
+    fr: [["Développeur mobile", "Développeur iOS", "Développeur Android", "Ingénieur mobile"], ["applications mobiles", "performance mobile"]]
   },
   "Platform Engineering and SRE": {
-    es: [["Ingeniero DevOps", "Ingeniero de Plataforma", "Ingeniero de Confiabilidad"], ["Ingeniero de Infraestructura", "Ingeniero Cloud", "Ingeniero de Nube"], ["infraestructura como código", "observabilidad"]],
-    fr: [["Ingénieur DevOps", "Ingénieur de plateforme", "Ingénieur en fiabilité"], ["Ingénieur infrastructure", "Ingénieur cloud", "Ingénieur infonuagique"], ["infrastructure en tant que code", "observabilité"]]
+    es: [["Ingeniero DevOps", "Ingeniero de Plataforma", "Ingeniero de Confiabilidad", "Ingeniero de Infraestructura", "Ingeniero Cloud", "Ingeniero de Nube"], ["infraestructura como código", "observabilidad"]],
+    fr: [["Ingénieur DevOps", "Ingénieur de plateforme", "Ingénieur en fiabilité", "Ingénieur infrastructure", "Ingénieur cloud", "Ingénieur infonuagique"], ["infrastructure en tant que code", "observabilité"]]
   },
   "Quality Engineering and Test Automation": {
-    es: [["Ingeniero de Automatización de Pruebas", "Ingeniero de Calidad", "Analista QA"], ["Analista de Pruebas", "Tester"], ["pruebas automatizadas", "pruebas de regresión", "cobertura de pruebas"]],
-    fr: [["Ingénieur en automatisation des tests", "Ingénieur qualité logiciel", "Analyste assurance qualité"], ["Analyste QA", "Testeur"], ["tests automatisés", "tests de régression", "couverture de tests"]]
+    es: [["Ingeniero de Automatización de Pruebas", "Ingeniero de Calidad", "Analista QA", "Analista de Pruebas", "Tester"], ["pruebas automatizadas", "pruebas de regresión", "cobertura de pruebas"]],
+    fr: [["Ingénieur en automatisation des tests", "Ingénieur qualité logiciel", "Analyste assurance qualité", "Analyste QA", "Testeur"], ["tests automatisés", "tests de régression", "couverture de tests"]]
   },
   "AI and Machine Learning Engineering": {
-    es: [["Ingeniero de Machine Learning", "Ingeniero de Aprendizaje Automático", "Ingeniero de IA"], ["Científico Aplicado"], ["evaluación de modelos", "despliegue de modelos"]],
-    fr: [["Ingénieur en apprentissage automatique", "Ingénieur IA", "Ingénieur en intelligence artificielle"], ["Scientifique appliqué"], ["évaluation de modèles", "déploiement de modèles"]]
+    es: [["Ingeniero de Machine Learning", "Ingeniero de Aprendizaje Automático", "Ingeniero de IA", "Científico Aplicado"], ["evaluación de modelos", "despliegue de modelos"]],
+    fr: [["Ingénieur en apprentissage automatique", "Ingénieur IA", "Ingénieur en intelligence artificielle", "Scientifique appliqué"], ["évaluation de modèles", "déploiement de modèles"]]
   },
   "Data and Analytics": {
-    es: [["Analista de Datos", "Analista de Inteligencia de Negocios", "Analista BI"], ["Desarrollador BI", "Analista de Reportes"], ["modelado de datos", "tableros", "visualización de datos"], ["Captura de Datos"]],
-    fr: [["Analyste de données", "Analyste en intelligence d'affaires", "Analyste BI"], ["Développeur BI"], ["modélisation de données", "tableaux de bord", "visualisation de données"], ["Saisie de données"]]
+    es: [["Analista de Datos", "Analista de Inteligencia de Negocios", "Analista BI", "Desarrollador BI", "Analista de Reportes"], ["modelado de datos", "tableros", "visualización de datos"], ["Captura de Datos"]],
+    fr: [["Analyste de données", "Analyste en intelligence d'affaires", "Analyste BI", "Développeur BI"], ["modélisation de données", "tableaux de bord", "visualisation de données"], ["Saisie de données"]]
   },
   "Data Engineering": {
-    es: [["Ingeniero de Datos"], ["Desarrollador ETL", "Arquitecto de Datos"], ["pipelines de datos", "almacén de datos", "calidad de datos"]],
-    fr: [["Ingénieur de données", "Ingénieur données"], ["Développeur ETL", "Architecte de données"], ["pipelines de données", "entrepôt de données", "qualité des données"]]
+    es: [["Ingeniero de Datos", "Desarrollador ETL", "Arquitecto de Datos"], ["pipelines de datos", "almacén de datos", "calidad de datos"]],
+    fr: [["Ingénieur de données", "Ingénieur données", "Développeur ETL", "Architecte de données"], ["pipelines de données", "entrepôt de données", "qualité des données"]]
   },
   "Cybersecurity": {
-    es: [["Ingeniero de Seguridad", "Ingeniero de Ciberseguridad"], ["Analista de Seguridad", "Analista de Ciberseguridad", "Consultor de Seguridad"], ["respuesta a incidentes", "gestión de vulnerabilidades", "modelado de amenazas"], ["Seguridad Física", "Guardia de Seguridad"]],
-    fr: [["Ingénieur en sécurité", "Ingénieur en cybersécurité"], ["Analyste en cybersécurité", "Analyste en sécurité", "Conseiller en sécurité"], ["réponse aux incidents", "gestion des vulnérabilités", "modélisation des menaces"], ["Sécurité physique", "Agent de sécurité"]]
+    es: [["Ingeniero de Seguridad", "Ingeniero de Ciberseguridad", "Analista de Seguridad", "Analista de Ciberseguridad", "Consultor de Seguridad"], ["respuesta a incidentes", "gestión de vulnerabilidades", "modelado de amenazas"], ["Seguridad Física", "Guardia de Seguridad"]],
+    fr: [["Ingénieur en sécurité", "Ingénieur en cybersécurité", "Analyste en cybersécurité", "Analyste en sécurité", "Conseiller en sécurité"], ["réponse aux incidents", "gestion des vulnérabilités", "modélisation des menaces"], ["Sécurité physique", "Agent de sécurité"]]
   },
   "IT Infrastructure and Administration": {
-    es: [["Administrador de Sistemas", "Administrador de Redes", "Ingeniero de Infraestructura de TI"], ["Ingeniero de Redes", "Ingeniero de Sistemas"], ["administración de sistemas", "gestión de identidades", "redes"]],
-    fr: [["Administrateur de systèmes", "Administrateur systèmes", "Administrateur réseau"], ["Ingénieur réseau", "Ingénieur systèmes"], ["administration de systèmes", "gestion des identités", "dépannage réseau"]]
+    es: [["Administrador de Sistemas", "Administrador de Redes", "Ingeniero de Infraestructura de TI", "Ingeniero de Redes", "Ingeniero de Sistemas"], ["administración de sistemas", "gestión de identidades", "redes"]],
+    fr: [["Administrateur de systèmes", "Administrateur systèmes", "Administrateur réseau", "Ingénieur réseau", "Ingénieur systèmes"], ["administration de systèmes", "gestion des identités", "dépannage réseau"]]
   },
   "IT Service Desk": {
-    es: [["Analista de Mesa de Ayuda", "Técnico de Soporte", "Especialista de Soporte de TI"], ["Soporte Técnico", "Técnico de Mesa de Servicio"], ["gestión de incidentes", "tickets", "base de conocimiento"]],
-    fr: [["Technicien en soutien informatique", "Analyste au centre de services", "Technicien de soutien"], ["Agent de soutien technique", "Technicien support"], ["gestion des incidents", "billets", "base de connaissances"]]
+    es: [["Analista de Mesa de Ayuda", "Técnico de Soporte", "Especialista de Soporte de TI", "Soporte Técnico", "Técnico de Mesa de Servicio"], ["gestión de incidentes", "tickets", "base de conocimiento"]],
+    fr: [["Technicien en soutien informatique", "Analyste au centre de services", "Technicien de soutien", "Agent de soutien technique", "Technicien support"], ["gestion des incidents", "billets", "base de connaissances"]]
   },
   "IT Leadership": {
-    es: [["Director de TI", "Gerente de TI", "Director de Sistemas"], ["Gerente de Infraestructura", "Gerente de Operaciones de TI"], ["estrategia de TI", "gestión de proveedores", "gobierno de TI"]],
-    fr: [["Directeur des TI", "Directeur informatique", "Directeur des technologies de l'information"], ["Gestionnaire des opérations TI", "Directeur des infrastructures"], ["stratégie TI", "gestion des fournisseurs", "gouvernance des TI"]]
+    es: [["Director de TI", "Gerente de TI", "Director de Sistemas", "Gerente de Infraestructura", "Gerente de Operaciones de TI"], ["estrategia de TI", "gestión de proveedores", "gobierno de TI"]],
+    fr: [["Directeur des TI", "Directeur informatique", "Directeur des technologies de l'information", "Gestionnaire des opérations TI", "Directeur des infrastructures"], ["stratégie TI", "gestion des fournisseurs", "gouvernance des TI"]]
   },
   "Chief Executive Officer": {
-    es: [["Director General", "Director Ejecutivo"], ["Gerente General", "Presidente"], ["estrategia de negocio", "consejo de administración", "estado de resultados"]],
-    fr: [["Président-directeur général", "PDG", "Chef de la direction"], ["Directeur général", "Président"], ["stratégie d'affaires", "conseil d'administration", "croissance de l'entreprise"]]
+    es: [["Director General", "Director Ejecutivo", "Gerente General", "Presidente"], ["estrategia de negocio", "consejo de administración", "estado de resultados"]],
+    fr: [["Président-directeur général", "PDG", "Chef de la direction", "Directeur général", "Président"], ["stratégie d'affaires", "conseil d'administration", "croissance de l'entreprise"]]
   },
   "Chief Operating Officer": {
-    es: [["Director de Operaciones"], ["Gerente de Operaciones", "Vicepresidente de Operaciones"], ["modelo operativo", "excelencia operacional", "transformación del negocio"]],
-    fr: [["Chef de l'exploitation", "Directeur des opérations"], ["Vice-président des opérations", "Vice-président, opérations"], ["modèle opérationnel", "excellence opérationnelle", "transformation de l'entreprise"]]
+    es: [["Director de Operaciones", "Gerente de Operaciones", "Vicepresidente de Operaciones"], ["modelo operativo", "excelencia operacional", "transformación del negocio"]],
+    fr: [["Chef de l'exploitation", "Directeur des opérations", "Vice-président des opérations", "Vice-président, opérations"], ["modèle opérationnel", "excellence opérationnelle", "transformation de l'entreprise"]]
   },
   "Chief Financial Officer": {
-    es: [["Director de Finanzas", "Director Financiero"], ["Gerente de Finanzas", "Vicepresidente de Finanzas"], ["planeación financiera", "planificación financiera", "flujo de efectivo"]],
-    fr: [["Chef de la direction financière", "Directeur financier"], ["Vice-président finances", "Directeur des finances"], ["planification financière", "flux de trésorerie", "répartition du capital"]]
+    es: [["Director de Finanzas", "Director Financiero", "Gerente de Finanzas", "Vicepresidente de Finanzas"], ["planeación financiera", "planificación financiera", "flujo de efectivo"]],
+    fr: [["Chef de la direction financière", "Directeur financier", "Vice-président finances", "Directeur des finances"], ["planification financière", "flux de trésorerie", "répartition du capital"]]
   },
   "Chief Technology Officer": {
-    es: [["Director de Tecnología"], ["Vicepresidente de Ingeniería", "Director de Ingeniería"], ["estrategia tecnológica", "arquitectura de software", "hoja de ruta técnica"]],
-    fr: [["Chef de la technologie", "Directeur technique", "Directeur de la technologie"], ["Vice-président ingénierie", "Directeur de l'ingénierie"], ["stratégie technologique", "architecture logicielle", "feuille de route technique"]]
+    es: [["Director de Tecnología", "Vicepresidente de Ingeniería", "Director de Ingeniería"], ["estrategia tecnológica", "arquitectura de software", "hoja de ruta técnica"]],
+    fr: [["Chef de la technologie", "Directeur technique", "Directeur de la technologie", "Vice-président ingénierie", "Directeur de l'ingénierie"], ["stratégie technologique", "architecture logicielle", "feuille de route technique"]]
   },
   "Chief Information Officer": {
-    es: [["Director de Tecnologías de la Información", "Director de Sistemas"], ["Vicepresidente de TI"], ["sistemas empresariales", "gobierno de TI", "transformación digital"]],
-    fr: [["Dirigeant principal de l'information", "Directeur des systèmes d'information"], ["Vice-président TI", "Vice-président, technologies de l'information"], ["systèmes d'entreprise", "gouvernance des TI", "transformation numérique"]]
+    es: [["Director de Tecnologías de la Información", "Director de Sistemas", "Vicepresidente de TI"], ["sistemas empresariales", "gobierno de TI", "transformación digital"]],
+    fr: [["Dirigeant principal de l'information", "Directeur des systèmes d'information", "Vice-président TI", "Vice-président, technologies de l'information"], ["systèmes d'entreprise", "gouvernance des TI", "transformation numérique"]]
   },
   "Chief Information Security Officer": {
-    es: [["Director de Seguridad de la Información", "Oficial de Seguridad de la Información"], ["Gerente de Seguridad de la Información", "Director de Ciberseguridad"], ["estrategia de seguridad", "riesgo empresarial", "gobierno de seguridad"]],
-    fr: [["Chef de la sécurité de l'information", "Responsable de la sécurité des systèmes d'information", "RSSI"], ["Directeur de la sécurité de l'information", "Directeur cybersécurité"], ["stratégie de sécurité", "risques d'entreprise", "gouvernance de la sécurité"]]
+    es: [["Director de Seguridad de la Información", "Oficial de Seguridad de la Información", "Gerente de Seguridad de la Información", "Director de Ciberseguridad"], ["estrategia de seguridad", "riesgo empresarial", "gobierno de seguridad"]],
+    fr: [["Chef de la sécurité de l'information", "Responsable de la sécurité des systèmes d'information", "RSSI", "Directeur de la sécurité de l'information", "Directeur cybersécurité"], ["stratégie de sécurité", "risques d'entreprise", "gouvernance de la sécurité"]]
   },
   "Chief Marketing Officer": {
-    es: [["Director de Marketing", "Director de Mercadotecnia"], ["Gerente de Marketing", "Vicepresidente de Marketing"], ["estrategia de marca", "estrategia comercial", "generación de demanda"]],
-    fr: [["Chef du marketing", "Directeur marketing", "Directeur du marketing"], ["Vice-président marketing"], ["stratégie de marque", "mise en marché", "génération de demande"]]
+    es: [["Director de Marketing", "Director de Mercadotecnia", "Gerente de Marketing", "Vicepresidente de Marketing"], ["estrategia de marca", "estrategia comercial", "generación de demanda"]],
+    fr: [["Chef du marketing", "Directeur marketing", "Directeur du marketing", "Vice-président marketing"], ["stratégie de marque", "mise en marché", "génération de demande"]]
   },
   "Technical Recruiting": {
-    es: [["Reclutador Técnico", "Reclutador de TI", "Reclutador IT"], ["Especialista en Atracción de Talento", "Reclutador"], ["reclutamiento de TI", "entrevistas", "atracción de talento"]],
-    fr: [["Recruteur TI", "Recruteur technique", "Conseiller en acquisition de talents"], ["Partenaire en acquisition de talents", "Recruteur"], ["recrutement TI", "entrevues", "acquisition de talents"]]
+    es: [["Reclutador Técnico", "Reclutador de TI", "Reclutador IT", "Especialista en Atracción de Talento", "Reclutador"], ["reclutamiento de TI", "entrevistas", "atracción de talento"]],
+    fr: [["Recruteur TI", "Recruteur technique", "Conseiller en acquisition de talents", "Partenaire en acquisition de talents", "Recruteur"], ["recrutement TI", "entrevues", "acquisition de talents"]]
   },
   "Talent Acquisition Leadership": {
-    es: [["Director de Atracción de Talento", "Director de Reclutamiento", "Gerente de Reclutamiento"], ["Gerente de Atracción de Talento", "Líder de Reclutamiento"], ["estrategia de reclutamiento", "marca empleadora", "planeación de la fuerza laboral"]],
-    fr: [["Directeur de l'acquisition de talents", "Directeur du recrutement"], ["Gestionnaire en acquisition de talents", "Chef du recrutement"], ["stratégie de recrutement", "marque employeur", "planification des effectifs"]]
+    es: [["Director de Atracción de Talento", "Director de Reclutamiento", "Gerente de Reclutamiento", "Gerente de Atracción de Talento", "Líder de Reclutamiento"], ["estrategia de reclutamiento", "marca empleadora", "planeación de la fuerza laboral"]],
+    fr: [["Directeur de l'acquisition de talents", "Directeur du recrutement", "Gestionnaire en acquisition de talents", "Chef du recrutement"], ["stratégie de recrutement", "marque employeur", "planification des effectifs"]]
   },
   "HR Executive and Chief People Officer": {
-    es: [["Director de Recursos Humanos", "Director de Capital Humano", "Vicepresidente de Recursos Humanos"], ["Gerente de Recursos Humanos", "Director de Personas"], ["estrategia de personas", "diseño organizacional", "planes de sucesión"]],
-    fr: [["Vice-président ressources humaines", "Directeur des ressources humaines", "Chef des ressources humaines"], ["Directeur RH", "Gestionnaire RH"], ["stratégie RH", "conception organisationnelle", "planification de la relève"]]
+    es: [["Director de Recursos Humanos", "Director de Capital Humano", "Vicepresidente de Recursos Humanos", "Gerente de Recursos Humanos", "Director de Personas"], ["estrategia de personas", "diseño organizacional", "planes de sucesión"]],
+    fr: [["Vice-président ressources humaines", "Directeur des ressources humaines", "Chef des ressources humaines", "Directeur RH", "Gestionnaire RH"], ["stratégie RH", "conception organisationnelle", "planification de la relève"]]
   },
   "Human Resources Business Partner": {
-    es: [["Socio de Negocio de Recursos Humanos", "Business Partner de RH", "HRBP"], ["Gerente de Recursos Humanos", "Gerente de Relaciones Laborales"], ["relaciones laborales", "gestión del desempeño", "clima laboral"]],
-    fr: [["Partenaire d'affaires RH", "Partenaire d'affaires en ressources humaines", "Conseiller en ressources humaines"], ["Gestionnaire RH", "Conseiller en relations de travail"], ["relations de travail", "gestion de la performance", "accompagnement des gestionnaires"]]
+    es: [["Socio de Negocio de Recursos Humanos", "Business Partner de RH", "HRBP", "Gerente de Recursos Humanos", "Gerente de Relaciones Laborales"], ["relaciones laborales", "gestión del desempeño", "clima laboral"]],
+    fr: [["Partenaire d'affaires RH", "Partenaire d'affaires en ressources humaines", "Conseiller en ressources humaines", "Gestionnaire RH", "Conseiller en relations de travail"], ["relations de travail", "gestion de la performance", "accompagnement des gestionnaires"]]
   },
   "In-House Counsel": {
-    es: [["Abogado Corporativo", "Gerente Legal", "Director Jurídico"], ["Asesor Legal", "Abogado"], ["contratos comerciales", "negociación de contratos", "gobierno corporativo"]],
-    fr: [["Conseiller juridique", "Avocat d'entreprise", "Chef du contentieux"], ["Juriste", "Avocat", "Directeur des affaires juridiques"], ["contrats commerciaux", "négociation de contrats", "gouvernance d'entreprise"]]
+    es: [["Abogado Corporativo", "Gerente Legal", "Director Jurídico", "Asesor Legal", "Abogado"], ["contratos comerciales", "negociación de contratos", "gobierno corporativo"]],
+    fr: [["Conseiller juridique", "Avocat d'entreprise", "Chef du contentieux", "Juriste", "Avocat", "Directeur des affaires juridiques"], ["contrats commerciaux", "négociation de contrats", "gouvernance d'entreprise"]]
   },
   "Legal Operations": {
-    es: [["Gerente de Operaciones Legales", "Especialista en Operaciones Legales"], ["Gerente de Contratos", "Administrador de Contratos"], ["gestión de contratos", "tecnología legal", "despachos externos"]],
-    fr: [["Gestionnaire des opérations juridiques", "Directeur des opérations juridiques"], ["Gestionnaire des contrats", "Administrateur de contrats"], ["gestion des contrats", "technologie juridique", "cabinets externes"]]
+    es: [["Gerente de Operaciones Legales", "Especialista en Operaciones Legales", "Gerente de Contratos", "Administrador de Contratos"], ["gestión de contratos", "tecnología legal", "despachos externos"]],
+    fr: [["Gestionnaire des opérations juridiques", "Directeur des opérations juridiques", "Gestionnaire des contrats", "Administrateur de contrats"], ["gestion des contrats", "technologie juridique", "cabinets externes"]]
   },
   "Privacy and Compliance": {
-    es: [["Oficial de Privacidad", "Oficial de Cumplimiento", "Gerente de Cumplimiento"], ["Abogado de Privacidad", "Delegado de Protección de Datos"], ["protección de datos", "cumplimiento regulatorio", "datos personales"]],
-    fr: [["Responsable de la protection des renseignements personnels", "Responsable de la conformité", "Gestionnaire de la conformité"], ["Délégué à la protection des données", "Conseiller en conformité"], ["protection des données", "conformité réglementaire", "renseignements personnels"]]
+    es: [["Oficial de Privacidad", "Oficial de Cumplimiento", "Gerente de Cumplimiento", "Abogado de Privacidad", "Delegado de Protección de Datos"], ["protección de datos", "cumplimiento regulatorio", "datos personales"]],
+    fr: [["Responsable de la protection des renseignements personnels", "Responsable de la conformité", "Gestionnaire de la conformité", "Délégué à la protection des données", "Conseiller en conformité"], ["protection des données", "conformité réglementaire", "renseignements personnels"]]
   },
   "B2B Sales and Account Executive": {
-    es: [["Ejecutivo de Cuenta", "Ejecutivo de Ventas", "Ejecutivo Comercial"], ["Gerente de Cuentas", "Gerente de Cuentas Clave"], ["cuota de ventas", "ventas complejas", "prospección"]],
-    fr: [["Directeur de comptes", "Représentant des ventes", "Chargé de comptes"], ["Gestionnaire de comptes", "Gestionnaire de comptes majeurs"], ["quota de ventes", "ventes complexes", "développement des affaires"]]
+    es: [["Ejecutivo de Cuenta", "Ejecutivo de Ventas", "Ejecutivo Comercial", "Gerente de Cuentas", "Gerente de Cuentas Clave"], ["cuota de ventas", "ventas complejas", "prospección"]],
+    fr: [["Directeur de comptes", "Représentant des ventes", "Chargé de comptes", "Gestionnaire de comptes", "Gestionnaire de comptes majeurs"], ["quota de ventes", "ventes complexes", "développement des affaires"]]
   },
   "Sales Leadership": {
-    es: [["Director de Ventas", "Director Comercial", "Vicepresidente de Ventas"], ["Gerente de Ventas", "Gerente Regional de Ventas"], ["estrategia comercial", "pronóstico de ventas", "equipo de ventas"]],
-    fr: [["Directeur des ventes", "Directeur commercial", "Vice-président ventes"], ["Directeur régional des ventes", "Chef des ventes"], ["stratégie commerciale", "prévisions des ventes", "équipe de vente"]]
+    es: [["Director de Ventas", "Director Comercial", "Vicepresidente de Ventas", "Gerente de Ventas", "Gerente Regional de Ventas"], ["estrategia comercial", "pronóstico de ventas", "equipo de ventas"]],
+    fr: [["Directeur des ventes", "Directeur commercial", "Vice-président ventes", "Directeur régional des ventes", "Chef des ventes"], ["stratégie commerciale", "prévisions des ventes", "équipe de vente"]]
   },
   "Sales Engineering": {
-    es: [["Ingeniero de Preventa", "Ingeniero de Ventas", "Ingeniero de Soluciones"], ["Consultor Preventa", "Arquitecto de Soluciones"], ["demostraciones de producto", "prueba de concepto", "ciclo de ventas"]],
-    fr: [["Ingénieur avant-vente", "Ingénieur solutions"], ["Conseiller avant-vente", "Architecte de solutions"], ["démonstrations de produit", "preuve de concept", "cycle de vente"]]
+    es: [["Ingeniero de Preventa", "Ingeniero de Ventas", "Ingeniero de Soluciones", "Consultor Preventa", "Arquitecto de Soluciones"], ["demostraciones de producto", "prueba de concepto", "ciclo de ventas"]],
+    fr: [["Ingénieur avant-vente", "Ingénieur solutions", "Conseiller avant-vente", "Architecte de solutions"], ["démonstrations de produit", "preuve de concept", "cycle de vente"]]
   },
   "Customer Success": {
-    es: [["Gerente de Éxito del Cliente", "Especialista en Éxito del Cliente"], ["Gerente de Cuentas", "Gerente de Onboarding"], ["adopción", "renovaciones", "retención de clientes"]],
-    fr: [["Gestionnaire de la réussite client", "Responsable de la réussite client", "Directeur de la réussite client"], ["Gestionnaire de comptes", "Responsable de l'intégration des clients"], ["adoption", "renouvellements", "fidélisation"]]
+    es: [["Gerente de Éxito del Cliente", "Especialista en Éxito del Cliente", "Gerente de Cuentas", "Gerente de Onboarding"], ["adopción", "renovaciones", "retención de clientes"]],
+    fr: [["Gestionnaire de la réussite client", "Responsable de la réussite client", "Directeur de la réussite client", "Gestionnaire de comptes", "Responsable de l'intégration des clients"], ["adoption", "renouvellements", "fidélisation"]]
   },
   "Technical and Customer Support": {
-    es: [["Ingeniero de Soporte Técnico", "Especialista de Soporte", "Analista de Soporte"], ["Soporte Técnico", "Gerente de Soporte"], ["resolución de incidencias", "escalamientos", "base de conocimiento"]],
-    fr: [["Spécialiste du soutien technique", "Agent de soutien à la clientèle", "Analyste de soutien"], ["Technicien de soutien", "Gestionnaire du soutien à la clientèle"], ["résolution de problèmes", "escalades", "base de connaissances"]]
+    es: [["Ingeniero de Soporte Técnico", "Especialista de Soporte", "Analista de Soporte", "Soporte Técnico", "Gerente de Soporte"], ["resolución de incidencias", "escalamientos", "base de conocimiento"]],
+    fr: [["Spécialiste du soutien technique", "Agent de soutien à la clientèle", "Analyste de soutien", "Technicien de soutien", "Gestionnaire du soutien à la clientèle"], ["résolution de problèmes", "escalades", "base de connaissances"]]
   },
   "Product Marketing": {
-    es: [["Gerente de Marketing de Producto", "Director de Marketing de Producto"], ["Gerente de Lanzamientos", "Gerente de Go-to-Market"], ["posicionamiento", "lanzamientos de producto", "habilitación de ventas"]],
-    fr: [["Gestionnaire du marketing produit", "Responsable marketing produit", "Directeur du marketing produit"], ["Gestionnaire de la mise en marché", "Chef de produit marketing"], ["positionnement", "lancements de produit", "mise en marché"]]
+    es: [["Gerente de Marketing de Producto", "Director de Marketing de Producto", "Gerente de Lanzamientos", "Gerente de Go-to-Market"], ["posicionamiento", "lanzamientos de producto", "habilitación de ventas"]],
+    fr: [["Gestionnaire du marketing produit", "Responsable marketing produit", "Directeur du marketing produit", "Gestionnaire de la mise en marché", "Chef de produit marketing"], ["positionnement", "lancements de produit", "mise en marché"]]
   },
   "Growth and Demand Generation": {
-    es: [["Gerente de Growth", "Gerente de Marketing Digital", "Gerente de Generación de Demanda"], ["Especialista en Performance", "Líder de Growth"], ["experimentación", "generación de demanda", "optimización de conversión", "adquisición de clientes"]],
-    fr: [["Gestionnaire marketing de croissance", "Gestionnaire de la génération de demande", "Responsable acquisition"], ["Spécialiste en marketing numérique", "Responsable growth"], ["génération de demande", "optimisation de la conversion", "acquisition de clients"]]
+    es: [["Gerente de Growth", "Gerente de Marketing Digital", "Gerente de Generación de Demanda", "Especialista en Performance", "Líder de Growth"], ["experimentación", "generación de demanda", "optimización de conversión", "adquisición de clientes"]],
+    fr: [["Gestionnaire marketing de croissance", "Gestionnaire de la génération de demande", "Responsable acquisition", "Spécialiste en marketing numérique", "Responsable growth"], ["génération de demande", "optimisation de la conversion", "acquisition de clients"]]
   },
   "Brand and Communications": {
-    es: [["Gerente de Marca", "Gerente de Comunicación", "Director de Marca"], ["Director de Comunicación Corporativa", "Gerente de Relaciones Públicas"], ["estrategia de marca", "relaciones con medios", "calendario editorial"]],
-    fr: [["Gestionnaire de marque", "Conseiller en communication", "Directeur de marque"], ["Directeur des communications", "Responsable des relations publiques"], ["stratégie de marque", "relations médias", "calendrier éditorial"]]
+    es: [["Gerente de Marca", "Gerente de Comunicación", "Director de Marca", "Director de Comunicación Corporativa", "Gerente de Relaciones Públicas"], ["estrategia de marca", "relaciones con medios", "calendario editorial"]],
+    fr: [["Gestionnaire de marque", "Conseiller en communication", "Directeur de marque", "Directeur des communications", "Responsable des relations publiques"], ["stratégie de marque", "relations médias", "calendrier éditorial"]]
   }
 };
-const LANGUAGE_TERM_FIELDS = ["titleStrong", "titleModerate", "bodyEvidence", "titleExclude"];
+const LANGUAGE_TERM_FIELDS = ["titleStrong", "bodyEvidence", "titleExclude"];
 // Adds an example's French and Spanish terms for the languages given, keeping every term already there.
 function withLanguageTerms(lists, templateName, languages) {
   const terms = TEMPLATE_LANGUAGE_TERMS[templateName];
@@ -11775,13 +11654,12 @@ function withLanguageTerms(lists, templateName, languages) {
   if (!terms) return out;
   for (const lang of languages) {
     if (!terms[lang]) continue;
-    const [primary, related, evidence, exclude = []] = terms[lang];
+    const [titles, evidence, exclude = []] = terms[lang];
     const add = (key, list) => {
       const have = new Set(out[key].map(termNorm));
       for (const term of list) if (!have.has(termNorm(term))) { have.add(termNorm(term)); out[key].push(term); }
     };
-    add("titleStrong", primary);
-    add("titleModerate", related);
+    add("titleStrong", titles);
     add("bodyEvidence", evidence);
     add("titleExclude", [...TEMPLATE_LANGUAGE_EXCLUDES[lang], ...exclude]);
   }
@@ -11813,13 +11691,12 @@ const PROFILE_TEMPLATE_GROUPS = PUBLIC_PROFILE_GROUPS;
 const PROFILE_TEMPLATES = PROFILE_TEMPLATE_GROUPS.flatMap(([, templates]) => templates);
 const BLANK_PROFILE_SETTINGS = {
   resumeRoles: [],
-  titleStrong: [], titleModerate: [], seniorityTerms: [], bodyEvidence: [], toolTerms: [],
-  functionPhrases: [], titleExclude: [], bodyExclude: [], employerExclude: []
+  titleStrong: [], seniorityTerms: [], bodyEvidence: [], toolTerms: [],
+  titleExclude: [], bodyExclude: [], employerExclude: []
 };
 // The points a job can earn with these lists and settings. Empty lists add nothing.
 function availablePoints(P, criteria, settings) {
-  const titleMax = Math.max(criteria.titleStrong.length ? P.primaryTitle : 0, criteria.titleModerate.length ? P.relatedTitle : 0);
-  return titleMax +
+  return (criteria.titleStrong.length ? P.title : 0) +
     (criteria.seniorityTerms.length ? P.seniority : 0) +
     (criteria.bodyEvidence.length ? P.evidence * (criteria.evidenceLimit ?? EVIDENCE_MAX) : 0) +
     (Number(settings.compFloor) > 0 ? P.salary : 0);
@@ -12548,7 +12425,7 @@ let criteriaSaveFailed = false;
 // Each step must give the same result when it runs twice, because an older copy of the scanner
 // saves settings without the version number. A step with a mark is skipped once the mark is set
 // (the marks are from before version numbers, and older copies still read them).
-const SETTINGS_VERSION = 1;
+const SETTINGS_VERSION = 2;
 const SETTINGS_UPGRADES = [
   // New became a fixed 24 hours (2027-01-01).
   { version: 1, run: ({ newHours, ...settings }) => settings },
@@ -12560,8 +12437,35 @@ const SETTINGS_UPGRADES = [
     if (Object.hasOwn(settings, "toolTerms") || !isExampleCopy(profile)) return settings;
     const template = PROFILE_TEMPLATES.find(t => t.name === profile.template);
     return { ...settings, toolTerms: [...(template.settings.toolTerms || [])] };
+  } },
+  // One Job titles list and no Function phrases (2027-01-01). Related titles join Primary titles under
+  // the stored name titleStrong, and Function phrases join Body evidence, in the lists and in each
+  // resume role. A role keeps its other titles in related, where older copies of the scanner look.
+  { version: 2, run: ({ functionPhrases, descriptionScoring, ...settings }) => {
+    const next = { ...settings, titleModerate: "" };
+    for (const [key, more] of [["titleStrong", settings.titleModerate], ["bodyEvidence", functionPhrases]]) {
+      if (listEntries(more).length) next[key] = withEntries(settings[key] ?? DEFAULTS[key], more);
+    }
+    if (Array.isArray(settings.resumeRoles)) next.resumeRoles = settings.resumeRoles.map(role => {
+      if (!role || !Array.isArray(role.functions)) return role;
+      const { functions, ...rest } = role;
+      return { ...rest, phrases: withEntries(Array.isArray(role.phrases) ? role.phrases : [], functions) };
+    });
+    return next;
   } }
 ];
+function listEntries(saved) {
+  return (Array.isArray(saved) ? saved : String(saved ?? "").split(/\r?\n/)).map(x => String(x ?? "").trim()).filter(Boolean);
+}
+// One saved list with another's entries after it, each entry once, ignoring capitals and accents.
+function withEntries(saved, more) {
+  const seen = new Set();
+  const entries = [...listEntries(saved), ...listEntries(more)].filter(entry => {
+    const key = entry.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    return !seen.has(key) && seen.add(key);
+  });
+  return Array.isArray(saved) ? entries : entries.join("\n");
+}
 // profile: the saved entry the settings belong to (name, template). Current settings come back as is.
 function upgradeSettings(settings, profile = {}) {
   const from = Number(settings.settingsVersion) || 0;
@@ -12576,6 +12480,7 @@ function upgradeSettings(settings, profile = {}) {
 // Settings written by this version need no upgrade.
 function markSettingsCurrent(settings) {
   for (const { mark } of SETTINGS_UPGRADES) if (mark) settings[mark] = true;
+  settings.titleModerate = ""; // an older copy of the scanner would otherwise fill in its own defaults
   settings.settingsVersion = SETTINGS_VERSION;
   return settings;
 }
@@ -12903,12 +12808,10 @@ function fitTopbar() {
 function currentCriteria(sources = parseSources($("sourceList").value).filter(src => !platformsOff().has(src.platform))) {
   const criteria = {
     titleStrong: lines("titleStrong"),
-    titleModerate: lines("titleModerate"),
     seniorityTerms: lines("seniorityTerms"),
     titleExclude: lines("titleExclude"),
     bodyEvidence: lines("bodyEvidence"),
     bodyExclude: lines("bodyExclude"),
-    functionPhrases: lines("functionPhrases"),
     toolTerms: lines("toolTerms"),
     ...(lines("employerExclude").length ? { employerExclude: lines("employerExclude") } : {}),
     sources
@@ -13885,14 +13788,13 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
   const gates = {};
   let reason = "";
   let score = 0;
-  const strongTitle = hasAnyTitle(title, criteria.titleStrong);
-  const moderateTitle = hasAnyTitle(title, criteria.titleModerate);
+  const titleHits = hasAnyTitle(title, criteria.titleStrong);
   const seniorTitle = hasAnyTitle(title, criteria.seniorityTerms);
   const bodyEvidenceHits = criteria.evidenceLimit == null ? hasAny(body, criteria.bodyEvidence) : hasAnyWord(body, criteria.bodyEvidence);
 
-  if (strongTitle.length || moderateTitle.length || seniorTitle.length) stats.titleMatched++;
+  if (titleHits.length || seniorTitle.length) stats.titleMatched++;
 
-  const titleMatch = strongTitle.length ? "primary" : moderateTitle.length ? "related" : "";
+  const titleMatch = titleHits.length ? "title" : "";
   // stop: which check screened the job out, in the scan flow's order (2026-12-11): score, hard
   // stops, salary, location, travel.
   let stop = "score";
@@ -13912,7 +13814,7 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
   const evidenceLimit = criteria.evidenceLimit ?? EVIDENCE_MAX;
   const evidenceCount = Math.min(bodyEvidenceHits.length, evidenceLimit);
   const salaryCounts = Number(settings.compFloor) > 0;
-  gates.title = Boolean(strongTitle.length || moderateTitle.length);
+  gates.title = Boolean(titleMatch);
   gates.evidence = evidenceCount > 0;
   gates.salary = salaryCounts && hasSalaryRange && (salaryMatchesSelection || extraPay.length > 0);
   // Pay implies level (2026-12-12): many titles say just "Project Manager" with no Senior or
@@ -13922,39 +13824,28 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
   const levelByPay = !seniorTitle.length && gates.salary && salaryMatchesSelection;
   gates.seniority = Boolean(seniorTitle.length) || levelByPay;
 
-  if (strongTitle.length) signals.push("primary title: " + strongTitle.slice(0, 2).join(", "));
-  if (!strongTitle.length && moderateTitle.length) signals.push("related title: " + moderateTitle.slice(0, 2).join(", "));
+  if (titleMatch) signals.push("job title: " + titleHits.slice(0, 2).join(", "));
   if (seniorTitle.length) signals.push("seniority: " + seniorTitle.slice(0, 2).join(", "));
   if (levelByPay && criteria.seniorityTerms.length) signals.push("seniority implied by posted pay");
   if (bodyEvidenceHits.length) signals.push("body evidence: " + bodyEvidenceHits.slice(0, 3).join(", "));
   if (gates.salary) signals.push(salaryMatchesSelection ? "posted salary meets minimum" : "posted salary meets the minimum with " + extraPay.join(" and "));
 
-  const titlePoints = Math.max(strongTitle.length ? P.primaryTitle : 0, moderateTitle.length ? P.relatedTitle : 0);
-  const baseEarned = titlePoints + (gates.seniority ? P.seniority : 0) + evidenceCount * P.evidence + (gates.salary ? P.salary : 0);
-  // Two function phrases allow scoring without the title points.
-  const titleMax = Math.max(criteria.titleStrong.length ? P.primaryTitle : 0, criteria.titleModerate.length ? P.relatedTitle : 0);
-  const functionHits = settings.descriptionScoring && !titleMatch
-    ? (criteria.evidenceLimit == null ? hasAny : hasAnyWord)(body, criteria.functionPhrases || []) : [];
-  const described = Boolean(settings.descriptionScoring) && !titleMatch && titleMax > 0 && functionHits.length >= DESCRIPTION_MIN;
-  gates.description = described;
-  if (described) signals.push("scored on description: " + functionHits.slice(0, 3).join(", "));
-  // Tools you use: a bonus for a job its title or description already matches (see TOOLS_MAX).
-  const toolHits = titleMatch || described ? distinctTools(hasAnyWord(body, criteria.toolTerms || [])) : [];
+  const baseEarned = (titleMatch ? P.title : 0) + (gates.seniority ? P.seniority : 0) + evidenceCount * P.evidence + (gates.salary ? P.salary : 0);
+  // Tools you use: a bonus for a job whose title matches (see TOOLS_MAX).
+  const toolHits = titleMatch ? distinctTools(hasAnyWord(body, criteria.toolTerms || [])) : [];
   const toolCount = Math.min(toolHits.length, TOOLS_MAX);
   if (toolCount) signals.push("tools: " + toolHits.slice(0, TOOLS_MAX).join(", "));
   const earned = baseEarned + toolCount * (P.tools ?? DEFAULT_POINTS.tools);
   // Pay that isn't posted is neutral: its points leave the job's total instead of counting as missed.
-  const available = availablePoints(P, criteria, settings) - (salaryCounts && !hasSalaryRange ? P.salary : 0) - (described ? titleMax : 0);
+  const available = availablePoints(P, criteria, settings) - (salaryCounts && !hasSalaryRange ? P.salary : 0);
   score = available > 0 ? Math.min(100, (100 * earned) / available) : 0;
   const rounded = Math.round(score);
   // Each piece: whether this search scores it, what the job earned, and the points (as % of the
   // total) a missing piece would have added.
   const pctOf = n => available > 0 ? Math.round(100 * n / available) : 0;
-  const titleBest = criteria.titleStrong.length ? P.primaryTitle : P.relatedTitle;
   parts = {
     main: mainScore,
-    title: criteria.titleStrong.length || criteria.titleModerate.length
-      ? { got: titleMatch, words: (strongTitle.length ? strongTitle : moderateTitle).slice(0, 2), miss: described ? 0 : pctOf(titleBest - titlePoints), ...(described ? { described: true, functionWords: functionHits.slice(0, 4) } : {}) } : null,
+    title: criteria.titleStrong.length ? { got: titleMatch, words: titleHits.slice(0, 2), miss: titleMatch ? 0 : pctOf(P.title) } : null,
     level: criteria.seniorityTerms.length ? { words: seniorTitle.slice(0, 2), miss: gates.seniority ? 0 : pctOf(P.seniority), ...(levelByPay ? { byPay: true } : {}) } : null,
     evidence: criteria.bodyEvidence.length ? { n: evidenceCount, of: evidenceLimit, words: bodyEvidenceHits.slice(0, 6), miss: pctOf((evidenceLimit - evidenceCount) * P.evidence) } : null,
     pay: salaryCounts ? { got: gates.salary, miss: 0, ...(gates.salary && !salaryMatchesSelection ? { extra: extraPay } : {}) } : null,
@@ -14009,16 +13900,15 @@ function analyzeJob(job, settings, criteria, stats = state.stats) {
 // High: a title match plus description evidence and a known location. Medium: a title match.
 function confidenceLabel(job, gates, risks) {
   if (gates?.title && gates?.evidence && !(risks || []).some(r => r === "location unclear" || r === "US eligibility unverified" || r === "Canada eligibility unverified" || r === "Mexico eligibility unverified")) return "High";
-  if (gates?.title || gates?.description) return "Medium";
+  if (gates?.title) return "Medium";
   return "Low";
 }
 // Why a job sits in Review, in one line: how far it is from Main and the pieces it missed.
 // (The table shows the same pieces as chips; this text is for the CSV export and Analytics.)
-const PART_MISSED = { title: "title not on your lists", related: "related title, not primary", level: "no seniority word" };
+const PART_MISSED = { title: "title not in Job titles", level: "no seniority word" };
 function missedPieces(parts) {
   const missed = [];
-  if (parts.title && !parts.title.got && !parts.title.described) missed.push(PART_MISSED.title);
-  else if (parts.title?.got === "related" && parts.title.miss) missed.push(PART_MISSED.related);
+  if (parts.title && !parts.title.got) missed.push(PART_MISSED.title);
   if (parts.level && parts.level.miss) missed.push(PART_MISSED.level);
   if (parts.evidence && parts.evidence.n < parts.evidence.of) missed.push(`${parts.evidence.n} of ${parts.evidence.of} evidence phrases`);
   return missed;
@@ -14396,7 +14286,7 @@ async function fetchSmartRecruiters(slug, ageDays, criteria = null) {
   const pays = new Map();
   // Keep every list entry for the run totals and skip descriptions the age filter will discard.
   const fresh = entries.filter(j => !(ageDays > 0) || isFresh(j.releasedDate || j.updatedAt, ageDays));
-  const titled = j => Boolean(criteria) && [criteria.titleStrong, criteria.titleModerate, criteria.seniorityTerms]
+  const titled = j => Boolean(criteria) && [criteria.titleStrong, criteria.seniorityTerms]
     .some(list => hasAnyTitle(j.name || "", list || []).length);
   // The list gives no edit stamp, so a kept description is read again after a day, or at once when
   // the job is re-released.
@@ -14607,7 +14497,7 @@ async function fetchRippling(slug, ageDays, criteria = null) {
   const arrived = await boardArrivals.check("rippling", slug, list.map(j => j.id));
   // A description is wanted for a job inside Posted within, or one published late and still New.
   const wanted = (j, posted) => bodyWanted(posted, ageDays) || newlyPublished({ posted, arrivedAt: arrived.get(String(j.id)) || "" });
-  const titled = j => Boolean(criteria) && [criteria.titleStrong, criteria.titleModerate, criteria.seniorityTerms]
+  const titled = j => Boolean(criteria) && [criteria.titleStrong, criteria.seniorityTerms]
     .some(terms => hasAnyTitle(j.title, terms || []).length);
   // Records kept from earlier checks, including before a reload, fill this tab's memory first.
   const kept = await jobDetails.board("rippling", slug);
@@ -14727,7 +14617,7 @@ async function fetchAdp(src, criteria, ageDays) {
     if (page + 1 === ADP_MAX_PAGES && (page + 1) * ADP_PAGE < total) partial = true;
   }
   const key = j => `${cid}|${j.itemID}`;
-  const titled = j => Boolean(criteria) && [criteria.titleStrong, criteria.titleModerate, criteria.seniorityTerms]
+  const titled = j => Boolean(criteria) && [criteria.titleStrong, criteria.seniorityTerms]
     .some(terms => hasAnyTitle(j.requisitionTitle, terms || []).length);
   // Descriptions kept from earlier checks (for a day: the list gives no edit stamp) fill this tab's memory first.
   const kept = await jobDetails.board("adp", cid);
@@ -14778,7 +14668,7 @@ function himalayasRemoteClass(location, body) {
   return remote;
 }
 function himalayasQueries(criteria) {
-  return [...(criteria.titleStrong || []), ...(criteria.titleModerate || [])]
+  return (criteria.titleStrong || [])
     .map(x => String(x || "").trim())
     .filter(Boolean)
     .slice(0, 20);
@@ -14822,7 +14712,7 @@ async function fetchHimalayas(criteria) {
   return jobs;
 }
 function aggregatorQueries(criteria) {
-  return [...(criteria.titleStrong || []), ...(criteria.titleModerate || [])]
+  return (criteria.titleStrong || [])
     .map(x => String(x || "").trim())
     .filter(Boolean)
     .slice(0, 12);
@@ -14872,7 +14762,7 @@ async function fetchArbeitnow(criteria) {
   if (failures === pages && !jobs.length) throw new Error("Arbeitnow unavailable");
   return jobs;
 }
-// Get on Board: one search per Primary or Related title (at most 20), one request at a time. Pay is
+// Get on Board: one search per job title (at most 20), one request at a time. Pay is
 // posted in US dollars a month and is shown as posted; the salary minimum compares it by the year.
 // Some city names arrive encoded twice ("Ciudad de MÃ©xico"); they are read back once.
 function gobText(text) {
@@ -16485,7 +16375,6 @@ async function runScout(criteria, interactive) {
   updateSearchSummary();
   const keepEarlier = Boolean(state.previousCandidates);
   resetState();
-  coachAdded = new Map();
   loadMainMatchHistory();
   state.stats.totalSources = criteria.sources.length;
   // Job feeds keep their own schedule even after a settings change: their earlier jobs stay listed,
@@ -16708,12 +16597,12 @@ function restoreFoundJobs() {
     // Restored jobs pass the current location screens and work arrangement again, so a scanner
     // update that screens out more jobs (abroad, not in English, an onsite role when only Remote and
     // Hybrid are checked) also clears them from results found before it. Jobs now older than Posted
-    // within are dropped.
+    // within are dropped. So are jobs found before 2027-01-01 on their description alone.
     const chosenAge = Number($("ageDays").value) || 30;
-    let keep = job => resultIsFresh(job, chosenAge);
+    let keep = job => job.titleMatch !== "" && resultIsFresh(job, chosenAge);
     try {
       const settings = currentLocationSettings();
-      keep = job => resultIsFresh(job, chosenAge) && locationMatches(job, settings);
+      keep = job => job.titleMatch !== "" && resultIsFresh(job, chosenAge) && locationMatches(job, settings);
     } catch {}
     // Jobs these screens set aside are held, like a settings change's, so they can come back.
     const held = Array.isArray(saved.held) ? [...saved.held] : [];
@@ -17005,112 +16894,11 @@ function displayCandidates(found = visibleCandidates()) {
   }
   return groupCandidates(withinTravelLimit(withinReach(found)));
 }
-// One Review Queue. Under the default Match sort, close matches (the title matched a Primary or
-// Related title) list first, then other roles (title on neither list, here on description phrases).
-// Recurring words from those other titles sit under Role match in Configuration (Title suggestions),
-// to add as titles or exclude. Rows saved before titleMatch existed fall back to signals.
-function reviewTitleMatched(job) {
-  if (typeof job.titleMatch === "string") return Boolean(job.titleMatch);
-  return (job.signals || []).some(s => /^(?:primary|related) title:/.test(s));
-}
-function splitReview(review) {
-  return { close: review.filter(reviewTitleMatched), other: review.filter(job => !reviewTitleMatched(job)) };
-}
 const RESULT_TARGETS = ["mainResults", "reviewResults"];
 const RESULT_NOTES = {
   mainResults: "At or above your Main candidate score, with a clear location",
   reviewResults: "Below your Main score, or a Main score held back by location (hover the Match % for points)",
 };
-// Words that describe level, place or work arrangement rather than the kind of role.
-const COACH_LEVEL_WORDS = new Set(["senior", "sr", "jr", "junior", "principal", "staff", "lead", "head", "director", "manager", "vp", "svp", "evp", "avp", "vice", "president", "associate", "chief", "executive", "officer", "specialist", "i", "ii", "iii", "iv", "v", "global", "regional", "remote", "hybrid", "onsite", "us", "usa", "north", "america", "americas", "emea", "apac", "latam", "contract", "temporary", "interim", "fulltime", "full", "time", "part"]);
-const COACH_EDGE_FILLER = new Set(["and", "or", "of", "the", "a", "an", "for", "to", "in", "at", "with", "on", "&", "remote", "hybrid", "onsite", "us", "usa"]);
-const COACH_LEADING = new Set(["senior", "sr", "jr", "junior", "principal", "staff", "global", "regional", "executive", "associate", "lead", "head", "chief", "vp", "svp", "evp", "avp", "vice", "president", "interim"]);
-function titlePhrases(title, levelWords) {
-  const segments = String(title || "")
-    .replace(/\([^)]*\)/g, " ")
-    .split(/\s[-\u2013\u2014|]\s|,|\/|:/)
-    .map(s => s.replace(/[^\w&'+. ]+/g, " ").trim())
-    .filter(Boolean);
-  const found = new Set();
-  for (const segment of segments) {
-    const words = segment.split(/\s+/).map(w => w.replace(/^\.+|\.+$/g, "")).filter(Boolean);
-    for (let i = 0; i < words.length; i++) {
-      for (let j = i + 1; j <= Math.min(words.length, i + 4); j++) {
-        const part = words.slice(i, j);
-        const low = part.map(w => w.toLowerCase());
-        if (COACH_LEADING.has(low[0]) || levelWords.has(low[0]) || COACH_EDGE_FILLER.has(low[0]) || COACH_EDGE_FILLER.has(low[low.length - 1])) continue;
-        if (!low.some(w => !COACH_LEVEL_WORDS.has(w) && !COACH_EDGE_FILLER.has(w) && !levelWords.has(w) && !/^\d+$/.test(w))) continue;
-        found.add(part.join(" "));
-      }
-    }
-  }
-  return [...found];
-}
-// Recurring title phrases among the other roles, longest first when counts tie, skipping phrases
-// already in your lists and shorter phrases that only ever appear inside a listed one.
-function coachSuggestions(jobs) {
-  const levelWords = new Set(lines("seniorityTerms").map(w => norm(w)));
-  const known = new Set(["titleStrong", "titleModerate", "titleExclude"].flatMap(id => lines(id)).map(norm));
-  const counts = new Map();
-  for (const job of jobs) {
-    for (const phrase of titlePhrases(job.title, levelWords)) {
-      const key = norm(phrase);
-      // Skip phrases already in your lists, part of one ("Operations" once "Company Operations" is a
-      // title), or containing an excluded one ("Assistant to the CEO" once "Assistant" is excluded).
-      if (!key || [...known].some(k => (` ${k} `).includes(` ${key} `) || (` ${key} `).includes(` ${k} `))) continue;
-      const entry = counts.get(key) || { phrase, count: 0 };
-      entry.count++;
-      counts.set(key, entry);
-    }
-  }
-  // One-off titles are noise here: a word must recur in at least COACH_MIN_TITLES titles.
-  const ranked = [...counts.values()].filter(c => c.count >= COACH_MIN_TITLES).sort((a, b) => b.count - a.count || b.phrase.split(" ").length - a.phrase.split(" ").length || a.phrase.localeCompare(b.phrase));
-  const chosen = [];
-  for (const item of ranked) {
-    const key = norm(item.phrase);
-    if (chosen.some(c => c.count === item.count && (` ${norm(c.phrase)} `).includes(` ${key} `))) continue;
-    chosen.push(item);
-    if (chosen.length >= 8) break;
-  }
-  return chosen;
-}
-const COACH_MIN_TITLES = 8;
-let coachAdded = new Map();
-function renderCoachPanel(other) {
-  const panel = $("coachPanel");
-  const items = other.length ? coachSuggestions(other) : [];
-  if (!items.length && !coachAdded.size) {
-    panel.innerHTML = "";
-    panel.dataset.html = "";
-    return;
-  }
-  const added = [...coachAdded].map(([phrase, where]) => `<li class="coach-item coach-done"><span class="coach-phrase">${esc(phrase)}</span><span class="hint">${esc(where)}</span></li>`).join("");
-  const rows = items.filter(item => !coachAdded.has(item.phrase)).map(item => `<li class="coach-item">
-      <span class="coach-phrase">${esc(item.phrase)} <span class="hint">(${item.count})</span></span>
-      <button type="button" class="secondary coach-btn" data-coach-add="${esc(item.phrase)}">Add to Related titles</button>
-      <button type="button" class="secondary coach-btn" data-coach-exclude="${esc(item.phrase)}">Exclude</button>
-    </li>`).join("");
-  const html = `<div class="coach-panel">
-    <p class="cfg-label">Title suggestions</p>
-    <p class="cfg-lead">Words that recur in ${COACH_MIN_TITLES} or more Review Queue titles that match none of your titles. Those jobs are there because their descriptions matched. Add a word to Related titles to score roles like these higher, or exclude it to screen them out. Changes apply from the next scan.</p>
-    <ul class="coach-list">${added}${rows}</ul>
-  </div>`;
-  // A scan re-renders results often; leave the panel alone when nothing changed so focus stays put.
-  if (panel.dataset.html === html) return;
-  panel.dataset.html = html;
-  panel.innerHTML = html;
-}
-function coachAct(button) {
-  const phrase = button.dataset.coachAdd || button.dataset.coachExclude;
-  const exclude = Boolean(button.dataset.coachExclude);
-  const pageY = window.scrollY;
-  addChips(exclude ? "titleExclude" : "titleModerate", [phrase]);
-  coachAdded.set(phrase, exclude ? "Excluded. Applies from the next scan." : "Added to Related titles. Applies from the next scan.");
-  renderCoachPanel(splitReview(visibleCandidates().review).other);
-  window.scrollTo(window.scrollX, pageY);
-  const next = $("coachPanel").querySelector(".coach-btn");
-  if (next) next.focus({ preventScroll: true });
-}
 // Touch screens only (no hover): a tap on the Match %, a tag or the Travel value shows its tooltip text
 // in the cell, and a second tap, or a tap on another, replaces or hides it. Mouse users keep the hover.
 const TOUCH_ONLY = window.matchMedia("(hover: none)");
@@ -17135,10 +16923,10 @@ function scoreParts(r) {
   if (r.parts) return r.parts;
   const sig = r.signals || [], risks = r.risks || [];
   const find = prefix => (sig.find(x => x.startsWith(prefix)) || "").slice(prefix.length).split(", ").filter(Boolean);
-  const primary = find("primary title: "), related = find("related title: "), level = find("seniority: "), evidence = find("body evidence: "), tools = find("tools: ");
+  const title = ["job title: ", "primary title: ", "related title: "].flatMap(find), level = find("seniority: "), evidence = find("body evidence: "), tools = find("tools: ");
   return {
     main: null,
-    title: { got: primary.length ? "primary" : related.length ? "related" : "", words: primary.length ? primary : related, miss: 0 },
+    title: { got: title.length ? "title" : "", words: title, miss: 0 },
     level: { words: level, miss: 0, ...(sig.includes("seniority implied by posted pay") ? { byPay: true } : {}) },
     evidence: { n: Math.min(evidence.length, EVIDENCE_MAX), of: EVIDENCE_MAX, words: evidence, miss: 0 },
     pay: sig.includes("posted salary meets minimum") ? { got: true, miss: 0 }
@@ -17157,11 +16945,7 @@ function matchDetail(r) {
   const out = [];
   if (p.title) {
     const t = p.title;
-    out.push(t.got
-      ? `${t.got === "primary" ? "Primary" : "Related"} title: ${t.words.join(", ")}.${lost(t.miss)}`
-      : t.described
-        ? `Function phrases: ${(t.functionWords || []).join(", ")}. The title isn't on your Primary or Related titles, so the job is scored without the title points.`
-        : `The title isn't on your Primary or Related titles.${lost(t.miss)}`);
+    out.push(t.got ? `Job title: ${t.words.join(", ")}.` : `The title doesn't match your Job titles.${lost(t.miss)}`);
   }
   if (p.level) out.push(p.level.words.length ? `Seniority word: ${p.level.words.join(", ")}.` : p.level.byPay ? "No Seniority word in the title, but the posted pay reaches your salary minimum, so the level counts." : `No Seniority word in the title.${lost(p.level.miss)}`);
   if (p.evidence) out.push(p.evidence.n ? `Body evidence: ${p.evidence.words.join(", ")}.${lost(p.evidence.miss)}` : `None of your Body evidence phrases are in the description.${lost(p.evidence.miss)}`);
@@ -18171,10 +17955,7 @@ function renderTable(found, title, target, emptyText) {
   const hiddenCount = list.filter(r => markOf(r) === "hidden").length;
   const hiding = hideDone[target] !== false;
   const shown = hiding ? list.filter(r => !isDone(r)) : list;
-  let sortedAll = sortRows(shown, sort.key, sort.dir);
-  // Review Queue, best match first: title matches above roles found on descriptions alone.
-  if (target === "reviewResults" && sort.key === "match" && sort.dir === "desc")
-    sortedAll = [...sortedAll.filter(reviewTitleMatched), ...sortedAll.filter(r => !reviewTitleMatched(r))];
+  const sortedAll = sortRows(shown, sort.key, sort.dir);
   const sorted = [...sortedAll.filter(r => !isDone(r)), ...sortedAll.filter(isDone)];
   // Every job marked and hidden: the list's own Clear button is gone, so the way back sits in the message.
   const allDone = Boolean(list.length && !shown.length);
@@ -18324,8 +18105,8 @@ function spanText(ms) {
 let checkedSources = { text: null, list: [] };
 // Analytics > Your list entries (2026-12-11): which entries in each list the jobs in Main and Review
 // hit, and which nothing has hit lately, so you can see which entries pull their weight.
-const MATCH_LISTS = [["titleStrong", "Primary titles"], ["titleModerate", "Related titles"], ["seniorityTerms", "Seniority words"], ["bodyEvidence", "Body evidence"], ["functionPhrases", "Function phrases"], ["toolTerms", "Tools you use"]];
-const MATCH_BODY_LISTS = new Set(["bodyEvidence", "functionPhrases", "toolTerms"]);
+const MATCH_LISTS = [["titleStrong", "Job titles"], ["seniorityTerms", "Seniority words"], ["bodyEvidence", "Body evidence"], ["toolTerms", "Tools you use"]];
+const MATCH_BODY_LISTS = new Set(["bodyEvidence", "toolTerms"]);
 const listHitMemo = new WeakMap();
 function listHits(job, lists, sig) {
   const kept = listHitMemo.get(job);
@@ -18333,10 +18114,8 @@ function listHits(job, lists, sig) {
   const title = job.title || "", body = job.body || "";
   const hits = {
     titleStrong: hasAnyTitle(title, lists.titleStrong),
-    titleModerate: hasAnyTitle(title, lists.titleModerate),
     seniorityTerms: hasAnyTitle(title, lists.seniorityTerms),
     bodyEvidence: body ? hasAny(body, lists.bodyEvidence) : null,
-    functionPhrases: body ? hasAny(body, lists.functionPhrases) : null,
     toolTerms: body ? hasAnyWord(body, lists.toolTerms) : null,
   };
   listHitMemo.set(job, { sig, hits });
@@ -18358,6 +18137,11 @@ const termMemory = (() => {
     const saved = JSON.parse(localStorage.getItem(KEY) || "null");
     if (saved && saved.hits && typeof saved.hits === "object") data = { since: Number(saved.since) || 0, hits: saved.hits };
   } catch { /* starts again in this browser */ }
+  // Entries that moved to another list on 2027-01-01 keep their last match.
+  for (const [from, to] of [["titleModerate", "titleStrong"], ["functionPhrases", "bodyEvidence"]]) {
+    if (data.hits[from]) data.hits[to] = { ...data.hits[from], ...data.hits[to] };
+    delete data.hits[from];
+  }
   function save() {
     clearTimeout(timer);
     timer = 0;
@@ -18438,10 +18222,7 @@ function earnedCard(all, fmt) {
   const rows = [];
   const add = (label, k) => rows.push({ label, n: k, value: `${Math.round(k / n * 100)}%`, title: `${fmt(k)} of ${fmt(n)} jobs` });
   if (scored("title")) {
-    add("Primary title", count(p => p.title?.got === "primary"));
-    add("Related title", count(p => p.title?.got === "related"));
-    const described = count(p => p.title?.described);
-    if (described) add("Description match", described);
+    add("Job title", count(p => p.title?.got));
   }
   if (scored("level")) add("Seniority word or pay", count(p => p.level?.words?.length || p.level?.byPay));
   if (scored("evidence")) {
@@ -18452,7 +18233,7 @@ function earnedCard(all, fmt) {
   }
   if (scored("pay")) add("Pay posted", count(p => p.pay?.got));
   if (scored("tools")) add("A tool you use", count(p => p.tools?.n));
-  return `<section class="dash-card" aria-labelledby="anEarned"><div class="dash-head"><h4 id="anEarned">What earns a match</h4><p>Share of your matches that got each score piece.</p></div>${anBars(rows, "good", n)}<button type="button" class="an-link" data-goto="secScoring">Scoring</button></section>`;
+  return `<section class="dash-card" aria-labelledby="anEarned"><div class="dash-head"><h4 id="anEarned">What earns a match</h4><p>Share of your matches that got each score piece.</p></div>${anBars(rows, "good", n)}<button type="button" class="an-link" data-goto="secRole">Role match</button></section>`;
 }
 function heldCard(review, mainAt, fmt) {
   const short = {}, heldBack = {};
@@ -18462,8 +18243,7 @@ function heldCard(review, mainAt, fmt) {
     const p = scoreParts(r);
     if ((Number(r.score) || 0) < (p.main ?? mainAt)) {
       below++;
-      if (p.title && !p.title.got && !p.title.described) add(short, "Title not on your lists");
-      if (p.title?.got === "related" && p.title.miss) add(short, "Related title, not primary");
+      if (p.title && !p.title.got) add(short, "Title not in Job titles");
       if (p.level && p.level.miss) add(short, "No seniority word");
       if (p.evidence && p.evidence.n < p.evidence.of) add(short, `Fewer than ${p.evidence.of} evidence phrases`);
     } else {
@@ -19143,7 +18923,7 @@ function hiringTitleTest(terms, ordered) {
 function prepareHiringProfile(profile) {
   if (!profile) return null;
   const { criteria } = profile;
-  const titles = [...criteria.titleStrong, ...criteria.titleModerate];
+  const titles = criteria.titleStrong;
   return { ...profile, include: titles.length ? hiringTitleTest(titles, true) : null,
     exclude: hiringTitleTest(criteria.titleExclude, false), employers: new Map(), places: new Map() };
 }
@@ -19985,10 +19765,10 @@ function hiringInArea(key, area) {
   return key.startsWith(area + "/");
 }
 
-// Match the Search waiting count, including close Review matches and excluding handled rows.
+// Match the Search waiting count, excluding handled rows.
 function hiringWaiting({ main, review }) {
   const waiting = new Map();
-  for (const job of [...main, ...review.filter(reviewTitleMatched)]) {
+  for (const job of [...main, ...review]) {
     if (isMarkedJob(job)) continue;
     const id = resultKey(job);
     const location = jobPostings(job).map(postingLocations).join("; ");
@@ -21712,7 +21492,6 @@ function render(full = true) {
   // Export stays focusable with nothing to export, so its tooltip still says what it does.
   updateExportButton(found);
   renderTable(main, "Main Candidates", "mainResults", foundJobsReady ? "No main candidates under the current filters." : "Loading saved jobs…");
-  renderCoachPanel(splitReview(review).other);
   renderTable(review, "Review Queue", "reviewResults", foundJobsReady ? "No review candidates under the current filters." : "Loading saved jobs…");
   if (full || Date.now() - diagnosticsAt > 5000) {
     diagnosticsAt = Date.now();
@@ -21736,7 +21515,7 @@ function appliedAt(job) {
   }
   return at;
 }
-// What the CSV holds (2026-12-23): in Main Candidates, then Review close matches, then other roles,
+// What the CSV holds (2026-12-23): in Main Candidates, then the Review Queue,
 // every job still to review, then every job marked Applied. Hidden jobs are left out, and so are
 // cleared ones, unless you applied: Clear also takes applied jobs off the list, and they still count.
 function exportRows(found = displayCandidates()) {
@@ -21745,9 +21524,7 @@ function exportRows(found = displayCandidates()) {
     const open = new Set(shown[list]);
     return [...found[list].filter(job => open.has(job) && !isMarkedJob(job)), ...found[list].filter(job => markOf(job) === "applied")];
   };
-  const { close, other } = splitReview(pick("review"));
-  return [...pick("main").map(job => ({ job, list: "Main" })), ...close.map(job => ({ job, list: "Review: close match" })),
-    ...other.map(job => ({ job, list: "Review: other role" }))];
+  return [...pick("main").map(job => ({ job, list: "Main" })), ...pick("review").map(job => ({ job, list: "Review" }))];
 }
 function updateExportButton(found) {
   $("csvBtn").setAttribute("aria-disabled", String(!exportRows(found).length));
@@ -21886,7 +21663,7 @@ const matchBoards = (() => {
   return {
     has: key => boards[key] >= Date.now() - FIRST_SEEN_DAYS * DAY_MS,
     note(src, result, now = Date.now()) {
-      if (!result.main.length && !result.review.some(reviewTitleMatched)) return;
+      if (!result.main.length && !result.review.length) return;
       const key = boardKey(src);
       if (boards[key] >= now - DAY_MS) return; // written at most once a day per board
       boards[key] = now;
@@ -22150,7 +21927,7 @@ function updateConfigSummary() {
   const sources = parseSources($("sourceList").value);
   const count = sources.length;
   $("sourceCount").textContent = `(${count.toLocaleString()})`;
-  const titles = [...lines("titleStrong"), ...lines("titleModerate")];
+  const titles = lines("titleStrong");
   const titleCount = titles.length;
   const exclusions = lines("titleExclude").length + lines("bodyExclude").length + lines("employerExclude").length;
   const off = platformsOff();
@@ -22194,7 +21971,7 @@ let statusSticky = false;
 let sourceEditorOpen = false;
 let defaultSourceKeys = null;
 const lastAlertState = {};
-const CHIP_FIELDS = ["titleStrong", "titleModerate", "seniorityTerms", "bodyEvidence", "toolTerms", "functionPhrases", "titleExclude", "bodyExclude", "employerExclude"];
+const CHIP_FIELDS = ["titleStrong", "seniorityTerms", "bodyEvidence", "toolTerms", "titleExclude", "bodyExclude", "employerExclude"];
 const PLATFORM_NAMES = { greenhouse: "Greenhouse", lever: "Lever", ashby: "Ashby", smartrecruiters: "SmartRecruiters", recruitee: "Recruitee", workable: "Workable", breezy: "Breezy HR", bamboohr: "BambooHR", personio: "Personio", rippling: "Rippling", adp: "ADP", himalayas: "Himalayas", remotive: "Remotive", arbeitnow: "Arbeitnow", jobicy: "Jobicy", getonbrd: "Get on Board" };
 const ICON_CHECK = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ICON_X = '<svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true" focusable="false"><path d="M2 2l6 6M8 2L2 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
@@ -22305,7 +22082,7 @@ function refreshAlerts(announceNew = false) {
   const noArrangement = !["locRemote", "locHybrid", "locOnsite"].some(id => $(id).checked);
   const noSources = !hasSources();
   const alerts = {
-    titlesRequired: noTitles && ["error", "Add at least one title to Primary or Related titles to run a search."],
+    titlesRequired: noTitles && ["error", "Add at least one job title to run a search."],
     arrangementWarning: noArrangement && ["warning", "Select at least one work arrangement. With none selected, every job is screened out."],
     sourcesRequired: noSources && ["error", "Add at least one source to run a search."]
   };
@@ -22314,10 +22091,8 @@ function refreshAlerts(announceNew = false) {
     if (shown && announceNew && !lastAlertState[id]) announce(alert[1]);
     lastAlertState[id] = shown;
   }
-  ["titleStrong-entry", "titleModerate-entry"].forEach(id => {
-    if (noTitles) $(id).setAttribute("aria-invalid", "true");
-    else $(id).removeAttribute("aria-invalid");
-  });
+  if (noTitles) $("titleStrong-entry").setAttribute("aria-invalid", "true");
+  else $("titleStrong-entry").removeAttribute("aria-invalid");
   if (noSources) {
     $("sourceList").setAttribute("aria-invalid", "true");
     setSourceEditor(true);
@@ -22816,11 +22591,9 @@ function platformQueue(sources, connections, signal, canRoll = () => false) {
 }
 // BEGIN scoring settings
 function currentScoring() {
-  return { points: DEFAULT_POINTS, ...SCORE_DEFAULTS, descriptionScoring: $("descriptionScoring").checked };
+  return { points: DEFAULT_POINTS, ...SCORE_DEFAULTS };
 }
 function refreshScoringNotes() {
-  $("functionNote").textContent = $("descriptionScoring").checked && lines("functionPhrases").length < DESCRIPTION_MIN
-    ? "Add two different function phrases to use description scoring." : "";
   const help = $("bodyEvidence-help");
   if (activeResumeRoles.length && !help.dataset.original) {
     help.dataset.original = help.textContent;
@@ -22857,7 +22630,7 @@ function validateRunInputs(interactive) {
   if (interactive) CHIP_FIELDS.forEach(commitEntry);
   const criteria = currentCriteria();
   const problems = [];
-  if (!criteria.titleStrong.length && !criteria.titleModerate.length) problems.push({ focus: "titleStrong-entry", message: "Add at least one title to Primary or Related titles to run a search." });
+  if (!criteria.titleStrong.length) problems.push({ focus: "titleStrong-entry", message: "Add at least one job title to run a search." });
   if (!criteria.sources.length) problems.push(parseSources($("sourceList").value).length
     ? { focus: "sourcePlatforms", message: "Switch on at least one platform in Sources to run a search." }
     : { focus: "sourceList", message: "Add at least one source to run a search." });
@@ -23364,8 +23137,7 @@ function backupProfileToOpen(backup) {
   if (active) return active;
   // Older backups could name the empty starter as the default while another search was active.
   const fallback = byId(backup.defaultId);
-  const hasTitles = ({ settings }) => [settings.titleStrong, settings.titleModerate]
-    .some(value => String(value ?? "").trim());
+  const hasTitles = ({ settings }) => Boolean(String(settings.titleStrong ?? "").trim());
   if (fallback && (fallback.name !== STARTER_PROFILE.name || hasTitles(fallback))) return fallback;
   return entries.find(hasTitles) || fallback || entries[0];
 }
@@ -23822,7 +23594,7 @@ async function sendFeedback(event) {
   }
 }
 function hasRoleTitles() {
-  return Boolean(lines("titleStrong").length || lines("titleModerate").length);
+  return lines("titleStrong").length > 0;
 }
 // A shared link can choose the Country (?country=us, ca, mx or other), saved as if the switch were
 // clicked; ?lang= was read with the page language. Both then leave the address bar, so a reload or
@@ -23891,10 +23663,6 @@ function init() {
   if (topbar && typeof ResizeObserver === "function") {
     new ResizeObserver(() => document.documentElement.style.setProperty("--topbar-h", `${topbar.offsetHeight}px`)).observe(topbar);
   }
-  $("coachPanel").addEventListener("click", e => {
-    const button = e.target.closest("[data-coach-add], [data-coach-exclude]");
-    if (button) coachAct(button);
-  });
   for (const target of [...RESULT_TARGETS, "hiringRows"]) {
     $(target).addEventListener("change", e => {
       const hide = e.target.closest("[data-hide-done]");
@@ -24391,9 +24159,9 @@ const resumeStopWords = new Set(`
   were what when where whether which while who whole will with within
   work worked would your
 `.trim().split(/\s+/));
-// Only concrete work performed inside an experience entry can unlock
-// description scoring. A discipline, skill, or product alone cannot.
-const resumeFunctionTerms = new Set([
+// Concrete work. Two of these in an earlier job's description can suggest its
+// title for a role. A discipline, skill, or product alone cannot.
+const resumeConcreteWork = new Set([
   "cash handling", "inventory management", "stocking shelves", "food preparation", "coffee preparation",
   "order fulfillment", "appointment scheduling", "patient care", "lesson planning", "release planning",
   "software deployment", "user acceptance testing", "subcontractor coordination", "site inspections",
@@ -24421,7 +24189,6 @@ function resumePhrases(duties, focus = "") {
   const terminal = focus.match(/(?:\band|&)\s+(deployment|commissioning|welding|fabrication|procurement|reconciliation|auditing|dispatch|installation|estimating)$/i);
   const all = [terminal ? "" : focus, ...duties];
   if (terminal) add(terminal[1], 8);
-  const functions = new Set();
   for (let index = 0; index < all.length; index++) {
     const line = all[index];
     if (!line || /@|https?:|www\.|\d{3}[-. ]\d{3}/i.test(line)) continue;
@@ -24429,7 +24196,6 @@ function resumePhrases(duties, focus = "") {
     for (const [phrase, pattern] of resumeDuties) {
       if (!pattern.test(line)) continue;
       add(phrase, weight + 3);
-      if (index > 0 && resumeFunctionTerms.has(phrase)) functions.add(phrase);
     }
     if (index === 0 && /^[\p{L}]+ [\p{L}]+$/u.test(line)) {
       const [first, last] = line.toLowerCase().split(" ");
@@ -24437,8 +24203,7 @@ function resumePhrases(duties, focus = "") {
     }
   }
   const ranked = [...hits.values()].sort((a, b) => b.value - a.value);
-  const phrases = ranked.slice(0, 8).map(term => term.phrase);
-  return { phrases, functions: phrases.filter(phrase => functions.has(phrase)) };
+  return ranked.slice(0, 8).map(term => term.phrase);
 }
 
 // Only interchangeable titles may qualify a posting automatically.
@@ -24452,12 +24217,16 @@ const resumeEquivalentTitles = [
 const resumeLimitedExperience = /\b(?:familiarity|familiar with|basic|introductory|end.user|exposure|beginner|working knowledge|learning|limited|training only|currently studying)\b/i;
 const resumeNegatedExperience = /\b(?:no (?:prior |direct |hands.on )?(?:experience|knowledge|training|exposure)|never (?:used|performed|worked)|not (?:trained|experienced|certified|proficient)|without (?:experience|training))\b/i;
 
+// The example profile that lists one of these titles nearest the top, where its main titles are.
+function resumeExample(names) {
+  const at = example => example.settings.titleStrong.findIndex(term => names.has(titleNorm(term)));
+  return PROFILE_TEMPLATES.filter(example => at(example) >= 0).sort((a, b) => at(a) - at(b))[0];
+}
 function resumeRelated(title) {
   const base = titleNorm(title).replace(/^(?:senior|junior|lead|entry level)\s+/, "");
   const aliases = resumeAliases.find(group => group.some(term => titleNorm(term) === base));
   if (aliases) return aliases.filter(term => titleNorm(term) !== base).slice(0, 2);
-  const example = PROFILE_TEMPLATES.find(t => t.settings.titleStrong.some(term => titleNorm(term) === base));
-  return (example?.settings.titleModerate || []).filter(term => titleNorm(term) !== base).slice(0, 2);
+  return (resumeExample(new Set([base]))?.settings.titleStrong || []).filter(term => titleNorm(term) !== base).slice(0, 2);
 }
 // The wizard proposes short searchable phrases. Keep rank and specialization
 // separate so a title like "Senior Software Project Manager" stays useful
@@ -24477,7 +24246,7 @@ function resumeRole(raw, duties) {
   const { title, focus } = resumeTitleParts(raw);
   duties = duties.filter(line => !resumeLimitedExperience.test(line) && !resumeNegatedExperience.test(line));
   const evidence = [focus, ...duties].join("\n");
-  const { phrases, functions } = resumePhrases(duties, focus);
+  const phrases = resumePhrases(duties, focus);
   const primary = resumeTitlePair(title);
   const rank = title.match(/^(?:senior|sr\.?|junior|jr\.?|principal|lead|executive|chief|interim|acting)\b/i)?.[0];
   const seniority = rank && titleNorm(rank) !== titleNorm(primary.split(" ")[0]) ? [rank.replace(/^sr\.?$/i, "Senior").replace(/^jr\.?$/i, "Junior")] : [];
@@ -24499,7 +24268,7 @@ function resumeRole(raw, duties) {
   const tools = resumeToolHits(evidence).slice(0, 8);
   const equivalents = resumeEquivalentTitles.find(group => group.some(term => titleNorm(term) === titleNorm(title))) || [];
   return {
-    title: primary, focus: focus || specialty, specialty, seniority, phrases, functions, tools,
+    title: primary, focus: focus || specialty, specialty, seniority, phrases, tools,
     related: equivalents.filter(term => titleNorm(term) !== titleNorm(primary) && titleNorm(term) !== titleNorm(title)),
     optionalRelated: resumeUnique(related.map(resumeTitlePair)).filter(t => titleNorm(t) !== titleNorm(primary)).slice(0, 5)
   };
@@ -24590,7 +24359,7 @@ function readResumeExperience(text) {
     const earlier = distinct.get(key);
     if (!earlier) distinct.set(key, role);
     else {
-      for (const field of ["related", "optionalRelated", "phrases", "functions", "tools", "seniority"]) {
+      for (const field of ["related", "optionalRelated", "phrases", "tools", "seniority"]) {
         earlier[field] = resumeUnique([...earlier[field], ...role[field]]).slice(0, 12);
       }
     }
@@ -24598,38 +24367,35 @@ function readResumeExperience(text) {
   return { roles: [...distinct.values()], skills, summary };
 }
 
+// A role's job titles are its title and its related titles. They all count the same.
 let activeResumeRoles = [];
 function validResumeRoles(value) {
   if (!Array.isArray(value)) return [];
-  const terms = values => Array.isArray(values) ? values.filter(v => typeof v === "string" && v.trim() && v.length <= 100).slice(0, 16) : [];
+  const terms = (values, most = 16) => Array.isArray(values) ? values.filter(v => typeof v === "string" && v.trim() && v.length <= 100).slice(0, most) : [];
   return value.slice(0, 60).filter(role => role && typeof role.title === "string" && role.title.trim() && role.title.length <= 100)
     .map(role => ({
-      title: role.title, related: terms(role.related), phrases: terms(role.phrases), tools: terms(role.tools),
-      functions: terms(role.functions ?? role.phrases),
+      // A role saved before 2027-01-01 can hold 16 phrases and 16 function phrases, now one list.
+      title: role.title, related: terms(role.related), phrases: terms(role.phrases, 32), tools: terms(role.tools),
       seniority: terms(role.seniority), specialty: resumeSpecialties.find(s => s.name === role.specialty)?.name || ""
     }));
 }
 function resumeSettings(roles, shared = {}) {
   const phrases = resumeUnique(roles.flatMap(role => role.phrases));
-  const functions = resumeUnique(roles.flatMap(role => role.functions ?? role.phrases));
-  const titleStrong = resumeUnique(roles.map(role => role.title));
-  const primary = new Set(titleStrong.map(titleNorm));
-  const titleModerate = resumeUnique(roles.flatMap(role => role.related)).filter(t => !primary.has(titleNorm(t)));
   return {
-    resumeRoles: roles, titleStrong, titleModerate, bodyEvidence: resumeUnique([...phrases, ...(shared.phrases || [])]), functionPhrases: functions,
+    resumeRoles: roles, titleStrong: resumeUnique([...roles.map(role => role.title), ...roles.flatMap(role => role.related)]),
+    bodyEvidence: resumeUnique([...phrases, ...(shared.phrases || [])]),
     seniorityTerms: resumeUnique(roles.flatMap(role => role.seniority || [])),
-    toolTerms: resumeUnique([...roles.flatMap(role => role.tools || []), ...(shared.tools || [])]),
-    descriptionScoring: false
+    toolTerms: resumeUnique([...roles.flatMap(role => role.tools || []), ...(shared.tools || [])])
   };
 }
 // The editable chip lists are authoritative. Removed entries cannot keep scoring.
 // Newly added phrases are shared, while a new manual title gets its own group.
 function resumeGroups(criteria, roles) {
-  const fields = ["titleStrong", "titleModerate", "bodyEvidence", "functionPhrases", "toolTerms", "seniorityTerms"];
+  const fields = ["titleStrong", "bodyEvidence", "toolTerms", "seniorityTerms"];
   const groups = roles.map(role => ({
-    titleStrong: [role.title], titleModerate: role.related,
+    titleStrong: [role.title, ...role.related],
     seniorityTerms: role.seniority || [], specialty: role.specialty,
-    bodyEvidence: role.phrases, functionPhrases: role.functions ?? role.phrases, toolTerms: role.tools || []
+    bodyEvidence: role.phrases, toolTerms: role.tools || []
   }));
   const extras = {};
   for (const field of fields) {
@@ -24638,14 +24404,13 @@ function resumeGroups(criteria, roles) {
     extras[field] = [...active].filter(term => !known.has(term));
     for (const group of groups) group[field] = group[field].filter(term => active.has(term));
   }
-  const result = groups.filter(group => group.titleStrong.length || group.titleModerate.length);
+  const result = groups.filter(group => group.titleStrong.length);
   for (const group of result) {
     group.bodyEvidence.push(...extras.bodyEvidence);
-    group.functionPhrases.push(...extras.functionPhrases);
     group.toolTerms.push(...extras.toolTerms);
     group.seniorityTerms.push(...extras.seniorityTerms);
   }
-  if (extras.titleStrong.length || extras.titleModerate.length) result.push(extras);
+  if (extras.titleStrong.length) result.push(extras);
   for (const group of result) group.evidenceLimit = Math.min(EVIDENCE_MAX, group.bodyEvidence.length);
   return result;
 }
@@ -24670,16 +24435,12 @@ function resumeCompatible(title, body, group) {
   return matches.length !== 1 || matches[0] === field;
 }
 // Run the ordinary scoring and hard stops on each relevant role, keeping only
-// the strongest result. A sole matching title owns its evidence even if a
-// different role has enough phrases to qualify on description alone.
+// the strongest result. A role is scored only when one of its titles matches.
 function analyzeResumeJob(job, settings, criteria, stats) {
   const { resumeGroups: groups, ...common } = criteria;
   const title = job.title || "";
   const body = job.body || "";
-  const candidates = groups.filter(group => resumeCompatible(title, body, group));
-  const titled = candidates.filter(group => hasAnyTitle(title, group.titleStrong).length || hasAnyTitle(title, group.titleModerate).length);
-  const eligible = titled.length ? titled : candidates.filter(group =>
-    settings.descriptionScoring && hasAnyWord(body, group.functionPhrases).length >= DESCRIPTION_MIN);
+  const eligible = groups.filter(group => resumeCompatible(title, body, group) && hasAnyTitle(title, group.titleStrong).length);
   if (!eligible.length) {
     if (body) stats.bodyHydrated++;
     return { ...job, titleMatch: "", bucket: "suppressed", stop: "score", reason: "No matching resume role",
@@ -24730,15 +24491,12 @@ function clearResumeDraft() {
 function resumeField(label, field, value, max) {
   const input = Object.assign(document.createElement("input"), { type: "text", value, maxLength: max, translate: "no" });
   input.dataset.field = field;
-  const wrapper = document.createElement(field === "title" ? "label" : "div");
-  if (field === "title") {
-    wrapper.append(uiText(label), input);
-    return wrapper;
-  }
+  const wrapper = document.createElement("div");
   const heading = document.createElement("b");
   heading.textContent = uiText(label);
   const custom = document.createElement("details");
   custom.className = "resume-custom";
+  custom.open = field === "titles"; // the one title box stays in view
   const summary = document.createElement("summary");
   summary.textContent = uiText("Add your own");
   input.setAttribute("aria-label", uiText(label));
@@ -24787,7 +24545,7 @@ function resumeKnownTerms(title) {
   const alias = resumeAliases.find(group => group.some(term => titleNorm(term) === key));
   const names = new Set([key, ...(alias || []).map(titleNorm)]);
   const duties = resumeSuggestions.find(([name]) => names.has(titleNorm(name)));
-  const example = PROFILE_TEMPLATES.find(t => t.settings.titleStrong.some(term => names.has(titleNorm(term))));
+  const example = resumeExample(names);
   const phrases = resumeUnique([...(duties?.slice(1) || []), ...(example?.settings.bodyEvidence || [])]);
   const tools = resumeUnique([...(resumeExtraTools[alias?.[0] || title] || []), ...(example?.settings.toolTerms || [])]);
   return { related: resumeRelated(title), phrases, tools };
@@ -24815,7 +24573,7 @@ function renderResumeChoices() {
   const names = resumeUnique([
     ...resumeSuggestedTitles(selectedResumeSkills().phrases),
     ...resumeSuggestions.map(row => row[0]), ...resumeAliases.flat(),
-    ...PROFILE_TEMPLATES.flatMap(t => [...t.settings.titleStrong, ...t.settings.titleModerate])
+    ...PROFILE_TEMPLATES.flatMap(t => t.settings.titleStrong)
   ]);
   const matches = names.filter(name => !query || titleNorm(name).includes(query))
     .sort((a, b) => Number(titleNorm(b).startsWith(query)) - Number(titleNorm(a).startsWith(query)));
@@ -24827,18 +24585,17 @@ function renderResumeChoices() {
   $("resumeUseRole").disabled = !$("resumeRoleQuery").value.trim();
 }
 function chooseResumeTitle(value, suggested = false) {
-  const title = value.trim();
+  const title = value.replace(/[,;]+/g, " ").replace(/\s+/g, " ").trim(); // commas separate titles in a role's box
   if (!title || $("resumeRoles").querySelectorAll("fieldset").length >= 60) return;
   const role = suggested ? resumeRole(title, []) : { title, related: [] };
   const fromSkills = !$("resumeSkills").hidden || !$("resumeUncertain").hidden;
   role.phrases = [];
-  role.functions = [];
   role.tools = [];
   $("resumePicker").hidden = true;
   $("resumeAdd").hidden = false;
-  const initial = $("resumeRoles").querySelector('[data-field="title"]');
+  const initial = $("resumeRoles").querySelector("fieldset");
   if (!$("resumeName").value) $("resumeName").value = availableProfileName(title);
-  else if (initial && $("resumeRoles").children.length === 1 && $("resumeName").value === availableProfileName(initial.value)) {
+  else if (initial && $("resumeRoles").children.length === 1 && $("resumeName").value === availableProfileName(readResumeRole(initial).title)) {
     $("resumeName").value = availableProfileName(uiText("My experience"));
   }
   const row = addResumeRole(role);
@@ -24896,17 +24653,10 @@ function addResumeRole(role, container = $("resumeRoles")) {
   }
   const fields = document.createElement("div");
   fields.className = "resume-fields";
-  fields.append(resumeField("Job title", "title", role.title, 100),
-    resumeField("Related titles", "related", role.related.join(", "), 1200),
+  fields.append(resumeField("Job titles", "titles", [role.title, ...role.related].join(", "), 1700),
     resumeField("Body evidence", "phrases", role.phrases.join(", "), 1200),
-    resumeField("Function phrases", "functions", (role.functions || []).join(", "), 1200),
     resumeField("Tools you use", "tools", role.tools.join(", "), 1200));
   if (role.seniority?.length) fields.append(resumeField("Seniority words", "seniority", role.seniority.join(", "), 1200));
-  const functionField = fields.querySelector('[data-field="functions"]').closest("div");
-  const functionHelp = document.createElement("p");
-  functionHelp.className = "resume-note";
-  functionHelp.textContent = uiText("Two duties from the same role can match a different job title.");
-  functionField.querySelector("b").after(functionHelp);
   const summary = document.createElement("p");
   summary.className = "resume-summary resume-note";
   summary.translate = "no";
@@ -24916,29 +24666,34 @@ function addResumeRole(role, container = $("resumeRoles")) {
   details.append(edit, fields);
   row.append(label, summary, details);
   container.append(row);
-  const title = fields.querySelector("input");
+  const titles = fields.querySelector('[data-field="titles"]');
   row.dataset.specialty = role.specialty || "";
   row.dataset.originalTitle = role.title;
-  const update = () => {
-    name.textContent = title.value.trim() || uiText("New role");
-    summary.textContent = [...fields.querySelectorAll("input")].slice(1).filter(input => input.dataset.field !== "functions").map(input => input.value.trim()).filter(Boolean).join(" · ");
+  // The first title names the role and sets which phrases and tools are suggested.
+  let lead = role.title;
+  const suggestWork = known => {
+    for (const field of ["phrases", "tools"]) resumeOptions(fields.querySelector('[data-field="' + field + '"]'), known[field]);
   };
+  const known = () => resumeKnownTerms(role.specialty && lead === role.title ? role.specialty + " " + lead : lead);
+  const update = () => {
+    const now = readResumeRole(row);
+    name.textContent = now.title || uiText("New role");
+    summary.textContent = [now.related, now.phrases, now.tools, now.seniority].map(list => list.join(", ")).filter(Boolean).join(" · ");
+    if (now.title === lead) return;
+    lead = now.title;
+    if (fields.querySelector(".resume-options")) suggestWork(known());
+  };
+  // Extra titles are suggestions. They stay unselected until the person picks them.
   const suggestions = () => {
-    const known = resumeKnownTerms(role.specialty && title.value === role.title ? role.specialty + " " + title.value : title.value);
-    resumeOptions(fields.querySelector('[data-field="functions"]'), role.phrases.filter(term => resumeFunctionTerms.has(term)));
+    const terms = known();
+    const options = [role.title, ...role.related, ...terms.related.map(resumeTitlePair)];
+    if (lead === role.title) options.push(...(role.optionalRelated || []), ...JSON.parse(row.dataset.suggestions || "[]"));
+    resumeOptions(titles, options.filter(Boolean));
+    suggestWork(terms);
     if (role.seniority?.length) resumeOptions(fields.querySelector('[data-field="seniority"]'), role.seniority);
-    for (const field of ["related", "phrases", "tools"]) {
-      const input = fields.querySelector('[data-field="' + field + '"]');
-      const options = field === "related" ? known[field].map(resumeTitlePair) : known[field];
-      if (field === "related" && title.value === role.title) options.push(...(role.optionalRelated || []));
-      if (field === "related" && row.dataset.suggestions && title.value === role.title) {
-        options.push(...JSON.parse(row.dataset.suggestions));
-      }
-      resumeOptions(input, options);
-    }
   };
   fields.addEventListener("input", update);
-  title.addEventListener("change", suggestions);
+  titles.addEventListener("change", suggestions);
   const showDetails = () => {
     details.hidden = !check.checked;
     summary.hidden = !check.checked;
@@ -24998,9 +24753,9 @@ function addParsedRoles(roles) {
 function readResumeRole(row) {
   const value = key => row.querySelector('[data-field="' + key + '"]')?.value.trim() || "";
   const list = key => resumeUnique(value(key).split(/[,;]/).map(s => s.trim()).filter(Boolean));
-  const title = value("title");
+  const [title = "", ...related] = list("titles");
   return {
-    title, related: list("related"), phrases: list("phrases"), functions: list("functions"), tools: list("tools"),
+    title, related, phrases: list("phrases"), tools: list("tools"),
     seniority: list("seniority"), specialty: title === row.dataset.originalTitle ? row.dataset.specialty : ""
   };
 }
@@ -25011,7 +24766,7 @@ function selectedResumeRoles() {
   return selectedResumeRows().map(readResumeRole);
 }
 function updateResumeOverview() {
-  const titles = resumeUnique(selectedResumeRows().map(row => row.querySelector('[data-field="title"]').value.trim()).filter(Boolean));
+  const titles = resumeUnique(selectedResumeRoles().map(role => role.title).filter(Boolean));
   $("resumeScan").disabled = $("resumeSave").disabled = !titles.length;
   const arrangements = ["Remote", "Hybrid", "Onsite"].filter(name => $("loc" + name).checked).map(uiText);
   const shown = titles.slice(0, 5).join(", ") + (titles.length > 5 ? " (+" + (titles.length - 5) + ")" : "");
@@ -25044,11 +24799,10 @@ function resumePreviewMatch(posting, group, employers) {
   const { job, title, tokens } = posting;
   const phrases = resumePostingHits(posting, group.bodyEvidence);
   const matches = term => titleTermHit(job.title, title, tokens, term);
-  const primary = group.titleStrong.some(matches);
-  const related = !primary && group.titleModerate.some(matches);
-  if (!primary && !related && resumePostingHits(posting, group.functionPhrases ?? group.bodyEvidence).length < DESCRIPTION_MIN) return null;
+  const titled = group.titleStrong.some(matches);
+  if (!titled && resumePostingHits(posting, group.bodyEvidence.filter(term => resumeConcreteWork.has(term))).length < 2) return null;
   if (!resumeCompatible(job.title, job.body, group)) return null;
-  if (primary || related) {
+  if (titled) {
     for (const term of resumePostingHits(posting, group.shared?.phrases || [])) {
       if (!phrases.includes(term)) phrases.push(term);
     }
@@ -25057,14 +24811,14 @@ function resumePreviewMatch(posting, group, employers) {
       !resumePostingHits(posting, group.shared?.tools || []).length &&
       (!group.titleStrong.some(term => titleNorm(term) === title) || /\b(?:consultant|manager|director|analyst|lead)\b/i.test(job.title))) return null;
   // Suggest an adjacent title only when two employers use it for the same work.
-  if (employers && !primary && !related && job.company && job.title.length <= 90 && !/[,;]|https?:|@/.test(job.title)) {
+  if (employers && !titled && job.company && job.title.length <= 90 && !/[,;]|https?:|@/.test(job.title)) {
     const pair = resumeTitlePair(job.title);
     if (pair && resumeJobWord.test(pair)) {
       if (!employers.has(pair)) employers.set(pair, new Set());
       employers.get(pair).add(job.company);
     }
   }
-  return { job, phrases, titleMatched: primary || related, score: (primary ? 10 : related ? 6 : 0) + Math.min(phrases.length, 5) };
+  return { job, phrases, titleMatched: titled, score: (titled ? 10 : 0) + Math.min(phrases.length, 5) };
 }
 function resumeTopMatches(matches) {
   const best = new Map();
@@ -25121,7 +24875,7 @@ async function previewResume() {
     let result = cache.results.get(key);
     if (!result) {
       if (!$("resumePreview").firstChild) $("resumePreview").textContent = uiText("Checking earlier openings…");
-      const group = { titleStrong: [role.title], titleModerate: role.related, bodyEvidence: role.phrases, functionPhrases: role.functions,
+      const group = { titleStrong: [role.title, ...role.related], bodyEvidence: role.phrases,
         toolTerms: role.tools, specialty: role.specialty, shared };
       const candidates = [];
       const employers = new Map();
@@ -25149,7 +24903,7 @@ async function previewResume() {
 }
 
 // A skills list can name abilities and tools that never appear in a job bullet.
-// Keep these as shared scoring evidence, outside the role-specific function gates.
+// Keep these as shared scoring evidence, outside the separate roles.
 const resumeSkillNames = [
   "Agile", "Waterfall", "Scrum", "Kanban", "Lean", "Six Sigma", "SAFe", "PMO",
   "SQL", "UX", "UI", "B2B", "GTM", "CPR", "First aid", "BLS", "ACLS", "HIPAA",
@@ -25324,7 +25078,7 @@ async function saveResumeProfile(scan = false) {
     status.textContent = uiText("Select at least one role and enter a title for each selected role.");
     return;
   }
-  if (roles.length > 60 || roles.some(role => [role.related, role.phrases, role.functions, role.tools, role.seniority].some(list => list.length > 16 || list.some(term => term.length > 100)))) {
+  if (roles.length > 60 || roles.some(role => [[role.title], role.related, role.phrases, role.tools, role.seniority].some(list => list.length > 16 || list.some(term => term.length > 100)))) {
     status.textContent = uiText("Use up to 60 roles and 16 entries per field, with up to 100 characters per entry.");
     return;
   }
