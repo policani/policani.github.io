@@ -39,7 +39,7 @@
   /* Theme palettes share component rules. Override a component token where a classic color differs. */
   :root {
     color-scheme:light;
-    --ring-hybrid:#b4500b;
+    --ring-hybrid:#8a6426;
     --ring-onsite:#1e1b6b;
     --ink:#172033;
     --muted:#607086;
@@ -129,7 +129,7 @@
   }
   html[data-theme="dark"] {
     color-scheme:dark;
-    --ring-hybrid:#e0741a;
+    --ring-hybrid:#bf965a;
     --ring-onsite:#cfe6ff;
     --ink:#f2f6fb;
     --muted:#aebdd1;
@@ -240,7 +240,7 @@
   }
   html[data-theme="charcoal"] {
     color-scheme:dark;
-    --ring-hybrid:#e0741a;
+    --ring-hybrid:#bf965a;
     --ring-onsite:#cfe6ff;
     --ink:#e0e4df;
     --muted:#b3bcb4;
@@ -295,7 +295,7 @@
      filter-flow animation and the tables sit on the darkest surface. */
   html[data-theme="charcoal-inverse"] {
     color-scheme:dark;
-    --ring-hybrid:#e0741a;
+    --ring-hybrid:#bf965a;
     --ring-onsite:#cfe6ff;
     --ink:#e3e7e2;
     --muted:#b4bdb5;
@@ -452,7 +452,7 @@
   /* Forest & Lime: #2F4F1F, #F5F3E8, #A6C36F, #16210F, #DCE7C8 */
   html[data-theme="forest-lime"] {
     color-scheme:dark;
-    --ring-hybrid:#e0741a;
+    --ring-hybrid:#bf965a;
     --ring-onsite:#cfe6ff;
     --ink:#fcfcf9;
     --muted:#DCE7C8;
@@ -1726,7 +1726,7 @@
   .pin-miles[data-work="hybrid"] { --ring:var(--ring-hybrid); }
   .pin-miles[data-work="onsite"] { --ring:var(--ring-onsite); }
   .pin-ring { flex:none; width:16px; height:16px; border:3px solid var(--ring); border-radius:50%; }
-  .pin-miles[data-work="onsite"] .pin-ring { border-style:dashed; }
+  .pin-miles[data-work="hybrid"] .pin-ring { border-style:dashed; }
   #homeReach { flex:1 0 100%; display:grid; grid-template-columns:minmax(0,1fr); gap:6px; }
   #homeReach[hidden] { display:none; }
   #homeReach .pin-miles > span:nth-child(2) { min-width:9ch; }
@@ -3112,7 +3112,7 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2027-01-01" translate="no">2027-01-01</time><span translate="no">.6</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2027-01-01" translate="no">2027-01-01</time><span translate="no">.7</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 <p class="mark-toast" id="markToast" hidden></p>
 
@@ -20762,11 +20762,11 @@ function paintHiringMap(m, canvas, now) {
     ctx.stroke(path);
   }
   ctx.globalAlpha = 1;
-  // Hybrid is solid and onsite dashed, as beside their sliders, so equal circles show both.
-  for (const { key, path } of circles) {
+  // Onsite is solid and hybrid dashed, as beside their sliders. Hybrid goes on top, so equal circles show both.
+  for (const { key, path } of [...circles].sort((a, b) => (a.key === "hybrid") - (b.key === "hybrid"))) {
     ctx.strokeStyle = m.palette[key];
     ctx.lineWidth = m.mini ? 2 : 3;
-    ctx.setLineDash(key === "onsite" ? [7,6] : []);
+    ctx.setLineDash(key === "hybrid" ? [7,6] : []);
     ctx.stroke(path);
   }
   ctx.setLineDash([]);
