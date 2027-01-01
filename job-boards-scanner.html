@@ -1707,7 +1707,7 @@
   .hiring-layers { display:flex; }
   .hiring-layers button { background:var(--paper); color:var(--ink); border:1px solid var(--line); border-radius:0 6px 6px 0; font-weight:500; }
   .hiring-layers button:first-child { border-right:0; border-radius:6px 0 0 6px; }
-  .hiring-layers button[aria-pressed="true"], #hiringPinDrop[aria-pressed="true"] { background:var(--accent-soft); color:var(--accent-strong); }
+  .hiring-layers button[aria-pressed="true"] { background:var(--accent-soft); color:var(--accent-strong); }
   .hiring-layers button:disabled { opacity:.5; }
   .hiring-table-head { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin-bottom:8px; }
   .hiring-table-head[hidden] { display:none; }
@@ -1745,7 +1745,7 @@
   #homeCanvas { position:relative; display:block; width:100%; height:clamp(300px,48vh,520px); touch-action:none; cursor:grab; }
   #homeCanvas:focus-visible { outline:3px solid var(--accent); outline-offset:-4px; }
   .home-map #homeReset { position:absolute; right:12px; bottom:12px; }
-  #homeDrop[aria-pressed="true"] { background:var(--accent-soft); color:var(--accent-strong); }
+  .pin-set:disabled { opacity:1; border-style:dashed; color:var(--ink); }
   .hiring-map-grid { display:grid; grid-template-columns:minmax(0,2fr) minmax(280px,1fr); gap:16px; }
   .hiring-map-surface { position:relative; min-width:0; border-radius:10px; overflow:hidden; background:var(--bg); }
   #hiringRoads { position:absolute; inset:0; overflow:hidden; opacity:0; }
@@ -2635,17 +2635,18 @@
         </fieldset>
         <div class="cfg-field" id="homeField" role="group" aria-labelledby="homeTitle">
           <span class="cfg-label" id="homeTitle">Distance from home</span>
-          <p class="cfg-lead" id="home-help">Type a city or ZIP code, or drop a pin. Zoom in and drag the pin to fine-tune its position. Then set how far you would go for hybrid jobs and for onsite jobs. A job must name a city inside its circle. Remote jobs ignore both.</p>
           <div class="pin-tools">
-            <span class="pin-city"><input type="text" id="homeCity" list="homeCities" autocomplete="off" placeholder="City, state or ZIP code" aria-label="Home city" aria-describedby="home-help homeNote"><button type="button" id="homeClear" aria-label="Clear home city" hidden>×</button></span>
+            <span class="pin-city"><input type="text" id="homeCity" list="homeCities" autocomplete="off" placeholder="City, state or ZIP code" aria-label="Home city" aria-describedby="homeNote"><button type="button" id="homeClear" aria-label="Clear home city" hidden>×</button></span>
             <datalist id="homeCities"></datalist>
-            <button type="button" aria-pressed="false" class="secondary cfg-small-btn" id="homeDrop">Drop a pin</button>
+            <button type="button" class="secondary cfg-small-btn pin-set" id="homeSet">Set home</button>
+            <button type="button" class="secondary cfg-small-btn" id="homeCancel" hidden>Cancel</button>
+            <span class="sr-only" id="homeSaid" role="status"></span>
             <span class="pin-reach" id="homeReach" hidden><span class="pin-miles" id="homeHybridField" data-work="hybrid"><span class="pin-ring" aria-hidden="true"></span><span aria-hidden="true">Hybrid</span><input type="range" id="homeHybrid" min="1" max="101" step="1" value="101" aria-label="Hybrid distance"><output id="homeHybridOut" for="homeHybrid"></output></span><span class="pin-miles" id="homeOnsiteField" data-work="onsite"><span class="pin-ring" aria-hidden="true"></span><span aria-hidden="true">Onsite</span><input type="range" id="homeOnsite" min="1" max="101" step="1" value="101" aria-label="Onsite distance"><output id="homeOnsiteOut" for="homeOnsite"></output></span></span>
             <span class="pin-note" id="homeNote" role="status"></span>
           </div>
           <div class="hiring-map-surface home-map">
             <canvas id="homeCanvas" tabindex="0" aria-label="Distance from home" aria-describedby="homeMapHint"></canvas>
-            <p class="sr-only" id="homeMapHint">Arrow keys pan. Plus and minus zoom. Escape resets the view. Enter places a pin at the center.</p>
+            <p class="sr-only" id="homeMapHint">Arrow keys pan. Plus and minus zoom. Escape resets the view. After Set home, Enter places the pin at the center.</p>
             <div class="hiring-zoom">
               <button type="button" id="homeIn" aria-label="Zoom in">+</button>
               <button type="button" id="homeOut" aria-label="Zoom out">−</button>
@@ -2918,11 +2919,13 @@
           <option value="ca">Canada</option><option value="mx">Mexico</option>
           <option value="west">US West Coast</option>
         </select></label>
-        <div class="hiring-layers"><button type="button" id="hiringStates" aria-pressed="true">Regions</button><button type="button" id="hiringCityLayer" aria-pressed="false">Cities</button></div>
+        <div class="hiring-layers"><button type="button" id="hiringStates" aria-pressed="false">Regions</button><button type="button" id="hiringCityLayer" aria-pressed="true">Cities</button></div>
         <div class="pin-tools" id="hiringPin" role="group" aria-label="Distance from home">
           <span class="pin-city"><span aria-hidden="true">Near</span><input type="text" id="hiringPinCity" list="hiringPinCities" autocomplete="off" placeholder="City, state or ZIP code" aria-label="Home city" aria-describedby="hiringPinNote"><button type="button" id="hiringPinClear" aria-label="Remove pin" hidden>×</button></span>
           <datalist id="hiringPinCities"></datalist>
-          <button type="button" class="secondary" id="hiringPinDrop" aria-pressed="false">Drop a pin</button>
+          <button type="button" class="secondary pin-set" id="hiringPinSet">Set home</button>
+          <button type="button" class="secondary" id="hiringPinCancel" hidden>Cancel</button>
+          <span class="sr-only" id="hiringPinSaid" role="status"></span>
           <span class="pin-reach" id="hiringPinReach" hidden><span class="pin-miles" id="hiringPinHybridField" data-work="hybrid"><span class="pin-ring" aria-hidden="true"></span><span aria-hidden="true">Hybrid</span><input type="range" id="hiringPinHybrid" min="1" max="101" step="1" value="101" aria-label="Hybrid distance"><output id="hiringPinHybridOut" for="hiringPinHybrid"></output></span><span class="pin-miles" id="hiringPinOnsiteField" data-work="onsite"><span class="pin-ring" aria-hidden="true"></span><span aria-hidden="true">Onsite</span><input type="range" id="hiringPinOnsite" min="1" max="101" step="1" value="101" aria-label="Onsite distance"><output id="hiringPinOnsiteOut" for="hiringPinOnsite"></output></span></span>
           <span class="pin-note" id="hiringPinNote" role="status"></span>
         </div>
@@ -2932,7 +2935,7 @@
         <div class="hiring-map-surface">
           <div id="hiringRoads" aria-hidden="true"></div>
           <canvas id="hiringCanvas" tabindex="0" aria-label="Map" aria-describedby="hiringMapHint"></canvas>
-          <p class="sr-only" id="hiringMapHint">Arrow keys pan. Plus and minus zoom. Escape resets the view. The list after the map has the same places.</p>
+          <p class="sr-only" id="hiringMapHint">Arrow keys pan. Plus and minus zoom. Escape resets the view. After Set home, Enter places the pin at the center. The list after the map has the same places.</p>
           <div id="hiringTip" hidden></div>
           <div class="hiring-legend" id="hiringLegend"><span>0</span><i></i><span id="hiringPeak">0</span></div>
           <div class="hiring-zoom">
@@ -2964,6 +2967,7 @@
     <details class="hiring-about">
       <summary>About this map</summary>
       <p id="hiringAboutNow"></p>
+      <p>A hybrid or onsite job must name a city inside its circle. Remote jobs ignore distance.</p>
       <p>Distance is a straight line. The drive is usually longer.</p>
       <p>An opening listed in several cities counts in each. The total counts it once.</p>
       <p>A pulse marks a new job.</p>
@@ -3108,7 +3112,7 @@
     <textarea id="jobBriefCopyText" aria-label="Job brief text" rows="3" readonly hidden></textarea>
   </footer>
 </dialog>
-<footer class="build-stamp"><span>Build</span> <time datetime="2027-01-01" translate="no">2027-01-01</time><span translate="no">.5</span></footer>
+<footer class="build-stamp"><span>Build</span> <time datetime="2027-01-01" translate="no">2027-01-01</time><span translate="no">.6</span></footer>
 <p class="export-status" id="exportStatus" role="status"></p>
 <p class="mark-toast" id="markToast" hidden></p>
 
@@ -3253,7 +3257,7 @@ const UI_STRINGS = [
   ["Waiting by city", "En attente par ville", "Pendientes por ciudad"],
   ["No mapped locations yet.", "Aucun lieu cartographié pour le moment.", "Aún no hay ubicaciones en el mapa."],
   ["Not on this map, no city named", "Hors carte, aucune ville indiquée", "Fuera del mapa, sin ciudad indicada"],
-  ["Arrow keys pan. Plus and minus zoom. Escape resets the view. The list after the map has the same places.", "Les flèches déplacent la carte. Plus et moins changent le zoom. Échap réinitialise la vue. La liste après la carte contient les mêmes lieux.", "Las flechas mueven el mapa. Más y menos cambian el zoom. Escape restablece la vista. La lista después del mapa tiene los mismos lugares."],
+  ["Arrow keys pan. Plus and minus zoom. Escape resets the view. After Set home, Enter places the pin at the center. The list after the map has the same places.", "Les flèches déplacent la carte. Plus et moins règlent le zoom. Échap réinitialise la vue. Après Définir le domicile, Entrée place le repère au centre. La liste après la carte contient les mêmes lieux.", "Usa las flechas para mover el mapa. Más y menos ajustan el zoom. Esc restablece la vista. Después de Fijar casa, Intro coloca el marcador en el centro. La lista después del mapa tiene los mismos lugares."],
   ["About this map", "À propos de cette carte", "Acerca de este mapa"],
   ["Roads unavailable", "Routes indisponibles", "Carreteras no disponibles"],
   ["OpenFreeMap supplies the roads. It sees the area you view, never your jobs or settings.", "OpenFreeMap fournit les routes. Ce service voit la zone affichée, jamais vos offres ni vos réglages.", "OpenFreeMap proporciona las carreteras. Ve la zona que miras, nunca tus vacantes ni tus ajustes."],
@@ -3261,9 +3265,9 @@ const UI_STRINGS = [
   ["An opening listed in several cities counts in each. The total counts it once.", "Une offre publiée dans plusieurs villes compte dans chacune. Le total la compte une fois.", "Una vacante publicada en varias ciudades cuenta en cada una. El total la cuenta una vez."],
   ["Clear location", "Effacer le lieu", "Borrar ubicación"],
   ["Changes save to your profile and apply right away.", "Les modifications sont enregistrées dans votre profil et s’appliquent aussitôt.", "Los cambios se guardan en tu perfil y se aplican de inmediato."],
-  ["Arrow keys pan. Plus and minus zoom. Escape resets the view. Enter places a pin at the center.", "Les flèches déplacent la carte. Plus et moins règlent le zoom. Échap réinitialise la vue. Entrée place un repère au centre.", "Usa las flechas para mover el mapa. Más y menos ajustan el zoom. Esc restablece la vista. Intro coloca un pin en el centro."],
+  ["Arrow keys pan. Plus and minus zoom. Escape resets the view. After Set home, Enter places the pin at the center.", "Les flèches déplacent la carte. Plus et moins règlent le zoom. Échap réinitialise la vue. Après Définir le domicile, Entrée place le repère au centre.", "Usa las flechas para mover el mapa. Más y menos ajustan el zoom. Esc restablece la vista. Después de Fijar casa, Intro coloca el marcador en el centro."],
   ["Distance from home", "Distance du domicile", "Distancia desde casa"],
-  ["Type a city or ZIP code, or drop a pin. Zoom in and drag the pin to fine-tune its position. Then set how far you would go for hybrid jobs and for onsite jobs. A job must name a city inside its circle. Remote jobs ignore both.", "Saisissez une ville ou un code ZIP, ou placez un repère. Zoomez et déplacez le repère pour préciser sa position. Indiquez ensuite jusqu’où vous iriez pour un poste hybride et pour un poste sur place. Une offre doit indiquer une ville dans son cercle. Le télétravail ignore les deux.", "Escribe una ciudad o un código ZIP, o coloca un marcador. Acerca el mapa y arrastra el marcador para ajustar su posición. Luego indica hasta dónde irías para un puesto híbrido y para uno presencial. La vacante debe nombrar una ciudad dentro de su círculo. Los puestos remotos ignoran ambas distancias."],
+  ["A hybrid or onsite job must name a city inside its circle. Remote jobs ignore distance.", "Une offre hybride ou sur place doit indiquer une ville dans son cercle. Les offres en télétravail ignorent la distance.", "Una vacante híbrida o presencial debe indicar una ciudad dentro de su círculo. Las vacantes remotas ignoran la distancia."],
   ["Hybrid distance", "Distance pour l’hybride", "Distancia para híbridos"],
   ["Onsite distance", "Distance pour le travail sur place", "Distancia para presenciales"],
   ["No limit", "Sans limite", "Sin límite"],
@@ -3288,8 +3292,10 @@ const UI_STRINGS = [
   ["{#0} openings", "{0} offres", "{0} vacantes"],
   ["{#0} company", "{0} entreprise", "{0} empresa"],
   ["{#0} companies", "{0} entreprises", "{0} empresas"],
-  ["Drop a pin", "Placer un repère", "Colocar un marcador"],
-  ["Move pin", "Déplacer le repère", "Mover marcador"],
+  ["Select Save to keep this spot.", "Sélectionnez Enregistrer pour garder ce point.", "Selecciona Guardar para conservar este punto."],
+  ["Set home", "Définir le domicile", "Fijar casa"],
+  ["Move home", "Déplacer le domicile", "Mover casa"],
+  ["{0}. Not saved yet.", "{0}. Pas encore enregistré.", "{0}. Aún sin guardar."],
   ["Remove pin", "Retirer le repère", "Quitar marcador"],
   ["Select a spot on the map", "Sélectionnez un point sur la carte", "Selecciona un punto en el mapa"],
   ["Distance", "Distance", "Distancia"],
@@ -19853,7 +19859,7 @@ function hiringRegionName(key) {
 // Keep zoom and pan independent of the once-per-second scan refresh.
 const hiringMap = {
   shapes: new Map(), pointers: new Map(), pulses: new Map(), scale: 1,
-  x: 0, y: 0, frame: 0, layer: "region", fit: true, pin: null, reach: { hybrid: null, onsite: null }
+  x: 0, y: 0, frame: 0, layer: "city", fit: true, pin: null, reach: { hybrid: null, onsite: null }
 };
 // Configuration uses the same street renderer and gestures, with its own camera and no job counts.
 const homeMap = {
@@ -20029,6 +20035,58 @@ function hiringPin() {
   const { pin, layer } = hiringMap, area = $("hiringNation").value;
   return pin && layer === "city" && area !== "world" && hiringInArea(pin.region, area) ? pin : null;
 }
+// Setting home, from Set home until Save or Cancel. map: where. pin: the spot, once one is chosen.
+// The saved pin stays in use, on the lists and the other maps, until Save.
+let homeDraft = null;
+function shownPin(m) { return homeDraft?.map === m && homeDraft.pin || (m.home ? hiringMap.pin : hiringPin()); }
+function requestPinMap(m) { if (m.home) requestHomeMap(); else requestHiringMap(); }
+function startHome(map) {
+  homeDraft = { map, pin: null };
+  renderPinControls();
+  requestPinMap(map);
+}
+// A spot on the map, or a place from the search box. back: where a dragged pin returns from outside the country.
+function draftHome(map, x, y, { key = "", zip = null, typed = false, back = homeDraft } = {}) {
+  const pin = pinAt(x, y, key, zip);
+  if (!pin.region.startsWith(nationOf(selectedCountry()) + "/")) {
+    homeDraft = back;
+    renderPinControls("Choose a place in the country you search.", map);
+  } else {
+    homeDraft = { map, pin };
+    if (!map.home) showHomeArea(pin);
+    showDraft(map, typed);
+    renderPinControls();
+  }
+  requestPinMap(map);
+}
+function saveHome() {
+  const { map, pin } = homeDraft;
+  homeDraft = null;
+  hiringMap.pin = pin;
+  (map.home ? hiringMap : homeMap).fit = true;
+  showHomeArea(pin);
+  savePin();
+  if (hiring.city || hiring.region) hiringMap.select("");
+  renderPinControls();
+  requestRoadView();
+}
+// Back to the last saved home, if there is one.
+function cancelHome() {
+  if (!homeDraft) return;
+  const { map, pin } = homeDraft;
+  homeDraft = null;
+  map.grab = false;
+  if (pin) showCircle(map);
+  renderPinControls();
+  requestPinMap(map);
+}
+// The map must be on Cities, in an area that includes the pin.
+function showHomeArea(pin) {
+  if (hiringMap.layer === "city" && hiringInArea(pin.region, $("hiringNation").value)) return;
+  $("hiringNation").value = "all";
+  updateHiringLayer("city");
+  hiringMap.redraw();
+}
 // Distances are in miles, or in kilometers for Canada and Mexico, one at a time.
 function reachText(distance) {
   return distance + (hiringMap.metric ? " km" : distance === 1 ? " mile" : " miles");
@@ -20072,7 +20130,9 @@ function readPin() {
 // Bring the map's pin and both sets of controls in line with the saved settings.
 function syncHome() {
   const m = hiringMap, nation = nationOf(selectedCountry()), pin = readPin();
-  if (JSON.stringify(pin) !== JSON.stringify(m.pin)) {
+  const moved = JSON.stringify(pin) !== JSON.stringify(m.pin);
+  if (moved || (homeDraft?.pin && !homeDraft.pin.region.startsWith(nation + "/"))) homeDraft = null;
+  if (moved) {
     m.pin = pin;
     m.fit = homeMap.fit = true;
   }
@@ -20260,24 +20320,27 @@ function typedPlace(typed) {
 const ZIP_CITY_KM = 80;
 const PLACES_LISTED = 8;
 // The same place and distance controls, on the map and in Configuration.
-const PIN_CONTROLS = ["hiringPin", "home"].map(id => ({ city: id + "City", list: id + "Cities", clear: id + "Clear",
+const PIN_CONTROLS = ["hiringPin", "home"].map(id => ({ map: id === "home" ? homeMap : hiringMap, canvas: id === "home" ? "homeCanvas" : "hiringCanvas",
+  set: id + "Set", cancel: id + "Cancel", said: id + "Said", city: id + "City", list: id + "Cities", clear: id + "Clear",
   note: id + "Note", reach: id + "Reach", sliders: PIN_WORK.map(({ key, name, box }) => ({ key, box, slider: id + name })) }));
-function renderPinControls(note = "", noteId = "") {
-  const { pin, placing, layer } = hiringMap;
+function renderPinControls(note = "", noteMap = null) {
+  const { pin, layer } = hiringMap;
   $("hiringPin").hidden = layer !== "city" || nationOf(selectedCountry()) === "other";
-  drawText("hiringPinDrop", uiText(placing ? "Select a spot on the map" : pin ? "Move pin" : "Drop a pin"));
-  $("hiringPinDrop").setAttribute("aria-pressed", String(Boolean(placing)));
-  $("hiringCanvas").classList.toggle("is-placing", Boolean(placing));
-  const picking = Boolean(homeMap.placing);
-  drawText("homeDrop", uiText(picking ? "Select a spot on the map" : pin ? "Move pin" : "Drop a pin"));
-  $("homeDrop").setAttribute("aria-pressed", String(picking));
-  $("homeCanvas").classList.toggle("is-placing", picking);
+  if ($("filterDialog").dataset.filter === "Near") drawText("filterWhen", uiText(homeDraft ? "Select Save to keep this spot." : "Changes save to your profile and apply right away."));
   const wanted = PIN_WORK.some(({ box }) => $(box).checked);
   // The full map stays free of instructions.
-  const start = pin && wanted && !homeLimit() ? "Move a slider to set a distance." : "";
+  const start = pin && wanted && !homeDraft && !homeLimit() ? "Move a slider to set a distance." : "";
   for (const ids of PIN_CONTROLS) {
-    const city = $(ids.city);
-    $(ids.clear).hidden = !pin;
+    const city = $(ids.city), set = $(ids.set), draft = homeDraft?.map === ids.map ? homeDraft : null;
+    const shown = draft?.pin || pin;
+    // One button, step by step: Set home, choose a spot, Save.
+    drawText(ids.set, uiText(!draft ? pin ? "Move home" : "Set home" : draft.pin ? "Save" : "Select a spot on the map"));
+    set.disabled = Boolean(draft && !draft.pin);
+    set.classList.toggle("secondary", !draft?.pin);
+    $(ids.cancel).hidden = !draft;
+    drawText(ids.said, draft?.pin ? uiText("{0}. Not saved yet.").replace("{0}", pinName(draft.pin)) : "");
+    $(ids.canvas).classList.toggle("is-placing", Boolean(draft));
+    $(ids.clear).hidden = !pin || Boolean(draft);
     $(ids.reach).hidden = !pin || !wanted;
     for (const { key, box, slider } of ids.sliders) {
       const distance = hiringMap.reach[key], text = uiText(distance ? reachText(distance) : "No limit");
@@ -20286,14 +20349,14 @@ function renderPinControls(note = "", noteId = "") {
       $(slider).setAttribute("aria-valuetext", text);
       drawText(slider + "Out", text);
     }
-    if (document.activeElement !== city) city.value = pin ? pinName(pin) : "";
+    if (document.activeElement !== city) city.value = shown ? pinName(shown) : "";
     city.placeholder = uiText(nationOf(selectedCountry()) === "us" ? "City, state or ZIP code" : "City, state");
-    drawText(ids.note, uiText(noteId === ids.note ? note : ids.note === "homeNote" ? start : ""));
+    drawText(ids.note, uiText(noteMap === ids.map ? note : ids.map.home ? start : ""));
   }
 }
 // Keep the zoom while the larger circle is comfortably in view. Otherwise bring it into view.
 function showCircle(m = hiringMap) {
-  const pin = m.home ? hiringMap.pin : hiringPin();
+  const pin = shownPin(m);
   if (!pin) return;
   if (!m.width || !m.zoom) { m.fit = true; return; }
   const size = Math.min(m.width, m.height);
@@ -20303,6 +20366,15 @@ function showCircle(m = hiringMap) {
   const wide = Math.max(...across) - Math.min(...across), [x, y] = hiringPoint(pin.x, pin.y, m), r = wide / 2;
   if (wide > size || wide < size * .15) m.fit = true;
   else if (x < r || y < r || x + r > m.width || y + r > m.height) { m.x = pin.x; m.y = pin.y; }
+}
+// A new spot for home. Zooms in from far out, never out. A place from the search box moves to the middle.
+function showDraft(m, typed) {
+  if (!m.width || !m.zoom) { m.fit = true; return; }
+  const { x, y, zoom } = m, size = Math.min(m.width, m.height);
+  fitHiringMap(m);
+  const fitted = m.scale / size, closer = fitted > zoom * (typed ? 1 : 6);
+  m.zoom = closer ? fitted : zoom;
+  if (!closer && !typed) Object.assign(m, { x, y });
 }
 function hiringOutline(key, road) {
   const path = new Path2D();
@@ -20365,7 +20437,7 @@ function nearRegions(regions, map, flat) {
   return near.length ? near : regions;
 }
 function fitHiringMap(map) {
-  const city = !map.home && hiringCities.get(hiring.city), pin = map.home ? hiringMap.pin : hiringPin();
+  const city = !map.home && hiringCities.get(hiring.city), pin = shownPin(map);
   const region = !map.home && hiring.region;
   const points = pin ? mapCircle(pin, homeLimit()?.widest || PIN_VIEW_KM) : city ? [city] : !region && map.useFocus
     ? map.focus.filter(point => map.home || map.mini || hiringInArea(point.region, $("hiringNation").value)) : [];
@@ -20553,7 +20625,7 @@ function revealPlace(m, camera, size) {
   if (seen && !closer) return;
   camera.x = x;
   camera.y = y;
-  if (closer || (!hiring.city && !seen)) camera.zoom = m.scale / size;
+  if (closer) camera.zoom = m.scale / size;
 }
 function paintHiringMap(m, canvas, now) {
   m.frame = 0;
@@ -20608,7 +20680,7 @@ function paintHiringMap(m, canvas, now) {
     ctx.stroke(shape.path);
   }
   ctx.setTransform(dpr,0,0,dpr,0,0);
-  const pin = m.home ? hiringMap.pin : hiringPin();
+  const pin = shownPin(m);
   const [pinX,pinY] = pin ? hiringPoint(pin.x,pin.y,m) : [];
   const limit = mapCircles(m);
   const circles = (limit?.rings || []).map(ring => {
@@ -20719,6 +20791,17 @@ function paintHiringMap(m, canvas, now) {
       ctx.fill();
     }
   }
+  // From the keyboard, the spot is the middle of the map.
+  if (homeDraft?.map === m && canvas.matches(":focus-visible")) {
+    const x = m.width / 2, y = m.height / 2;
+    for (const [color, width] of [[m.palette.paper, 5], [m.palette.ink, 2]]) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) { ctx.moveTo(x + dx*4, y + dy*4); ctx.lineTo(x + dx*14, y + dy*14); }
+      ctx.stroke();
+    }
+  }
   for (const [key,started] of m.pulses) {
     const progress = (now - started) / 1350;
     if (progress >= 1) { m.pulses.delete(key); continue; }
@@ -20771,7 +20854,7 @@ function updateHiringLayer(layer) {
   $("hiringStates").textContent = uiText(world ? "Countries" : "Regions");
   $("hiringStates").setAttribute("aria-pressed", hiringMap.layer === "region");
   $("hiringCityLayer").setAttribute("aria-pressed", hiringMap.layer === "city");
-  if (hiringMap.layer !== "city") hiringMap.placing = false;
+  if (hiringMap.layer !== "city" && homeDraft?.map === hiringMap) homeDraft = null;
   renderPinControls();
 }
 // As far out as the map zooms: the list and counts leave nothing out, wherever the map is centered.
@@ -21045,60 +21128,45 @@ function initHiringMap(redraw) {
   // Back to the area set in Configuration, or to the map picked under All openings.
   // With a pin, back to its circles.
   const reset = () => { m.useFocus = !m.areaPicked; m.fit = true; select(""); };
-  const pinChanged = (moved, keepZoom = false) => {
-    if (!m.pin) homeMap.fit = true;
-    if (!keepZoom) showCircle(homeMap);
-    showCircle();
-    savePin();
-    if (moved && (hiring.city || hiring.region)) select("");
-    requestHiringMap();
-    requestMiniMap();
-  };
-  m.dropPin = (x, y, key, noteId = "hiringPinNote", zip = null) => {
-    homeMap.placing = false;
-    const pin = pinAt(x, y, key, zip);
-    m.placing = false;
-    if (!pin.region.startsWith(nationOf(selectedCountry()) + "/")) {
-      m.pin = readPin();
-      requestHomeMap();
-      renderPinControls("Choose a place in the country you search.", noteId);
-      requestHiringMap();
-      return;
-    }
-    m.pin = pin;
-    if (m.layer !== "city" || !hiringInArea(pin.region, $("hiringNation").value)) {
-      $("hiringNation").value = "all";
-      updateHiringLayer("city");
-      redraw();
-    }
-    pinChanged(true, noteId === "homeNote");
-  };
-  $("hiringPinDrop").addEventListener("click", () => {
-    m.placing = !m.placing;
-    renderPinControls();
-  });
+  m.select = select;
+  m.redraw = redraw;
   const homeCanvas = $("homeCanvas");
   homeMap.ctx = homeCanvas.getContext("2d");
-  homeMap.dropPin = (x, y) => {
-    m.dropPin(x, y, "", "homeNote");
-  };
   const resetHome = () => { homeMap.fit = true; requestHomeMap(); };
   $("homeReset").addEventListener("click", resetHome);
-  $("homeDrop").addEventListener("click", () => {
-    homeMap.placing = !homeMap.placing;
-    renderPinControls();
-    if (homeMap.placing) homeCanvas.focus({ preventScroll: true });
-  });
   bindMapGestures(homeMap, homeCanvas, () => {}, resetHome);
   new ResizeObserver(requestHomeMap).observe(homeCanvas);
   for (const ids of PIN_CONTROLS) {
-    const city = $(ids.city);
+    const city = $(ids.city), { map } = ids;
+    $(ids.set).addEventListener("click", () => {
+      if (homeDraft) return saveHome();
+      startHome(map);
+      // On a phone the map can be below the screen.
+      $(ids.canvas).scrollIntoView({ block: "nearest" });
+      $(ids.canvas).focus({ preventScroll: true });
+    });
+    const cancel = () => {
+      cancelHome();
+      city.value = m.pin ? pinName(m.pin) : "";
+      $(ids.set).focus({ preventScroll: true });
+    };
+    $(ids.cancel).addEventListener("click", cancel);
+    // Escape cancels from anywhere beside the map, before the filter window or the map itself uses it.
+    document.addEventListener("keydown", event => {
+      if (event.key !== "Escape" || homeDraft?.map !== map) return;
+      const at = document.activeElement;
+      if (at !== document.body && !at.closest("#homeField, #hiringMap")) return;
+      event.preventDefault();
+      event.stopPropagation();
+      cancel();
+    }, true);
     $(ids.clear).addEventListener("click", () => {
       m.pin = null;
-      m.placing = false;
-      homeMap.placing = false;
       city.value = "";
-      pinChanged(false);
+      homeMap.fit = true;
+      savePin();
+      requestHiringMap();
+      requestMiniMap();
       city.focus({ preventScroll: true });
     });
     // Each circle follows its slider. Letting go saves the distance and updates the lists on Search.
@@ -21115,8 +21183,12 @@ function initHiringMap(redraw) {
       });
       $(slider).addEventListener("change", savePin);
     }
-    const pinned = () => { city.value = m.pin ? pinName(m.pin) : ""; };
-    const usePinCity = key => { homeMap.fit = true; m.dropPin(0, 0, key); pinned(); };
+    const choose = (x, y, place) => {
+      draftHome(map, x, y, { ...place, typed: true });
+      const pin = shownPin(map);
+      city.value = pin ? pinName(pin) : "";
+    };
+    const usePinCity = key => choose(0, 0, { key });
     city.addEventListener("input", () => {
       const choices = typedPlace(city.value).cities.slice(0, PLACES_LISTED);
       $(ids.list).replaceChildren(...choices.map(key => new Option("", hiringPlaceLabel(key))));
@@ -21124,17 +21196,14 @@ function initHiringMap(redraw) {
       if (chosen) usePinCity(chosen);
     });
     city.addEventListener("change", () => {
-      if (m.pin && city.value === pinName(m.pin)) return renderPinControls();
-      if (!city.value.trim()) return m.pin ? $(ids.clear).click() : renderPinControls();
+      const pin = shownPin(map);
+      if (pin && city.value === pinName(pin)) return renderPinControls();
+      if (!city.value.trim()) return pin && !homeDraft ? $(ids.clear).click() : renderPinControls();
       const typed = city.value, place = typedPlace(typed);
-      if (place.spot && !place.apart) {
-        homeMap.fit = true;
-        m.dropPin(place.spot.x, place.spot.y, "", undefined, place.spot);
-        return pinned();
-      }
+      if (place.spot && !place.apart) return choose(place.spot.x, place.spot.y, { zip: place.spot });
       if (place.key && !place.apart) return usePinCity(place.key);
       renderPinControls(place.apart ? "That city and ZIP code are not near each other." : place.cities.length ? "Several places match. Choose one:"
-        : place.zip ? "That ZIP code is not on this map. Type a city and state." : "No city by that name on this map.", ids.note);
+        : place.zip ? "That ZIP code is not on this map. Type a city and state." : "No city by that name on this map.", map);
       if (place.cities.length && !place.apart) $(ids.note).append(...place.cities.slice(0, PLACES_LISTED).map(key => {
         const button = Object.assign(document.createElement("button"), { type: "button", className: "secondary", textContent: hiringPlaceLabel(key) });
         button.translate = false;
@@ -21236,12 +21305,19 @@ function bindMapGestures(m,canvas,select,reset) {
     if (direction) pan(...direction);
     else if (event.key === "+" || event.key === "=") zoom(1.6);
     else if (event.key === "-") zoom(1/1.6);
-    else if (event.key === "Escape" && m.placing) { m.placing = false; renderPinControls(); }
     else if (event.key === "Escape") { reset(); requestMiniMap(); }
-    else if (event.key === "Enter" && m.home) drop(m.width / 2, m.height / 2);
+    else if (event.key === "Enter" && homeDraft?.map === m) {
+      if (!event.repeat) { drop(m.width / 2, m.height / 2); m.entered = true; }
+    }
     else if (event.key === "Enter" && m.mini) setView("hiring");
     else return;
     event.preventDefault();
+  });
+  // On to Save once the key is up, so holding Enter never saves.
+  canvas.addEventListener("keyup", event => {
+    if (event.key !== "Enter" || !m.entered) return;
+    m.entered = false;
+    if (homeDraft?.pin) $(m.home ? "homeSet" : "hiringPinSet").focus();
   });
   const spot = (x,y) => {
     const view = m.road || m, wx = view.x + (x-m.width/2)/view.scale, wy = view.y + (y-m.height/2)/view.scale;
@@ -21265,28 +21341,28 @@ function bindMapGestures(m,canvas,select,reset) {
   const point = event => ({x:event.offsetX,y:event.offsetY});
   // The head of the pin is its handle. Its tip can sit on a city, which stays selectable.
   const onPin = (x,y) => {
-    const pin = m.home ? hiringMap.pin : !m.mini && hiringPin();
+    const pin = !m.mini && shownPin(m);
     if (!pin) return false;
     const [px,py] = hiringPoint(pin.x,pin.y,m);
     return Math.hypot(x-px,y-(py-19)) <= 13;
   };
-  const drop = (x,y) => {
+  const drop = (x,y,more) => {
     const { x: wx, y: wy } = spot(x,y), key = m.home ? "" : hit(x,y);
-    m.dropPin(wx, wy, hiringCities.has(key) ? key : "");
+    draftHome(m, wx, wy, { key: hiringCities.has(key) ? key : "", ...more });
   };
   const gap = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
   canvas.addEventListener("pointerdown", event => {
     canvas.setPointerCapture(event.pointerId);
     m.pointers.set(event.pointerId, point(event));
     m.drag = m.pointers.size > 1;
-    m.grab = !m.drag && !m.placing && onPin(event.offsetX,event.offsetY);
+    m.grab = !m.drag && onPin(event.offsetX,event.offsetY);
     tip.hidden = true;
   });
   canvas.addEventListener("pointermove", event => {
     const next = point(event), prev = m.pointers.get(event.pointerId);
     if (!prev) {
       if (m.mini || event.pointerType !== "mouse" || !m.visible) return;
-      canvas.style.cursor = !m.placing && onPin(next.x,next.y) ? "move" : "";
+      canvas.style.cursor = (homeDraft?.map !== m || homeDraft.pin) && onPin(next.x,next.y) ? "move" : "";
       if (m.home) return;
       const key = hit(next.x,next.y);
       tip.hidden = !key;
@@ -21303,8 +21379,14 @@ function bindMapGestures(m,canvas,select,reset) {
     m.drag = true;
     m.pointers.set(event.pointerId,next);
     if (m.grab) {
-      Object.assign(m.home ? hiringMap.pin : m.pin, spot(next.x,next.y + 19));
-      if (m.home) requestHomeMap(); else requestHiringMap();
+      // Moving the pin is a draft too, so the lists and the saved spot wait for Save.
+      if (m.grab === true) {
+        m.grab = { back: homeDraft };
+        homeDraft = { map: m, pin: { ...shownPin(m) } };
+        renderPinControls();
+      }
+      Object.assign(homeDraft.pin, spot(next.x,next.y + 19));
+      requestPinMap(m);
     } else if (m.pointers.size === 1) pan(next.x-prev.x,next.y-prev.y);
     else if (m.pointers.size === 2) {
       const other = [...m.pointers.values()].find(p => p !== next);
@@ -21313,9 +21395,9 @@ function bindMapGestures(m,canvas,select,reset) {
     }
   });
   canvas.addEventListener("pointerup", event => {
-    if (!m.pointers.delete(event.pointerId) || m.drag || m.grab) return;
-    if (m.placing) return drop(event.offsetX,event.offsetY);
-    if (m.home) return;
+    if (!m.pointers.delete(event.pointerId) || m.drag) return;
+    if (homeDraft?.map === m && !(m.grab && homeDraft.pin)) return drop(event.offsetX,event.offsetY);
+    if (m.grab || m.home) return;
     const key = hit(event.offsetX,event.offsetY);
     // With a distance set, only the cities inside it are on the list to choose from.
     const listed = !mapCircles() || m.ranking.some(([place]) => place === key);
@@ -21324,12 +21406,11 @@ function bindMapGestures(m,canvas,select,reset) {
   });
   canvas.addEventListener("lostpointercapture", event => {
     m.pointers.delete(event.pointerId);
-    if (!m.grab) return;
+    const { grab } = m;
     m.grab = false;
-    if (!m.drag) return;
-    const pin = m.home ? hiringMap.pin : m.pin;
-    const [x,y] = hiringPoint(pin.x,pin.y,m);
-    drop(x,y);
+    if (!grab?.hasOwnProperty("back")) return;
+    const [x,y] = hiringPoint(homeDraft.pin.x,homeDraft.pin.y,m);
+    drop(x,y,grab);
   });
   canvas.addEventListener("pointerleave", () => { tip.hidden = true; });
 }
@@ -21875,7 +21956,7 @@ function currentView() {
   return (VIEWS.find(([, , panel]) => !$(panel).hidden) || VIEWS[0])[0];
 }
 function setView(view) {
-  if (homeMap.placing) { homeMap.placing = false; renderPinControls(); }
+  cancelHome();
   if ($("filterDialog").open) closeFilters();
   for (const [name, tab, panel] of VIEWS) {
     const on = name === view;
@@ -21955,6 +22036,7 @@ function filterSection(key) { return "sec" + (key === "When" || key === "Near" ?
 function selectFilter(key) {
   const dialog = $("filterDialog");
   const section = $(filterSection(key)).closest("section");
+  cancelHome();
   dialog.dataset.filter = key;
   for (const panel of $("cfgStack").children) panel.classList.toggle("is-filter", panel === section);
   for (const button of $("filterNav").querySelectorAll("button")) {
@@ -21980,6 +22062,7 @@ function openFilters(key) {
 function closeFilters() {
   const dialog = $("filterDialog");
   if (!dialog.open) return;
+  cancelHome();
   CHIP_FIELDS.forEach(commitEntry);
   flushPendingSave();
   dialog.close();
